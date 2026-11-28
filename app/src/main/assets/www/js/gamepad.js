@@ -122,6 +122,7 @@
       if(el.getAttribute('tabindex') === '-1') return;
       if(el.tagName === 'INPUT' && /^(hidden|file)$/.test(el.type)) return;
       if(el.matches('.tile-remove, .app-star')) return; // a tile's ✕ and an app's star are for touch only
+      if(el.matches('.ag-result .ag-checkbox')) return; // a search result's tick box: B on the row ticks it
       const r = el.getBoundingClientRect();
       if(r.width <= 0 || r.height <= 0) return;
       out.push({ el, r });
@@ -207,7 +208,7 @@
       // middle. They are still the same row: up and down leave the row, they never step to another blade.
       const chipRow = cur.closest('#system-chips');
       for(const it of list){
-        if(it.el === cur) continue;
+        if(it.el === cur || cur.contains(it.el)) continue; // up and down leave the row, never step inside it
         if(chipRow && chipRow.contains(it.el)) continue;
         if(dir === 'down' ? it.r.top <= c0.top + 12 : it.r.top >= c0.top - 12) continue; // same row, or behind
         ahead.push(it);
