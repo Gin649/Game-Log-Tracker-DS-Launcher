@@ -295,6 +295,8 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">B</span> on a column heading</td><td>Sort by that column (list view)</td></tr>
         <tr><td><span class="hk">A</span> in the search box</td><td>Close the keyboard</td></tr>
       </table>
+      <p>In tile view, <span class="hk sh">Up</span> and <span class="hk sh">Down</span> stay in the same column, and
+      <span class="hk sh">Left</span> and <span class="hk sh">Right</span> stay on the same row of games.</p>
       <p><b>One game per row:</b> pinch the Library or Backlog down to a single game per row. Then
       <span class="hk sh">Left</span> and <span class="hk sh">Right</span> go to the previous or next game, the top screen
       shows the highlighted game, and <span class="hk">X</span> starts it straight away.</p>` },
@@ -304,7 +306,9 @@ window.HELP_GUIDE = {
         <tr><td>Hold <span class="hk">B</span> on Play</td><td>Choose another copy or a patched copy of the game</td></tr>
         <tr><td><span class="hk">A</span></td><td>Leave full screen first, then close the open section, then close the profile</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh the profile</td></tr>
-      </table>` },
+      </table>
+      <p>A profile opens with the highlight on <b>Play on this device</b>. In a full-screen section (Game Details or the
+      achievements), the D-pad moves between that section's own buttons and the right stick scrolls it.</p>` },
     { h: 'Reading a game guide', html: `
       <table class="hp-keys">
         <tr><td><span class="hk sh">L2</span> <span class="hk sh">R2</span></td><td>Smaller / larger text</td></tr>
@@ -359,6 +363,8 @@ window.HELP_GUIDE = {
         <tr><td>Pinch on a tab</td><td>Change how many tiles fit in a row: game tiles 2 to 6 (or 1 in the Library and
         Backlog), the Beaten tab 2 to 10, and the Apps tab</td></tr>
         <tr><td>Pinch on achievement tiles</td><td>3 to 6 tiles in a row</td></tr>
+        <tr><td colspan="2">A pinch never zooms the page itself. Guides have their own text size (L2/R2) and manuals
+        their own zoom buttons.</td></tr>
         <tr><td>Hold a console</td><td>Reorder the console bar: drag a console to move it, tap its name to rename it,
         then tap OK</td></tr>
         <tr><td>Hold a Beaten tile</td><td>Show the game's title</td></tr>
@@ -423,7 +429,9 @@ window.HELP_GUIDE = {
       <p>Tap any game to open its profile. The cover is on the left, with its review score. Beside it are the title
       and console, the status (<b>BEATEN</b> or <b>MASTERED</b> with the date, or <b>IN PROGRESS</b>), your
       achievements and playtime, then the genre, release date and publisher. It all fits on the bottom screen, so a
-      screenshot of a game you've just beaten shows the lot. Tap <b>⟳</b> in the playtime card to check it again with
+      screenshot of a game you've just beaten shows the lot. A wide cover (like most SNES and N64 boxes) is shown
+      larger, with the title and status beside it and the rest underneath. A long title gets smaller to fit rather
+      than breaking a word. Tap <b>⟳</b> in the playtime card to check it again with
       RetroAchievements.</p>
       <p>While a game started from the launcher is running, the open profile checks for new achievements every 10
       seconds, and the playtime keeps counting up.</p>` },
@@ -466,7 +474,7 @@ window.HELP_GUIDE = {
       <p><b>View Beaten Achievements</b> shows the ones that count towards beating the game. <b>Subsets</b> lists any
       extra achievement sets for the game.</p>` },
     { h: 'Game Details', html: `
-      <figure class="hp-shot"><img src="help/img/game-details.webp" alt="Game Details, full screen" loading="lazy"><figcaption>Game Details, full screen: the title as a marquee at the top</figcaption></figure>
+      <figure class="hp-shot"><img src="help/img/game-details.webp" alt="Game Details, full screen" loading="lazy"><figcaption>Game Details, full screen: the title as a marquee, then the details, reviews on other consoles and the series</figcaption></figure>
       <p>Everything about the game, top to bottom:</p>
       <ul>
         <li><b>The box art and facts:</b> genre, game modes (single player, co-op, side view…), developer, publisher, and when
@@ -624,7 +632,8 @@ window.HELP_GUIDE = {
         <li><b>Clock and battery:</b> the time and a battery of hearts at the top of the screen.</li>
         <li><b>Tracker on top screen</b> (two-screen devices): the tracker sits on the top screen and the fan art,
         cartridge and header go on the bottom one while you browse. When a game starts, the screens swap back so the
-        game plays on top, and they swap again when it closes.</li>
+        game plays on top, and they swap again when it closes. Full-screen Game Details is shown at the same size as on
+        the bottom screen.</li>
         <li><b>Floating cartridge:</b> the game's cartridge or disc floats on the top screen while its profile is open.</li>
         <li><b>Start-up animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
       </ul>` },
