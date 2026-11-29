@@ -105,7 +105,7 @@ body.pad-mode .btn-primary.pad-focus,body.pad-mode #addgame-search-btn.btn-clear
   background:linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.18)), var(--bg);border-radius:calc((var(--radius) + 12px) * var(--fr));
   /* solid: games scrolling up under the pinned tabs must not show through it, its rounded corners or the gap below it
      (the last shadow paints the page colour around it) */
-  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05), 0 8px 16px rgba(0,0,0,0.35), 0 4px 0 10px var(--bg);}
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05), 0 8px 16px rgba(0,0,0,0.35), 0 5px 0 5px var(--bg);}
 .tab-btn{border-radius:calc((var(--radius) + 9px) * var(--fr)) !important;border-bottom:none !important;}
 .tab-btn.active{background:var(--card-bg) !important;color:var(--gold) !important;
   box-shadow:0 6px 14px rgba(0,0,0,0.5), 0 0 0 1px rgba(var(--gold-rgb),0.45), inset 0 1px 0 rgba(255,255,255,0.12) !important;}
@@ -195,3 +195,7 @@ html[data-theme="nintendo"] .gp-k{letter-spacing:0;}
 /* A highlighted tile lifts and grows a little. Room around the grid keeps the first row's lifted outline from going
    under the pinned search bar, and the outer tiles' sides from being cut off. */
 .tab-panel .tile-grid{padding:12px 6px 8px;}
+/* The side blades sit in boxes that clip anything outside them, so their highlight is drawn just inside the edge */
+body.pad-mode .blade-side .chip.pad-focus{outline-offset:-3px !important;}
+/* Same room above the Last Played cards, so a lifted card's outline clears the heading */
+#recent-games{padding-top:8px;}
