@@ -145,22 +145,29 @@
     addBtn.disabled = busy || !n;
   }
 
-  // Each picked cartridge ROM is identified by its hash too, like a file from the file picker.
-  function withHashes(items){
+  // Each picked cartridge ROM is identified by its hash too, like a file from the file picker. Reading a big ROM
+  // takes a moment and the page waits while it does, so it's one ROM at a time with a breath in between: the
+  // screen keeps drawing, and the button counts them off.
+  async function withHashes(items){
     const br = bridge();
     if(!br || typeof br.romHash !== 'function') return items;
-    return items.map(r => {
+    const out = [];
+    for(let i = 0; i < items.length; i++){
+      if(items.length > 1) addBtn.textContent = `Reading ${i + 1} of ${items.length}…`;
+      await new Promise(res => setTimeout(res, 16));
       let md5 = '';
-      try{ md5 = br.romHash(r.path) || ''; }catch(e){}
-      return md5 ? Object.assign({}, r, { md5 }) : r;
-    });
+      try{ md5 = br.romHash(items[i].path) || ''; }catch(e){}
+      out.push(md5 ? Object.assign({}, items[i], { md5 }) : items[i]);
+    }
+    addBtn.textContent = 'Adding…';
+    return out;
   }
 
   addBtn.addEventListener('click', async () => {
     if(busy || !picked.size) return;
     busy = true;
     syncBar();
-    const items = withHashes([...picked.values()]);
+    const items = await withHashes([...picked.values()]);
     try{ await addRomsToBacklog(items); }catch(e){}
     busy = false;
     close();

@@ -501,7 +501,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         }
         if (!panelReady) return;
         String js = "(function(d){var t='" + t + "';if(t==='retro')d.removeAttribute('data-theme');else d.setAttribute('data-theme',t);"
-                + "d.style.fontSize=(t==='nintendo'?'11.2px':'');})(document.documentElement)";
+                + "d.style.fontSize='';})(document.documentElement)"; // the Nintendo theme's size is in style.css
         panel.evaluateJavascript(js, null);
     }
 
