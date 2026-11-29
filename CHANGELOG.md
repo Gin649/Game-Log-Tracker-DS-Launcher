@@ -22,6 +22,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 - Pinching only changes how many tiles show; the page itself no longer zooms. Guides keep L2/R2 text size and manuals their zoom buttons.
 - With Tracker on top screen, full-screen Game Details is shown at the same size as on the bottom screen.
 - In full-screen Game Details and achievements, the D-pad moves between that screen's buttons and the right stick scrolls it.
+- New Discord invite link in About, the Help guide and the README.
 
 ### Fixed
 - With Tracker on top screen, the controller sometimes did nothing at all.
