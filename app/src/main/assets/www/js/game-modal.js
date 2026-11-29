@@ -139,6 +139,30 @@ function profileHeroHtml(o){
         </div>
       </div>`;
 }
+// The title never breaks inside a word ("Snowboardi / ng"): it gets smaller until its longest word fits on a line and
+// the whole title fits in three lines, down to a floor that stays readable.
+function fitHeroTitle(card){
+  const t = card && card.querySelector('.gp-title');
+  if(!t || !t.isConnected) return;
+  t.style.fontSize = '';
+  const go = () => {
+    if(!t.clientWidth) return; // not on screen yet
+    let size = parseFloat(getComputedStyle(t).fontSize) || 28;
+    const floor = size * 0.55;
+    const tooBig = () => {
+      const lh = parseFloat(getComputedStyle(t).lineHeight) || size * 1.1;
+      return t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().height > lh * 3 + 2;
+    };
+    while(size > floor && tooBig()){
+      size = Math.max(floor, size * 0.93);
+      t.style.fontSize = size + 'px';
+    }
+  };
+  go();
+  // the theme's font may still be loading; measure again once it is in
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { t.style.fontSize = ''; go(); });
+}
+
 function placeHeroCover(card){
   const slot = card.querySelector('.gp-cover'), art = card.querySelector('.modal-art-wrap');
   if(slot && art) slot.appendChild(art);
@@ -149,7 +173,9 @@ function placeHeroCover(card){
   const fit = () => {
     if(!img.naturalWidth || !img.naturalHeight) return;
     hero.classList.toggle('gp-wide', img.naturalWidth / img.naturalHeight > 1.15);
+    fitHeroTitle(card);
   };
+  fitHeroTitle(card);
   img.addEventListener('load', fit); // also when another box art is picked
   if(img.complete) fit();
 }

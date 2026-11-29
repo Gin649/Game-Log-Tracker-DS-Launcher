@@ -140,7 +140,8 @@ body.pad-mode .cart.pad-focus{transform:translateY(-6px) scale(1.03);outline:non
   box-shadow:0 22px 30px rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.12);}
 .gp-cover .rawg-badge-row{right:-8px;bottom:-8px;}
 .gp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;}
-.gp-title{font-family:var(--font-mono);font-size:1.75rem;line-height:1.1;margin:0 34px 0 0;overflow-wrap:anywhere;}
+.gp-title{font-family:var(--font-mono);font-size:1.75rem;line-height:1.1;margin:0 34px 0 0;}
+.modal-body .gp-title,.gp-title{overflow-wrap:normal;word-break:normal;hyphens:none;} /* never "Snowboardi / ng": fitHeroTitle shrinks it instead */
 .gp-console{color:var(--teal);font-size:1.02rem;margin:4px 0 0;}
 .gp-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;}
 .gp-badge{font-family:var(--font-mono);font-weight:900;font-size:1.05rem;letter-spacing:3px;text-transform:uppercase;padding:5px 14px;
