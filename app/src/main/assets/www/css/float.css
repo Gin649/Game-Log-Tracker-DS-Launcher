@@ -199,3 +199,9 @@ html[data-theme="nintendo"] .gp-k{letter-spacing:0;}
 body.pad-mode .blade-side .chip.pad-focus{outline-offset:-3px !important;}
 /* Same room above the Last Played cards, so a lifted card's outline clears the heading */
 #recent-games{padding-top:8px;}
+
+/* "Tracker on top screen": the big screen lays the page out 1.6x wider so more fits (MainActivity.applyViewport). Full
+   screen Game Details is read rather than scanned, so there it's drawn at the bottom screen's size and layout. */
+@media (min-width: 1000px) and (min-aspect-ratio: 3/2){
+  #modal-details.fs-panel > *{zoom:1.6;}
+}
