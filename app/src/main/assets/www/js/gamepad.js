@@ -97,7 +97,12 @@
       if(top){
         if(top.type === 'guide') return $('#guide-reader-body');
         if(top.type === 'manual') return top.el.querySelector('.manual-reader-body');
-        if(top.type === 'modal') return top.el; // modals and the game profile scroll themselves
+        if(top.type === 'modal'){
+          // a full-screen panel (Game Details, achievements) scrolls itself, over the profile
+          const fs = document.querySelector('.fs-panel');
+          if(fs && isVisible(fs)) return fs;
+          return top.el; // modals and the game profile scroll themselves
+        }
         return null;
       }
     }
