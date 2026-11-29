@@ -1,14 +1,63 @@
-# Game Log Tracker DS Launcher
+<p align="center">
+  <img src="docs/readme/logo.png" alt="Game Log Tracker logo" width="200">
+</p>
 
-Game Log Tracker DS Launcher is the Android app version you've been waiting for, built for two screen devices like the AYN Thor and the Retroid Pocket Duo. 
+<h1 align="center">Game Log Tracker DS Launcher</h1>
 
-Track your RetroAchievements and completions on the bottom screen, see your game's art on the top screen, and start your games in RetroArch or a standalone emulator with one tap. It also works on single-screen Android devices or Phones. 
+<p align="center">
+  <b>Track your RetroAchievements on one screen. Play your games on the other.</b><br>
+  Built for two-screen Android handhelds like the AYN Thor and Retroid Pocket Duo, and works on single-screen devices and phones too.
+</p>
 
-Everything you add is saved on your own device in your choice of local or default system folder.
+<p align="center">
+  <a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases/latest"><img src="https://img.shields.io/github/v/release/Gin649/Game-Log-Tracker-DS-Launcher?label=Download&color=e4a93f&style=for-the-badge" alt="Latest release"></a>
+  <a href="https://discord.gg/Ebe4EVKQFR"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white&style=for-the-badge" alt="Join the Discord"></a>
+  <a href="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html"><img src="https://img.shields.io/badge/User%20guide-Read%20it-59c9a5?style=for-the-badge" alt="User guide"></a>
+</p>
 
-Join the Gin649sRetroGameHub Discord: https://discord.gg/Ebe4EVKQFR
+<p align="center">
+  <img src="docs/help/img/thor.webp" alt="The launcher on an AYN Thor: your profile on the top screen, recently played games on the bottom" width="520">
+</p>
 
-For all app related discussions and my Game of the Month Competition. Play some games with us.
+Game Log Tracker DS Launcher is the Android app version you've been waiting for. Track your RetroAchievements and completions on the bottom screen, see your game's art on the top screen, and start your games in RetroArch or a standalone emulator with one tap.
+
+Everything you add is saved on your own device, in your choice of local or default system folder.
+
+Join **Gin649's Retro Game Hub** on Discord for all app related discussion and my Game of the Month competition. Play some games with us: https://discord.gg/Ebe4EVKQFR
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/help/img/profile.webp" alt="A game profile"><br><sub><b>Game profile.</b> Everything you want in a "beaten" screenshot fits on one screen.</sub></td>
+    <td width="50%"><img src="docs/readme/game-details.webp" alt="Game Details, full screen"><br><sub><b>Game Details.</b> A lit marquee title, release dates by region, RA stats, playtime and the manual.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/readme/reviews.webp" alt="Reviews of the game on other consoles"><br><sub><b>Reviews on other consoles.</b> Every version's score, the best marked, open or add it in one tap.</sub></td>
+    <td><img src="docs/help/img/library-tiles.webp" alt="Game Library in tile view"><br><sub><b>Game Library.</b> Tiles or a list, with a console bar of real console logos.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/help/img/achievements.webp" alt="Achievements in tile view"><br><sub><b>Achievements.</b> List or tiles, your own order, missables marked, full screen.</sub></td>
+    <td><img src="docs/help/img/top-screen.webp" alt="The top screen"><br><sub><b>Top screen.</b> Fan art and the game's cartridge while you browse.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/help/img/add-game.webp" alt="Add your game(s)"><br><sub><b>Add your game(s).</b> Search any console, or add straight from your ROM files.</sub></td>
+    <td><img src="docs/help/img/pad-keyboard.webp" alt="The controller keyboard"><br><sub><b>Controller keyboard.</b> Type with the D-pad, in your theme's colours.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/help/img/rom-hacks.webp" alt="ROM Hacks"><br><sub><b>ROM Hacks.</b> Find, patch and play hacks and translations, discs included.</sub></td>
+    <td><img src="docs/help/img/beaten.webp" alt="The Beaten tab"><br><sub><b>Beaten.</b> Everything you've beaten or mastered, by year.</sub></td>
+  </tr>
+</table>
+
+On the Thor, with the fan art and title on the top screen and the tracker on the bottom screen:
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/game-profile-1.jpg" alt="Game profile with game details" width="100%"></td>
+    <td><img src="docs/screenshots/game-profile-2.jpg" alt="Game profile with progress and options" width="100%"></td>
+  </tr>
+</table>
 
 ## What it does
 
@@ -35,7 +84,7 @@ The web version has the full details: https://github.com/Gin649/Game-Log-Tracker
 
 - **Retro Achievements** list with points and unlock dates, missable achievements marked with a "!", and a Missable Only filter. The button next to Reorder switches to tiles (pinch to resize, tap one for its details), and the expand button shows the achievements, beaten achievements or Game Details full screen. Put achievements in your own order, and export or import an order as a file. Also included are Subsets, if the game has any, each with its own achievement list.
 - **Live achievements.** While a game you started from the app is running, the open profile checks RetroAchievements every 10 seconds. When you unlock something, the progress and the achievement lists update without reloading the page, and Playtime keeps counting up as you play. It needs Usage access and only checks while the tracker is on screen.
-- **Game Details** More information about a game, including its time to beat and master (from RA, or from IGDB for games RA doesn't list), and a description. The description comes from your ES-DE gamelist, then ScreenScraper, then LaunchBox, then IGDB. Box art comes from your ES-DE media, then ScreenScraper, then LaunchBox, then RetroAchievements. ScreenScraper is asked through the app's own service as you browse, so it works without ES-DE and nothing needs setting up; what it finds is saved on the device.
+- **Game Details.** Full screen, the title becomes a lit marquee. You get the genre, game modes, developer, publisher and NA/EU/JP release dates; how many players have played, beaten and mastered it on RA; its time to beat and master (from RA, or from IGDB for games RA doesn't list); and a description with a screenshot and the manual. **Reviews of the Game on Other Consoles** lists every version with its review score and marks the best, and **Other games in the same series** lists the rest of the series. Each version or game has **In Library** to open it or **+ Backlog** to add it. The description comes from your ES-DE gamelist, then ScreenScraper, then LaunchBox, then IGDB. Box art comes from your ES-DE media, then ScreenScraper, then LaunchBox, then RetroAchievements. ScreenScraper is asked through the app's own service as you browse, so it works without ES-DE and nothing needs setting up; what it finds is saved on the device.
 - **Game manuals.** Find and download a manual for the game, then read it in the built-in viewer. It's saved on your device and works with the controller too.
 - **Guides and Walkthroughs.** Find a walkthrough opens a browser inside the app. Back, or a swipe from the edge, returns to the tracker, and Save video keeps the link in the game's profile.
 - **ROM Hacks.** The app finds your base ROM for you. The patched ROM is saved next to it, with a "Play patched ROM" button and an "Add to my backlog" option. Translations are listed in their own section. Hacks that were made for your exact ROM are found from a ready-made list that updates itself, so the search is quick. I don't host or supply any ROMs.
@@ -65,39 +114,32 @@ When a game has several fan arts online (up to six), swipe left or right on the 
 
 ### Controller controls
 
+Buttons are named by the letters printed on the device: on the Thor, **B** is the bottom button and **A** is the right one. (Android names them the other way round; you can swap them in the menu under Gamepad Config.)
+
 | Button | Action |
 | --- | --- |
 | D-pad / left stick | Move the highlight |
-| Right stick | Scroll up and down (faster the further you push) |
-| A | Confirm (can be swapped with B in the menu under Controller) |
-| B | Back: closes the open section of a game profile, then the profile, pop-ups, the manual, the menu or the on-screen keyboard |
+| Right stick | Scroll (faster the further you push) |
+| B | Confirm: open, press or pick what is highlighted. Hold B on a key of the controller keyboard for accents |
+| A | Back: leave full screen, close the open section, the profile, a pop-up, the menu or the keyboard. After a search, clear it first |
 | Select | Open or close the menu |
-| X | Refresh the game profile or the main screen. With one game per row, start the highlighted game |
-| L1 / R1 | Previous / next console (wraps around at either end) |
-| L2 / R2 | Previous / next tab (wraps around at either end) |
-| Left / right on the tabs or the console row | Switch tab or console straight away, like L2 / R2 and L1 / R1 |
+| X | Jump to the search box. In a game's profile, Play. With one game per row, start the highlighted game |
+| Y | Refresh |
+| L1 / R1 | Previous / next console (wraps around) |
+| L2 / R2 | Previous / next tab (wraps around) |
+| Left / right on the tabs or the console bar | Switch tab or console straight away |
 
-In Tile View, up and down move through the first tile of each row. Going up from the first game goes to the column heading, then the console you are on, then your tab.
+A game's profile opens with the highlight on Play on this device. In tile view, up and down stay in the same column and left and right stay on the row. The full list of controls, with a labelled photo of the Thor, is in the [user guide](https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html).
 
 
 ### Other things
 
-- Themes under Display Options: Retro (the original look), Nintendo, Playstation and Xbox. Each changes the colours, the font and the header logo, on both screens.
+- Themes under Display Options: Retro (the original look), Nintendo, Playstation and Xbox. Each changes the colours, the font and the header logo, on both screens and in Launcher settings.
+- **Help**, at the bottom of the menu: a full instruction booklet with pictures of every screen, also online as the [user guide](https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html).
 - Text size controls and the List / Tile view choice under Display Options in the menu, and a tracker size setting for the bottom screen in Launcher settings.
 - An optional clock and battery readout, with the battery shown as pixel hearts. Turn it on under Display in the menu.
 - The app checks for new versions and offers to download and install them. The prompt shows the new version and points to GitHub or Discord for details.
 - About, at the bottom of the menu, shows the app version and links to GitHub and Discord.
-
-## Screenshots
-
-A game profile on the Thor, with the fan art and title on the top screen and the tracker on the bottom screen.
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/game-profile-1.jpg" alt="Game profile with game details" width="100%"></td>
-    <td><img src="docs/screenshots/game-profile-2.jpg" alt="Game profile with progress and options" width="100%"></td>
-  </tr>
-</table>
 
 ## Getting started
 
