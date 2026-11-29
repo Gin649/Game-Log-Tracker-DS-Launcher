@@ -1,0 +1,178 @@
+/* The floaty look, over style.css: panels and cards lift off the page with soft shadows and a lit top edge, buttons
+   are raised, text boxes and trays are sunk in. Every colour is the theme's own. Loaded by index.html and top.html.
+   --fr scales the extra rounding: the Nintendo theme keeps its square corners nearly square. */
+:root{--fr:1;--lift:0 14px 28px rgba(0,0,0,0.5), 0 3px 6px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.10);
+  --raise:0 6px 13px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+  --sink:inset 0 2px 7px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.05);
+  --raised-bg:linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.025));
+  --card-bg:linear-gradient(180deg, var(--panel-2), var(--panel));}
+html[data-theme="nintendo"]{--fr:0.3;}
+
+body{background:radial-gradient(120% 60% at 50% 0%, var(--panel) 0%, var(--bg) 60%) fixed;}
+
+/* ---------- The menu ---------- */
+.dropdown-menu{
+  background:var(--card-bg) !important;border:1px solid rgba(255,255,255,0.10) !important;
+  box-shadow:0 28px 60px rgba(0,0,0,0.7), 0 8px 18px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+  padding:8px !important;border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;
+}
+.dropdown-item{
+  margin:0 0 8px !important;border:1px solid rgba(255,255,255,0.12) !important;border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.03)) !important;
+  box-shadow:0 6px 14px rgba(0,0,0,0.55), 0 2px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.16) !important;
+}
+.dropdown-item:last-child{margin-bottom:0 !important;}
+body.pad-mode .dropdown-item.pad-focus,.dropdown-item:hover{
+  transform:translateY(-3px) scale(1.03);border-color:rgba(var(--gold-rgb),0.7) !important;outline:none !important;
+  box-shadow:0 10px 22px rgba(0,0,0,0.5), 0 0 0 1px rgba(var(--gold-rgb),0.5), 0 0 18px rgba(var(--gold-rgb),0.35), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+}
+#display-submenu,#ra-submenu,#pad-submenu{
+  margin:2px 0 8px;padding:8px !important;border-radius:calc((var(--radius) + 4px) * var(--fr));
+  background:rgba(0,0,0,0.35);box-shadow:inset 0 3px 10px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(255,255,255,0.07);
+}
+.textsize-btn{background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03)) !important;
+  box-shadow:0 5px 10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18) !important;border-color:rgba(255,255,255,0.14) !important;}
+.theme-col .theme-btn.on,.textsize-btn.on{
+  background:linear-gradient(180deg, rgba(var(--gold-rgb),0.30), rgba(var(--gold-rgb),0.12)) !important;border-color:var(--gold) !important;
+  box-shadow:0 5px 12px rgba(0,0,0,0.45), 0 0 14px rgba(var(--gold-rgb),0.35), inset 0 1px 0 rgba(255,255,255,0.18) !important;
+}
+
+/* ---------- Buttons and text boxes ---------- */
+.btn-primary{
+  background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 80%, white) 0%, var(--gold) 45%, color-mix(in srgb, var(--gold) 85%, black) 100%) !important;
+  box-shadow:0 6px 14px rgba(0,0,0,0.45), 0 2px 0 color-mix(in srgb, var(--gold) 60%, black), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;
+}
+.btn-primary:disabled{filter:saturate(0.5) brightness(0.8);}
+#addgame-search-btn.btn-clear{background:transparent !important;box-shadow:0 4px 10px rgba(0,0,0,0.35) !important;}
+.btn-ghost{border-radius:calc((var(--radius) + 8px) * var(--fr)) !important;background:var(--raised-bg) !important;
+  box-shadow:var(--raise) !important;border-color:rgba(255,255,255,0.12) !important;}
+.field input,.field select,.field textarea,.lib-search,.modal-body input[type="text"],.modal-body input[type="search"],.modal-body input[type="password"],.modal-body select{
+  background:rgba(0,0,0,0.28) !important;border-color:rgba(255,255,255,0.08) !important;
+  box-shadow:var(--sink) !important;border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;
+}
+/* The controller highlight on gold buttons keeps its light ring (see style.css), drawn over the new shadow */
+body.pad-mode .btn-primary.pad-focus,body.pad-mode #addgame-search-btn.btn-clear.pad-focus{
+  box-shadow:0 0 0 8px rgba(var(--gold-rgb),0.45), 0 6px 14px rgba(0,0,0,0.45) !important;}
+
+/* ---------- Pop-up windows ---------- */
+.modal-card{box-shadow:0 30px 70px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08) !important;}
+.modal-progress{
+  background:linear-gradient(180deg, var(--panel-2), var(--bg-alt)) !important;border:1px solid rgba(255,255,255,0.09);
+  border-radius:calc((var(--radius) + 10px) * var(--fr)) !important;box-shadow:var(--lift);
+}
+.btn-view-achievements{
+  background:var(--raised-bg) !important;border-color:rgba(255,255,255,0.12) !important;
+  border-radius:calc((var(--radius) + 8px) * var(--fr)) !important;
+  box-shadow:0 7px 16px rgba(0,0,0,0.5), 0 2px 3px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.16) !important;
+}
+.btn-play-thor{
+  background:linear-gradient(180deg, rgba(var(--teal-rgb),0.28), rgba(var(--teal-rgb),0.08)) !important;border-color:var(--teal) !important;
+  box-shadow:0 8px 18px rgba(0,0,0,0.5), 0 0 20px rgba(var(--teal-rgb),0.35), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+}
+.guide-panel,.gd-wrap,.achievements-list{border-radius:calc((var(--radius) + 8px) * var(--fr));}
+
+/* Add your game(s): the search and the ROM files are two floating cards */
+#addgame-card{background:radial-gradient(120% 80% at 50% 0%, var(--panel-2) 0%, var(--bg) 70%) !important;}
+.ag-card,#addgame-roms{
+  background:var(--card-bg);border:1px solid rgba(255,255,255,0.08);border-radius:calc((var(--radius) + 10px) * var(--fr));
+  box-shadow:0 18px 40px rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+  padding:16px 18px !important;
+}
+#addgame-roms{margin-top:16px !important;border-top:1px solid rgba(255,255,255,0.08) !important;}
+.ag-result{border-radius:calc((var(--radius) + 4px) * var(--fr));margin-bottom:6px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+  box-shadow:0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);}
+
+/* ROM picker and controller keyboard */
+.rp-rom,.rp-sys,.rp-folder{border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;}
+.rp-rom.sel{background:linear-gradient(180deg, rgba(var(--gold-rgb),0.18), rgba(var(--gold-rgb),0.06)) !important;box-shadow:0 4px 10px rgba(0,0,0,0.4);}
+.rp-bar,.rp-head{box-shadow:0 -8px 20px rgba(0,0,0,0.35);}
+#pad-kb{box-shadow:0 -18px 40px rgba(0,0,0,0.6) !important;background:var(--card-bg) !important;}
+.pkb-key{background:var(--raised-bg) !important;box-shadow:var(--raise) !important;border-color:rgba(255,255,255,0.12) !important;
+  border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;}
+.pkb-key.on{background:var(--gold) !important;box-shadow:0 8px 16px rgba(0,0,0,0.5), 0 0 16px rgba(var(--gold-rgb),0.5) !important;}
+.pkb-preview{box-shadow:var(--sink);background:rgba(0,0,0,0.28) !important;border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;}
+
+/* ---------- The main screen ---------- */
+.profile-hero{
+  background:var(--card-bg) !important;border:1px solid rgba(255,255,255,0.09) !important;
+  border-radius:calc((var(--radius) + 14px) * var(--fr)) !important;
+  box-shadow:0 22px 44px rgba(0,0,0,0.55), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10) !important;
+}
+.profile-hero .avatar{border-radius:calc((var(--radius) + 8px) * var(--fr));box-shadow:0 10px 18px rgba(0,0,0,0.5);}
+.tabs{border-bottom:none !important;gap:6px !important;padding:6px !important;margin-bottom:10px;
+  background:rgba(var(--bg-rgb),0.92);border-radius:calc((var(--radius) + 12px) * var(--fr));
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05), 0 8px 16px rgba(0,0,0,0.35);}
+.tab-btn{border-radius:calc((var(--radius) + 9px) * var(--fr)) !important;border-bottom:none !important;}
+.tab-btn.active{background:var(--card-bg) !important;color:var(--gold) !important;
+  box-shadow:0 6px 14px rgba(0,0,0,0.5), 0 0 0 1px rgba(var(--gold-rgb),0.45), inset 0 1px 0 rgba(255,255,255,0.12) !important;}
+.tab-btn.active::after{display:none !important;}
+.cart{
+  border:1px solid rgba(255,255,255,0.09) !important;border-radius:calc((var(--radius) + 12px) * var(--fr)) !important;
+  background:var(--card-bg) !important;
+  box-shadow:0 14px 26px rgba(0,0,0,0.55), 0 3px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10) !important;
+}
+.cart .art-wrap{border-radius:calc((var(--radius) + 11px) * var(--fr)) calc((var(--radius) + 11px) * var(--fr)) 0 0;overflow:hidden;}
+body.pad-mode .cart.pad-focus{transform:translateY(-6px) scale(1.03);outline:none !important;
+  box-shadow:0 24px 40px rgba(0,0,0,0.6), 0 0 0 2px rgba(var(--gold-rgb),0.85), 0 0 26px rgba(var(--gold-rgb),0.4) !important;}
+.progress-track{border-radius:6px;background:rgba(0,0,0,0.35) !important;box-shadow:inset 0 1px 3px rgba(0,0,0,0.6);}
+.progress-fill{border-radius:6px;box-shadow:0 0 10px rgba(var(--gold-rgb),0.45);}
+.chip{border-radius:calc((var(--radius) + 8px) * var(--fr)) !important;border-color:rgba(255,255,255,0.10) !important;
+  background:var(--raised-bg) !important;box-shadow:var(--raise) !important;}
+.chip.active{border-color:var(--gold) !important;
+  box-shadow:0 8px 16px rgba(0,0,0,0.55), 0 0 18px rgba(var(--gold-rgb),0.45), inset 0 1px 0 rgba(255,255,255,0.2) !important;}
+/* the list: each game its own floating row */
+.lib-table{border-collapse:separate !important;border-spacing:0 8px !important;}
+.lib-table tbody tr:not(.lib-sec) td{background:var(--card-bg);border-top:1px solid rgba(255,255,255,0.08) !important;border-bottom:none !important;
+  box-shadow:0 10px 10px -8px rgba(0,0,0,0.55);}
+.lib-table tbody tr:not(.lib-sec) td:first-child{border-radius:calc((var(--radius) + 10px) * var(--fr)) 0 0 calc((var(--radius) + 10px) * var(--fr));}
+.lib-table tbody tr:not(.lib-sec) td:last-child{border-radius:0 calc((var(--radius) + 10px) * var(--fr)) calc((var(--radius) + 10px) * var(--fr)) 0;}
+.lib-table tbody tr td img{border-radius:6px;box-shadow:0 4px 8px rgba(0,0,0,0.5);}
+.year-item,.app-launch{border-radius:calc((var(--radius) + 10px) * var(--fr)) !important;box-shadow:0 10px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08) !important;}
+
+/* ---------- The game profile's top: cover on the left, everything else beside it ---------- */
+.gp-hero{display:flex;gap:18px;align-items:center;margin-bottom:16px;}
+.gp-cover{flex:0 0 44%;min-width:0;}
+.gp-cover .modal-art-wrap{max-width:none !important;margin:0 !important;}
+.gp-cover .modal-art{aspect-ratio:auto !important;height:auto;max-height:calc(100vh - var(--status-h, 0px) - 48px);background:transparent !important;
+  border-radius:calc((var(--radius) + 6px) * var(--fr));
+  box-shadow:0 22px 30px rgba(0,0,0,0.6), 0 6px 10px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.12);}
+.gp-cover .rawg-badge-row{right:-8px;bottom:-8px;}
+.gp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;}
+.gp-title{font-family:var(--font-mono);font-size:1.75rem;line-height:1.1;margin:0 34px 0 0;overflow-wrap:anywhere;}
+.gp-console{color:var(--teal);font-size:1.02rem;margin:4px 0 0;}
+.gp-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;}
+.gp-badge{font-family:var(--font-mono);font-weight:900;font-size:1.05rem;letter-spacing:3px;text-transform:uppercase;padding:5px 14px;
+  border-radius:calc((var(--radius) + 6px) * var(--fr));color:var(--bg);
+  background:linear-gradient(180deg, var(--teal), color-mix(in srgb, var(--teal) 70%, black));
+  box-shadow:0 10px 20px rgba(0,0,0,0.5), 0 0 22px rgba(var(--teal-rgb),0.6);}
+.gp-badge.gold{background:linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 70%, black));color:var(--on-gold);
+  box-shadow:0 10px 20px rgba(0,0,0,0.5), 0 0 22px rgba(var(--gold-rgb),0.6);}
+.gp-badge.muted{background:rgba(255,255,255,0.08);color:var(--muted);font-size:0.85rem;letter-spacing:2px;box-shadow:var(--raise);}
+.gp-date{font-weight:700;font-size:1.02rem;color:var(--teal);white-space:nowrap;}
+.gp-badge.gold + .gp-date{color:var(--gold);}
+.gp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.gp-stat{position:relative;background:var(--card-bg);border:1px solid rgba(255,255,255,0.09);border-radius:calc((var(--radius) + 12px) * var(--fr));
+  box-shadow:var(--lift);padding:10px 12px;min-width:0;}
+.gp-k{font-family:var(--font-mono);font-weight:700;font-size:0.62rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.gp-big{font-family:var(--font-mono);font-weight:800;font-size:1.35rem;color:var(--gold);white-space:nowrap;}
+.gp-krow{display:flex;justify-content:space-between;gap:6px;}
+.gp-pct{font-family:var(--font-mono);font-size:0.7rem;color:var(--text);letter-spacing:0;}
+.gp-pt .gp-big{display:block;font-size:1.1rem;white-space:normal;line-height:1.15;margin-top:2px;}
+.gp-pt .pt-refresh-btn{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;font-size:0.8rem;}
+.gp-stat .gp-k#modal-playtime-label{padding-right:26px;}
+.gp-bar{height:8px;border-radius:6px;background:rgba(0,0,0,0.35);box-shadow:inset 0 1px 3px rgba(0,0,0,0.6);overflow:hidden;margin-top:6px;}
+.gp-bar b{display:block;height:100%;background:linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 70%, white));box-shadow:0 0 10px rgba(var(--gold-rgb),0.6);}
+.gp-details{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;}
+.gp-details .gp-k{display:block;margin-bottom:1px;}
+.gp-details .v{font-size:0.95rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere;}
+.gp-details .wide{grid-column:1 / -1;}
+.gp-notes{margin-bottom:14px;}
+/* a narrow window: the cover goes above */
+@media (max-width:460px){
+  .gp-hero{flex-direction:column;align-items:stretch;}
+  .gp-cover{flex-basis:auto;max-width:70%;margin:0 auto;}
+}
+.gp-krow span{white-space:nowrap;}
+html[data-theme="nintendo"] .gp-k{letter-spacing:0;}

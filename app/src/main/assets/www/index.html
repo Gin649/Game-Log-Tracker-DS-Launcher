@@ -6,6 +6,7 @@
 <title>Game Log Tracker</title>
 <script>try{var t=localStorage.getItem("glt-theme");t={nes:"nintendo",psx:"playstation",snes:"retro"}[t]||t;if(t&&t!=="retro")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/float.css">
 <link rel="stylesheet" href="css/help.css">
 </head>
 <body>
@@ -258,6 +259,7 @@
   <div class="modal-card" id="addgame-card">
     <button class="modal-close" id="addgame-close-btn">✕</button>
     <div class="modal-body">
+      <div class="ag-card">
       <h2>Add your game(s)</h2>
       <p class="sub">Search a game below by Title and/or specific system.</p>
 
@@ -276,6 +278,7 @@
       <div id="addgame-selection-bar" class="addgame-selection-bar" style="display:none;">
         <span id="addgame-selection-count"></span>
         <button class="btn-primary" id="addgame-add-selected-btn">Add selected</button>
+      </div>
       </div>
 
       <div id="addgame-roms" class="addgame-roms" style="display:none;">

@@ -121,6 +121,37 @@ function updateManualStartedStatus(gameId, started){
   return updateManualGame(gameId, { manualStarted: started });
 }
 
+// The top of a game profile, built to fit one screen (so a screenshot of a game you've beaten shows it all): the
+// cover on the left; beside it the title and console, the status (BEATEN and the date), the progress and playtime
+// cards, then the genre, release date and publisher. The cover itself (.modal-art-wrap) is moved into place
+// afterwards by placeHeroCover, so everything that already works on it (zoom, rating, box art choice) carries on.
+function profileHeroHtml(o){
+  const details = (o.details || []).filter(d => d && d[1] && d[1] !== '—');
+  return `
+      <div class="gp-hero">
+        <div class="gp-cover"></div>
+        <div class="gp-info">
+          <div><h2 class="gp-title">${esc(o.title)}</h2><p class="gp-console">${esc(o.console)}</p></div>
+          <div class="gp-status"${o.statusId ? ` id="${o.statusId}"` : ''}>${o.statusHtml}</div>
+          <div class="gp-stats">${o.leftStat}${o.rightStat}</div>
+          ${details.length ? `<div class="gp-details">${details.map(d =>
+            `<div${d[2] ? ' class="wide"' : ''}><span class="gp-k">${d[0]}</span><div class="v">${esc(d[1])}</div></div>`).join('')}</div>` : ''}
+        </div>
+      </div>`;
+}
+function placeHeroCover(card){
+  const slot = card.querySelector('.gp-cover'), art = card.querySelector('.modal-art-wrap');
+  if(slot && art) slot.appendChild(art);
+}
+// The status badge: BEATEN or MASTERED (with the date) once done, otherwise a quieter IN PROGRESS / NOT STARTED.
+function heroStatusHtml(label, tone, date, extra){
+  return `<span class="gp-badge ${tone || ''}">${esc(label)}</span>${date ? `<span class="gp-date">${esc(date)}</span>` : ''}${extra || ''}`;
+}
+function manualHeroStatus(local){
+  if(local.manualBeaten) return heroStatusHtml('Beaten', '', formatManualBeatenDate(local.manualBeatenDate));
+  return heroStatusHtml(local.manualStarted ? 'In progress' : 'Not started', 'muted');
+}
+
 function renderCustomGameModal(gameId, local, card){
   const boxArt = imgUrl(local.ImageBoxArt || local.ImageIcon || '');
   card.querySelector('.modal-art').src = (typeof cachedBoxArt === 'function' && cachedBoxArt(gameId)) || boxArt;
@@ -133,20 +164,14 @@ function renderCustomGameModal(gameId, local, card){
   const beatenDateValue = local.manualBeatenDate || '';
 
   card.querySelector('.modal-body').innerHTML = `
-      <h2>${esc(local.Title)}</h2>
-      <p class="sub">${esc(local.ConsoleName)}</p>
-
-      <div class="modal-meta">
-        <div class="mi"><div class="k">GENRE</div><div class="v">${esc(local.genre || '—')}</div></div>
-        <div class="mi"><div class="k">RELEASED</div><div class="v">${esc(releasedLabel)}</div></div>
-      </div>
-
-      <div class="modal-progress">
-        <div class="row"><span>Progress</span><span style="color:var(--muted)">—</span></div>
-        <div class="row"><span>Playtime</span><span id="manual-playtime-val" style="color:var(--muted)">—</span></div>
-        <div class="row" id="manual-last-row" style="display:none;"><span>Last played</span><span id="manual-last-val"></span></div>
-        <div class="row"><span>Status</span><span class="status-val" id="manual-status-val">${manualStatusHtml(local)}</span></div>
-      </div>
+      ${profileHeroHtml({
+        title: local.Title, console: local.ConsoleName,
+        statusId: 'manual-status-val', statusHtml: manualHeroStatus(local),
+        leftStat: `<div class="gp-stat"><div class="gp-k">Achievements</div><div class="gp-big" style="color:var(--muted);font-size:0.95rem">Not on RA</div></div>`,
+        rightStat: `<div class="gp-stat"><div class="gp-k">Playtime</div><div class="gp-pt"><span class="gp-big" id="manual-playtime-val" style="color:var(--muted)">—</span></div>
+          <div class="gp-k" id="manual-last-row" style="display:none;margin-top:4px;">Last played <span id="manual-last-val" style="text-transform:none;letter-spacing:0"></span></div></div>`,
+        details: [['Genre', local.genre || '—'], ['Released', releasedLabel], ['Publisher', local.publisher || '', true]],
+      })}
 
       ${usesPlayLog(local.ConsoleName) ? `
       <button class="btn-view-achievements" id="modal-playlog-btn" style="margin-top:0;margin-bottom:14px;"><span class="arrow">▸</span> Play log</button>
@@ -199,6 +224,7 @@ function renderCustomGameModal(gameId, local, card){
       <p class="modal-note">Not on RetroAchievements: tracked by hand and left out of RetroAchievements stats. Ratings via <a href="https://www.igdb.com" target="_blank" rel="noopener" style="color:var(--teal)">IGDB</a>.</p>
     `;
 
+  placeHeroCover(card);
   const startedCheckbox = card.querySelector('#manual-started-checkbox');
   const checkbox = card.querySelector('#manual-beaten-checkbox');
   const dateWrap = card.querySelector('#manual-beaten-date-wrap');
@@ -206,7 +232,7 @@ function renderCustomGameModal(gameId, local, card){
 
   const refreshManualStatus = () => {
     const el = card.querySelector('#manual-status-val');
-    if(el) el.innerHTML = manualStatusHtml(local);
+    if(el) el.innerHTML = manualHeroStatus(local);
   };
 
   // Unticking Now Playing on a game that isn't beaten moves it back to the Backlog; a beaten game stays in the library.
@@ -469,29 +495,25 @@ async function openGameModal(gameId, opts){
   card.querySelector('.modal-art').src = (typeof cachedBoxArt === 'function' && cachedBoxArt(gameId)) || boxArt;
   card.dataset.gameId = gameId;
   card.querySelector('.modal-body').innerHTML = `
-      <h2>${esc(title)}</h2>
-      <p class="sub">${esc(console_)}</p>
-
-      <div class="modal-meta">
-        <div class="mi"><div class="k">GENRE</div><div class="v">${esc(genre)}</div></div>
-        <div class="mi"><div class="k">RELEASED</div><div class="v">${esc(releasedLabel)}</div></div>
-        <div class="mi"><div class="k">DEVELOPER</div><div class="v">${esc(developer)}</div></div>
-        <div class="mi"><div class="k">PUBLISHER</div><div class="v">${esc(publisher)}</div></div>
-      </div>
-
-      <div class="modal-progress">
-        <div class="row"><span>Your progress</span><span style="color:var(--gold)">${earned}/${totalAch || '?'} · ${pct}%</span></div>
-        <div class="row"><span>Status</span><span class="status-val">${awardPill(awardKind)}${beatenDateHtml(raBeatenDateLabel)}${preRaStar(gameId)}</span></div>
-        ${preRa && preRa.minutes ? `<div class="row"><span>Playtime before RetroAchievements</span><span style="color:var(--gold)">${playLogTime(preRa.minutes)}</span></div>` : ''}
-        ${preRa && preRa.beaten ? `<div class="row pre-ra-note"><span>* Beaten${formatManualBeatenDate(preRa.beatenDate) ? ' on ' + formatManualBeatenDate(preRa.beatenDate) : ''}, before it was tracked on RetroAchievements.</span></div>` : ''}
-        <div class="row">
-          <span id="modal-playtime-label">${est && est.real ? 'Playtime' : (est && est.beaten ? 'Time to beat' : 'Est. playtime')}</span>
-          <span style="display:flex;align-items:center;gap:8px;">
-            <span id="modal-playtime-val" style="color:var(--gold)">${est ? formatDuration(est) : '—'}</span>
-            <button id="modal-playtime-refresh" class="pt-refresh-btn" title="Re-check playtime with RetroAchievements" aria-label="Refresh playtime">⟳</button>
-          </span>
-        </div>
-      </div>
+      ${profileHeroHtml({
+        title, console: console_,
+        statusHtml: (() => {
+          const award = awardInfo(awardKind);
+          if(award) return heroStatusHtml(award.label, award.cls === 'pill-gold' ? 'gold' : '', raBeatenDateLabel, preRaStar(gameId));
+          return heroStatusHtml(earned ? 'In progress' : 'Not started', 'muted', '', preRaStar(gameId));
+        })(),
+        leftStat: `<div class="gp-stat"><div class="gp-k gp-krow"><span>Achievements</span><span class="gp-pct">${pct}%</span></div>
+          <div><span class="gp-big">${earned}/${totalAch || '?'}</span></div>
+          <div class="gp-bar"><b style="width:${pct}%"></b></div></div>`,
+        rightStat: `<div class="gp-stat"><div class="gp-k" id="modal-playtime-label">${est && est.real ? 'Playtime' : (est && est.beaten ? 'Time to beat' : 'Est. playtime')}</div>
+          <div class="gp-pt"><span class="gp-big" id="modal-playtime-val">${est ? formatDuration(est) : '—'}</span>
+          <button id="modal-playtime-refresh" class="pt-refresh-btn" title="Re-check playtime with RetroAchievements" aria-label="Refresh playtime">⟳</button></div></div>`,
+        details: [['Genre', genre], ['Released', releasedLabel], ['Publisher', publisher, true]],
+      })}
+      ${preRa && (preRa.minutes || preRa.beaten) ? `<div class="modal-progress gp-notes">
+        ${preRa.minutes ? `<div class="row"><span>Playtime before RetroAchievements</span><span style="color:var(--gold)">${playLogTime(preRa.minutes)}</span></div>` : ''}
+        ${preRa.beaten ? `<div class="row pre-ra-note"><span>* Beaten${formatManualBeatenDate(preRa.beatenDate) ? ' on ' + formatManualBeatenDate(preRa.beatenDate) : ''}, before it was tracked on RetroAchievements.</span></div>` : ''}
+      </div>` : ''}
 
       ${thorPlayButtonHtml()}
 
@@ -528,6 +550,7 @@ async function openGameModal(gameId, opts){
       <p class="modal-note">Ratings via <a href="https://www.igdb.com" target="_blank" rel="noopener" style="color:var(--teal)">IGDB</a>.</p>
     `;
 
+  placeHeroCover(card);
   const ptRefreshBtn = card.querySelector('#modal-playtime-refresh');
   if(ptRefreshBtn){
     ptRefreshBtn.addEventListener('click', async () => {
