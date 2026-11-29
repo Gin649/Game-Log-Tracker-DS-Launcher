@@ -1508,6 +1508,8 @@ html[data-theme="xbox"]{
 /* Pixelify Sans is small for its size: 1.4x keeps it as readable as the other themes (menu.js does the same on the tracker
    page, where the text size setting is applied on top; this rule covers the top screen's header and menu) */
 html[data-theme="nintendo"]{font-size:140%;}
+/* ...but on the wide top screen that came out bigger than the other themes' headers, so it is a little smaller there */
+@media (min-aspect-ratio: 7/5){html.top-page[data-theme="nintendo"]{font-size:120%;}}
 html[data-theme="nintendo"] .card,html[data-theme="nintendo"] .chip.active,html[data-theme="nintendo"] .btn,html[data-theme="nintendo"] .btn-primary{box-shadow:var(--btn-shadow);}
 html[data-theme="playstation"] .chip.active{box-shadow:var(--btn-shadow);}
 html[data-theme="playstation"] .brand .name{letter-spacing:3px;text-transform:uppercase;}
