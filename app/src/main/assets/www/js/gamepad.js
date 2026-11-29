@@ -246,6 +246,13 @@
       }
     }
     const c = cur.getBoundingClientRect();
+    if((dir === 'left' || dir === 'right') && cur.matches(TILE) && !cur.closest(PINNED)){
+      // Left and right on a game tile stay on its row of games. The search bar pinned above the first row (and the
+      // header beside it) sit so close that they used to win, so the middle games of the first row couldn't be reached.
+      const row = list.filter(it => it.el.matches(TILE) && !it.el.closest(PINNED)
+        && it.r.top < c.bottom - 4 && it.r.bottom > c.top + 4);
+      list = row;
+    }
     const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
     let best = null, bestScore = Infinity;
     for(const it of list){
