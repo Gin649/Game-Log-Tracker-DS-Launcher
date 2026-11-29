@@ -60,6 +60,9 @@
         NumPossibleAchievements: maxPossible || recentGamesData[rIdx].NumPossibleAchievements,
         NumAchieved: numAwarded,
         NumAchievedHardcore: numAwardedHC,
+        // a game not in the Library yet still needs these for its profile to say BEATEN or MASTERED
+        HighestAwardKind: fresh.HighestAwardKind ?? null,
+        HighestAwardDate: fresh.HighestAwardDate ?? null,
       };
     }
 
@@ -98,6 +101,7 @@
   // While a game started from here is running, the open profile checks RetroAchievements every 10 seconds
   // and redraws only when an achievement has been unlocked. Called from thor.js.
   const liveSeen = {};
+  const liveAward = {};
   let liveBusy = false; // a slow answer from RA shouldn't have the next check start on top of it
   window.liveCheckProfile = async function(){
     if(liveBusy) return;
@@ -127,8 +131,11 @@
     if(card.dataset.gameId !== idText) return;
 
     // The award changed (the game was just beaten or mastered): the status line needs the full redraw.
+    // A game that's only in Last Played (not the Library yet) is checked against what RA gave last time instead.
     const lib0 = libraryData.find(g => g.GameID === gameId);
-    if(lib0 && (fresh.HighestAwardKind ?? null) !== (lib0.HighestAwardKind ?? null)){
+    const awardBefore = lib0 ? (lib0.HighestAwardKind ?? null) : (liveAward[idText] ?? null);
+    liveAward[idText] = fresh.HighestAwardKind ?? null;
+    if((fresh.HighestAwardKind ?? null) !== awardBefore){
       await refreshOpenGameProfile(idText);
       return;
     }
@@ -158,8 +165,20 @@
     const hc = statsMode === 'hardcore';
     const earnedNow = hc ? numAwardedHC : numAwarded;
     const total = maxPossible || (lib0 && lib0.MaxPossible) || 0;
-    const progress = card.querySelector('.modal-progress .row span:last-child');
-    if(progress && total) progress.textContent = `${earnedNow}/${total} · ${Math.round((earnedNow / total) * 100)}%`;
+    // The Achievements card at the top: count, percent and bar. The badge goes from NOT STARTED to IN PROGRESS
+    // with the first unlock in this mode (BEATEN and MASTERED come from the full redraw above).
+    const stat = card.querySelector('.gp-stats .gp-stat');
+    if(stat && total){
+      const pctNow = Math.round((earnedNow / total) * 100);
+      const big = stat.querySelector('.gp-big');
+      const pctEl = stat.querySelector('.gp-pct');
+      const bar = stat.querySelector('.gp-bar b');
+      if(big) big.textContent = `${earnedNow}/${total}`;
+      if(pctEl) pctEl.textContent = `${pctNow}%`;
+      if(bar) bar.style.width = `${pctNow}%`;
+    }
+    const badge = card.querySelector('.gp-status .gp-badge.muted');
+    if(badge && earnedNow && badge.textContent !== 'In progress') badge.textContent = 'In progress';
 
     const list = achievementsListCache[gameId];
     const achWrap = card.querySelector('#modal-achievements');
