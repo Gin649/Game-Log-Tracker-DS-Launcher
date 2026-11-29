@@ -188,3 +188,7 @@ body.pad-mode .cart.pad-focus{transform:translateY(-6px) scale(1.03);outline:non
 }
 .gp-krow span{white-space:nowrap;}
 html[data-theme="nintendo"] .gp-k{letter-spacing:0;}
+
+/* A highlighted tile lifts and grows a little. Room around the grid keeps the first row's lifted outline from going
+   under the pinned search bar, and the outer tiles' sides from being cut off. */
+.tab-panel .tile-grid{padding:12px 6px 8px;}
