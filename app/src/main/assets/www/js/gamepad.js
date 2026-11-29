@@ -165,6 +165,13 @@
     el.classList.add('pad-focus');
     memory.set(getRoot(), el);
     el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Something taller than the room under the pinned heading (a big game tile) can be left with its top under the
+    // search bar: line its top up just below the heading instead.
+    if(!el.closest(PINNED) && !el.closest('.modal-backdrop, .fs-panel, #dropdown-menu') && el.closest('.tab-panel')){
+      const under = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stk-all')) || 0;
+      const top = el.getBoundingClientRect().top;
+      if(under && top < under) window.scrollBy(0, top - under - 8);
+    }
     if(window.thorTileFocus) window.thorTileFocus(el);
   }
 
@@ -343,9 +350,9 @@
       // Entering a row of headings or filters lands on the one you are on: the Game heading, the current
       // console, the current tab.
       const grid = next.matches(TILE) ? next.closest('.tile-grid, .cart-grid, .apps-grid, .year-icons') : null;
-      if(grid && (grid.matches('.tile-grid') || !grid.contains(cur))){
-        // Coming into any grid of tiles lands on the first tile of the row, at the left. In the Library and Backlog
-        // tile view, up and down then keep to the leftmost tile of each row.
+      if(grid && !grid.contains(cur)){
+        // Coming into any grid of tiles lands on the first tile of the row, at the left. Inside the grid, up and down
+        // stay in the same column (the tile straight above or below).
         const top = next.getBoundingClientRect().top;
         let left = next, l = next.getBoundingClientRect().left;
         grid.querySelectorAll(TILE).forEach(t => {

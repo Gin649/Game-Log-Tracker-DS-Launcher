@@ -205,3 +205,6 @@ body.pad-mode .blade-side .chip.pad-focus{outline-offset:-3px !important;}
 @media (min-width: 1000px) and (min-aspect-ratio: 3/2){
   #modal-details.fs-panel > *{zoom:1.6;}
 }
+/* A game tile is tall: with the usual 110px of room above and below it no longer fits under the pinned heading, and
+   the browser then left the tile half under the search bar when moving up. A small margin keeps it all in view. */
+body.pad-mode .cart.pad-focus{scroll-margin:16px 10px;}

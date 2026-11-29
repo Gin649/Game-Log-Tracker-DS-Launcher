@@ -228,7 +228,7 @@ public class MainActivity extends Activity {
         String js = "(function(){var m=document.querySelector('meta[name=viewport]');"
                 + "if(!m){m=document.createElement('meta');m.name='viewport';"
                 + "(document.head||document.documentElement).appendChild(m);}"
-                + "m.setAttribute('content','width=" + css + ",viewport-fit=cover');})();";
+                + "m.setAttribute('content','width=" + css + ",user-scalable=no,viewport-fit=cover');})();";
         view.evaluateJavascript(js, null);
     }
 
@@ -462,12 +462,13 @@ public class MainActivity extends Activity {
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
-        // Pinch to zoom, as in the browser version (a guide can be zoomed in to read); no on-screen +/- buttons
+        // No pinch zoom anywhere: a pinch only changes how many tiles show (pinch-tiles.js). Guides and manuals have their
+        // own text size and zoom buttons.
         // Link-outs (Need Cheats?, GameFAQs, ...) open a window from script. A controller press doesn't count as a
         // touch, so without this Android blocks them; they then go to the in-app viewer through shouldOverrideUrlLoading.
         ws.setJavaScriptCanOpenWindowsAutomatically(true);
-        ws.setSupportZoom(true);
-        ws.setBuiltInZoomControls(true);
+        ws.setSupportZoom(false);
+        ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
         ws.setUserAgentString(ws.getUserAgentString() + " GLTThor/1");
 
