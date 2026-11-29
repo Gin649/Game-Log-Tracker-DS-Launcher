@@ -130,8 +130,9 @@ async function getGameRating(title, consoleName, forceRefresh){
 // Games matching a title, for "Add a game" (games RetroAchievements doesn't list). Resolves to
 // [{ id, name, platforms: [names], genres: [names], released: "YYYY-MM-DD" | null, cover: url | null }].
 // Waits up to 15 seconds and tries twice, since someone is waiting on it.
-async function searchIgdbGames(query){
-  const url = `${IGDB_WORKER}/igdb/search?q=${encodeURIComponent(query)}`;
+// limit (optional): more than the usual 10 results (Game Details' "Also on" collects every entry under one title).
+async function searchIgdbGames(query, limit){
+  const url = `${IGDB_WORKER}/igdb/search?q=${encodeURIComponent(query)}${limit ? '&limit=' + limit : ''}`;
   let lastErr = null;
   for(let i = 0; i < 2; i++){
     try{

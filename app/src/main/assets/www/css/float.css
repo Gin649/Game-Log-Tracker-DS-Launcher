@@ -39,8 +39,8 @@ body.pad-mode .dropdown-item.pad-focus,.dropdown-item:hover{
 
 /* ---------- Buttons and text boxes ---------- */
 .btn-primary{
-  background:linear-gradient(180deg, color-mix(in srgb, var(--gold) 80%, white) 0%, var(--gold) 45%, color-mix(in srgb, var(--gold) 85%, black) 100%) !important;
-  box-shadow:0 6px 14px rgba(0,0,0,0.45), 0 2px 0 color-mix(in srgb, var(--gold) 60%, black), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.15) 100%), var(--gold) !important;
+  box-shadow:0 6px 14px rgba(0,0,0,0.45), 0 2px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important;
   border-radius:calc((var(--radius) + 6px) * var(--fr)) !important;
 }
 .btn-primary:disabled{filter:saturate(0.5) brightness(0.8);}
@@ -145,9 +145,9 @@ body.pad-mode .cart.pad-focus{transform:translateY(-6px) scale(1.03);outline:non
 .gp-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;}
 .gp-badge{font-family:var(--font-mono);font-weight:900;font-size:1.05rem;letter-spacing:3px;text-transform:uppercase;padding:5px 14px;
   border-radius:calc((var(--radius) + 6px) * var(--fr));color:var(--bg);
-  background:linear-gradient(180deg, var(--teal), color-mix(in srgb, var(--teal) 70%, black));
+  background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.3)), var(--teal);
   box-shadow:0 10px 20px rgba(0,0,0,0.5), 0 0 22px rgba(var(--teal-rgb),0.6);}
-.gp-badge.gold{background:linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 70%, black));color:var(--on-gold);
+.gp-badge.gold{background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.3)), var(--gold);color:var(--on-gold);
   box-shadow:0 10px 20px rgba(0,0,0,0.5), 0 0 22px rgba(var(--gold-rgb),0.6);}
 .gp-badge.muted{background:rgba(255,255,255,0.08);color:var(--muted);font-size:0.85rem;letter-spacing:2px;box-shadow:var(--raise);}
 .gp-date{font-weight:700;font-size:1.02rem;color:var(--teal);white-space:nowrap;}
@@ -163,12 +163,24 @@ body.pad-mode .cart.pad-focus{transform:translateY(-6px) scale(1.03);outline:non
 .gp-pt .pt-refresh-btn{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;font-size:0.8rem;}
 .gp-stat .gp-k#modal-playtime-label{padding-right:26px;}
 .gp-bar{height:8px;border-radius:6px;background:rgba(0,0,0,0.35);box-shadow:inset 0 1px 3px rgba(0,0,0,0.6);overflow:hidden;margin-top:6px;}
-.gp-bar b{display:block;height:100%;background:linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 70%, white));box-shadow:0 0 10px rgba(var(--gold-rgb),0.6);}
+.gp-bar b{display:block;height:100%;background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.3)), var(--gold);box-shadow:0 0 10px rgba(var(--gold-rgb),0.6);}
 .gp-details{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;}
 .gp-details .gp-k{display:block;margin-bottom:1px;}
 .gp-details .v{font-size:0.95rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere;}
 .gp-details .wide{grid-column:1 / -1;}
 .gp-notes{margin-bottom:14px;}
+/* A landscape cover: big on the left, the title and status beside it, the cards and details in rows across below */
+.gp-hero.gp-wide{display:grid;grid-template-columns:minmax(0, 60%) minmax(0, 1fr);
+  grid-template-areas:"cover head" "cover status" "stats stats" "details details";column-gap:16px;row-gap:12px;align-items:start;}
+.gp-hero.gp-wide .gp-info{display:contents;}
+.gp-hero.gp-wide .gp-cover{grid-area:cover;align-self:center;}
+.gp-hero.gp-wide .gp-info > div:first-child{grid-area:head;align-self:end;}
+.gp-hero.gp-wide .gp-status{grid-area:status;align-self:start;flex-direction:column;align-items:flex-start;gap:8px;}
+.gp-hero.gp-wide .gp-stats{grid-area:stats;}
+.gp-hero.gp-wide .gp-details{grid-area:details;grid-template-columns:repeat(3, minmax(0, 1fr));}
+.gp-hero.gp-wide .gp-details .wide{grid-column:auto;}
+.gp-hero.gp-wide .gp-title{font-size:1.6rem;margin-right:30px;}
+.gp-hero.gp-wide .gp-cover .modal-art{max-height:calc(52vh - var(--status-h, 0px));width:100%;object-fit:contain;}
 /* a narrow window: the cover goes above */
 @media (max-width:460px){
   .gp-hero{flex-direction:column;align-items:stretch;}

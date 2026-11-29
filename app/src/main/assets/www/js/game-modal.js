@@ -142,6 +142,16 @@ function profileHeroHtml(o){
 function placeHeroCover(card){
   const slot = card.querySelector('.gp-cover'), art = card.querySelector('.modal-art-wrap');
   if(slot && art) slot.appendChild(art);
+  // A landscape box (most North American SNES and N64 boxes) would shrink to a strip beside the text, so it gets its
+  // own layout: the cover big on the left with the title and status beside it, the cards and details across below.
+  const hero = card.querySelector('.gp-hero'), img = card.querySelector('.modal-art');
+  if(!hero || !img) return;
+  const fit = () => {
+    if(!img.naturalWidth || !img.naturalHeight) return;
+    hero.classList.toggle('gp-wide', img.naturalWidth / img.naturalHeight > 1.15);
+  };
+  img.addEventListener('load', fit); // also when another box art is picked
+  if(img.complete) fit();
 }
 // The status badge: BEATEN or MASTERED (with the date) once done, otherwise a quieter IN PROGRESS / NOT STARTED.
 function heroStatusHtml(label, tone, date, extra){

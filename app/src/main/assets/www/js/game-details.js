@@ -307,15 +307,15 @@ function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack,
       <div class="gd-shot-slot"></div><div class="gd-manual-slot"></div>
     </div>`;
 
-  // the series
-  const series = igdb && igdb.series && igdb.series.length ? igdb.series.slice(0, 12) : null;
-  if(series){
-    html += `<div class="gd-card"><span class="gd-k gd-sec">Series</span><div class="gd-list">${series.map(x =>
-      `<div class="gd-li"><span>${esc(x.name)}</span><small>${esc([x.platform, x.year].filter(Boolean).join(' · '))}</small></div>`).join('')}</div></div>`;
-  }
-
   // the other consoles it's on: filled in after (see gdAlsoOn)
   html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Also on &amp; best reviewed</span><div class="gd-also-rows"></div></div>`;
+
+  // the other games in the series, last and closed (it can be a long list): opened, it lists them all
+  const series = igdb && igdb.series && igdb.series.length ? igdb.series : null;
+  if(series){
+    html += `<div class="gd-card gd-series"><button type="button" class="gd-series-toggle"><span class="gd-k">Other games in the same series</span>
+      <span class="gd-series-n">${series.length}</span><span class="gd-chev">▾</span></button><div class="gd-list" style="display:none"></div></div>`;
+  }
 
   wrap.innerHTML = html;
   const aboutEl = wrap.querySelector('.gd-about');
@@ -334,57 +334,144 @@ function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack,
   const manualSlot = wrap.querySelector('.gd-manual-slot');
   if(manualSlot) addManualSection(manualSlot, ctx);
   gdAlsoOn(wrap, ctx);
+  if(series) gdSeries(wrap, series);
 }
 
-// "Also on & best reviewed": every console IGDB lists the game on, each with its review score (the same blend as the
+// ---------- Open it, or add it to your Backlog (Also on, Series) ----------
+// The game in your app with this title on this console, if it's there.
+function gdInLibrary(title, consoleName, cid){
+  const k = romMatchKey(title), c = String(consoleName || '').toLowerCase();
+  return libraryData.find(g => romMatchKey(g.Title) === k &&
+    ((cid && Number(g.ConsoleID) === Number(cid)) || String(g.ConsoleName || '').toLowerCase() === c)) || null;
+}
+// RetroAchievements' own game for this title on this console (only one with achievements), or null.
+async function gdRaGame(title, cid){
+  if(!cid) return null;
+  try{
+    const k = romMatchKey(title);
+    return (await getGameListForConsole(cid) || []).find(g => romMatchKey(g.Title ?? g.title) === k) || null;
+  }catch(e){ return null; }
+}
+// The button on a row: Open when you have the game, + Backlog when you don't. Adding takes RetroAchievements' game
+// when it has one on that console (achievements and all), otherwise the game as IGDB has it.
+// item: { title, consoleName, cid, raGame, igdb: { id, name, platforms, genres, released, cover }, platformName }
+function gdActionButton(btn, item){
+  const draw = () => {
+    const have = gdInLibrary(item.title, item.consoleName, item.cid);
+    btn.disabled = false;
+    btn.textContent = have ? 'Open' : '+ Backlog';
+    btn.classList.toggle('gd-act-open', !!have);
+    return have;
+  };
+  draw();
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const have = gdInLibrary(item.title, item.consoleName, item.cid);
+    if(have){
+      if(typeof window.glFsExit === 'function') window.glFsExit();
+      openGameModal(have.GameID);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Adding…';
+    try{
+      if(item.raGame) await addManualGamesBulk([{ g: item.raGame, consoleId: item.cid, consoleName: item.consoleName }]);
+      else if(item.igdb) await addManualGameFromSearch(Object.assign({}, item.igdb, { name: item.igdb.name || item.title }), item.platformName || item.consoleName);
+    }catch(err){}
+    draw();
+  });
+}
+// RetroAchievements' console for an IGDB platform name, only when RA's own name for it agrees.
+function gdRaConsole(platform, consoles){
+  const hitMap = PLATFORM_TO_RA_CONSOLE[String(oneConsoleName(platform) || '').toLowerCase()];
+  if(!hitMap) return null;
+  const c = (consoles || []).find(x => Number(x.ID ?? x.id) === hitMap[0]);
+  const name = c ? (c.Name ?? c.name) : '';
+  return name && hitMap[1].test(name) ? { cid: hitMap[0], name } : null;
+}
+
+// Other games in the series: the list is drawn the first time it's opened.
+function gdSeries(wrap, series){
+  const box = wrap.querySelector('.gd-series');
+  if(!box) return;
+  const toggle = box.querySelector('.gd-series-toggle'), list = box.querySelector('.gd-list');
+  let drawn = false;
+  toggle.addEventListener('click', async () => {
+    const open = list.style.display === 'none';
+    list.style.display = open ? '' : 'none';
+    box.classList.toggle('open', open);
+    if(!open || drawn) return;
+    drawn = true;
+    let consoles = [];
+    try{ consoles = (await getConsoleList()) || []; }catch(e){}
+    list.innerHTML = series.map((x, i) => {
+      const ra = gdRaConsole(x.platformName || x.platform, consoles);
+      x._console = ra ? ra.name : (x.platformName || x.platform || '');
+      x._cid = ra ? ra.cid : null;
+      return `<div class="gd-li" data-i="${i}"><span class="gd-li-name">${esc(x.name)}<small>${esc([x.platform, x.year].filter(Boolean).join(' · '))}</small></span>
+        <span class="gd-also-chips"></span><button type="button" class="gd-act" disabled>…</button></div>`;
+    }).join('');
+    series.forEach(async (x, i) => {
+      const row = list.querySelector(`[data-i="${i}"]`);
+      if(!row) return;
+      const raGame = await gdRaGame(x.name, x._cid);
+      if(raGame) row.querySelector('.gd-also-chips').innerHTML = '<span class="gd-chip gd-chip-ra">RA</span>';
+      gdActionButton(row.querySelector('.gd-act'), {
+        title: raGame ? (raGame.Title ?? raGame.title) : x.name, consoleName: x._console, cid: x._cid, raGame,
+        igdb: { id: x.id, name: x.name, platforms: x.platforms || [], genres: x.genres || [], released: x.released || null, cover: x.cover || null },
+        platformName: x.platformName || x.platform,
+      });
+    });
+  });
+}
+
+// "Also on & best reviewed": every console the game came out on, each with its review score (the same blend as the
 // profile's badge, looked up per console and kept a month). The best score is picked out once two or more are in.
-// Each console also says whether RetroAchievements has the game there, and whether it's in your ROMs folder.
+// IGDB often lists one game's versions as separate entries (the NES RoboCop, and another for the computer versions),
+// so every entry with the same title is gathered. Each console says whether RetroAchievements has the game there and
+// whether it's in your ROMs folder, and has a button to open it (when it's in your app) or add it to your Backlog.
 async function gdAlsoOn(wrap, ctx){
   const box = wrap.querySelector('.gd-also');
   if(!box || !ctx || !ctx.title || isHackTitle(ctx.title)) return;
   const key = romMatchKey(ctx.title);
   let results;
-  try{ results = await searchIgdbGames(cleanTitle(ctx.title)); }catch(e){ return; }
+  try{ results = await searchIgdbGames(cleanTitle(ctx.title), 50); }catch(e){ return; }
   if(!box.isConnected) return;
-  const hit = (results || []).find(g => romMatchKey(g.name) === key);
-  if(!hit || !Array.isArray(hit.platforms)) return;
+  const hits = (results || []).filter(g => g && romMatchKey(g.name) === key && Array.isArray(g.platforms));
+  if(!hits.length) return;
   let consoles = [];
   try{ consoles = (await getConsoleList()) || []; }catch(e){}
-  const raName = (cid) => { const c = consoles.find(x => Number(x.ID ?? x.id) === cid); return c ? (c.Name ?? c.name) : ''; };
 
   const rows = [], seen = new Set();
-  hit.platforms.filter(Boolean).forEach(p => {
-    // RetroAchievements' console for it, only when RA's own name for that console agrees
-    const hitMap = PLATFORM_TO_RA_CONSOLE[String(oneConsoleName(p) || '').toLowerCase()];
-    const cid = hitMap && hitMap[1].test(raName(hitMap[0])) ? hitMap[0] : null;
-    const name = (cid && raName(cid)) || p;
+  hits.forEach(g => g.platforms.filter(Boolean).forEach(p => {
+    const ra = gdRaConsole(p, consoles);
+    const name = ra ? ra.name : p;
     if(seen.has(name.toLowerCase())) return;
     seen.add(name.toLowerCase());
-    rows.push({ name, cid, here: (cid && ctx.consoleId && cid === Number(ctx.consoleId)) || name === ctx.consoleName });
-  });
-  if(!rows.some(r => r.here) && ctx.consoleName) rows.unshift({ name: ctx.consoleName, cid: Number(ctx.consoleId) || null, here: true });
+    rows.push({ name, p, cid: ra ? ra.cid : null, src: g,
+      here: (ra && ctx.consoleId && ra.cid === Number(ctx.consoleId)) || name === ctx.consoleName });
+  }));
+  if(!rows.some(r => r.here) && ctx.consoleName) rows.unshift({ name: ctx.consoleName, p: ctx.consoleName, cid: Number(ctx.consoleId) || null, here: true, src: null });
   if(rows.length < 2) return; // only on this console: nothing to compare
-  rows.splice(10);
+  // this one first, then the rest as IGDB lists them
+  rows.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 
   const rowsEl = box.querySelector('.gd-also-rows');
   rowsEl.innerHTML = rows.map((r, i) => `<div class="gd-also-row${r.here ? ' here' : ''}" data-i="${i}">
       <div class="gd-also-sys">${esc(r.name)}${r.here ? '<small>This one</small>' : ''}</div>
-      <span class="gd-also-chips"></span><span class="gd-also-best"></span><span class="gd-also-score">…</span></div>`).join('');
+      <span class="gd-also-chips"></span><span class="gd-also-best"></span><span class="gd-also-score">…</span>
+      ${r.here ? '' : '<button type="button" class="gd-act" disabled>…</button>'}</div>`).join('');
   box.style.display = '';
   const rowEl = (i) => rowsEl.querySelector(`[data-i="${i}"]`);
   const chip = (i, cls, text) => { const el = rowEl(i); if(el) el.querySelector('.gd-also-chips').insertAdjacentHTML('beforeend', `<span class="gd-chip ${cls}">${text}</span>`); };
 
-  // on RetroAchievements there (with achievements), and in your ROMs folder
+  // on RetroAchievements there (with achievements), in your ROMs folder, and the Open / + Backlog button
   let systems = null;
   try{ if(typeof thorBridge !== 'undefined' && thorBridge && thorBridge.romSystems) systems = JSON.parse(thorBridge.romSystems()) || []; }catch(e){}
   const romKeys = new Map();
   rows.forEach(async (r, i) => {
-    if(r.cid){
-      try{
-        const list = await getGameListForConsole(r.cid);
-        if((list || []).some(g => romMatchKey(g.Title ?? g.title) === key)) chip(i, 'gd-chip-ra', 'RA');
-      }catch(e){}
-    }
+    const raGame = await gdRaGame(ctx.title, r.cid);
+    if(raGame || (r.here && !ctx.aboutOnly && r.cid)) chip(i, 'gd-chip-ra', 'RA');
     if(systems){
       const sys = systems.find(x => (x.ra || []).some(n => String(n).toLowerCase() === r.name.toLowerCase()));
       if(sys){
@@ -396,6 +483,12 @@ async function gdAlsoOn(wrap, ctx){
         if(romKeys.get(sys.folder).has(key)) chip(i, 'gd-chip-own', 'In your ROMs');
       }
     }
+    const btn = rowEl(i) && rowEl(i).querySelector('.gd-act');
+    if(btn) gdActionButton(btn, {
+      title: raGame ? (raGame.Title ?? raGame.title) : ctx.title, consoleName: r.name, cid: r.cid, raGame,
+      igdb: r.src ? { id: r.src.id, name: r.src.name, platforms: [r.p], genres: r.src.genres || [], released: r.src.released || null, cover: r.src.cover || null } : null,
+      platformName: r.p,
+    });
   });
 
   // the scores, two consoles at a time, then the best
@@ -428,7 +521,7 @@ function setupGameDetailsUI(gameId, title, card, opts){
   const o = opts || {};
   // everything Game Details shows besides what it looks up itself
   const manualCtx = { gameId, title, consoleName: o.consoleName, consoleId: o.consoleId, developer: o.developer, publisher: o.publisher,
-    genre: o.genre, released: o.released, players: o.players, art: '' };
+    genre: o.genre, released: o.released, players: o.players, art: '', aboutOnly };
   const btn = card.querySelector('#modal-details-btn');
   const wrap = card.querySelector('#modal-details');
   if(!btn || !wrap) return;
