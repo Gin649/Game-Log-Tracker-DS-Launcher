@@ -303,7 +303,7 @@ function renderCustomGameModal(gameId, local, card){
   // Games RetroAchievements doesn't know: the time played on this device, counted while the game is on screen.
   if(!usesPlayLog(local.ConsoleName)) thorFillPlaytime(card, local.Title, local.ConsoleName);
   attachRatingLookup(gameId, local.Title, local.ConsoleName, card);
-  setupGameDetailsUI(gameId, local.Title, card, { aboutOnly: true, consoleName: local.ConsoleName });
+  setupGameDetailsUI(gameId, local.Title, card, { aboutOnly: true, consoleName: local.ConsoleName, developer: local.developer });
   setupGameGuideUI(gameId, local.Title, card, local.ConsoleID);
   setupCheatsUI(gameId, local.Title, card, local.ConsoleName);
   setupWalkthroughUI(gameId, local.Title, card, local.ConsoleName);
@@ -576,7 +576,7 @@ async function openGameModal(gameId, opts){
   }
 
   attachRatingLookup(gameId, title, console_, card);
-  setupGameDetailsUI(gameId, title, card, { consoleName: console_ });
+  setupGameDetailsUI(gameId, title, card, { consoleName: console_, developer });
   setupGameGuideUI(gameId, title, card, ext.ConsoleID || (local && local.ConsoleID));
   setupCheatsUI(gameId, title, card, console_);
   setupWalkthroughUI(gameId, title, card, console_);

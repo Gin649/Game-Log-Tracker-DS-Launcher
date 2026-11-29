@@ -272,14 +272,17 @@ function renderGameDetails(wrap, stats, description, aboutOnly, manualCtx, mine,
   const ib = (aboutOnly && igdb && igdb.beat && (igdb.beat.normally || igdb.beat.completely)) ? igdb.beat : null;
   const hasTimes = !!(m && (m.beat || m.master)) || !!(my && (my.beat || my.master));
 
+  // The developer, first (the profile's top leaves it out to stay clean)
+  const dev = manualCtx && manualCtx.developer && manualCtx.developer !== '—'
+    ? `<div class="gd-dev"><span class="gd-label">DEVELOPER</span><span class="gd-dev-v">${esc(manualCtx.developer)}</span></div>` : '';
   if(!hasTimes && !ib && !description && !hack){
-    wrap.innerHTML = `<div class="gd-empty">${aboutOnly ? 'No write-up available for this game yet.' : 'No details available for this game yet.'}</div><button class="gd-more">See more</button>`;
+    wrap.innerHTML = `${dev}<div class="gd-empty">${aboutOnly ? 'No write-up available for this game yet.' : 'No details available for this game yet.'}</div><button class="gd-more">See more</button>`;
     wireSeeMore(wrap, wrap.querySelector('.gd-empty'), false, manualCtx);
     addManualSection(wrap, manualCtx);
     return;
   }
 
-  let html = '';
+  let html = dev;
   if(ib){
     html += `<div class="gd-head"><span class="gd-label">AVERAGE PLAYTIME</span><span class="gd-mode">IGDB</span></div>`;
     html += `<div class="gd-boxes">${playtimeBox('TIME TO BEAT', ib.normally, ib.count, null)}${playtimeBox('TIME TO 100%', ib.completely, ib.count, null)}</div>`;
@@ -310,7 +313,7 @@ function renderGameDetails(wrap, stats, description, aboutOnly, manualCtx, mine,
 
 function setupGameDetailsUI(gameId, title, card, opts){
   const aboutOnly = !!(opts && opts.aboutOnly);
-  const manualCtx = { gameId, title, consoleName: opts && opts.consoleName };
+  const manualCtx = { gameId, title, consoleName: opts && opts.consoleName, developer: opts && opts.developer };
   const btn = card.querySelector('#modal-details-btn');
   const wrap = card.querySelector('#modal-details');
   if(!btn || !wrap) return;

@@ -544,6 +544,8 @@
   /* Game Details section: average playtime and the RAWG write-up */
   .gd-wrap{margin-top:10px;background:var(--bg-alt);border:1px solid var(--border);border-radius:6px;padding:12px;}
   .gd-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .gd-dev{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  .gd-dev-v{font-size:0.875rem;font-weight:600;color:var(--text);text-align:right;}
   .gd-label{font-size:0.725rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.04em;}
   .gd-mode{font-size:0.6875rem;color:var(--muted);}
   .gd-boxes{display:flex;gap:8px;}
