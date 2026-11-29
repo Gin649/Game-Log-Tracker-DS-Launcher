@@ -153,7 +153,7 @@ async function getIgdbInfo(title, system){
   const clean = String(title).replace(/^(?:~[^~]*~\s*)+/, '').trim();
   if(!clean) return null;
   const sys = system && system !== '—' ? String(system) : '';
-  const cacheKey = `igdb-info2:${clean.toLowerCase()}${sys ? '|' + sys.toLowerCase() : ''}`;
+  const cacheKey = `igdb-info3:${clean.toLowerCase()}${sys ? '|' + sys.toLowerCase() : ''}`;
   try{
     const r = await window.storage.get(cacheKey, false);
     if(r && r.value){

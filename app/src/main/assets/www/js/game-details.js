@@ -311,7 +311,10 @@ function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack,
   html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Also on &amp; best reviewed</span><div class="gd-also-rows"></div></div>`;
 
   // the other games in the series, last and closed (it can be a long list): opened, it lists them all
-  const series = igdb && igdb.series && igdb.series.length ? igdb.series : null;
+  // Other versions of this same game (Super Punch-Out!! on another console) are in "Also on", not the series list
+  const ownKey = ctx && ctx.title ? romMatchKey(ctx.title) : null;
+  const seriesAll = igdb && Array.isArray(igdb.series) ? igdb.series.filter(x => x && x.name && romMatchKey(x.name) !== ownKey) : [];
+  const series = seriesAll.length ? seriesAll : null;
   if(series){
     html += `<div class="gd-card gd-series"><button type="button" class="gd-series-toggle"><span class="gd-k">Other games in the same series</span>
       <span class="gd-series-n">${series.length}</span><span class="gd-chev">▾</span></button><div class="gd-list" style="display:none"></div></div>`;
