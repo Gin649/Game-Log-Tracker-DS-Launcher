@@ -94,6 +94,12 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private WebView panel;
     private volatile boolean panelReady;
     private boolean startupOn;
+    /**
+     * The old-TV part of the start-up animation is on: it's drawn in the header page, so that page shows. While the
+     * cartridge goes in first, startupOn is already true but the page stays as it was, or the header would show up
+     * over the game's art whenever the tracker updated it during the cartridge's slide.
+     */
+    private boolean staticOn;
     private static volatile ArtActivity instance;
     private boolean artShown;
     private String panelHtml = "";
@@ -317,7 +323,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
 
     /** With no game art showing, the header panel fills the screen if there is one, otherwise the logo. */
     private void syncFallback() {
-        if (startupOn) {
+        if (staticOn) {
             panel.setVisibility(View.VISIBLE);
             logo.setVisibility(View.GONE);
             return;
@@ -910,6 +916,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private void startStatic(String title) {
         if (!panelReady) return;
         startupOn = true;
+        staticOn = true;
         // the panel normally stops above the title bar; a hidden bar never reports its size, so clear it here
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) panel.getLayoutParams();
         lp.bottomMargin = 0;
@@ -925,6 +932,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private void endStartup() {
         if (!startupOn) return;
         startupOn = false;
+        staticOn = false;
         resetCart();
         if (panelReady) panel.evaluateJavascript("GLTCrt.stop()", null);
         stopStaticSound();
