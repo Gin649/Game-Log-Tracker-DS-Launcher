@@ -25,6 +25,16 @@ final class PadRouter {
     private PadRouter() {
     }
 
+    /** Who gets the controller: the tracker that attached, or else whichever tracker is up (one reopened on the other screen). */
+    private static MainActivity host() {
+        MainActivity h = host;
+        if (h == null || h.isFinishing() || h.isDestroyed()) {
+            MainActivity now = MainActivity.running();
+            if (now != null) host = h = now;
+        }
+        return h;
+    }
+
     static void attach(MainActivity a) {
         host = a;
     }
@@ -45,7 +55,7 @@ final class PadRouter {
         sentRight = 0;
         leftTrigger = false;
         rightTrigger = false;
-        MainActivity h = host;
+        MainActivity h = host();
         if (h != null) h.runPad("reset()");
     }
 
@@ -76,7 +86,7 @@ final class PadRouter {
     }
 
     private static void sendDirs() {
-        MainActivity h = host;
+        MainActivity h = host();
         int now = fromKeys | fromHat | fromStick;
         int changed = now ^ sentDirs;
         sentDirs = now;
@@ -89,7 +99,7 @@ final class PadRouter {
 
     /** Returns true if the event was a controller button the tracker handled. */
     static boolean key(KeyEvent e) {
-        MainActivity h = host;
+        MainActivity h = host();
         if (h == null || !h.padActive()) return false;
         int code = e.getKeyCode();
 
@@ -113,7 +123,7 @@ final class PadRouter {
 
     /** Sticks and hat switches. Returns true if the event was handled. */
     static boolean motion(MotionEvent e) {
-        MainActivity h = host;
+        MainActivity h = host();
         if (h == null || !h.padActive()) return false;
         if (!e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getAction() != MotionEvent.ACTION_MOVE) {
             return false;

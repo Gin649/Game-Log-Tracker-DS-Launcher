@@ -96,6 +96,8 @@ public class MainActivity extends Activity {
 
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // A tracker opened again on the other screen while a game runs keeps the controller with the game, like the old one.
+        if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         // art is only for the top screen: once, set it on for a two-screen device and off for a single-screen one
         if (Prefs.getInt(this, "artDefaultsV1", 0) == 0) {
             int on = DisplayPicker.hasTwoScreens(this) ? 1 : 0;
@@ -392,6 +394,25 @@ public class MainActivity extends Activity {
         });
     }
 
+    /**
+     * With no game running the tracker must take the controller. The game lock (above) could be left on when the tracker
+     * swapped screens while a game was closing, which left the controller doing nothing at all with "Tracker on top
+     * screen"; this lets it go and gives the page the keys again.
+     */
+    void releaseControllerIfIdle() {
+        if (ArtWatch.gameRunning() || isFinishing() || isDestroyed()) return;
+        try {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        } catch (Exception ignored) {
+        }
+        if (webView != null && !SetupActivity.running) webView.requestFocus();
+    }
+
+    /** The tracker that is up right now, or null. */
+    static MainActivity running() {
+        return current;
+    }
+
     /** Sends a description found in the background to the page. */
     static void deliverDescription(final String reqId, final String text) {
         final MainActivity a = current;
@@ -574,6 +595,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (relaunching) return;
+        releaseControllerIfIdle();
         if (webView != null) {
             webView.onResume();
             webView.evaluateJavascript("window.thorResumed&&window.thorResumed()", null);
@@ -651,7 +673,11 @@ public class MainActivity extends Activity {
         a.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                if (a.isFinishing() || a.isDestroyed() || DisplayPicker.displayOf(a) == displayId) return;
+                if (a.isFinishing() || a.isDestroyed()) return;
+                if (DisplayPicker.displayOf(a) == displayId) {
+                    a.releaseControllerIfIdle(); // already there
+                    return;
+                }
                 Intent i = new Intent(a, MainActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                 i.putExtra(EXTRA_SCREEN_MOVE, true);
@@ -667,7 +693,10 @@ public class MainActivity extends Activity {
                         if (current != a || a.isFinishing() || a.isDestroyed()) return;
                         if (DisplayPicker.trackerDisplayId(a) != displayId) return; // swapped again since
                         if (DisplayPicker.displayOf(a) != displayId) a.reopenOn(displayId);
-                        else if (a.webView != null) a.applyViewport(a.webView); // in case the size change came early
+                        else {
+                            if (a.webView != null) a.applyViewport(a.webView); // in case the size change came early
+                            a.releaseControllerIfIdle();
+                        }
                     }
                 }, MOVE_CHECK_MS);
             }
