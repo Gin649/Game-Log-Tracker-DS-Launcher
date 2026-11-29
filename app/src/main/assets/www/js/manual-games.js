@@ -240,6 +240,20 @@ const PLATFORM_TO_RA_CONSOLE = {
   'atari 7800': [51, /7800/],
   'nintendo 3ds': [62, /3ds/i],
   'nintendo dsi': [78, /dsi/i],
+  'arcade': [27, /arcade/i],
+  'turbografx-16/pc engine': [8, /pc engine|turbografx/i],
+  'pc engine': [8, /pc engine|turbografx/i],
+  'virtual boy': [28, /virtual boy/i],
+  'msx': [29, /^msx/i],
+  'sg-1000': [33, /sg-1000/i],
+  'amiga': [35, /amiga/i],
+  'colecovision': [44, /coleco/i],
+  'intellivision': [45, /intellivision/i],
+  'vectrex': [46, /vectrex/i],
+  'wonderswan': [53, /wonderswan/i],
+  'wonderswan color': [53, /wonderswan/i],
+  'neo geo pocket': [14, /neo geo pocket/i],
+  'neo geo pocket color': [14, /neo geo pocket/i],
 };
 
 // Consoles RA doesn't have that have been saved under more than one spelling. Each gets one name, so its games

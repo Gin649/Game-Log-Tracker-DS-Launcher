@@ -228,42 +228,27 @@ function playtimeBox(label, seconds, players, mine){
   return `<div class="gd-box"><div class="gd-main"><div class="gd-k">${label}</div><div class="gd-v">${value}</div><div class="gd-n">${n}</div></div>${you}</div>`;
 }
 
-// The See more button: opens the rest of a long write-up and shows a ScreenScraper screenshot under the text. The
-// screenshot is only looked up the first time it is opened, never when the profile opens.
-function wireSeeMore(wrap, anchor, clampable, manualCtx){
-  const more = wrap.querySelector('.gd-more');
-  if(!more) return;
-  if(clampable) anchor.classList.add('clamp');
-  let shotEl = null, shotAsked = false, open = false;
-  more.addEventListener('click', () => {
-    open = !open;
-    if(clampable) anchor.classList.toggle('clamp', !open);
-    more.textContent = open ? 'See less' : 'See more';
-    if(shotEl) shotEl.style.display = open ? '' : 'none';
-    if(open && !shotAsked && manualCtx && manualCtx.consoleName){
-      shotAsked = true;
-      const shot = isHackTitle(manualCtx.title)
-        ? getHackExtra('hack-shot', manualCtx.title, manualCtx.consoleName).then(u => /^https:\/\//.test(u || '') ? u : null)
-        : getScreenScraperShot(manualCtx.title, manualCtx.consoleName);
-      shot.then(url => {
-        if(!url || !more.isConnected) return;
-        const img = new Image();
-        img.className = 'gd-shot';
-        img.alt = 'Screenshot';
-        img.onload = () => {
-          if(!more.isConnected) return;
-          shotEl = img;
-          if(!open) img.style.display = 'none'; // closed again while it loaded
-          more.insertAdjacentElement('beforebegin', img);
-        };
-        img.src = url;
-      }).catch(() => {});
-    }
-  });
+// The screenshot under the write-up (ScreenScraper, or a hack's own). Looked up once Game Details opens.
+function gdScreenshot(ctx){
+  if(!ctx || !ctx.consoleName) return Promise.resolve(null);
+  return (isHackTitle(ctx.title)
+    ? getHackExtra('hack-shot', ctx.title, ctx.consoleName).then(u => /^https:\/\//.test(u || '') ? u : null)
+    : getScreenScraperShot(ctx.title, ctx.consoleName)).catch(() => null);
 }
 
-// aboutOnly: non-RA games have no playtime data, so only the write-up shows.
-function renderGameDetails(wrap, stats, description, aboutOnly, manualCtx, mine, hack, igdb){
+// "Jan 1989" from "1989-01-15" (or just the year when that's all there is)
+function gdMonthYear(d){
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(d || ''));
+  if(!m) return '';
+  if(!m[2]) return m[1];
+  return new Date(Date.UTC(+m[1], +m[2] - 1, 1)).toLocaleDateString(undefined, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Game Details, top to bottom: the title as a marquee (shown only full screen), the box art with the game's facts,
+// RetroAchievements' player counts, the average playtime, About (open, with a screenshot and the manual), the
+// series, then the other consoles it's on with the best-reviewed one picked out.
+// aboutOnly: non-RA games have no RetroAchievements data, so those parts are left out.
+function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack, igdb){
   if(description) description = tidyDescription(description); // fixes write-ups cached before tidying existed
   const hard = statsMode === 'hardcore';
   const m = (!aboutOnly && stats) ? (hard ? stats.hardcore : stats.casual) : null;
@@ -271,49 +256,179 @@ function renderGameDetails(wrap, stats, description, aboutOnly, manualCtx, mine,
   // Games RetroAchievements has no playtime for borrow IGDB's: a normal playthrough, and everything done.
   const ib = (aboutOnly && igdb && igdb.beat && (igdb.beat.normally || igdb.beat.completely)) ? igdb.beat : null;
   const hasTimes = !!(m && (m.beat || m.master)) || !!(my && (my.beat || my.master));
+  const val = v => v && v !== '—' ? v : '';
+  const fact = (k, v, wide) => v ? `<div class="gd-fact${wide ? ' wide' : ''}"><span class="gd-k">${k}</span><div class="gd-fv">${v}</div></div>` : '';
 
-  // The developer, first (the profile's top leaves it out to stay clean)
-  const dev = manualCtx && manualCtx.developer && manualCtx.developer !== '—'
-    ? `<div class="gd-dev"><span class="gd-label">DEVELOPER</span><span class="gd-dev-v">${esc(manualCtx.developer)}</span></div>` : '';
-  if(!hasTimes && !ib && !description && !hack){
-    wrap.innerHTML = `${dev}<div class="gd-empty">${aboutOnly ? 'No write-up available for this game yet.' : 'No details available for this game yet.'}</div><button class="gd-more">See more</button>`;
-    wireSeeMore(wrap, wrap.querySelector('.gd-empty'), false, manualCtx);
-    addManualSection(wrap, manualCtx);
-    return;
+  let html = `<div class="gd-marquee"><h1>${esc(ctx.title)}</h1><small>${esc(ctx.consoleName || '')}</small></div>`;
+
+  // box art and the facts
+  const modes = igdb && igdb.modes && igdb.modes.length ? igdb.modes : null;
+  const order = ['NA', 'EU', 'JP'];
+  const rel = igdb && igdb.releases && igdb.releases.length
+    ? igdb.releases.slice().sort((a, b) => (order.indexOf(a.region) + 1 || 9) - (order.indexOf(b.region) + 1 || 9)).slice(0, 4)
+    : null;
+  const released = rel
+    ? `<div class="gd-rel">${rel.map(x => `<span><b>${esc(x.region)}</b>${esc(gdMonthYear(x.date))}</span>`).join('')}</div>`
+    : esc(val(ctx.released));
+  html += `<div class="gd-card gd-top">
+      ${ctx.art ? `<img class="gd-art" src="${esc(ctx.art)}" alt="">` : ''}
+      <div class="gd-facts">
+        ${fact('Genre', esc(val(ctx.genre)), true)}
+        ${modes ? fact('Game modes', `<div class="gd-pills">${modes.map(x => `<span>${esc(x)}</span>`).join('')}</div>`, true) : ''}
+        ${fact('Developer', esc(val(ctx.developer)))}
+        ${fact('Publisher', esc(val(ctx.publisher)))}
+        ${fact('Released', released, true)}
+      </div>
+    </div>`;
+
+  // on RetroAchievements: players, and how many beat and mastered it (in the current mode)
+  if(!aboutOnly && (ctx.players || (m && (m.beatN || m.masterN)))){
+    const n = v => v ? Number(v).toLocaleString() : '—';
+    html += `<div class="gd-card"><span class="gd-k gd-sec">On RetroAchievements</span>
+      <div class="gd-counts"><div><b>${n(ctx.players)}</b><span>players</span></div>
+      <div><b>${n(m && m.beatN)}</b><span>beaten</span></div><div><b>${n(m && m.masterN)}</b><span>mastered</span></div></div></div>`;
   }
 
-  let html = dev;
+  // average playtime
   if(ib){
-    html += `<div class="gd-head"><span class="gd-label">AVERAGE PLAYTIME</span><span class="gd-mode">IGDB</span></div>`;
-    html += `<div class="gd-boxes">${playtimeBox('TIME TO BEAT', ib.normally, ib.count, null)}${playtimeBox('TIME TO 100%', ib.completely, ib.count, null)}</div>`;
-  }
-  if(!aboutOnly){
-    html += `<div class="gd-head"><span class="gd-label">AVERAGE PLAYTIME</span><span class="gd-mode">${hard ? 'Hardcore' : 'Casual'}</span></div>`;
-    html += hasTimes
-      ? `<div class="gd-boxes">${playtimeBox('TIME TO BEAT', m && m.beat, m && m.beatN, my && my.beat)}${playtimeBox('TIME TO MASTER', m && m.master, m && m.masterN, my && my.master)}</div>`
-      : '<div class="gd-empty">No playtime data yet.</div>';
+    html += `<div class="gd-card"><div class="gd-head"><span class="gd-k">Average playtime</span><span class="gd-mode">IGDB</span></div>
+      <div class="gd-boxes">${playtimeBox('TIME TO BEAT', ib.normally, ib.count, null)}${playtimeBox('TIME TO 100%', ib.completely, ib.count, null)}</div></div>`;
+  }else if(!aboutOnly){
+    html += `<div class="gd-card"><div class="gd-head"><span class="gd-k">Average playtime</span><span class="gd-mode">${hard ? 'Hardcore' : 'Casual'}</span></div>
+      ${hasTimes
+        ? `<div class="gd-boxes">${playtimeBox('TIME TO BEAT', m && m.beat, m && m.beatN, my && my.beat)}${playtimeBox('TIME TO MASTER', m && m.master, m && m.masterN, my && my.master)}</div>`
+        : '<div class="gd-empty">No playtime data yet.</div>'}</div>`;
   }
 
-  if(description){
-    html += `<div class="gd-label${aboutOnly && !ib ? '' : ' gd-about-label'}">ABOUT</div><div class="gd-about"></div>`;
-    // a hack with a write-up of its own still gets its RomHacking.net link, under the text
-    if(hack) html += `<div class="gd-hack"><a href="${esc(hack.url)}" target="_blank" rel="noopener">Click here for details</a></div>`;
-  }else if(hack){
-    html += `<div class="gd-label${aboutOnly && !ib ? '' : ' gd-about-label'}">ABOUT</div><div class="gd-hack">Hack<br><br><a href="${esc(hack.url)}" target="_blank" rel="noopener">Click here for details</a></div>`;
+  // About: the whole write-up, the screenshot at half size, and the manual
+  html += `<div class="gd-card gd-about-card"><span class="gd-k gd-sec">About</span>
+      ${description ? '<div class="gd-about"></div>' : (hack ? '<div class="gd-about">Hack</div>' : '<div class="gd-empty">No write-up available for this game yet.</div>')}
+      ${hack ? `<div class="gd-hack"><a href="${esc(hack.url)}" target="_blank" rel="noopener">Click here for details</a></div>` : ''}
+      <div class="gd-shot-slot"></div><div class="gd-manual-slot"></div>
+    </div>`;
+
+  // the series
+  const series = igdb && igdb.series && igdb.series.length ? igdb.series.slice(0, 12) : null;
+  if(series){
+    html += `<div class="gd-card"><span class="gd-k gd-sec">Series</span><div class="gd-list">${series.map(x =>
+      `<div class="gd-li"><span>${esc(x.name)}</span><small>${esc([x.platform, x.year].filter(Boolean).join(' · '))}</small></div>`).join('')}</div></div>`;
   }
-  html += '<button class="gd-more">See more</button>';
+
+  // the other consoles it's on: filled in after (see gdAlsoOn)
+  html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Also on &amp; best reviewed</span><div class="gd-also-rows"></div></div>`;
+
   wrap.innerHTML = html;
-
   const aboutEl = wrap.querySelector('.gd-about');
-  if(aboutEl) aboutEl.textContent = description;
-  // long write-ups are cut short until See more; short ones (or none) only gain the screenshot
-  wireSeeMore(wrap, aboutEl || null, !!(aboutEl && description.length > 280), manualCtx);
-  addManualSection(wrap, manualCtx);
+  if(aboutEl && description) aboutEl.textContent = description;
+
+  gdScreenshot(ctx).then(url => {
+    if(!url || !wrap.isConnected) return;
+    const slot = wrap.querySelector('.gd-shot-slot');
+    if(!slot) return;
+    const img = new Image();
+    img.className = 'gd-shot';
+    img.alt = 'Screenshot';
+    img.onload = () => { if(slot.isConnected) slot.appendChild(img); };
+    img.src = url;
+  });
+  const manualSlot = wrap.querySelector('.gd-manual-slot');
+  if(manualSlot) addManualSection(manualSlot, ctx);
+  gdAlsoOn(wrap, ctx);
+}
+
+// "Also on & best reviewed": every console IGDB lists the game on, each with its review score (the same blend as the
+// profile's badge, looked up per console and kept a month). The best score is picked out once two or more are in.
+// Each console also says whether RetroAchievements has the game there, and whether it's in your ROMs folder.
+async function gdAlsoOn(wrap, ctx){
+  const box = wrap.querySelector('.gd-also');
+  if(!box || !ctx || !ctx.title || isHackTitle(ctx.title)) return;
+  const key = romMatchKey(ctx.title);
+  let results;
+  try{ results = await searchIgdbGames(cleanTitle(ctx.title)); }catch(e){ return; }
+  if(!box.isConnected) return;
+  const hit = (results || []).find(g => romMatchKey(g.name) === key);
+  if(!hit || !Array.isArray(hit.platforms)) return;
+  let consoles = [];
+  try{ consoles = (await getConsoleList()) || []; }catch(e){}
+  const raName = (cid) => { const c = consoles.find(x => Number(x.ID ?? x.id) === cid); return c ? (c.Name ?? c.name) : ''; };
+
+  const rows = [], seen = new Set();
+  hit.platforms.filter(Boolean).forEach(p => {
+    // RetroAchievements' console for it, only when RA's own name for that console agrees
+    const hitMap = PLATFORM_TO_RA_CONSOLE[String(oneConsoleName(p) || '').toLowerCase()];
+    const cid = hitMap && hitMap[1].test(raName(hitMap[0])) ? hitMap[0] : null;
+    const name = (cid && raName(cid)) || p;
+    if(seen.has(name.toLowerCase())) return;
+    seen.add(name.toLowerCase());
+    rows.push({ name, cid, here: (cid && ctx.consoleId && cid === Number(ctx.consoleId)) || name === ctx.consoleName });
+  });
+  if(!rows.some(r => r.here) && ctx.consoleName) rows.unshift({ name: ctx.consoleName, cid: Number(ctx.consoleId) || null, here: true });
+  if(rows.length < 2) return; // only on this console: nothing to compare
+  rows.splice(10);
+
+  const rowsEl = box.querySelector('.gd-also-rows');
+  rowsEl.innerHTML = rows.map((r, i) => `<div class="gd-also-row${r.here ? ' here' : ''}" data-i="${i}">
+      <div class="gd-also-sys">${esc(r.name)}${r.here ? '<small>This one</small>' : ''}</div>
+      <span class="gd-also-chips"></span><span class="gd-also-best"></span><span class="gd-also-score">…</span></div>`).join('');
+  box.style.display = '';
+  const rowEl = (i) => rowsEl.querySelector(`[data-i="${i}"]`);
+  const chip = (i, cls, text) => { const el = rowEl(i); if(el) el.querySelector('.gd-also-chips').insertAdjacentHTML('beforeend', `<span class="gd-chip ${cls}">${text}</span>`); };
+
+  // on RetroAchievements there (with achievements), and in your ROMs folder
+  let systems = null;
+  try{ if(typeof thorBridge !== 'undefined' && thorBridge && thorBridge.romSystems) systems = JSON.parse(thorBridge.romSystems()) || []; }catch(e){}
+  const romKeys = new Map();
+  rows.forEach(async (r, i) => {
+    if(r.cid){
+      try{
+        const list = await getGameListForConsole(r.cid);
+        if((list || []).some(g => romMatchKey(g.Title ?? g.title) === key)) chip(i, 'gd-chip-ra', 'RA');
+      }catch(e){}
+    }
+    if(systems){
+      const sys = systems.find(x => (x.ra || []).some(n => String(n).toLowerCase() === r.name.toLowerCase()));
+      if(sys){
+        if(!romKeys.has(sys.folder)){
+          let keys = new Set();
+          try{ keys = new Set((JSON.parse(thorBridge.romsIn(sys.folder)) || []).map(x => romMatchKey(x.title))); }catch(e){}
+          romKeys.set(sys.folder, keys);
+        }
+        if(romKeys.get(sys.folder).has(key)) chip(i, 'gd-chip-own', 'In your ROMs');
+      }
+    }
+  });
+
+  // the scores, two consoles at a time, then the best
+  const scores = new Array(rows.length).fill(null);
+  let next = 0;
+  const worker = async () => {
+    while(next < rows.length){
+      const i = next++;
+      let sc = null;
+      try{ const r = await getGameRating(ctx.title, rows[i].name); sc = r && r.score ? r.score : null; }catch(e){}
+      scores[i] = sc;
+      const el = rowEl(i);
+      if(!el) return;
+      el.querySelector('.gd-also-score').textContent = sc ? String(sc) : '—';
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  if(!box.isConnected) return;
+  const rated = scores.filter(x => x);
+  if(rated.length < 2) return;
+  const best = Math.max(...rated);
+  if(rated.filter(x => x === best).length > 1) return; // a tie: no single best version
+  const i = scores.indexOf(best);
+  const el = rowEl(i);
+  if(el){ el.classList.add('best'); el.querySelector('.gd-also-best').textContent = 'BEST'; }
 }
 
 function setupGameDetailsUI(gameId, title, card, opts){
   const aboutOnly = !!(opts && opts.aboutOnly);
-  const manualCtx = { gameId, title, consoleName: opts && opts.consoleName, developer: opts && opts.developer };
+  const o = opts || {};
+  // everything Game Details shows besides what it looks up itself
+  const manualCtx = { gameId, title, consoleName: o.consoleName, consoleId: o.consoleId, developer: o.developer, publisher: o.publisher,
+    genre: o.genre, released: o.released, players: o.players, art: '' };
   const btn = card.querySelector('#modal-details-btn');
   const wrap = card.querySelector('#modal-details');
   if(!btn || !wrap) return;
@@ -342,7 +457,7 @@ function setupGameDetailsUI(gameId, title, card, opts){
     Promise.resolve(null),
     Promise.resolve(isHackTitle(title) ? { url: hackSearchUrl(title) } : null),
     aboutOnly ? Promise.resolve(null) : getMyTimes(gameId),
-    aboutOnly && !isHackTitle(title) ? getIgdbInfo(title) : Promise.resolve(null),
+    isHackTitle(title) ? Promise.resolve(null) : getIgdbInfo(title, o.consoleName).catch(() => null),
   ])));
   setTimeout(load, 400);
 
@@ -364,12 +479,22 @@ function setupGameDetailsUI(gameId, title, card, opts){
     const hack = hackRes.status === 'fulfilled' ? hackRes.value : null;
     const mine = mineRes.status === 'fulfilled' ? mineRes.value : null;
     const igdb = igdbRes && igdbRes.status === 'fulfilled' ? igdbRes.value : null;
+    const art = card.querySelector('.modal-art');
+    manualCtx.art = art && art.currentSrc ? art.currentSrc : (art ? art.src : '');
     const draw = (description) => renderGameDetails(wrap, stats, description, aboutOnly, manualCtx, mine, hack, igdb);
     draw(early || null);
     if(early === undefined){
       descPromise.then(text => {
-        if(text && card.dataset.gameId === String(gameId)) draw(text);
-        else if(!stats && !hack){ loaded = false; pending = null; }
+        if(text && card.dataset.gameId === String(gameId)){
+          // the write-up came late: put it in place, leaving the rest (and its lookups) as they are
+          const empty = wrap.querySelector('.gd-about-card .gd-empty');
+          if(empty){
+            const d = document.createElement('div');
+            d.className = 'gd-about';
+            d.textContent = tidyDescription(text);
+            empty.replaceWith(d);
+          }else draw(text);
+        }else if(!stats && !hack){ loaded = false; pending = null; }
       });
     }else if(!stats && !early && !hack){ loaded = false; pending = null; } // all failed: retry next time
   });

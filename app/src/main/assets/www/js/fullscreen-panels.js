@@ -83,7 +83,14 @@
     head.querySelector('.fs-shrink').addEventListener('click', (e) => { e.stopPropagation(); exit(); });
     wrap.parentElement.insertBefore(head, wrap);
     wrap.classList.add('fs-panel');
-    wrap.style.top = Math.round(head.getBoundingClientRect().height) + 'px'; // right under the header
+    if(wrap.id === 'modal-details'){
+      // Game Details has its title as a marquee at the top of the panel itself: the header keeps only its button,
+      // floating over the marquee's right end, and the panel starts at the top of the screen
+      head.classList.add('gd-fs-head');
+      wrap.style.top = 'var(--status-h, 0px)';
+    }else{
+      wrap.style.top = Math.round(head.getBoundingClientRect().height) + 'px'; // right under the header
+    }
     document.documentElement.classList.add('fs-on');
     // The section is drawn again when achievements unlock or the view changes: fit the new tiles each time.
     const watch = new MutationObserver(() => window.glFsFit());
