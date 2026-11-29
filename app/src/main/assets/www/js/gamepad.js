@@ -81,6 +81,11 @@
   function getRoot(){
     if(menuOpen()) return $('#dropdown-menu');
     const top = topOverlay();
+    if(top && top.type === 'modal'){
+      // a full-screen panel (Game Details, achievements) covers the profile: move among its own buttons only
+      const fs = top.el.querySelector('.fs-panel');
+      if(fs && isVisible(fs)) return fs;
+    }
     return top ? top.el : document.body;
   }
 
