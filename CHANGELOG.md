@@ -2,6 +2,36 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.2.6
+
+### Added
+- New look across the whole app: cards, buttons, tiles and menus are raised and float off the page with soft shadows.
+- New game profile layout: everything fits on one screen for a "beaten" screenshot. The cover is on the left with its review score. Beside it are the title and console, a BEATEN or MASTERED badge with the date, your achievements and playtime, then the genre, release date and publisher. Wide covers, like most SNES and N64 boxes, are shown larger with the title and status beside them.
+- Game Details redesign. Full screen, the title becomes a lit marquee across the top. Then a small cover with the genre, game modes, developer, publisher and NA/EU/JP release dates; how many people have played, beaten and mastered the game on RetroAchievements; average playtime; and About, always open, with a screenshot and the manual button.
+- Reviews of the Game on Other Consoles: every console the game came out on, each with its review score. The best-reviewed version says BEST, and a yellow RA badge means it has achievements there. In Library opens a version you have; + Backlog adds one you don't.
+- Other games in the same series: at the bottom of Game Details, closed until you open it. Each game shows the console it first came out on and its year, with In Library or + Backlog.
+- Many more consoles are recognised for RA badges, including Arcade, PC Engine, Virtual Boy, MSX, WonderSwan, Neo Geo Pocket and Amstrad CPC.
+
+### Changed
+- A game profile opens with the highlight on Play on this device.
+- In tile and cart view, up and down stay in the same column.
+- A long game title gets smaller to fit instead of breaking in the middle of a word.
+- Marking a non-RetroAchievements game as beaten unticks Now Playing; the game stays in your Library marked Beaten.
+- Launcher settings now uses your theme's colours.
+- The Nintendo theme's header on the top screen is a little smaller, closer to the other themes.
+- Pinching only changes how many tiles show; the page itself no longer zooms. Guides keep L2/R2 text size and manuals their zoom buttons.
+- With Tracker on top screen, full-screen Game Details is shown at the same size as on the bottom screen.
+- In full-screen Game Details and achievements, the D-pad moves between that screen's buttons and the right stick scrolls it.
+
+### Fixed
+- With Tracker on top screen, the controller sometimes did nothing at all.
+- In the first row of tile and cart view, left and right jumped to the search bar instead of the next game.
+- Moving down from a search result's tick box on Add your game(s) works again.
+- The start-up animation no longer goes behind the header.
+- Highlight outlines are no longer cut off on the first row of tiles, the All button and the console buttons beside it.
+- The tab bar is solid again, so games no longer show through it when scrolling.
+- The BEATEN badge and achievement progress bar show their colours on the Thor.
+
 ## v1.2.5
 
 ### Added
