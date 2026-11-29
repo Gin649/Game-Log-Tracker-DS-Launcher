@@ -75,11 +75,38 @@ public class SetupActivity extends Activity {
     private static final int REQ_DATA = 13;
     private static final int REQ_HOME = 14;
 
-    private static final int BG = Color.rgb(21, 18, 31);
-    private static final int GOLD = Color.rgb(228, 169, 63);
-    private static final int TEAL = Color.rgb(89, 201, 165);
-    private static final int TEXT = Color.rgb(236, 232, 247);
-    private static final int MUTED = Color.rgb(148, 141, 179);
+    // The colours of the theme chosen in Display Options (RETRO's until the theme is read in onCreate)
+    private static int BG = Color.rgb(21, 18, 31);
+    private static int GOLD = Color.rgb(228, 169, 63);
+    private static int TEAL = Color.rgb(89, 201, 165);
+    private static int TEXT = Color.rgb(236, 232, 247);
+    private static int MUTED = Color.rgb(148, 141, 179);
+    private static int PANEL = Color.rgb(37, 30, 58);
+
+    /** Uses the same colours as the tracker's theme (style.css: --bg, --gold, --teal, --text, --muted, --panel-2). */
+    private void readTheme() {
+        String t = Prefs.get(this, "theme", "retro");
+        String[] c;
+        if ("nintendo".equals(t)) c = new String[]{"#0d0d0d", "#e60012", "#e8d0a0", "#f4f0e6", "#a8a095", "#333333"};
+        else if ("playstation".equals(t)) c = new String[]{"#0a0e1f", "#4aa3ff", "#aebbd6", "#e8f0ff", "#8a9bc8", "#1a2650"};
+        else if ("xbox".equals(t)) c = new String[]{"#000000", "#88c050", "#5fa83a", "#ecf3ec", "#8fa08f", "#131a13"};
+        else c = new String[]{"#15121f", "#e4a93f", "#59c9a5", "#ece8f7", "#948db3", "#251e3a"};
+        BG = Color.parseColor(c[0]);
+        GOLD = Color.parseColor(c[1]);
+        TEAL = Color.parseColor(c[2]);
+        TEXT = Color.parseColor(c[3]);
+        MUTED = Color.parseColor(c[4]);
+        PANEL = Color.parseColor(c[5]);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+    }
+
+    /** A button in the theme's colours instead of Android's own. */
+    private Button paint(Button b) {
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(PANEL));
+        b.setTextColor(TEXT);
+        return b;
+    }
 
     private static final String[] ZOOM_LABELS = {"Compact (fits the most)", "Normal", "Large", "Extra large"};
     private static final int[] ZOOM_VALUES = {900, 720, 560, 440};
@@ -130,6 +157,7 @@ public class SetupActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         running = true;
+        readTheme();
         takeClosed(); // an earlier close nobody picked up says nothing about this visit
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -182,9 +210,9 @@ public class SetupActivity extends Activity {
 
         LinearLayout footer = new LinearLayout(this);
         footer.setOrientation(LinearLayout.HORIZONTAL);
-        backBtn = new Button(this);
+        backBtn = paint(new Button(this));
         backBtn.setAllCaps(false);
-        nextBtn = new Button(this);
+        nextBtn = paint(new Button(this));
         nextBtn.setAllCaps(false);
         footer.addView(backBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         footer.addView(nextBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -339,6 +367,7 @@ public class SetupActivity extends Activity {
         e.setText(value);
         e.setTextColor(TEXT);
         e.setHintTextColor(MUTED);
+        e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
         e.setTextSize(15);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -347,7 +376,7 @@ public class SetupActivity extends Activity {
     }
 
     private Button action(String label, View.OnClickListener l) {
-        Button b = new Button(this);
+        Button b = paint(new Button(this));
         b.setText(label);
         b.setAllCaps(false);
         b.setOnClickListener(l);
@@ -735,7 +764,7 @@ public class SetupActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             if (i > 0) {
-                Button up = new Button(this);
+                Button up = paint(new Button(this));
                 up.setText("Make preferred");
                 up.setAllCaps(false);
                 up.setOnClickListener(new View.OnClickListener() {
@@ -749,7 +778,7 @@ public class SetupActivity extends Activity {
                 });
                 row.addView(up);
             }
-            Button remove = new Button(this);
+            Button remove = paint(new Button(this));
             remove.setText("Remove");
             remove.setAllCaps(false);
             remove.setOnClickListener(new View.OnClickListener() {
@@ -1205,6 +1234,8 @@ public class SetupActivity extends Activity {
         etCustCmd.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 
         cbCustDual = new CheckBox(this);
+
+        cbCustDual.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
         cbCustDual.setText("Shows both screens itself (like a DS emulator), so it starts on the bottom screen");
         cbCustDual.setTextColor(TEXT);
         cbCustDual.setTextSize(14);
@@ -1325,6 +1356,7 @@ public class SetupActivity extends Activity {
             text("This device has two screens. Tick this to use the app on just one of them, with the tracker and the game art "
                     + "together, like on a single-screen device.", 13, MUTED);
             cbSingle = new CheckBox(this);
+            cbSingle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
             cbSingle.setText("Use one screen only");
             cbSingle.setTextColor(TEXT);
             cbSingle.setTextSize(14);
