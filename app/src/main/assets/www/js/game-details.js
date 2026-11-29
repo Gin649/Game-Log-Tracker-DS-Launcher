@@ -308,10 +308,10 @@ function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack,
     </div>`;
 
   // the other consoles it's on: filled in after (see gdAlsoOn)
-  html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Also on &amp; best reviewed</span><div class="gd-also-rows"></div></div>`;
+  html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Reviews of the Game on Other Consoles</span><div class="gd-also-rows"></div></div>`;
 
   // the other games in the series, last and closed (it can be a long list): opened, it lists them all
-  // Other versions of this same game (Super Punch-Out!! on another console) are in "Also on", not the series list
+  // Other versions of this same game (Super Punch-Out!! on another console) are in "Reviews of the Game on Other Consoles", not the series list
   const ownKey = ctx && ctx.title ? romMatchKey(ctx.title) : null;
   const seriesAll = igdb && Array.isArray(igdb.series) ? igdb.series.filter(x => x && x.name && romMatchKey(x.name) !== ownKey) : [];
   const series = seriesAll.length ? seriesAll : null;
@@ -355,14 +355,14 @@ async function gdRaGame(title, cid){
     return (await getGameListForConsole(cid) || []).find(g => romMatchKey(g.Title ?? g.title) === k) || null;
   }catch(e){ return null; }
 }
-// The button on a row: Open when you have the game, + Backlog when you don't. Adding takes RetroAchievements' game
+// The button on a row: In Library (opens it) when you have the game, + Backlog when you don't. Adding takes RetroAchievements' game
 // when it has one on that console (achievements and all), otherwise the game as IGDB has it.
 // item: { title, consoleName, cid, raGame, igdb: { id, name, platforms, genres, released, cover }, platformName }
 function gdActionButton(btn, item){
   const draw = () => {
     const have = gdInLibrary(item.title, item.consoleName, item.cid);
     btn.disabled = false;
-    btn.textContent = have ? 'Open' : '+ Backlog';
+    btn.textContent = have ? 'In Library' : '+ Backlog';
     btn.classList.toggle('gd-act-open', !!have);
     return have;
   };
@@ -460,32 +460,20 @@ async function gdAlsoOn(wrap, ctx){
   rows.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 
   const rowsEl = box.querySelector('.gd-also-rows');
+  // each row: the game's name with its console under it, then lined-up columns: BEST, the RA badge, the score, and
+  // In Library (opens it) or + Backlog
   rowsEl.innerHTML = rows.map((r, i) => `<div class="gd-also-row${r.here ? ' here' : ''}" data-i="${i}">
-      <div class="gd-also-sys">${esc(r.name)}${r.here ? '<small>This one</small>' : ''}</div>
-      <span class="gd-also-chips"></span><span class="gd-also-best"></span><span class="gd-also-score">…</span>
-      ${r.here ? '' : '<button type="button" class="gd-act" disabled>…</button>'}</div>`).join('');
+      <div class="gd-also-sys">${esc(r.src && r.src.name ? r.src.name : ctx.title)}<small>${esc(r.name)}${r.here ? ' · this one' : ''}</small></div>
+      <span class="gd-also-best"></span><span class="gd-also-ra"></span><span class="gd-also-score">…</span>
+      <span class="gd-also-act">${r.here ? (ctx.aboutOnly || gdInLibrary(ctx.title, ctx.consoleName, Number(ctx.consoleId) || null) || ctx.gameId ? '<span class="gd-lib">In Library</span>' : '') : '<button type="button" class="gd-act" disabled>…</button>'}</span></div>`).join('');
   box.style.display = '';
   const rowEl = (i) => rowsEl.querySelector(`[data-i="${i}"]`);
-  const chip = (i, cls, text) => { const el = rowEl(i); if(el) el.querySelector('.gd-also-chips').insertAdjacentHTML('beforeend', `<span class="gd-chip ${cls}">${text}</span>`); };
 
-  // on RetroAchievements there (with achievements), in your ROMs folder, and the Open / + Backlog button
-  let systems = null;
-  try{ if(typeof thorBridge !== 'undefined' && thorBridge && thorBridge.romSystems) systems = JSON.parse(thorBridge.romSystems()) || []; }catch(e){}
-  const romKeys = new Map();
+  // on RetroAchievements there (with achievements), and the In Library / + Backlog button
   rows.forEach(async (r, i) => {
     const raGame = await gdRaGame(ctx.title, r.cid);
-    if(raGame || (r.here && !ctx.aboutOnly && r.cid)) chip(i, 'gd-chip-ra', 'RA');
-    if(systems){
-      const sys = systems.find(x => (x.ra || []).some(n => String(n).toLowerCase() === r.name.toLowerCase()));
-      if(sys){
-        if(!romKeys.has(sys.folder)){
-          let keys = new Set();
-          try{ keys = new Set((JSON.parse(thorBridge.romsIn(sys.folder)) || []).map(x => romMatchKey(x.title))); }catch(e){}
-          romKeys.set(sys.folder, keys);
-        }
-        if(romKeys.get(sys.folder).has(key)) chip(i, 'gd-chip-own', 'In your ROMs');
-      }
-    }
+    const el = rowEl(i);
+    if(el && (raGame || (r.here && !ctx.aboutOnly && r.cid))) el.querySelector('.gd-also-ra').innerHTML = '<span class="gd-chip gd-chip-ra">RA</span>';
     const btn = rowEl(i) && rowEl(i).querySelector('.gd-act');
     if(btn) gdActionButton(btn, {
       title: raGame ? (raGame.Title ?? raGame.title) : ctx.title, consoleName: r.name, cid: r.cid, raGame,
