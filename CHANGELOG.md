@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
-## v1.2.6a
+## v1.2.7
 
 ### Fixed
 - While a game is running, the top of the game profile updates every 10 seconds: the achievement count, percentage and bar, the status badge, and BEATEN or MASTERED with the date as soon as you beat or master the game.
