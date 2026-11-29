@@ -186,11 +186,27 @@
   }
 
   // Makes sure the highlight sits on something usable on the current screen and returns it.
+  let profileShown = null; // the game whose profile last got its first highlight
+  let profileSeen = null, profileSeenAt = 0; // the profile on screen, and when it opened
   function ensureFocus(){
     const root = getRoot();
+    const profileOpen = $('#modal-backdrop').classList.contains('open');
+    if(!profileOpen) profileShown = null;
     if(focusEl && focusEl.isConnected && root.contains(focusEl) && isVisible(focusEl)) return focusEl;
     const list = candidates(root);
     if(!list.length){ setFocus(null); return null; }
+    // A game's profile opens with the highlight on Play on this device (coming back to it from a guide or the
+    // achievements keeps where you were)
+    if(profileOpen && root.id === 'modal-backdrop'){
+      const card = $('#modal-card'), gid = card ? String(card.dataset.gameId || '') : '';
+      if(gid !== profileSeen){ profileSeen = gid; profileSeenAt = Date.now(); }
+      const play = list.find(i => i.el.id === 'modal-play-btn');
+      if(play && gid !== profileShown){
+        profileShown = gid;
+        setFocus(play.el);
+        return play.el;
+      }
+    }
     let el = focusSig ? refind(list, focusSig) : null;
     if(!el){
       const saved = memory.get(root);
@@ -732,6 +748,15 @@
       restoreTimer = 0;
       const ok = focusEl && focusEl.isConnected && getRoot().contains(focusEl) && isVisible(focusEl);
       if(padMode && !ok) ensureFocus();
+      else if(padMode && profileSeen && profileSeen !== profileShown && Date.now() - profileSeenAt < 3000
+          && $('#modal-backdrop').classList.contains('open')){
+        // Play on this device is added a moment after the profile opens: move onto it when it shows up
+        const play = document.getElementById('modal-play-btn'), card = $('#modal-card');
+        if(play && isVisible(play) && card && String(card.dataset.gameId || '') === profileSeen){
+          profileShown = profileSeen;
+          setFocus(play);
+        }
+      }
     }, 120);
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 
