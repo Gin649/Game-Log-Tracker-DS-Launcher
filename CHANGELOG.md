@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Fixed
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.
+- The box art picker no longer offers the cover of a different game with the same name from IGDB; it only shows the game's own cover for its console.
 
 ## v1.2.7
 
