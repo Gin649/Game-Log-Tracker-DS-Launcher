@@ -171,6 +171,18 @@ function renderRecentGames(games){
   if(typeof window.thorPatchLiveCard === 'function') window.thorPatchLiveCard(); // the playing game's time, as it is now
 }
 
+// Recent unlocks starts closed; tapping (or B on) its heading opens or closes it.
+(function setupUnlocksToggle(){
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', setupUnlocksToggle); return; }
+  const btn = document.getElementById('recent-unlocks-toggle'), list = document.getElementById('recent-unlocks');
+  if(!btn || !list) return;
+  btn.addEventListener('click', () => {
+    const open = list.style.display === 'none';
+    list.style.display = open ? '' : 'none';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+
 function renderUnlocks(list){
   const el = $('#recent-unlocks');
   // kept so the check while a game runs (gestures.js) can tell which unlocks are new
