@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Fixed
 - While a game is running, the top of the game profile updates every 10 seconds: the achievement count, percentage and bar, the status badge, and BEATEN or MASTERED with the date as soon as you beat or master the game.
+- Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.
 
 ## v1.2.6
 
