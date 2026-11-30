@@ -233,7 +233,6 @@ body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);o
 .club-footer{margin:12px 2px 0;font-size:0.75rem;color:var(--muted);}
 .clubs{padding-bottom:72px;} /* room under the last card when scrolled all the way down */
 
-/* Recent unlocks on Last Played: a heading that opens and closes the list (closed when the app starts) */
-.section-toggle{width:100%;background:none;border:none;box-shadow:none;padding:0;cursor:pointer;text-align:left;}
-.section-toggle .arrow{color:var(--muted);transition:transform .15s;}
-.section-toggle[aria-expanded="true"] .arrow{transform:rotate(90deg);}
+/* Recent unlocks on Last Played: three, then More for the rest */
+.unlocks-more{display:block;margin:10px auto 0;font-family:var(--font-mono);font-weight:700;font-size:0.75rem;padding:7px 18px;color:var(--text);cursor:pointer;
+  border-radius:calc((var(--radius) + 6px) * var(--fr));border:1px solid rgba(255,255,255,0.12);background:var(--raised-bg);box-shadow:var(--raise);}

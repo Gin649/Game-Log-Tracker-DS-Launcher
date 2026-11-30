@@ -171,15 +171,16 @@ function renderRecentGames(games){
   if(typeof window.thorPatchLiveCard === 'function') window.thorPatchLiveCard(); // the playing game's time, as it is now
 }
 
-// Recent unlocks starts closed; tapping (or B on) its heading opens or closes it.
-(function setupUnlocksToggle(){
-  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', setupUnlocksToggle); return; }
-  const btn = document.getElementById('recent-unlocks-toggle'), list = document.getElementById('recent-unlocks');
-  if(!btn || !list) return;
+// Recent unlocks shows three; More shows the rest (up to 10) and Less goes back to three.
+let unlocksAll = false;
+let unlocksLast = null;
+(function setupUnlocksMore(){
+  if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', setupUnlocksMore); return; }
+  const btn = document.getElementById('recent-unlocks-more');
+  if(!btn) return;
   btn.addEventListener('click', () => {
-    const open = list.style.display === 'none';
-    list.style.display = open ? '' : 'none';
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    unlocksAll = !unlocksAll;
+    if(unlocksLast) renderUnlocks(unlocksLast);
   });
 })();
 
@@ -187,8 +188,15 @@ function renderUnlocks(list){
   const el = $('#recent-unlocks');
   // kept so the check while a game runs (gestures.js) can tell which unlocks are new
   window.shownUnlockKeys = (list || []).map(a => a.AchievementID + ':' + a.Date + ':' + Number(a.HardcoreMode || 0));
+  unlocksLast = list;
+  const more = document.getElementById('recent-unlocks-more');
+  const total = Math.min(10, (list || []).length);
+  if(more){
+    more.style.display = total > 3 ? '' : 'none';
+    more.textContent = unlocksAll ? 'Less' : 'More';
+  }
   if(!list || list.length === 0){ el.innerHTML = '<div class="empty">No unlocks in the last few days. Go play something!</div>'; return; }
-  el.innerHTML = list.slice(0, 10).map(a => {
+  el.innerHTML = list.slice(0, unlocksAll ? 10 : 3).map(a => {
     const isHardcore = Number(a.HardcoreMode) === 1;
     return `
       <div class="unlock">

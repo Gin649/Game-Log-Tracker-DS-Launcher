@@ -6,10 +6,10 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Added
 - Last Played keeps up while you play: every 10 seconds the app checks for new unlocks. When there is one, the game's card shows the new count, percentage and bar (and BEATEN or MASTERED once you beat or master it), Recent unlocks shows it at the top, and the Achievement Tracker and your points update. The Library and Backlog tiles follow too. The game you're playing also shows its time counting up on its card.
-- Game of the Month on Last Played: a tab for each club (Gin649's GotM, PRGC, RH GotX and Club Retro) with the games it's playing now, when each one ends, where you are with it (Backlog, In progress, Beaten or Mastered), and + Backlog for the ones you don't have yet. The club's Discord link opens in the Discord app. PRGC's games and votes come straight from its website.
+- Game of the Month on Last Played: a tab for each club (Gin649's GotM, PRGC, RH GotX and Club Retro) with the games it's playing now, when each one ends, where you are with it (Backlog, In progress, Beaten or Mastered), and + Backlog for the ones you don't have yet. Picking a game opens its profile, adding it to your Backlog first if you don't have it. The club's Discord link opens in the Discord app. PRGC's games and votes come straight from its website.
 
 ### Changed
-- Recent unlocks on Last Played starts closed; tap its heading (or press B on it) to open it.
+- Recent unlocks on Last Played shows your three newest; More shows the rest.
 
 ### Fixed
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.

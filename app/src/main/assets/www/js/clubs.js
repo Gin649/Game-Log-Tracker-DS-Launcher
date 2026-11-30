@@ -158,11 +158,11 @@ const clubs = (function(){
       else right = `<span class="pill pill-muted">${isBacklogGame(local) ? 'Backlog' : 'Not started'}</span>`;
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
     }else if(g.raId){
-      right = `<button type="button" class="gd-act club-add" data-i="${i}">+ Backlog</button>`;
+      right = '<span class="gd-act club-add">+ Backlog</span>'; // picking the card adds it, then opens its profile
     }
     const art = coverFor(g);
     const openId = local ? local.GameID : g.raId; // the version you have opens, or the club's one
-    return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${openId ? ` data-game-id="${openId}"` : ''}>
+    return `<div class="club-card" role="button" data-i="${i}"${openId ? ` data-game-id="${openId}"` : ''}>
         <div class="club-art">${art ? `<img src="${esc(art)}" alt="">` : ''}</div>
         <div class="club-info"><p class="club-title">${esc(g.title)}</p><p class="club-sub">${esc(sub)}</p>${bar}</div>
         <div class="club-right">${right}</div>
@@ -206,7 +206,7 @@ const clubs = (function(){
       const card = had.closest('.club-card');
       if(had.matches('.club-tab')) keep = [`.club-tab[data-club="${CSS.escape(had.dataset.club || '')}"]`];
       else if(had.matches('.club-discord')) keep = ['.club-discord'];
-      else if(card) keep = [had.matches('.club-add') ? `.club-add[data-i="${card.dataset.i}"]` : null, `.club-card[data-i="${card.dataset.i}"]`].filter(Boolean);
+      else if(card) keep = [`.club-card[data-i="${card.dataset.i}"]`];
     }
     el.clubsHtml = html;
     el.innerHTML = html;
@@ -215,25 +215,28 @@ const clubs = (function(){
       if(again) pad.focus(again);
     }
     el.querySelectorAll('.club-tab').forEach(b => b.addEventListener('click', () => { shownTab = b.dataset.club; render(); }));
-    el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', () => {
+    // Picking a card (tap, or B on the controller) opens the game's profile. A game you don't have yet is added to
+    // your Backlog first, then its profile opens.
+    el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', async () => {
+      const g = games[Number(card.dataset.i)];
       const id = Number(card.dataset.gameId);
-      if(id) openGameModal(id);
-    }));
-    el.querySelectorAll('.club-add').forEach(btn => btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      const g = games[Number(btn.dataset.i)];
-      if(!g || !g.raId) return;
-      btn.disabled = true;
-      btn.textContent = 'Adding…';
-      try{
-        const ext = await getGameExtended(g.raId);
-        await addManualGamesBulk([{ g: Object.assign({ ID: g.raId }, ext), consoleId: ext.ConsoleID, consoleName: ext.ConsoleName }]);
-      }catch(err){
-        btn.disabled = false;
-        btn.textContent = '+ Backlog';
-        return;
+      if(!g || !id) return;
+      const have = libraryData.some(x => x.GameID === id);
+      if(!have){
+        if(card.dataset.busy) return;
+        card.dataset.busy = '1';
+        const label = card.querySelector('.club-add');
+        if(label) label.textContent = 'Adding…';
+        try{
+          const ext = await getGameExtended(id);
+          await addManualGamesBulk([{ g: Object.assign({ ID: id }, ext), consoleId: ext.ConsoleID, consoleName: ext.ConsoleName }]);
+        }catch(err){
+          delete card.dataset.busy;
+          if(label) label.textContent = '+ Backlog';
+          return;
+        }
       }
-      render();
+      openGameModal(id);
     }));
     // Discord opens outside the app (in the Discord app, where most people are signed in, or the browser)
     const dc = el.querySelector('.club-discord');
