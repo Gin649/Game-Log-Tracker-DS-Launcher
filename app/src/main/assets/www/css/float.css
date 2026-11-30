@@ -208,3 +208,23 @@ body.pad-mode .blade-side .chip.pad-focus{outline-offset:-3px !important;}
 /* A game tile is tall: with the usual 110px of room above and below it no longer fits under the pinned heading, and
    the browser then left the tile half under the search bar when moving up. A small margin keeps it all in view. */
 body.pad-mode .cart.pad-focus{scroll-margin:16px 10px;}
+
+/* ---------- Game of the Month clubs (Last Played) ---------- */
+.club-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;}
+.club-tab{font-family:var(--font-mono);font-weight:700;font-size:0.72rem;padding:7px 12px;color:var(--muted);cursor:pointer;
+  border-radius:calc((var(--radius) + 6px) * var(--fr));border:1px solid rgba(255,255,255,0.10);background:var(--raised-bg);box-shadow:var(--raise);}
+.club-tab.on{color:var(--gold);border-color:var(--gold);background:linear-gradient(180deg, rgba(var(--gold-rgb),0.30), rgba(var(--gold-rgb),0.12));}
+.club-list{display:flex;flex-direction:column;gap:10px;}
+.club-card{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;background:var(--card-bg);
+  border:1px solid rgba(255,255,255,0.08);border-radius:calc((var(--radius) + 9px) * var(--fr));box-shadow:var(--lift);transition:transform .12s;}
+body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);outline:none !important;border-color:rgba(var(--gold-rgb),0.7);}
+.club-art{width:48px;height:48px;flex-shrink:0;border-radius:calc((var(--radius) + 4px) * var(--fr));overflow:hidden;background:rgba(0,0,0,0.3);box-shadow:var(--sink);}
+.club-art img{width:100%;height:100%;object-fit:cover;}
+.club-info{flex:1;min-width:0;}
+.club-title{margin:0 0 2px;font-size:0.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.club-sub{margin:0;font-size:0.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.club-bar{height:5px;margin-top:6px;border-radius:3px;background:rgba(0,0,0,0.35);box-shadow:var(--sink);overflow:hidden;}
+.club-bar b{display:block;height:100%;background:var(--teal);}
+.club-count{flex-shrink:0;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);}
+.club-vote{margin:10px 2px 0;font-size:0.72rem;color:var(--gold);}
+.club-discord{display:inline-block;margin:12px 0 0;font-size:0.72rem;color:var(--teal);text-decoration:none;}

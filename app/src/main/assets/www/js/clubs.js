@@ -1,0 +1,184 @@
+// Game of the Month clubs, at the bottom of Last Played: a tab for each club (yours, PRGC, RH GotX) with the games it is
+// playing now, your progress on each, and In Library / + Backlog.
+//
+// The list of clubs is data/clubs.json in the app's GitHub repo, so a club or a pick can be changed without a new
+// release. A club either lists its games there or names a source in the same format as PRGC's current.json
+// (https://www.playretrogamesclub.com/api/). Both are kept on the device and looked at again at most every 30 minutes,
+// as PRGC asks. A game shows until its "ends" time.
+const CLUBS_URL = 'https://raw.githubusercontent.com/Gin649/Game-Log-Tracker-DS-Launcher/main/data/clubs.json';
+const CLUBS_MAX_AGE = 30 * 60 * 1000;
+
+const clubs = (function(){
+  let list = null;        // [{ id, name, discord, games: [...] }], games already read from each club's source
+  let shownTab = null;    // the club whose tab is open
+  let loading = null;
+  const covers = {};      // RA game id -> box art address, filled in as they are looked up
+
+  async function saved(key){
+    try{ const r = await window.storage.get(key, false); return r && r.value ? JSON.parse(r.value) : null; }catch(e){ return null; }
+  }
+  function keep(key, data){
+    try{ window.storage.set(key, JSON.stringify({ ts: Date.now(), data }), false); }catch(e){}
+  }
+  async function getJson(url){
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 8000);
+    try{
+      const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      return r.ok ? await r.json() : null;
+    }catch(e){ return null; }
+    finally{ clearTimeout(t); }
+  }
+  // The saved copy while it is fresh, otherwise a new one (or the saved copy again when the network is down).
+  async function cached(key, url){
+    const s = await saved(key);
+    if(s && Date.now() - (s.ts || 0) < CLUBS_MAX_AGE) return s.data;
+    const fresh = await getJson(url);
+    if(fresh){ keep(key, fresh); return fresh; }
+    return s ? s.data : null;
+  }
+
+  // One shape for every game, whichever club it comes from.
+  function readGame(g){
+    const id = Number(g.retroachievements_id);
+    return {
+      event: g.event_name || '', label: g.label || '', title: g.title || '', console: g.console_short || '',
+      raId: id > 0 ? id : null, cover: g.cover || null, starts: g.starts || null, ends: g.ends || null,
+      vote: g.next && g.next.vote && g.next.vote.status === 'open' ? { label: g.next.label || '', closes: g.next.vote.closes } : null,
+    };
+  }
+
+  async function load(){
+    if(loading) return loading;
+    loading = (async () => {
+      const data = await cached('clubs:list', CLUBS_URL);
+      const out = [];
+      for(const c of (data && Array.isArray(data.clubs) ? data.clubs : [])){
+        if(!c || !c.id || !c.name) continue;
+        let games = Array.isArray(c.games) ? c.games : [];
+        if(c.source){
+          const src = await cached('clubs:src:' + c.id, c.source);
+          games = src && Array.isArray(src.playing) ? src.playing : [];
+        }
+        out.push({ id: String(c.id), name: String(c.name), discord: c.discord || null, games: games.map(readGame) });
+      }
+      list = out;
+      if(!shownTab || !list.some(c => c.id === shownTab)) shownTab = list.length ? list[0].id : null;
+      render();
+    })().finally(() => { loading = null; });
+    return loading;
+  }
+
+  // "Ends Dec 31": the club's last day, the same for everyone wherever they are. A club's "ends" is the midnight that
+  // starts the next period (in UTC for PRGC, in Toronto time for yours), so the day 12 hours before it, in UTC, is that
+  // last day. Near the end it says "Ends today" or "Ends in 3 days".
+  function endsText(ends){
+    const end = Date.parse(ends);
+    if(!end) return '';
+    const days = Math.ceil((end - Date.now()) / 86400000);
+    if(days <= 1) return 'Ends today';
+    if(days <= 7) return `Ends in ${days} days`;
+    return 'Ends ' + new Date(end - 12 * 3600000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  function voteText(v){
+    const closes = Date.parse(v.closes);
+    const when = closes ? new Date(closes).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+    return `${v.label ? v.label + ' vote' : 'Vote'} open${when ? ' until ' + when : ''}`;
+  }
+
+  function coverFor(g){
+    if(!g.raId) return g.cover || '';
+    const own = typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId);
+    return own || covers[g.raId] || g.cover || '';
+  }
+  // Box art from RetroAchievements for any game that has no cover yet (kept by getGameExtended, so asked once a week).
+  function fetchCovers(games){
+    games.forEach(g => {
+      if(!g.raId || covers[g.raId] || (typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId))) return;
+      covers[g.raId] = g.cover || ''; // asked only once per session
+      getGameExtended(g.raId).then(ext => {
+        if(ext && ext.ImageBoxArt){ covers[g.raId] = imgUrl(ext.ImageBoxArt); render(); }
+      }).catch(() => {});
+    });
+  }
+
+  function cardHtml(g, i, showEvent){
+    const local = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
+    const hc = statsMode === 'hardcore';
+    const sub = [g.console, showEvent ? g.event : g.label, endsText(g.ends)].filter(Boolean).join(' · ');
+    let right = '';
+    let bar = '';
+    if(local){
+      const total = Number(local.MaxPossible || 0);
+      const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
+      const award = isGameAwarded(local) ? awardInfo(local.HighestAwardKind) : null;
+      if(award) right = `<span class="pill ${award.cls}">${award.label}</span>`;
+      else if(earned && total) right = `<span class="club-count">${earned}/${total}</span>`;
+      else right = `<span class="club-count">${isBacklogGame(local) ? 'Backlog' : 'In Library'}</span>`;
+      if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
+    }else if(g.raId){
+      right = `<button type="button" class="gd-act club-add" data-i="${i}">+ Backlog</button>`;
+    }
+    const art = coverFor(g);
+    return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${g.raId ? ` data-game-id="${g.raId}"` : ''}>
+        <div class="club-art">${art ? `<img src="${esc(art)}" alt="">` : ''}</div>
+        <div class="club-info"><p class="club-title">${esc(g.title)}</p><p class="club-sub">${esc(sub)}</p>${bar}</div>
+        ${right}
+      </div>`;
+  }
+
+  function render(){
+    const el = document.getElementById('clubs');
+    if(!el) return;
+    if(!list || !list.length){ el.innerHTML = ''; el.style.display = 'none'; el.clubsHtml = ''; return; }
+    el.style.display = '';
+    const club = list.find(c => c.id === shownTab) || list[0];
+    const now = Date.now();
+    const games = club.games.filter(g => !g.ends || Date.parse(g.ends) > now);
+    // your club's picks: the ones ending soonest first, then the oldest pick first
+    if(!club.games.some(g => g.event && g.event !== 'Game of the Month')){
+      games.sort((a, b) => (Date.parse(a.ends) || 0) - (Date.parse(b.ends) || 0) || (Date.parse(a.starts) || 0) - (Date.parse(b.starts) || 0));
+    }
+    const showEvent = new Set(games.map(g => g.event)).size > 1; // a club with several events names each one
+    const votes = games.filter(g => g.vote).map(g => `<p class="club-vote">${esc((showEvent ? g.event + ': ' : '') + voteText(g.vote))}</p>`).join('');
+    const html = `
+      <div class="section-title">Game of the Month</div>
+      <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent)).join('')
+        : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
+      ${votes}
+      ${club.discord ? `<a class="club-discord" href="${esc(club.discord)}" target="_blank" rel="noopener">Join ${esc(club.name)} on Discord</a>` : ''}`;
+    if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
+    el.clubsHtml = html;
+    el.innerHTML = html;
+    el.querySelectorAll('.club-tab').forEach(b => b.addEventListener('click', () => { shownTab = b.dataset.club; render(); }));
+    el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', () => {
+      const id = Number(card.dataset.gameId);
+      if(id) openGameModal(id);
+    }));
+    el.querySelectorAll('.club-add').forEach(btn => btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const g = games[Number(btn.dataset.i)];
+      if(!g || !g.raId) return;
+      btn.disabled = true;
+      btn.textContent = 'Adding…';
+      try{
+        const ext = await getGameExtended(g.raId);
+        await addManualGamesBulk([{ g: Object.assign({ ID: g.raId }, ext), consoleId: ext.ConsoleID, consoleName: ext.ConsoleName }]);
+      }catch(err){
+        btn.disabled = false;
+        btn.textContent = '+ Backlog';
+        return;
+      }
+      render();
+    }));
+    fetchCovers(games);
+  }
+
+  return { load, render };
+})();
+
+// Drawn once the saved copies are read, looked at again every 30 minutes while the app is open, and redrawn whenever
+// your Library changes (renderLibraryViews), so the progress on each card stays current.
+setTimeout(() => clubs.load(), 1500);
+setInterval(() => { if(!document.hidden) clubs.load(); }, CLUBS_MAX_AGE);

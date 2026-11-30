@@ -59,6 +59,7 @@ function renderLibraryViews(){
   safe(renderLibrary, '#lib-table-wrap', 'your library');
   safe(() => { if(recentGamesData.length || libraryData.some(g => g.customConsole && g.lastPlayed)) renderRecentGames(recentGamesData); }); // award labels and hidden subsets
   safe(renderByYear, '#year-wrap', 'beaten by year');
+  safe(() => { if(typeof clubs !== 'undefined') clubs.render(); }); // the progress on the Game of the Month cards
   // games from systems RA doesn't have get their pictures filled in once they are on screen
   clearTimeout(renderLibraryViews.artTimer);
   renderLibraryViews.artTimer = setTimeout(() => { if(typeof fillMissingCustomArt === 'function') fillMissingCustomArt(); }, 3000);
