@@ -261,6 +261,8 @@ function renderCustomGameModal(gameId, local, card){
     `;
 
   placeHeroCover(card);
+  // a set being made for it on RetroAchievements (claims.js)
+  if(typeof showSetInDevelopment === 'function') showSetInDevelopment(card, { raId: null, title: local.Title, console: local.ConsoleName });
   const startedCheckbox = card.querySelector('#manual-started-checkbox');
   const checkbox = card.querySelector('#manual-beaten-checkbox');
   const dateWrap = card.querySelector('#manual-beaten-date-wrap');
@@ -588,6 +590,8 @@ async function openGameModal(gameId, opts){
     `;
 
   placeHeroCover(card);
+  // no achievements yet: a set may be being made for it (claims.js)
+  if(!totalAch && typeof showSetInDevelopment === 'function') showSetInDevelopment(card, { raId: gameId, title, console: console_ });
   const ptRefreshBtn = card.querySelector('#modal-playtime-refresh');
   if(ptRefreshBtn){
     ptRefreshBtn.addEventListener('click', async () => {

@@ -169,6 +169,7 @@ function renderRecentGames(games){
     card.addEventListener('click', () => openGameModal(Number(card.getAttribute('data-game-id'))));
   });
   if(typeof window.thorPatchLiveCard === 'function') window.thorPatchLiveCard(); // the playing game's time, as it is now
+  if(typeof nowPlaying !== 'undefined') nowPlaying.render(); // Currently playing / Last played above the list
 }
 
 // Recent unlocks shows three; More shows the rest (up to 10) and Less goes back to three.

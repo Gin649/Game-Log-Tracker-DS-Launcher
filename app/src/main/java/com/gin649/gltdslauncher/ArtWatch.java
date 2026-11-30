@@ -96,6 +96,11 @@ final class ArtWatch {
         MAIN.postDelayed(TICK, POLL_MS);
     }
 
+    /** The emulator the running game was started in, or null when no game started from here is running. */
+    static synchronized String runningPackage() {
+        return active ? pkg : null;
+    }
+
     /** A game was started from here and has not closed yet (needs Usage access to be known). */
     static synchronized boolean gameRunning() {
         return active;

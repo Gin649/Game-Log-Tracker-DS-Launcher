@@ -130,7 +130,9 @@ if(thorBridge){
     if(running && typeof window.liveCheck === 'function') window.liveCheck();
     if(running){ thorRefreshPlayed(false); window.thorPatchLiveCard(); }
     if(running) thorLivePlaytime(++playTicks % 6 === 0);
-    else if(wasRunning){
+    if(running && typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
+    if(!running && wasRunning){
+      if(typeof nowPlaying !== 'undefined') nowPlaying.tick(true); // the game closed: "Last played" and Resume
       thorRefreshPlayed();
       if(typeof window.cloudSyncSoon === 'function') window.cloudSyncSoon(3000); // the game's playtime goes to the cloud
     }
@@ -444,6 +446,7 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   }, 0);
 
   thorRomCheck(card, gameId, info, msg);
+  if(typeof nowPlaying !== 'undefined') nowPlaying.renderProfile(); // "Currently playing" above Play while it runs
 
   // No ROM for this game on the device: say so instead of offering Play.
   const emuBtn0 = card.querySelector('#modal-emu-btn');

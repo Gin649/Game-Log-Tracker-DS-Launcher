@@ -684,6 +684,36 @@ final class ThorBridge {
         return ArtWatch.gameRunning();
     }
 
+    /**
+     * Brings the running game back in front, on the screen games use, without starting it again (like tapping the
+     * emulator's icon). False when no game started from here is running, so the caller can start one instead.
+     */
+    @JavascriptInterface
+    public boolean resumeGame() {
+        final String p = ArtWatch.runningPackage();
+        if (p == null) return false;
+        final Intent i = act.getPackageManager().getLaunchIntentForPackage(p);
+        if (i == null) return false;
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        act.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    int display = DisplayPicker.gameDisplayId(act, false);
+                    if (display >= 0) {
+                        android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+                        o.setLaunchDisplayId(display);
+                        act.startActivity(i, o.toBundle());
+                    } else {
+                        act.startActivity(i);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        });
+        return true;
+    }
+
     /** True when a ROM for this game is on the device. */
     @JavascriptInterface
     public boolean hasRom(String json) {
