@@ -155,7 +155,7 @@ const clubs = (function(){
       // where you are with it: Beaten or Mastered, In progress, or Backlog
       if(award) right = `<span class="pill ${award.cls}">${award.label}</span>`;
       else if(earned) right = '<span class="pill pill-teal">In progress</span>';
-      else right = `<span class="pill pill-muted">${isBacklogGame(local) ? 'Backlog' : 'Not started'}</span>`;
+      else right = isBacklogGame(local) ? '<span class="pill pill-teal">Backlog</span>' : '<span class="pill pill-muted">Not started</span>';
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
     }else if(g.raId){
       right = '<span class="gd-act club-add">+ Backlog</span>'; // picking the card adds it, then opens its profile
