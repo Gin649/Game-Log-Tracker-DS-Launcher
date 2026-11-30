@@ -3,7 +3,7 @@
   {
    "id": "2-ship-2-harkinian-2-ship-2-harkinian-android",
    "name": "2 Ship 2 Harkinian",
-   "repo": "linkzenic/2ship2harkinian-Android",
+   "repo": "linkzenic/2ship2harkinian-Ports",
    "games": [
     "The Legend of Zelda: Majora's Mask"
    ],
@@ -1153,7 +1153,7 @@
   {
    "id": "monster-hunter-tri-oceantrirecomp-android",
    "name": "Monster Hunter Tri",
-   "repo": "Kiridor123/OceanTriRecomp-Android",
+   "repo": "Kiridor123/Project-Moga",
    "games": [
     "Monster Hunter Tri"
    ],
@@ -2025,7 +2025,7 @@
   {
    "id": "the-legend-of-zelda-majora-s-mask-3d-majora-remasked",
    "name": "The Legend of Zelda: Majora's Mask 3D",
-   "repo": "OTPR26/DekUI-Fork",
+   "repo": "OTPR26/ReMasked",
    "games": [
     "The Legend of Zelda: Majora's Mask 3D"
    ],
@@ -3406,8 +3406,7 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   },
-   "gone": true
+   }
   },
   {
    "id": "karlos-fr-fun-tracks-recomp-releases",
@@ -4250,8 +4249,7 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   },
-   "gone": true
+   }
   },
   {
    "id": "kalasyan-metroid-zm-recomp",
@@ -4269,8 +4267,7 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   },
-   "gone": true
+   }
   },
   {
    "id": "pateeerq-freedomuniterecomp",
@@ -4851,7 +4848,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "gone": true
   },
   {
    "id": "andiweli-openmw-android",
@@ -6216,8 +6214,7 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   },
-   "gone": true
+   }
   },
   {
    "id": "xhyn-ph-xhyn-iv-recomp",
@@ -6706,7 +6703,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "gone": true
   },
   {
    "id": "zmbkilla-psp2i-recomp",
@@ -10289,7 +10287,14 @@
    ],
    "consoles": [
     "mobile"
-   ]
+   ],
+   "package": "org.reigncarnated.instantcity",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "daid-emptyepsilon",
@@ -10409,7 +10414,14 @@
    ],
    "consoles": [
     "gbc"
-   ]
+   ],
+   "package": "org.tetrisdx.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "ecwolfengine-ecwolf",
@@ -10950,7 +10962,7 @@
   {
    "id": "papand7-nightfire-recomp",
    "name": "007: Nightfire and 007: Agent Under Fire",
-   "repo": "papand7/nightfire-recomp",
+   "repo": "papand7/007-NightFire-Remastered",
    "games": [
     "007: Nightfire and 007: Agent Under Fire"
    ],
@@ -11163,8 +11175,7 @@
      "x86_64"
     ],
     "min_sdk": 26
-   },
-   "gone": true
+   }
   },
   {
    "id": "mgzeroes-robotron64recompiled",
@@ -12531,7 +12542,7 @@
   {
    "id": "fuuzetsu-tenchu-shinobi-gaisen-pc",
    "name": "Tenchu: Shinobi Gaisen",
-   "repo": "Fuuzetsu/tenchu-shinobi-gaisen-pc",
+   "repo": "Fuuzetsu/tenchu-native",
    "games": [
     "Tenchu: Shinobi Gaisen"
    ],
@@ -14022,7 +14033,7 @@
   {
    "id": "alekaydevs-minishcap-recomp",
    "name": "Minish Cap Dual Screen (AlekayDevs)",
-   "repo": "AlekayDevs/minishcap-recomp",
+   "repo": "ArgoxDevs/minishcap-recomp",
    "games": [
     "Minish Cap Dual Screen"
    ],
@@ -14480,7 +14491,14 @@
    ],
    "consoles": [
     "mobile"
-   ]
+   ],
+   "package": "io.github.alox_dev.redbound",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "rubble-za-caligo-chaser-dx",
@@ -14491,7 +14509,14 @@
    ],
    "consoles": [
     "mobile"
-   ]
+   ],
+   "package": "com.caligo.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "gianimpr-castlevania-remnants-of-darkness",
@@ -14513,7 +14538,14 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "org.ec7wolf.EC7Wolf",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "cailet0422-afe-port",
@@ -14535,7 +14567,8 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "gone": true
   },
   {
    "id": "then00p-reflappy",
@@ -14546,7 +14579,14 @@
    ],
    "consoles": [
     "mobile"
-   ]
+   ],
+   "package": "com.dotgears.flappybird",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "in0finite-sanandreasunity",
@@ -14568,7 +14608,14 @@
    ],
    "consoles": [
     "mobile"
-   ]
+   ],
+   "package": "org.griefsyndrome.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "davidkalil10-heroes-lore-wind-of-soltia-recomp",
@@ -14581,7 +14628,14 @@
     "switch",
     "pc",
     "mobile"
-   ]
+   ],
+   "package": "org.libsdl.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "davidkalil10-heroes-lore-zero-recomp",
@@ -14594,7 +14648,14 @@
     "pc",
     "mobile",
     "switch"
-   ]
+   ],
+   "package": "com.davidbraga.heroeslorezero",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "cyxx-igor",
@@ -14605,7 +14666,14 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "org.cyxdown.igor",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "judooochp-passage-android",
@@ -14616,7 +14684,14 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "io.github.judooochp.passage",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "teamflos-phira",
@@ -14662,7 +14737,14 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "com.conningtower.silentheritage",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "fwgs-tf15-client",
@@ -14733,7 +14815,14 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "org.mahoyo.port.unofficial",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "cheffcorleone-wolf2009-sp",
@@ -14744,6 +14833,2528 @@
    ],
    "consoles": [
     "mobile"
+   ],
+   "package": "org.wolf2009.viewer",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "nuggertime-hylics-android-port",
+   "name": "Hylics",
+   "repo": "NuggerTime/Hylics_Android_Port",
+   "games": [
+    "Hylics"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.moog.blacksouls1eng",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gminustwo-mgs-snakes",
+   "name": "Metal Gear Solid: Twin Snakes",
+   "repo": "gminustwo/mgs-snakes",
+   "games": [
+    "Metal Gear Solid: Twin Snakes"
+   ],
+   "consoles": [
+    "gamecube"
+   ],
+   "package": "io.github.gminustwo.mgssnakes",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "cherepavel-nfsu1-android",
+   "name": "Need For Speed: Underground",
+   "repo": "cherepavel/nfsu1-android",
+   "games": [
+    "Need For Speed: Underground"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "org.nfsu.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "mithrandirthebrave-re6-recomp",
+   "name": "Resident Evil 6",
+   "repo": "MithrandirTheBrave/re6-recomp",
+   "games": [
+    "Resident Evil 6"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "io.github.mithrandirthebrave.re6port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "retro-recomp-smup-reborn",
+   "name": "Spider-Man: Ultimate Power",
+   "repo": "Retro-Recomp/SMUP_reborn",
+   "games": [
+    "Spider-Man: Ultimate Power"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.gameloft.android.GAND.GloftSMIF",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "salchipotato78-hue-twinsanity-evolved-android-port",
+   "name": "Crash Twinsanity",
+   "repo": "salchipotato78-hue/Twinsanity-Evolved-Android-Port",
+   "games": [
+    "Crash Twinsanity"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "com.twinsanityevolved.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "darhkfox-aladdincollection",
+   "name": "Aladdin",
+   "repo": "Darhkfox/AladdinCollection",
+   "games": [
+    "Aladdin"
+   ],
+   "consoles": [
+    "genesis"
+   ],
+   "package": "com.darhkfox.aladdincollection",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gminustwo-bros35",
+   "name": "Super Mario 35",
+   "repo": "gminustwo/bros35",
+   "games": [
+    "Super Mario 35"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "io.github.bros35",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "cdriper-dungeonraid",
+   "name": "Dungeon Raid",
+   "repo": "cdriper/DungeonRaid",
+   "games": [
+    "Dungeon Raid"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.fireflame.dungeonraid.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dabdavis-eqoa-rust-client-vanilla",
+   "name": "EverQuest Online Adventures: Frontiers",
+   "repo": "DabDavis/eqoa-rust-client-vanilla",
+   "games": [
+    "EverQuest Online Adventures: Frontiers"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "io.github.dabdavis.eqoa",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "openeggbert-galaxy-eggbert",
+   "name": "Speedy Blupi",
+   "repo": "openeggbert/galaxy-eggbert",
+   "games": [
+    "Speedy Blupi"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "org.openeggbert.galaxyeggbert",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "almost-drowned-rat-grand-theft-auto-2-recompiled-android",
+   "name": "GTA 2",
+   "repo": "almost-drowned-rat/Grand-Theft-Auto-2-Recompiled-Android",
+   "games": [
+    "GTA 2"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.almostdrownedrat.gta2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "davidkalil10-heroes-lore-5-covenant-of-darkness-recomp",
+   "name": "Heroes Lore 5: Covenant of Darkness",
+   "repo": "davidkalil10/Heroes-Lore-5-Covenant-of-Darkness-Recomp",
+   "games": [
+    "Heroes Lore 5: Covenant of Darkness"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.davidbraga.heroeslore5",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "potatorecomp-jstarsvictoryvsplus-psvita-android",
+   "name": "J-Stars Victory Vs",
+   "repo": "PotatoRecomp/JSTARSVICTORYVSPLUS-PSVITA-ANDROID",
+   "games": [
+    "J-Stars Victory Vs"
+   ],
+   "consoles": [
+    "psvita"
+   ],
+   "package": "com.datfooldive.jstars",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "decycle-lily",
+   "name": "WACCA Reverse",
+   "repo": "Decycle/Lily",
+   "games": [
+    "WACCA Reverse"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "app.lily",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "robbert229-lrr-portable",
+   "name": "LEGO Rock Raiders",
+   "repo": "robbert229/lrr-portable",
+   "games": [
+    "LEGO Rock Raiders"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.robbert229.LegoRR",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yuridrak-mikuflick-recomp",
+   "name": "Miku Flick/02",
+   "repo": "YuriDrak/mikuflick-recomp",
+   "games": [
+    "Miku Flick/02"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "io.github.yuridrak.mikuflick",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "cybric7-mousedroid",
+   "name": "Mouse P.I For Hire",
+   "repo": "cybric7/MouseDroid",
+   "games": [
+    "Mouse P.I For Hire"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "dev.mousedroid",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "missingthepixel-mtr-gwre2",
+   "name": "Geometry Wars: Retro Evolved 2",
+   "repo": "MissingThePixel/MTR-GWRE2",
+   "games": [
+    "Geometry Wars: Retro Evolved 2"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.missingthepixel.gwre2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "retro-recomp-n-o-v-a-hd-reborn",
+   "name": "N.O.V.A HD",
+   "repo": "Retro-Recomp/N.O.V.A.-HD-Reborn",
+   "games": [
+    "N.O.V.A HD"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.gameloft.android.TBFV.GloftNOHP.ML",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "juanmote-notahero-android",
+   "name": "Not a hero",
+   "repo": "Juanmote/Notahero-Android",
+   "games": [
+    "Not a hero"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.notahero.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "denzonl-open-freestyle-bmx",
+   "name": "Dave Mirra Freestyle BMX",
+   "repo": "DenzoNL/open-freestyle-bmx",
+   "games": [
+    "Dave Mirra Freestyle BMX"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.openfreestylebmx.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "nurwed-openbgi-subahibi-android",
+   "name": "Wonderful Everyday/Subarashiki Hibi",
+   "repo": "nurwed/openbgi-subahibi-android",
+   "games": [
+    "Wonderful Everyday/Subarashiki Hibi"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "app.suba",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dannyheskett-openbounty",
+   "name": "King's Bounty: Glory of Rome",
+   "repo": "dannyheskett/openbounty",
+   "games": [
+    "King's Bounty: Glory of Rome"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.danheskett.gloryofrome",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "cricastrocoli-openmohaa-android",
+   "name": "Medal of Honour: Allied Assualt",
+   "repo": "cricastrocoli/openmohaa-android",
+   "games": [
+    "Medal of Honour: Allied Assualt"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.cricastrocoli.openmohaa",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dmillerzx-outrun2-decomp",
+   "name": "OutRun 2006 Coast 2 Coast",
+   "repo": "dmillerzx/outrun2-decomp",
+   "games": [
+    "OutRun 2006 Coast 2 Coast"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.outrun2.c2c",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "phys-winner-pc-decomp-pk",
+   "name": "Painkiller Black Edition",
+   "repo": "phys-winner/pc_decomp_pk",
+   "games": [
+    "Painkiller Black Edition"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.painkiller.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "xgowther2102-pdg3android",
+   "name": "Drakengard 3",
+   "repo": "xGowther2102/PDG3Android",
+   "games": [
+    "Drakengard 3"
+   ],
+   "consoles": [
+    "ps3"
+   ],
+   "package": "com.pdg3android.xgowther2102",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "imyourhuckleberryponcho-pokemon-xd-pc-port",
+   "name": "Pokémon XD: Gale of Darkness",
+   "repo": "imyourhuckleberryponcho/Pokemon-XD-PC-Port",
+   "games": [
+    "Pokémon XD: Gale of Darkness"
+   ],
+   "consoles": [
+    "gamecube"
+   ],
+   "package": "net.pokemonxdpc.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "bithack-principia",
+   "name": "Principia",
+   "repo": "Bithack/principia",
+   "games": [
+    "Principia"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.bithack.principia",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "sirbilliams-rollerbot-android",
+   "name": "Rollerbot: A Time Journey",
+   "repo": "sirbilliams/Rollerbot-Android",
+   "games": [
+    "Rollerbot: A Time Journey"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.sirbilliams.rollerbot",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "secondcoat-second-coat-london",
+   "name": "The Getaway",
+   "repo": "SecondCoat/second-coat-london",
+   "games": [
+    "The Getaway"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "dev.secondcoat.london",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "elkiro1311-smrpg-recompiled-android",
+   "name": "Super Mario RPG",
+   "repo": "ElKiro1311/smrpg-recompiled-android",
+   "games": [
+    "Super Mario RPG"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "org.smrpgrecomp.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "jeodc-superstartrek25thgms",
+   "name": "Super Star Trek Meets 25th Anniversary",
+   "repo": "JeodC/SuperStarTrek25thGMS",
+   "games": [
+    "Super Star Trek Meets 25th Anniversary"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "github.jeodc.superstartrek",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "corriedivitt-ultimate-vib-ribbon",
+   "name": "Vib-Ribbon",
+   "repo": "CorrieDivitt/Ultimate-Vib-Ribbon",
+   "games": [
+    "Vib-Ribbon"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "package": "io.github.corriedivitt.vibribbon",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "mszula-wacki",
+   "name": "Wacki: Kosmiczna rozgrywka",
+   "repo": "mszula/wacki",
+   "games": [
+    "Wacki: Kosmiczna rozgrywka"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "pl.mszula.wacki",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "okebuddy-wf-plus",
+   "name": "Warning Forever Plus",
+   "repo": "okeBUDDY/wf-plus",
+   "games": [
+    "Warning Forever Plus"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.okebuddy.wfplus",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dzepdzep-wwe13-recomp-android",
+   "name": "WWE 13",
+   "repo": "dzepdzep/wwe13-recomp-android",
+   "games": [
+    "WWE 13"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.toni.wwe13",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "juanmote-a-short-hike-android",
+   "name": "A short hike",
+   "repo": "Juanmote/a-short-hike-android",
+   "games": [
+    "A short hike"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.juanmote.ashorthike",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "duduke-afterburner2-recomp",
+   "name": "After Burner II",
+   "repo": "duduke/AfterBurner2-Recomp",
+   "games": [
+    "After Burner II"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "org.afterburner2.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "juanmote-akane-android",
+   "name": "Akane",
+   "repo": "Juanmote/akane-android",
+   "games": [
+    "Akane"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.juanmote.akane",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "sevyw-bo1-zombies-android",
+   "name": "Call of Duty: Black Ops Zombies",
+   "repo": "SevyW/bo1-zombies-android",
+   "games": [
+    "Call of Duty: Black Ops Zombies"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.bo1port.zombies.turnip",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "deez-coder-buckdroid-roulette",
+   "name": "Buckdroid Roulette",
+   "repo": "Deez-coder/buckdroid-roulette",
+   "games": [
+    "Buckdroid Roulette"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.buckdroid.roulette",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "iamwilmar-castlevania-recomp",
+   "name": "Castlevania: Belmont's Curse",
+   "repo": "IamWilmar/castlevania-recomp",
+   "games": [
+    "Castlevania: Belmont's Curse"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "io.github.iamwilmar.castlevaniaport",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "piecarlos-circle-of-moon-recomp",
+   "name": "Castlevania: Circle of the Moon",
+   "repo": "piecarlos/circle-of-moon-recomp",
+   "games": [
+    "Castlevania: Circle of the Moon"
+   ],
+   "consoles": [
+    "gba"
+   ],
+   "package": "org.circlemoon.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "takasky85-classicmacapeiron",
+   "name": "Apeiron",
+   "repo": "takasky85/classicmacapeiron",
+   "games": [
+    "Apeiron"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.takasky85.apeiron",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "fatuhsa-ct3-recomp",
+   "name": "Crazy Taxi 3: High Roller",
+   "repo": "fatuhsa/ct3-recomp",
+   "games": [
+    "Crazy Taxi 3: High Roller"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "com.ct2recomp.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "oxide-shift-fightnight3ogx",
+   "name": "Fight Night Round 3",
+   "repo": "Oxide-Shift/FightNight3OGX",
+   "games": [
+    "Fight Night Round 3"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "org.oxideshift.corner",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "retrogameworld-forgotten-sands-android-recomp",
+   "name": "Prince of Persia: The Forgotten Sands",
+   "repo": "retrogameworld/Forgotten-Sands-Android-Recomp",
+   "games": [
+    "Prince of Persia: The Forgotten Sands"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.fsrecomp.forgottensands",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gupron98-greenfarm-android",
+   "name": "Green Farm",
+   "repo": "GUPRON98/GreenFarm-Android",
+   "games": [
+    "Green Farm"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.gameloft.greenfarm",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "davidkalil10-heroes-lore-3-stigmata-of-gaia",
+   "name": "Heroes Lore 3: Stigmata of Gaia",
+   "repo": "davidkalil10/Heroes-Lore-3-Stigmata-of-Gaia",
+   "games": [
+    "Heroes Lore 3: Stigmata of Gaia"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.davidbraga.heroeslore3",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "ikehkimci-lego-marvel-ps3-android-obb",
+   "name": "LEGO Marvel Super Heroes",
+   "repo": "IkehKimci/lego-marvel-ps3-android-obb",
+   "games": [
+    "LEGO Marvel Super Heroes"
+   ],
+   "consoles": [
+    "ps3"
+   ],
+   "package": "com.ps3recomp.legomarvel",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "erickgxbriel-littlerecomp",
+   "name": "Scarface: The World Is Yours",
+   "repo": "erickgxbriel/littlerecomp",
+   "games": [
+    "Scarface: The World Is Yours"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "com.scarfacedroid.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "vinterus-mafia2-re",
+   "name": "Mafia II",
+   "repo": "VinTeRuS/mafia2-re",
+   "games": [
+    "Mafia II"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.mafia2re.game",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gminustwo-otherm-recomp",
+   "name": "Metroid: Other M",
+   "repo": "gminustwo/otherm-recomp",
+   "games": [
+    "Metroid: Other M"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "io.github.gminustwo.otherm",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "juanmote-outfoxies-android",
+   "name": "The Outfoxies",
+   "repo": "Juanmote/outfoxies-android",
+   "games": [
+    "The Outfoxies"
+   ],
+   "consoles": [
+    "arcade"
+   ],
+   "package": "com.juanmote.outfoxies",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "phys-winner-pc-decomp-bs1",
+   "name": "Bioshock",
+   "repo": "phys-winner/pc_decomp_bs1",
+   "games": [
+    "Bioshock"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.bioshock.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "callumjenkins-pc-saturnbomberman",
+   "name": "Saturn Bomberman",
+   "repo": "callumjenkins/pc-saturnbomberman",
+   "games": [
+    "Saturn Bomberman"
+   ],
+   "consoles": [
+    "saturn"
+   ],
+   "package": "org.saturnrecomp.playtest.gmk_81070_v1_003",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "sharifhidayatulloh-pes2018-recomp",
+   "name": "Pro Evolution Soccer 2018",
+   "repo": "sharifhidayatulloh/pes2018-recomp",
+   "games": [
+    "Pro Evolution Soccer 2018"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.pes2018.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dguillot-gh-phantom-hourglass-recomp",
+   "name": "The Legend of Zelda: Phantom Hourglass",
+   "repo": "dguillot-gh/phantom-hourglass-recomp",
+   "games": [
+    "The Legend of Zelda: Phantom Hourglass"
+   ],
+   "consoles": [
+    "ds"
+   ],
+   "package": "com.phrecomp.ph",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "cleverdee-pop-sot-android",
+   "name": "Prince of Persia: The Sands of Time",
+   "repo": "Cleverdee/pop-sot-android",
+   "games": [
+    "Prince of Persia: The Sands of Time"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.cleverdee.popsot",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "serivt-re-zoids-saga",
+   "name": "Zoids Saga",
+   "repo": "serivt/re-zoids-saga",
+   "games": [
+    "Zoids Saga"
+   ],
+   "consoles": [
+    "gba"
+   ],
+   "package": "io.github.serivt.rezoidssaga",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gminustwo-red-two",
+   "name": "Star Wars: Rogue Squadron II - Rogue Leader",
+   "repo": "gminustwo/red_two",
+   "games": [
+    "Star Wars: Rogue Squadron II - Rogue Leader"
+   ],
+   "consoles": [
+    "gamecube"
+   ],
+   "package": "io.github.gminustwo.redtwo",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "iamwilmar-resonance-recomp",
+   "name": "Final Fantasy Resonance",
+   "repo": "IamWilmar/resonance-recomp",
+   "games": [
+    "Final Fantasy Resonance"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "io.github.iamwilmar.resonanceport",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dezer04-sb3utage-indo",
+   "name": "Basara 3 utage",
+   "repo": "DeZer04/sb3utage-indo",
+   "games": [
+    "Basara 3 utage"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "io.github.dezer04.sb3utage",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dguillot-gh-spirit-tracks-recomp",
+   "name": "The Legend of Zelda: Spirit Tracks",
+   "repo": "dguillot-gh/spirit-tracks-recomp",
+   "games": [
+    "The Legend of Zelda: Spirit Tracks"
+   ],
+   "consoles": [
+    "ds"
+   ],
+   "package": "com.strecomp.st",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "retrogamesramos-spec-turok-android-recomp",
+   "name": "Turok",
+   "repo": "retrogamesramos-spec/turok-android-recomp",
+   "games": [
+    "Turok"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.gabriel.turokdroid",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "sn0wdnmail-lab-twistedmetalhead-on-port",
+   "name": "Twisted Metal: Head On",
+   "repo": "sn0wdnmail-lab/TwistedMetalHead-On-Port",
+   "games": [
+    "Twisted Metal: Head On"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "io.github.sn0wdnmaillab.tmhoport",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "vita-recomps-utakata",
+   "name": "Shinobido 2: Revenge of Zen",
+   "repo": "vita-recomps/utakata",
+   "games": [
+    "Shinobido 2: Revenge of Zen"
+   ],
+   "consoles": [
+    "psvita"
+   ],
+   "package": "io.github.vitarecomps.shinobido2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "fiksr-yuno-android",
+   "name": "YU-NO: A Girl Who Chants Love at the Bound of this World",
+   "repo": "fiksr/yuno-android",
+   "games": [
+    "YU-NO: A Girl Who Chants Love at the Bound of this World"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.libsdl.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gabrielofavero-z0mb1es-rec0mp1led",
+   "name": "Z0mb1es",
+   "repo": "gabrielofavero/z0mb1es-rec0mp1led",
+   "games": [
+    "Z0mb1es"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "org.z0mb1es.recompiled",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "belmantegu-3dworldrecomp",
+   "name": "Super Mario 3D World",
+   "repo": "BelmanteGu/3dWorldRecomp",
+   "games": [
+    "Super Mario 3D World"
+   ],
+   "consoles": [
+    "wiiu"
+   ],
+   "package": "org.sm3dwrecomp.sm3dw",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gemfinja-3perecomp",
+   "name": "The 3rd Birthday (Gemfinja)",
+   "repo": "Gemfinja/3PErecomp",
+   "games": [
+    "The 3rd Birthday"
+   ],
+   "consoles": [
+    "psp"
+   ],
+   "package": "com.thirdbirthday.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "onederson-the-3rd-birthday-recomp-android",
+   "name": "The 3rd Birthday (onederson)",
+   "repo": "onederson/the-3rd-birthday-recomp-android",
+   "games": [
+    "The 3rd Birthday"
+   ],
+   "consoles": [
+    "psp"
+   ],
+   "package": "org.t3brecomp.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "khorne-hub-3u-native",
+   "name": "Monster Hunter 3 Ultimate",
+   "repo": "khorne-hub/3u-native",
+   "games": [
+    "Monster Hunter 3 Ultimate"
+   ],
+   "consoles": [
+    "3ds"
+   ],
+   "package": "com.mh3u.native",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yassinsolim-aw-recomp",
+   "name": "Call of Duty: Advanced Warfare",
+   "repo": "yassinsolim/aw-recomp",
+   "games": [
+    "Call of Duty: Advanced Warfare"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.aw.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "guillaumemonet-breathless-java",
+   "name": "Breathless",
+   "repo": "guillaumemonet/breathless-java",
+   "games": [
+    "Breathless"
+   ],
+   "consoles": [
+    "amiga"
+   ],
+   "package": "fov.breathless",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "eboody-castlevania-mx-android",
+   "name": "Castlevania Revamped",
+   "repo": "eboody/castlevania_mx_android",
+   "games": [
+    "Castlevania Revamped"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.mordenkainen.castlevaniamx",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yassinsolim-cod4-recomp",
+   "name": "Call of Duty 4: Modern Warfare",
+   "repo": "yassinsolim/cod4-recomp",
+   "games": [
+    "Call of Duty 4: Modern Warfare"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.cod4.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "matymeatboy-dynabrocollection",
+   "name": "Dyna Brothers Collection",
+   "repo": "MatyMeatBoy/DynaBroCollection",
+   "games": [
+    "Dyna Brothers Collection"
+   ],
+   "consoles": [
+    "genesis"
+   ],
+   "package": "org.dynabro.collection.beta",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "gititdoneboi-enhanced-cosmo",
+   "name": "Cosmo's Cosmic Adventure",
+   "repo": "GITitdoneboi/enhanced-cosmo",
+   "games": [
+    "Cosmo's Cosmic Adventure"
+   ],
+   "consoles": [
+    "dos"
+   ],
+   "package": "com.digows.cosmoenhanced.debug",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "elvlin-exvius-offline",
+   "name": "Final Fantasy Brave Exvius",
+   "repo": "Elvlin/exvius-offline",
+   "games": [
+    "Final Fantasy Brave Exvius"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.exvius.offline.test",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "belmantegu-hytalemobile",
+   "name": "Hytale",
+   "repo": "BelmanteGu/HytaleMobile",
+   "games": [
+    "Hytale"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.hyprism.game",
+   "pattern": "(?i)game.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "player124413-madagascar-android-port",
+   "name": "Madagascar",
+   "repo": "Player124413/MADAGASCAR-ANDROID-PORT",
+   "games": [
+    "Madagascar"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "com.player124413.madagascar",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "bittahbandit1-magatama",
+   "name": "Shin Megami Tensei: Nocturne",
+   "repo": "BittahBandit1/Magatama",
+   "games": [
+    "Shin Megami Tensei: Nocturne"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "dev.magatama.nocturne",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "sergiomanzur-moondancer",
+   "name": "Michael Jackson's Moonwalker",
+   "repo": "sergiomanzur/MoonDancer",
+   "games": [
+    "Michael Jackson's Moonwalker"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.moondancer.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yassinsolim-mw2-recomp",
+   "name": "Call of Duty Modern Warfare 2",
+   "repo": "yassinsolim/mw2-recomp",
+   "games": [
+    "Call of Duty Modern Warfare 2"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.mw2.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yassinsolim-mw3-recomp",
+   "name": "Call of Duty Modern Warfare 3",
+   "repo": "yassinsolim/mw3-recomp",
+   "games": [
+    "Call of Duty Modern Warfare 3"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.mw3.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "kijenp-nier-gestalt-port",
+   "name": "NieR Gestalt",
+   "repo": "KijenP/nier-gestalt-port",
+   "games": [
+    "NieR Gestalt"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.nierport.project",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "simipob-paldea-native-android",
+   "name": "Pokémon Scarlet & Violet",
+   "repo": "simipoB/Paldea-Native-Android",
+   "games": [
+    "Pokémon Scarlet & Violet"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "com.nxnative.pokemonviolet",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "jayeldragon-pokeborne-android",
+   "name": "Pokeborne",
+   "repo": "JayElDragon/Pokeborne-Android",
+   "games": [
+    "Pokeborne"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.jayeldragon.pokeborne",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dracula-reborn-princeofpersia2008-android-port",
+   "name": "Prince of Persia",
+   "repo": "Dracula-Reborn/PrinceOfPersia2008-Android-Port",
+   "games": [
+    "Prince of Persia"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.princeofpersia.files",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "belmantegu-rainworldandroid",
+   "name": "Rain World",
+   "repo": "BelmanteGu/RainWorldAndroid",
+   "games": [
+    "Rain World"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.belmantegu.rainworld",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "potatorecomp-re4wii-android",
+   "name": "RE4Wii-Android",
+   "repo": "PotatoRecomp/RE4Wii-Android",
+   "games": [
+    "RE4Wii-Android"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "com.shiinobu.re4",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dea7hsmiless-sakura-wars-so-long-my-love-rebloom",
+   "name": "Sakura Wars: So Long My Love",
+   "repo": "dea7hsmiless/Sakura-Wars-So-Long-My-Love-Rebloom",
+   "games": [
+    "Sakura Wars: So Long My Love"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "com.rebloom.sakurawarsv",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "heathercherymason-beep-sh3androidevolved",
+   "name": "Silent Hill 3",
+   "repo": "heathercherymason-beep/SH3AndroidEvolved",
+   "games": [
+    "Silent Hill 3"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.sh3.androidevolved",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "player124413-shrek2-android-edition",
+   "name": "Shrek 2",
+   "repo": "Player124413/Shrek2-android_edition",
+   "games": [
+    "Shrek 2"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "com.shreknx.game",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "ch1ppyone-shuffle-recomp",
+   "name": "Sonic Shuffle",
+   "repo": "ch1ppyone/shuffle-recomp",
+   "games": [
+    "Sonic Shuffle"
+   ],
+   "consoles": [
+    "dreamcast"
+   ],
+   "package": "dev.ch1ppy.sonicshuffle",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "doctormajid7-ux-supermariowar-android-2pdualscreen",
+   "name": "Super Mario War",
+   "repo": "doctormajid7-ux/supermariowar-android-2Pdualscreen",
+   "games": [
+    "Super Mario War"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.supermariowar.app",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "almost-drowned-rat-thps2x-recompiled-android",
+   "name": "Tony Hawk's Pro Skater 2X",
+   "repo": "almost-drowned-rat/THPS2X-Recompiled-Android",
+   "games": [
+    "Tony Hawk's Pro Skater 2X"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "io.github.almostdrownedrat.thps2x",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "potatorecomp-underground-2-android",
+   "name": "Need for Speed Underground 2",
+   "repo": "PotatoRecomp/Underground-2-Android",
+   "games": [
+    "Need for Speed Underground 2"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "com.racas.underground2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "theomega-hash-x-men-2-remastered",
+   "name": "X-Men 2: Clone Wars",
+   "repo": "TheOmega-hash/X-Men-2-Remastered",
+   "games": [
+    "X-Men 2: Clone Wars"
+   ],
+   "consoles": [
+    "genesis"
+   ],
+   "package": "com.xmen2.hd",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "xg-hinata-zdr-android",
+   "name": "Metroid Dread",
+   "repo": "xg-hinata/ZDR-Android",
+   "games": [
+    "Metroid Dread"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "io.github.dreadrecomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "almost-drowned-rat-zoe-recompiled-android",
+   "name": "Zone of the Enders",
+   "repo": "almost-drowned-rat/ZOE-Recompiled-Android",
+   "games": [
+    "Zone of the Enders"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "io.github.almostdrownedrat.zoe",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "maxyo-seawolves",
+   "name": "SeaDogs: To Each His Own",
+   "repo": "maxyo/seawolves",
+   "games": [
+    "SeaDogs: To Each His Own"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.dustoff.seawolves",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "udarmolota-oxydroid",
+   "name": "Oxygen Not Included",
+   "repo": "udarmolota/OxyDroid",
+   "games": [
+    "Oxygen Not Included"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.oxydroid",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "jayhud7-pocket-hollow",
+   "name": "Star Fox Adventures",
+   "repo": "JAYHUD7/pocket-hollow",
+   "games": [
+    "Star Fox Adventures"
+   ],
+   "consoles": [
+    "gamecube"
+   ],
+   "package": "dev.foxhollow.pocket",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "k11mch1-endless-keeper",
+   "name": "Dungeon Keeper (K11MCH1)",
+   "repo": "K11MCH1/Endless-Keeper",
+   "games": [
+    "Dungeon Keeper"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.keeperrecomped.endlesskeeper",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "matt-pulsipher-gt4-revisited",
+   "name": "Gran turismo 4 (matt-pulsipher)",
+   "repo": "matt-pulsipher/GT4-revisited",
+   "games": [
+    "Gran turismo 4"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "org.gt4revisited.gt4r",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "juanmote-gish-android",
+   "name": "Gish (Juanmote)",
+   "repo": "Juanmote/gish-android",
+   "games": [
+    "Gish"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "package": "com.juanmote.gish.launcher",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "akanetfs-castlevania-cod-android",
+   "name": "Castlevania: Curse of Darkness (Akanetfs)",
+   "repo": "Akanetfs/Castlevania-Cod-Android",
+   "games": [
+    "Castlevania: Curse of Darkness"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "com.codandroid.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "eliasm4r-wondersbeyondrecomp",
+   "name": "PokéPark 2: Wonders Beyond (eliasm4r)",
+   "repo": "eliasm4r/WondersBeyondRecomp",
+   "games": [
+    "PokéPark 2: Wonders Beyond"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "io.github.eliasm4r.wondersbeyondrecomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "keylimesoda-sc2-uqm",
+   "name": "The Ur-Quan Masters (keylimesoda)",
+   "repo": "keylimesoda/sc2-uqm",
+   "games": [
+    "The Ur-Quan Masters"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.uqm.game",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "xhyn-ph-5pocket-enhanced",
+   "name": "GTA V (XHYN-PH)",
+   "repo": "XHYN-PH/5Pocket-enhanced",
+   "games": [
+    "GTA V"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "dev.recompbootstrap.smoke.qol",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "erickmendes22-shadowofthecolossus-android-aot",
+   "name": "Shadow of the Colossus (erickmendes22)",
+   "repo": "erickmendes22/ShadowOfTheColossus-Android-Aot",
+   "games": [
+    "Shadow of the Colossus"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "com.sotc.android.daedalus",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "zoddrun-port-sotc-mobile",
+   "name": "Shadow of the Colossus (zoddrun)",
+   "repo": "zoddrun/Port-SotC-Mobile",
+   "games": [
+    "Shadow of the Colossus"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "com.portsotc.mobile",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "yorudev-ryland-wowforeverywhere",
+   "name": "World of Warcraft Forever (YoruDev-Ryland)",
+   "repo": "YoruDev-Ryland/WoWForeverywhere",
+   "games": [
+    "World of Warcraft Forever"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "app.wowforeverywhere",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "ideathmaniac-phantasystar4rebuild",
+   "name": "Phantasy Star IV: The End of the Millenium (ideathmaniac)",
+   "repo": "ideathmaniac/PhantasyStar4Rebuild",
+   "games": [
+    "Phantasy Star IV: The End of the Millenium"
+   ],
+   "consoles": [
+    "genesis"
+   ],
+   "package": "com.ps4recomp.game",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "teton-dev-cerulean",
+   "name": "Pokémon let's go Eevee (teton-dev)",
+   "repo": "teton-dev/Cerulean",
+   "games": [
+    "Pokémon let's go Eevee"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "dev.lgpe.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "pavelgajdo-tlou-remastered-android-universal",
+   "name": "The Last of Us Remastered (pavelgajdo)",
+   "repo": "pavelgajdo/tlou-remastered-android-universal",
+   "games": [
+    "The Last of Us Remastered"
+   ],
+   "consoles": [
+    "ps4"
+   ],
+   "package": "com.daedalus.tlou.remastered.universal",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "keepvaibin-nebula",
+   "name": "Super Mario Galaxy (keepvaibin)",
+   "repo": "keepvaibin/nebula",
+   "games": [
+    "Super Mario Galaxy"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "dev.nebula.galaxy",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "mamesj-fulldex",
+   "name": "Pokémon Fulldex",
+   "repo": "mamesj/fulldex",
+   "games": [
+    "Pokémon Fulldex"
+   ],
+   "consoles": [
+    "ds"
+   ],
+   "package": "io.github.mamesj.pokemonds",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "harmssi-thor-d2",
+   "name": "Diablo 2 (harmssi)",
+   "repo": "harmssi/thor-d2",
+   "games": [
+    "Diablo 2"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "de.harmssi.thord2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "naisenshin-shulkds",
+   "name": "Minecraft (NaiSenshin)",
+   "repo": "NaiSenshin/ShulkDS",
+   "games": [
+    "Minecraft"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "dev.shulkds.client",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "mdmrk-rosebed",
+   "name": "Minecraft (mdmrk)",
+   "repo": "mdmrk/rosebed",
+   "games": [
+    "Minecraft"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.mdmrk.rosebed",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "plus-cloud-skyrimse-dualscreen",
+   "name": "The Elder Scrolls V: Skyrim (Plus-Cloud)",
+   "repo": "Plus-Cloud/SkyrimSE-DualScreen",
+   "games": [
+    "The Elder Scrolls V: Skyrim"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.skyrim.ayn",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "shmargus-gsrecomp",
+   "name": "Golden Sun (Shmargus)",
+   "repo": "Shmargus/GSRecomp",
+   "games": [
+    "Golden Sun"
+   ],
+   "consoles": [
+    "gba"
+   ],
+   "package": "io.github.shmargus.gsrecomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "pettersdark-symphonyrecomp-ultimate",
+   "name": "Symphony Recomp (pettersdark)",
+   "repo": "pettersdark/SymphonyRecomp-Ultimate",
+   "games": [
+    "Symphony Recomp"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "package": "com.pettersdark.symphonyrecomp.ultimate",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "dmillerzx-symphonyrecomp-ultimate-android",
+   "name": "Symphony Recomp (dmillerzx)",
+   "repo": "dmillerzx/SymphonyRecomp-Ultimate-Android",
+   "games": [
+    "Symphony Recomp"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "package": "com.blacklabelhq.sotn",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "josh-daniels-openmw-ds",
+   "name": "OpenMW (Josh-Daniels)",
+   "repo": "Josh-Daniels/OpenMW-DS",
+   "games": [
+    "OpenMW"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.openmw.ds",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "codescv-wa2port",
+   "name": "WHITE ALBUM2 (codescv)",
+   "repo": "codescv/wa2port",
+   "games": [
+    "WHITE ALBUM2"
+   ],
+   "consoles": [
+    "ps3"
+   ],
+   "package": "com.wa2port.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "zackfairestar-debug-reblue-android",
+   "name": "Blue Dragon",
+   "repo": "zackfairestar-debug/reblue-android",
+   "games": [
+    "Blue Dragon"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "crownparkcomputing-chihiro-xberecomp",
+   "name": "Chihiro XBE Recomp",
+   "repo": "CrownParkComputing/Chihiro-XBERecomp",
+   "games": [
+    "The House of the Dead III"
+   ],
+   "consoles": [
+    "arcade"
+   ]
+  },
+  {
+   "id": "psi29a-d2decomped",
+   "name": "Diablo II: Lord of Destruction",
+   "repo": "psi29a/d2decomped",
+   "games": [
+    "Diablo II"
+   ],
+   "consoles": [
+    "pc"
+   ]
+  },
+  {
+   "id": "https-git-eden-emu-dev-moceure-banananative",
+   "name": "Donkey Kong Bananza",
+   "repo": "https://git.eden-emu.dev/moceure/BananaNative",
+   "games": [
+    "Donkey Kong Bananza"
+   ],
+   "consoles": [
+    "switch2"
+   ]
+  },
+  {
+   "id": "opend2k-opend2k",
+   "name": "Dune 2000",
+   "repo": "OpenD2K/opend2k",
+   "games": [
+    "Dune 2000"
+   ],
+   "consoles": [
+    "pc"
+   ]
+  },
+  {
+   "id": "madpai-open-halo-project",
+   "name": "Halo: Combat Evolved",
+   "repo": "madpai/open-halo-project",
+   "games": [
+    "Halo: Combat Evolved"
+   ],
+   "consoles": [
+    "og xbox"
+   ]
+  },
+  {
+   "id": "lavilao-4u-native-arm32",
+   "name": "Monster Hunter 4 Ultimate",
+   "repo": "lavilao/4u-native-arm32",
+   "games": [
+    "Monster Hunter 4 Ultimate"
+   ],
+   "consoles": [
+    "nds"
+   ]
+  },
+  {
+   "id": "wizydeka-lang-naruto-storm3-recomp",
+   "name": "Naruto Shippuden: Ultimate Ninja Storm 3 Full Burst",
+   "repo": "wizydeka-lang/naruto-storm3-recomp",
+   "games": [
+    "Naruto Shippuden: Ultimate Ninja Storm 3 Full Burst"
+   ],
+   "consoles": [
+    "x360",
+    "mobile"
+   ]
+  },
+  {
+   "id": "venom13-pokefirered-dualscreen",
+   "name": "Pokémon FireRed",
+   "repo": "venom13/pokefirered-dualscreen",
+   "games": [
+    "Pokemon FireRed"
+   ],
+   "consoles": [
+    "gba",
+    "mobile"
+   ]
+  },
+  {
+   "id": "retrogameworld-forgottensandsrecomp-android",
+   "name": "Prince of Persia: The Forgotten Sands",
+   "repo": "retrogameworld/ForgottenSandsRecomp-Android",
+   "games": [
+    "Prince of Persia: The Forgotten Sands"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "sergiomanzur-ashfords-halberd",
+   "name": "Resident Evil Code: Veronica X",
+   "repo": "sergiomanzur/Ashfords-Halberd",
+   "games": [
+    "Resident Evil Code: Veronica X"
+   ],
+   "consoles": [
+    "ps2"
+   ]
+  },
+  {
+   "id": "kirby-letsgo-tintin-prisoners-decomp",
+   "name": "Tintin: Prisoners of the Sun",
+   "repo": "kirby-letsgo/tintin-prisoners-decomp",
+   "games": [
+    "Tintin: Prisoners of the Sun"
+   ],
+   "consoles": [
+    "gbc"
+   ]
+  },
+  {
+   "id": "moralesrenzo31-dot-warofthemonsters-android",
+   "name": "War of the Monsters",
+   "repo": "moralesrenzo31-dot/WarOfTheMonsters-Android",
+   "games": [
+    "War of the Monsters"
+   ],
+   "consoles": [
+    "ps2"
+   ]
+  },
+  {
+   "id": "etheraura-xenogears-pc",
+   "name": "Xenogears",
+   "repo": "EtherAura/xenogears-pc",
+   "games": [
+    "Xenogears"
+   ],
+   "consoles": [
+    "ps1"
    ]
   }
  ]
