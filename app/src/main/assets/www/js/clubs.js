@@ -13,7 +13,6 @@ const clubs = (function(){
   let shownTab = null;    // the club whose tab is open
   let loading = null;
   const covers = {};      // RA game id -> box art address, filled in as they are looked up
-  const ttb = {};         // RA game id -> RA's median time to beat in seconds, { casual, hardcore }, as they are looked up
 
   async function saved(key){
     try{ const r = await window.storage.get(key, false); return r && r.value ? JSON.parse(r.value) : null; }catch(e){ return null; }
@@ -90,13 +89,35 @@ const clubs = (function(){
     return `${v.label ? v.label + ' vote' : 'Vote'} open${when ? ' until ' + when : ''}`;
   }
 
+  const artKey = g => 'clubArt:' + titleKey(g.title) + '|' + String(g.console || '').toLowerCase();
   function coverFor(g){
-    if(!g.raId) return g.cover || '';
+    if(!g.raId){
+      if(g.cover) return g.cover;
+      if(covers[artKey(g)]) return covers[artKey(g)];
+      try{ return localStorage.getItem(artKey(g)) || ''; }catch(e){ return ''; }
+    }
     const own = typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId);
     return own || covers[g.raId] || g.cover || '';
   }
   // Box art from RetroAchievements for any game that has no cover yet (kept by getGameExtended, so asked once a week).
   function fetchCovers(games){
+    // A game with no RetroAchievements set (a PC game, say) gets art the way the app finds it for your own PC games:
+    // your frontend's media or LaunchBox, then IGDB. Kept on the device so it is looked up only once.
+    games.forEach(g => {
+      if(g.raId || g.cover || coverFor(g) || covers[artKey(g)] !== undefined) return;
+      covers[artKey(g)] = '';
+      (async () => {
+        let url = '';
+        if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.customArt === 'function' && typeof nativeCustomArt === 'function'){
+          url = await nativeCustomArt({ GameID: 'club-' + titleKey(g.title), Title: g.title, folder: '', romPath: '', ConsoleName: g.console });
+        }
+        if(!url && typeof igdbCoverFor === 'function') url = await igdbCoverFor(g.title);
+        if(!url) return;
+        covers[artKey(g)] = url;
+        try{ localStorage.setItem(artKey(g), url); }catch(e){}
+        render();
+      })().catch(() => {});
+    });
     games.forEach(g => {
       if(!g.raId || covers[g.raId] || (typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId))) return;
       covers[g.raId] = g.cover || ''; // asked only once per session
@@ -104,27 +125,6 @@ const clubs = (function(){
         if(ext && ext.ImageBoxArt){ covers[g.raId] = imgUrl(ext.ImageBoxArt); render(); }
       }).catch(() => {});
     });
-  }
-
-  // RA's median time to beat, for the mode you are in (Game Details' own lookup, kept for a week).
-  function fetchTimes(games){
-    games.forEach(g => {
-      if(!g.raId || ttb[g.raId] || typeof getPlaytimeStats !== 'function') return;
-      ttb[g.raId] = {}; // asked only once per session
-      getPlaytimeStats(g.raId).then(st => {
-        if(!st) return;
-        ttb[g.raId] = { casual: st.casual && st.casual.beat, hardcore: st.hardcore && st.hardcore.beat };
-        if(ttb[g.raId].casual || ttb[g.raId].hardcore) render();
-      }).catch(() => {});
-    });
-  }
-  // "2h 20 min RA", "45 min RA" or "3h RA"
-  function ttbText(raId){
-    const t = raId && ttb[raId];
-    const secs = t && (statsMode === 'hardcore' ? t.hardcore : t.casual);
-    if(!secs) return '';
-    const mins = Math.round(secs / 60), h = Math.floor(mins / 60), m = mins % 60;
-    return (h ? h + 'h' + (m ? ' ' + m + ' min' : '') : m + ' min') + ' RA';
   }
 
   // Your copy of a club game. For a club that counts any version ("any_version" in clubs.json), that is any game in your
@@ -152,15 +152,14 @@ const clubs = (function(){
       const total = Number(local.MaxPossible || 0);
       const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
       const award = isGameAwarded(local) ? awardInfo(local.HighestAwardKind) : null;
+      // where you are with it: Beaten or Mastered, In progress, or Backlog
       if(award) right = `<span class="pill ${award.cls}">${award.label}</span>`;
-      else if(earned && total) right = `<span class="club-count">${earned}/${total}</span>`;
-      else right = `<span class="club-count">${isBacklogGame(local) ? 'Backlog' : 'In Library'}</span>`;
+      else if(earned) right = '<span class="pill pill-teal">In progress</span>';
+      else right = `<span class="pill pill-muted">${isBacklogGame(local) ? 'Backlog' : 'Not started'}</span>`;
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
     }else if(g.raId){
       right = `<button type="button" class="gd-act club-add" data-i="${i}">+ Backlog</button>`;
     }
-    const time = ttbText(g.raId);
-    if(time) right = `<span class="club-ttb" title="RetroAchievements' median time to beat">${time}</span>` + right;
     const art = coverFor(g);
     const openId = local ? local.GameID : g.raId; // the version you have opens, or the club's one
     return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${openId ? ` data-game-id="${openId}"` : ''}>
@@ -230,7 +229,6 @@ const clubs = (function(){
       }catch(e){}
     });
     fetchCovers(games);
-    fetchTimes(games);
   }
 
   return { load, render };
