@@ -257,7 +257,7 @@ function libraryAwardedFor(gameId){
   return g && g.NumAwarded != null ? Number(g.NumAwarded) : null;
 }
 
-const achCacheKey = (gameId) => `ra-ach:${creds.username}:${gameId}`;
+const achCacheKey = (gameId) => `ra-ach:${raUserKey()}:${gameId}`;
 
 async function readStoredAchList(gameId){
   try{
@@ -288,7 +288,48 @@ const SNAP_SLOTS_BY_AWARD = {
   'completed': ['masterCasual'],
   'mastered': ['masterCasual', 'masterHardcore'],
 };
-const snapKey = (gameId) => `ra-snap:${creds.username}:${gameId}`;
+const snapKey = (gameId) => `ra-snap:${raUserKey()}:${gameId}`;
+
+// Older versions spelled a few keys the way the username was typed ("Gin649" as well as "gin649"), which split the
+// data in two. Once per start, those are moved to the lowercase key; when both spellings exist they are merged, so
+// nothing is lost.
+let userKeyCaseDone = '';
+async function migrateUserKeyCase(){
+  if(typeof creds === 'undefined' || !creds || !creds.username) return;
+  const me = raUserKey();
+  if(userKeyCaseDone === me) return;
+  userKeyCaseDone = me;
+  let all = [];
+  try{ all = await window.storage._getAllRaw(); }catch(e){ return; }
+  for(const e of all){
+    const m = /^priv:(ra-snap|ra-ach-tracker|ra-ach|ra-hours|ra-dash):([^:]+)(:.*)?$/.exec(String(e.key));
+    if(!m || m[2] === me || m[2].toLowerCase() !== me) continue;
+    const rest = m[3] || '';
+    const oldKey = m[1] + ':' + m[2] + rest, newKey = m[1] + ':' + me + rest;
+    try{
+      if(m[1] === 'ra-snap' || m[1] === 'ra-ach-tracker'){
+        let value = e.value;
+        const have = await window.storage.get(newKey, false);
+        if(have && have.value){
+          try{
+            const a = JSON.parse(have.value), b = JSON.parse(e.value);
+            value = JSON.stringify(m[1] === 'ra-snap' ? { ...b, ...a } : mergeTrackerData(a, b));
+          }catch(err){ value = have.value; }
+        }
+        await window.storage.set(newKey, value, false);
+      }
+      // the other three are saved lookups: the old copy just goes, and is fetched again under the new key
+      await window.storage.delete(oldKey, false);
+    }catch(err){}
+  }
+}
+// Two copies of the Achievement Tracker's year: the one that reaches further is kept, with every unlock from both.
+function mergeTrackerData(a, b){
+  if(!a || !a.items) return b;
+  if(!b || !b.items) return a;
+  const base = (b.upTo || 0) > (a.upTo || 0) ? b : a, other = base === a ? b : a;
+  return { ...base, items: { ...other.items, ...base.items } };
+}
 
 // Slots the game's top award could fill, only while the award is new.
 function recentAwardSlots(gameId){
@@ -325,7 +366,7 @@ async function getEstimatedHours(gameId, force, background){
   const fullyCompleted = !!(localGame && Number(localGame.MaxPossible) > 0 &&
     Number(localGame.NumAwarded) >= Number(localGame.MaxPossible));
   const beaten = officialAward || fullyCompleted;
-  const cacheKey = `ra-hours:${creds.username}:${gameId}`;
+  const cacheKey = `ra-hours:${raUserKey()}:${gameId}`;
   const wantedSlots = recentAwardSlots(gameId);
   const snap = wantedSlots.length ? await readSnap(gameId) : null;
   const missingSlots = wantedSlots.filter(s => !snap || snap[s] === undefined);

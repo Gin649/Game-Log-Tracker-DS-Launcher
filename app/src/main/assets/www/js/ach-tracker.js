@@ -8,7 +8,7 @@ const achTracker = (function(){
   const DAY = 86400000;
   const CHUNK = 30 * DAY;  // how much time one request covers
   const FULL = 500;        // a reply this long may have been cut short, so its span is asked for again in halves
-  const key = () => `ra-ach-tracker:${creds.username}`;
+  const key = () => `ra-ach-tracker:${raUserKey()}`;
   let data = null;         // { from, upTo, done, items: { achievementId: [time, points, hardcore 0/1] } }
   let loadedFor = '';
   let busy = false;
@@ -19,8 +19,8 @@ const achTracker = (function(){
   }
 
   async function load(){
-    if(loadedFor === creds.username) return;
-    loadedFor = creds.username;
+    if(loadedFor === raUserKey()) return;
+    loadedFor = raUserKey();
     data = null;
     try{
       const r = await window.storage.get(key(), false);

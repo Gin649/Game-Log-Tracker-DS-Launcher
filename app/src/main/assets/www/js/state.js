@@ -2,6 +2,8 @@
 
 const MEDIA = 'https://media.retroachievements.org';
 let creds = null; // { username, apiKey }
+// Your username as storage keys spell it: always lowercase, so "Gin649" and "gin649" are the same person.
+const raUserKey = () => String((creds && creds.username) || '').trim().toLowerCase();
 let libraryData = [];
 let recentGamesData = [];
 let lastProfile = null; // kept to recompute profile stats once the library loads

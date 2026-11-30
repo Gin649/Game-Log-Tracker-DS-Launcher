@@ -13,6 +13,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 - Social in game profiles, under ROM Hacks: the people you follow on RetroAchievements and how far they are in the game next to you, with who has beaten or mastered it and when. It only loads when you open it, so profiles open as fast as before.
 - Revised sets: when RetroAchievements adds achievements to a set you've beaten or mastered, the game gets a teal asterisk in the Library (tiles, cart and list views) and its profile says how many are new. Your award stays.
 
+- Saved guides and manuals in the Data window: every guide you imported and manual you downloaded, with its size, biggest first, so the ones you no longer need can be deleted in one place.
 ### Changed
 - Recent unlocks on Last Played shows your three newest; More shows the rest.
 - Backups and cloud sync are much smaller and faster. They leave out guides you imported (they stay on each device) and lookups the app can fetch again, and the cloud copy is compressed. A typical backup goes from about 3.7 MB to 0.25 MB. Both devices need v1.2.8 to sync with each other.
@@ -21,6 +22,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.
 - The box art picker no longer offers the cover of a different game with the same name from IGDB; it only shows the game's own cover for its console.
 - Arcade box art: ScreenScraper keeps many arcade games under the maker's own system (RoboCop is under Data East Classics), and those weren't being matched, so they fell back to a screenshot. They now get their real cover. A ScreenScraper outage is also no longer remembered as "no cover" for a day.
+- Your playtime at the moment you beat a game, and the Achievement Tracker's year, could be split in two when your username was typed with different capitals ("Gin649" and "gin649"). They're now kept under one name, and the two copies are merged the first time the app starts.
 - Box art no longer turns into a screenshot when ScreenScraper is busy or you're offline. The cover it found before is kept (arcade games were falling back to RetroAchievements' title-screen picture).
 
 ## v1.2.7

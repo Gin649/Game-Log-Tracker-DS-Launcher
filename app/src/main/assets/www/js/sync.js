@@ -1,6 +1,6 @@
 // Loading the library from RA, connect/disconnect, and the casual/hardcore toggle.
 
-const dashCacheKey = () => `ra-dash:${creds.username}`;
+const dashCacheKey = () => `ra-dash:${raUserKey()}`;
 
 async function loadDashCache(){
   try{
@@ -70,6 +70,7 @@ async function loadAll(opts){
   // a refresh you asked for also looks in your ROM folders again, for games added since the app started
   if(forcePlaytimeRefresh && thorBridge && typeof thorBridge.rescanRoms === 'function'){ try{ thorBridge.rescanRoms(); }catch(e){} }
   await enqueueTask(async () => {
+    await migrateUserKeyCase();
     // Show the last saved copy while fresh data loads (not on an explicit refresh).
     await loadPreRaInfo();
     const cached = forcePlaytimeRefresh ? null : await loadDashCache();
