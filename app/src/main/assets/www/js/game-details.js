@@ -519,7 +519,7 @@ function setupGameDetailsUI(gameId, title, card, opts){
 
   // Loads in the background just after the profile opens, so it's usually ready when tapped.
   let pending = null;
-  const igdbText = () => getIgdbInfo(title).then(i => {
+  const igdbText = () => getIgdbInfo(title, o.consoleName).then(i => {
     const t = i && i.summary ? tidyDescription(i.summary) : '';
     return t.length >= 40 ? t : null;
   }).catch(() => null);

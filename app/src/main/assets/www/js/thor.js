@@ -363,7 +363,7 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
 
     // Not found under the game's own name: try the other names IGDB has for it (regional and alternative titles).
     if(typeof getIgdbInfo !== 'function' || (typeof isHackTitle === 'function' && isHackTitle(title))) return;
-    getIgdbInfo(title).then(g => {
+    getIgdbInfo(title, consoleName).then(g => {
       if(!g || !g.alts || !g.alts.length || !card.isConnected) return;
       let found = false;
       try{ found = thorBridge.hasRom(JSON.stringify(Object.assign({}, info, { alts: g.alts }))); }catch(e){}
