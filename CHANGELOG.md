@@ -12,8 +12,8 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 - Set in Development: the profile of a game with no achievements yet shows a badge when someone on RetroAchievements is making a set for it. Tap it to see who's making it, when they started and how long their claim runs.
 - Social in game profiles, under ROM Hacks: the people you follow on RetroAchievements and how far they are in the game next to you, with who has beaten or mastered it and when. It only loads when you open it, so profiles open as fast as before.
 - Revised sets: when RetroAchievements adds achievements to a set you've beaten or mastered, the game gets a teal asterisk in the Library (tiles, cart and list views) and its profile says how many are new. Your award stays.
-
 - Saved guides and manuals in the Data window: every guide you imported and manual you downloaded, with its size, biggest first, so the ones you no longer need can be deleted in one place.
+
 ### Changed
 - Recent unlocks on Last Played shows your three newest; More shows the rest.
 - Backups and cloud sync are much smaller and faster. They leave out guides you imported (they stay on each device) and lookups the app can fetch again, and the cloud copy is compressed. A typical backup goes from about 3.7 MB to 0.25 MB. Both devices need v1.2.8 to sync with each other.
