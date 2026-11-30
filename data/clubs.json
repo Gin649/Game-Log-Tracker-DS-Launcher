@@ -25,7 +25,9 @@
       "id": "rh",
       "name": "RH GotX",
       "discord": "https://discord.gg/retrohandhelds",
-      "games": []
+      "games": [
+        { "event_name": "Game of the Week", "label": "GotW #245", "title": "RoboCop", "console_short": "Arcade", "retroachievements_id": 12366, "starts": "2026-11-29T01:00:00Z", "ends": "2026-12-06T01:00:00Z" }
+      ]
     }
   ]
 }
