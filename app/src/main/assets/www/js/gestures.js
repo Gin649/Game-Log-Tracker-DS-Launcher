@@ -95,55 +95,64 @@
     }
   }
 
-  // While a game started from here is running, the open profile checks RetroAchievements every 10 seconds
-  // and redraws only when an achievement has been unlocked. Called from thor.js.
-  const liveSeen = {};
+  // While a game started from here is running, every 10 seconds the app asks RetroAchievements for your recent unlocks
+  // (one small request). Nothing is redrawn unless there is a new one. When there is, the game it belongs to is brought up
+  // to date (its count, percentage and award) on Last Played, the Library and the Backlog, Recent unlocks shows it, the
+  // Achievement Tracker and your points catch up, and an open profile for that game updates where you are. Called from
+  // thor.js.
   let liveBusy = false; // a slow answer from RA shouldn't have the next check start on top of it
-  window.liveCheckProfile = async function(){
-    if(liveBusy) return;
+  window.liveCheck = async function(){
+    if(liveBusy || !creds) return;
     liveBusy = true;
-    try{ await liveCheckOnce(); }finally{ liveBusy = false; }
+    try{ await liveCheckOnce(); }catch(e){ console.error('Live check failed:', e); }finally{ liveBusy = false; }
   };
+  const unlockKey = a => a.AchievementID + ':' + a.Date + ':' + Number(a.HardcoreMode || 0);
   async function liveCheckOnce(){
-    const card = $('#modal-card');
-    if(!card || !profileOpen()) return;
-    const idText = card.dataset.gameId;
-    if(!idText) return;
-    const gameId = resolveGameId(idText);
-    if(!onRa(gameId)) return;
-    let fresh;
-    try{ fresh = await raFetch('API_GetGameInfoAndUserProgress.php', { g: gameId, a: 1 }); }catch(e){ return; }
+    let list;
+    try{ list = await raFetch('API_GetUserRecentAchievements.php', { m: 4320 }); }catch(e){ return; }
+    if(!Array.isArray(list)) return;
+    // What Recent unlocks shows now (renderUnlocks keeps it), so an unlock made before the first check still counts.
+    if(!window.shownUnlockKeys){ renderUnlocks(list); return; } // nothing shown yet to compare with: this is the starting point
+    const before = new Set(window.shownUnlockKeys);
+    const fresh = list.filter(a => !before.has(unlockKey(a)));
+    if(!fresh.length) return;
+
+    renderUnlocks(list);
+    try{ achTracker.addUnlocks(fresh); }catch(e){}
+    const gameIds = [...new Set(fresh.map(a => Number(a.GameID)).filter(n => n > 0))];
+    for(const gameId of gameIds){
+      try{ await liveUpdateGame(gameId); }catch(e){ console.error('Live update failed for game', gameId, e); }
+    }
+    try{
+      const points = await raFetch('API_GetUserPoints.php', {});
+      if(points){ userPoints = points; if(lastProfile) renderProfile(lastProfile); }
+    }catch(e){}
+    try{ renderRecentGames(recentGamesData); }catch(e){}
+    renderLibraryViews();
+  }
+
+  // Brings one game up to date after a new unlock: its numbers and award everywhere, and its profile if it is open.
+  async function liveUpdateGame(gameId){
+    const idText = String(gameId);
+    const fresh = await raFetch('API_GetGameInfoAndUserProgress.php', { g: gameId, a: 1 });
     if(!fresh || fresh.NumAwardedToUser === undefined) return;
-    const now = Number(fresh.NumAwardedToUser) + ':' + Number(fresh.NumAwardedToUserHardcore || 0);
-    if(liveSeen[idText] === undefined){
-      const lib = libraryData.find(g => g.GameID === gameId);
-      const rec = recentGamesData.find(g => g.GameID === gameId);
-      const src = lib ? lib.NumAwarded + ':' + (lib.NumAwardedHardcore || 0)
-        : rec ? Number(rec.NumAchieved || 0) + ':' + Number(rec.NumAchievedHardcore || 0) : null;
-      liveSeen[idText] = src || now;
-    }
-    if(liveSeen[idText] === now) return;
-    liveSeen[idText] = now;
-    if(card.dataset.gameId !== idText) return;
-
-    // The award changed (the game was just beaten or mastered): the status line needs the full redraw.
-    const lib0 = libraryData.find(g => g.GameID === gameId);
-    if(lib0 && (fresh.HighestAwardKind ?? null) !== (lib0.HighestAwardKind ?? null)){
-      await refreshOpenGameProfile(idText);
-      return;
-    }
-
-    // Otherwise only the numbers and the two achievement lists change; the rest of the profile stays as it is.
     const maxPossible = Number(fresh.NumAchievements ?? 0);
     const numAwarded = Number(fresh.NumAwardedToUser ?? 0);
     const numAwardedHC = Number(fresh.NumAwardedToUserHardcore ?? 0);
+    const awardNow = fresh.HighestAwardKind ?? null;
+
+    const lib0 = libraryData.find(g => g.GameID === gameId);
+    const awardChanged = !!lib0 && awardNow !== (lib0.HighestAwardKind ?? null);
     if(lib0){
       const i = libraryData.indexOf(lib0);
-      libraryData[i] = { ...lib0, NumAwarded: numAwarded, NumAwardedHardcore: numAwardedHC,
-        pct: (maxPossible || lib0.MaxPossible) ? Math.round((numAwarded / (maxPossible || lib0.MaxPossible)) * 100) : 0 };
+      const total = maxPossible || lib0.MaxPossible;
+      libraryData[i] = { ...lib0, MaxPossible: total, NumAwarded: numAwarded, NumAwardedHardcore: numAwardedHC,
+        HighestAwardKind: awardNow, HighestAwardDate: fresh.HighestAwardDate ?? null,
+        pct: total ? Math.round((numAwarded / total) * 100) : 0 };
     }
     const rIdx = recentGamesData.findIndex(g => g.GameID === gameId);
-    if(rIdx !== -1) recentGamesData[rIdx] = { ...recentGamesData[rIdx], NumAchieved: numAwarded, NumAchievedHardcore: numAwardedHC };
+    if(rIdx !== -1) recentGamesData[rIdx] = { ...recentGamesData[rIdx], NumAchieved: numAwarded, NumAchievedHardcore: numAwardedHC,
+      NumPossibleAchievements: maxPossible || recentGamesData[rIdx].NumPossibleAchievements };
 
     if(fresh.Achievements){
       const list = Object.values(fresh.Achievements).sort((a, b) => (a.DisplayOrder ?? 0) - (b.DisplayOrder ?? 0));
@@ -154,12 +163,21 @@
     delete gameExtendedCache[gameId];
     try{ await window.storage.delete(`ra-gameinfo:${gameId}`, false); }catch(e){}
 
-    if(!profileOpen() || card.dataset.gameId !== idText) return;
+    const card = $('#modal-card');
+    if(!profileOpen() || !card || card.dataset.gameId !== idText) return;
+    // Just beaten or mastered: the profile is drawn again so its badge says so, with the sections you had open.
+    if(awardChanged){
+      const openPanels = openProfilePanelIds();
+      stopWalkthroughPlayers();
+      await openGameModal(gameId, { restorePanels: openPanels });
+      return;
+    }
+    // Otherwise only the numbers and the two achievement lists change; the rest of the profile stays as it is.
     const hc = statsMode === 'hardcore';
     const earnedNow = hc ? numAwardedHC : numAwarded;
     const total = maxPossible || (lib0 && lib0.MaxPossible) || 0;
     // The Achievements card at the top: count, percent and bar. The badge goes from NOT STARTED to IN PROGRESS
-    // with the first unlock in this mode (BEATEN and MASTERED come from the full redraw above).
+    // with the first unlock in this mode.
     const stat = card.querySelector('.gp-stats .gp-stat');
     if(stat && total){
       const pctNow = Math.round((earnedNow / total) * 100);
@@ -182,8 +200,6 @@
     if(beatenWrap && list && beatenWrap.style.display !== 'none' && openBeatenAchievementsGameId != null){
       beatenWrap.innerHTML = renderBeatenAchievementsList(list, hc);
     }
-    try{ renderRecentGames(recentGamesData); }catch(e){}
-    renderLibraryViews();
   }
 
   // The profile scrolls itself (#modal-backdrop), so pulls there use its scrollTop.

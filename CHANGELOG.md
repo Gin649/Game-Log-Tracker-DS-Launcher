@@ -4,6 +4,9 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ## v1.2.8 (coming soon)
 
+### Added
+- Last Played keeps up while you play: every 10 seconds the app checks for new unlocks. When there is one, the game's card shows the new count, percentage and bar (and BEATEN or MASTERED once you beat or master it), Recent unlocks shows it at the top, and the Achievement Tracker and your points update. The Library and Backlog tiles follow too. The game you're playing also shows its time counting up on its card.
+
 ### Fixed
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.
 - The box art picker no longer offers the cover of a different game with the same name from IGDB; it only shows the game's own cover for its console.

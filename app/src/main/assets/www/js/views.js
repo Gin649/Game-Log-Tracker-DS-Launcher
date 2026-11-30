@@ -168,10 +168,13 @@ function renderRecentGames(games){
   el.querySelectorAll('.cart').forEach(card => {
     card.addEventListener('click', () => openGameModal(Number(card.getAttribute('data-game-id'))));
   });
+  if(typeof window.thorPatchLiveCard === 'function') window.thorPatchLiveCard(); // the playing game's time, as it is now
 }
 
 function renderUnlocks(list){
   const el = $('#recent-unlocks');
+  // kept so the check while a game runs (gestures.js) can tell which unlocks are new
+  window.shownUnlockKeys = (list || []).map(a => a.AchievementID + ':' + a.Date + ':' + Number(a.HardcoreMode || 0));
   if(!list || list.length === 0){ el.innerHTML = '<div class="empty">No unlocks in the last few days. Go play something!</div>'; return; }
   el.innerHTML = list.slice(0, 10).map(a => {
     const isHardcore = Number(a.HardcoreMode) === 1;

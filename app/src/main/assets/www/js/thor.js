@@ -110,8 +110,9 @@ window.thorResumed = function(){
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
-// While a game runs, every 10 seconds the open profile looks for new unlocks (see liveCheckProfile in gestures.js)
-// and Last Played's time on this device is brought up to date. Only while the tracker is on screen, so a
+// While a game runs, every 10 seconds the app looks for new unlocks (see liveCheck in gestures.js), which brings
+// Last Played, Recent unlocks, the Achievement Tracker, your points, the Library and an open profile up to date when
+// there is one, and the playing game's time counts up on its card and in its profile. Only while the tracker is on screen, so a
 // single-screen device stops when you are in the game. The same check catches the game closing when the tracker
 // never left the screen (two screens), which is when the Library's playtime and last played are brought up to date.
 // Last Played and the Library only redraw when something on them has actually changed.
@@ -126,8 +127,8 @@ if(thorBridge){
     if(document.hidden) return;
     let running = false;
     try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running && typeof window.liveCheckProfile === 'function') window.liveCheckProfile();
-    if(running) thorRefreshPlayed(false);
+    if(running && typeof window.liveCheck === 'function') window.liveCheck();
+    if(running){ thorRefreshPlayed(false); window.thorPatchLiveCard(); }
     if(running) thorLivePlaytime(++playTicks % 6 === 0);
     else if(wasRunning){
       thorRefreshPlayed();
@@ -136,6 +137,39 @@ if(thorBridge){
     wasRunning = running;
   }, 10000);
 }
+
+// The playtime of the game playing now: it counts up from RA's real playtime when the game started, or from nothing
+// for a game RA has no playtime for yet (its first session), and shows RA's own number once that is ahead. null for
+// any other game.
+function thorSessionEntry(idText, fresh){
+  const session = thorSession && thorSession.id === String(idText) ? thorSession : null;
+  if(!session) return null;
+  const raHours = fresh && fresh.real && fresh.hours != null ? Number(fresh.hours) : 0;
+  if(session.baseHours == null) session.baseHours = raHours;
+  let played = 0;
+  try{ played = Number(thorBridge.sessionSeconds()) || 0; }catch(e){}
+  return { hours: Math.max(raHours, session.baseHours + played / 3600), beaten: false, real: true };
+}
+
+// The playing game's card on Last Played shows its time counting up too. Called every 10 seconds while it runs, and
+// by renderRecentGames after it redraws the cards, so a redraw never puts the older time back.
+window.thorPatchLiveCard = function(){
+  if(!thorSession || !thorBridge) return;
+  let running = false;
+  try{ running = thorBridge.gameRunning(); }catch(e){}
+  if(!running) return;
+  const idText = thorSession.id;
+  const cardEl = document.querySelector(`#recent-games .cart[data-game-id="${CSS.escape(idText)}"] .hours`);
+  if(!cardEl) return;
+  const g = recentGamesData.find(x => String(x.GameID) === idText);
+  if(!g || g._custom) return; // games tracked on this device already count up on their own
+  const entry = thorSessionEntry(idText, typeof estHoursCache !== 'undefined' ? estHoursCache[g.GameID] : null);
+  if(!entry) return;
+  const text = formatDuration(entry);
+  const val = cardEl.querySelector('.val');
+  if(val){ if(val.textContent !== text) val.textContent = text; }
+  else cardEl.innerHTML = `<span class="val" style="color:var(--gold)">${text}</span>`;
+};
 
 // While a game runs, the open profile's Playtime keeps up, checked every 10 seconds. Time counted on this device
 // (games RetroAchievements doesn't track) is read as it is. For RetroAchievements games, RA only adds to its
@@ -155,18 +189,7 @@ function thorLivePlaytime(withRa){
   const gameId = hit ? hit.GameID : (/^\d+$/.test(idText) ? Number(idText) : idText);
   const show = (fresh) => {
     if(card.dataset.gameId !== idText) return;
-    let entry = fresh;
-    const session = thorSession && thorSession.id === idText ? thorSession : null;
-    if(session){
-      // The game playing now counts up from RA's real playtime when the game started, or from nothing for a game
-      // RA has no playtime for yet (its first session), and shows RA's own number once that is ahead.
-      const raHours = fresh && fresh.real && fresh.hours != null ? Number(fresh.hours) : 0;
-      if(session.baseHours == null) session.baseHours = raHours;
-      let played = 0;
-      try{ played = Number(thorBridge.sessionSeconds()) || 0; }catch(e){}
-      const hours = Math.max(raHours, session.baseHours + played / 3600);
-      entry = { hours, beaten: false, real: true };
-    }
+    const entry = thorSessionEntry(idText, fresh) || fresh;
     if(!entry || entry.hours == null) return;
     const text = formatDuration(entry);
     if(valEl.textContent !== text) valEl.textContent = text;

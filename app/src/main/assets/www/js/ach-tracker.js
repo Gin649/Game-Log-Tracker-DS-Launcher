@@ -87,6 +87,17 @@ const achTracker = (function(){
     }
   }
 
+  // New unlocks seen while a game runs (from the recent unlocks the app already asked for): added and shown straight
+  // away, with no request of their own. The next refresh still checks the whole span, so nothing is lost if one is missed.
+  async function addUnlocks(list){
+    if(!creds || !creds.username) return;
+    try{ await load(); }catch(e){}
+    if(!data || !data.done) return; // the first full fetch is still running and will pick these up
+    add(list);
+    save();
+    render();
+  }
+
   // Shows what is saved, before anything is fetched.
   async function show(){
     try{ await load(); }catch(e){}
@@ -120,5 +131,5 @@ const achTracker = (function(){
     }).join('');
   }
 
-  return { refresh, show, render };
+  return { refresh, show, render, addUnlocks };
 })();
