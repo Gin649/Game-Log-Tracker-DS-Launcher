@@ -172,6 +172,7 @@ async function getIgdbInfo(title, system){
     const arr = (v) => Array.isArray(v) ? v : [];
     data = (j && j.id) ? {
       name: j.name, id: j.id, alts: arr(j.alts), beat: j.beat || null, summary: typeof j.summary === 'string' ? j.summary : '',
+      cover: typeof j.cover === 'string' ? j.cover : null, // for the box art picker
       // Game Details extras: game modes and view ("Single player", "Side view"), first release by region
       // ([{ region: 'NA'|'EU'|'JP'|…, date: 'YYYY-MM-DD' }]) and the other games in its series ([{ name, platform, year }])
       extras: ('modes' in j || 'releases' in j || 'series' in j),

@@ -62,10 +62,10 @@ final class ScreenScraperClient {
     /** wantRating: same idea for the rating, for a saved answer from before the Worker sent it. */
     static Info lookup(Context ctx, String title, String system, boolean wantCarts, boolean wantRating) throws IOException {
         if (title == null || title.trim().isEmpty() || system == null || system.trim().isEmpty()) return null;
-        // "3": answers saved before the Worker listed regional covers held one cover only, so they are asked for again
         // An arcade game is matched by its ROM's file name ("robocop.zip"), which says exactly which game it is, rather
         // than by the title, which can find another game of the same name.
         String romFile = arcadeRomFile(title, system);
+        // "3": answers saved before the Worker listed regional covers held one cover only, so they are asked for again
         String key = "ss-info3:" + Matcher.compact(system) + ":" + Matcher.norm(title) + (romFile == null ? "" : ":" + romFile);
         CacheDb db = CacheDb.get(ctx);
         String saved = db.read(key);

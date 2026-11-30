@@ -74,8 +74,8 @@ async function loadBoxCandidates(ctx){
   if(ctx.original) add('Original', ctx.original);
   if(clean && !hack){
     const native = nativeBoxCandidates(clean, ctx.consoleName, ctx.romPath);
-    const ig = fetchWithTimeout(`${SS_WORKER}/igdb/info?name=${encodeURIComponent(clean)}`, 12000)
-      .then(r => r.ok ? r.json() : null).catch(() => null);
+    // the console too, so IGDB's cover is this game's and never another game of the same name on another system
+    const ig = getIgdbInfo(clean, ctx.consoleName).catch(() => null);
     const [nat, g] = await Promise.all([native, ig]);
     nat.forEach(c => add(c.label, c.url));
     if(g && g.cover) add('IGDB', g.cover);
