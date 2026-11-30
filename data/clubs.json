@@ -107,6 +107,15 @@
           "retroachievements_id": 728,
           "starts": "2026-11-01T04:00:00Z",
           "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Quarter",
+          "label": "GotQ #16",
+          "title": "Xenogears",
+          "console_short": "PS1",
+          "retroachievements_id": 11248,
+          "starts": "2026-10-01T04:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         }
       ],
       "any_version": true

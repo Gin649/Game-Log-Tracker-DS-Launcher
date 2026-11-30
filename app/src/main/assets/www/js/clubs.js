@@ -153,7 +153,8 @@ const clubs = (function(){
       const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
       const award = isGameAwarded(local) ? awardInfo(local.HighestAwardKind) : null;
       // where you are with it: Beaten or Mastered, In progress, or Backlog
-      if(award) right = `<span class="pill ${award.cls}">${award.label}</span>`;
+      // Beaten and Mastered are yellow here in both modes, so they never look like the green Backlog and In progress
+      if(award) right = `<span class="pill pill-gold">${award.label}</span>`;
       else if(earned) right = '<span class="pill pill-teal">In progress</span>';
       else right = isBacklogGame(local) ? '<span class="pill pill-teal">Backlog</span>' : '<span class="pill pill-muted">Not started</span>';
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
