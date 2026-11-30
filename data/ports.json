@@ -4848,8 +4848,7 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   },
-   "gone": true
+   }
   },
   {
    "id": "andiweli-openmw-android",
@@ -15709,7 +15708,7 @@
   {
    "id": "retrogameworld-forgotten-sands-android-recomp",
    "name": "Prince of Persia: The Forgotten Sands",
-   "repo": "retrogameworld/Forgotten-Sands-Android-Recomp",
+   "repo": "retrogameworld/ForgottenSandsRecomp-Android",
    "games": [
     "Prince of Persia: The Forgotten Sands"
    ],
@@ -17355,6 +17354,176 @@
    ],
    "consoles": [
     "ps1"
+   ]
+  },
+  {
+   "id": "kiridor123-oceantrirecomp-android",
+   "name": "OceanTriRecomp",
+   "repo": "Kiridor123/OceanTriRecomp-Android",
+   "games": [
+    "OceanTriRecomp"
+   ],
+   "consoles": [
+    "wii"
+   ],
+   "package": "com.oceantri.mh3",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "linkzenic-2ship2harkinian-android",
+   "name": "2 Ship 2 Harkinian (linkzenic)",
+   "repo": "linkzenic/2ship2harkinian-Android",
+   "games": [
+    "The Legend of Zelda: Majora's Mask"
+   ],
+   "consoles": [
+    "n64"
+   ],
+   "package": "com.twoshipfork.mm",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "douglasjv-banjorecomp",
+   "name": "Banjo-Kazooie",
+   "repo": "douglasjv/BanjoRecomp",
+   "games": [
+    "Banjo-Kazooie"
+   ],
+   "consoles": [
+    "n64"
+   ]
+  },
+  {
+   "id": "cogential-digimon-world-android",
+   "name": "Digimon World",
+   "repo": "Cogential/digimon-world-android",
+   "games": [
+    "Digimon World"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "dfdx047-dragonblast",
+   "name": "Dragon Ball: Raging Blast 2",
+   "repo": "dfdx047/DragonBlast",
+   "games": [
+    "Dragon Ball: Raging Blast 2"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "aldiianshr-commits-narutoultimate-5-recompile",
+   "name": "Naruto Shippuden: Ultimate Ninja 5",
+   "repo": "aldiianshr-commits/NarutoUltimate-5-Recompile-",
+   "games": [
+    "Naruto Shippuden: Ultimate Ninja 5"
+   ],
+   "consoles": [
+    "ps2",
+    "mobile"
+   ]
+  },
+  {
+   "id": "brandon04gonzalez-p4au-android",
+   "name": "Persona 4 Arena Ultimax",
+   "repo": "Brandon04Gonzalez/p4au-android",
+   "games": [
+    "Persona 4 Arena Ultimax"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "iamwilmar-p5r-recomp",
+   "name": "Persona 5 Royal",
+   "repo": "IamWilmar/p5r-recomp",
+   "games": [
+    "Persona 5 Royal"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "brandon04gonzalez-pq-android",
+   "name": "Persona Q: Shadow of the Labyrinth",
+   "repo": "Brandon04Gonzalez/pq-android",
+   "games": [
+    "Persona Q: Shadow of the Labyrinth"
+   ],
+   "consoles": [
+    "nds"
+   ]
+  },
+  {
+   "id": "corriedivitt-birdman64vr",
+   "name": "Pilotwings 64",
+   "repo": "CorrieDivitt/Birdman64VR",
+   "games": [
+    "Pilotwings 64"
+   ],
+   "consoles": [
+    "n64"
+   ]
+  },
+  {
+   "id": "mikesemicolond-roguesquadron64recomp",
+   "name": "Star Wars: Rogue Squadron",
+   "repo": "MikeSemicolonD/RogueSquadron64Recomp",
+   "games": [
+    "Star Wars: Rogue Squadron"
+   ],
+   "consoles": [
+    "n64"
+   ]
+  },
+  {
+   "id": "tmcleroy-cps2recomp",
+   "name": "Street Fighter Alpha 2",
+   "repo": "tmcleroy/cps2recomp",
+   "games": [
+    "Street Fighter Alpha 2",
+    "Street Fighter Alpha 3"
+   ],
+   "consoles": [
+    "arcade"
+   ]
+  },
+  {
+   "id": "vr-wakerhd-vr-wakerhd",
+   "name": "The Legend of Zelda: The Wind Waker HD",
+   "repo": "VR-WakerHD/VR-WakerHD",
+   "games": [
+    "The Legend of Zelda: The Wind Waker HD"
+   ],
+   "consoles": [
+    "wiiu"
+   ]
+  },
+  {
+   "id": "gasqbduv-thps2x-handheld-ports",
+   "name": "Tony Hawk's Pro Skater 2",
+   "repo": "GASQBDUV/thps2x-handheld-ports",
+   "games": [
+    "Tony Hawk's Pro Skater 2"
+   ],
+   "consoles": [
+    "mobile"
    ]
   }
  ]
