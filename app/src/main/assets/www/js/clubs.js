@@ -177,6 +177,11 @@ const clubs = (function(){
   // with counts: beaten or mastered first, then the most achievements.
   const titleKey = t => (typeof romMatchKey === 'function' ? romMatchKey(t) : String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
   function localFor(g, anyVersion){
+    // a game that isn't on RetroAchievements (a PC game): the one you added by hand with the same title
+    if(!g.raId){
+      const keys = new Set([g.title, ...g.altTitles].map(titleKey).filter(Boolean));
+      return libraryData.find(x => x.customConsole && keys.has(titleKey(x.Title))) || null;
+    }
     const own = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
     if(!anyVersion) return own;
     const keys = new Set([g.title, ...g.altTitles].map(titleKey).filter(Boolean));
@@ -196,14 +201,19 @@ const clubs = (function(){
     if(local){
       const total = Number(local.MaxPossible || 0);
       const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
-      const award = isGameAwarded(local) ? awardInfo(local.HighestAwardKind) : null;
+      // a game tracked by hand is Beaten when you mark it, and In progress once Now Playing is ticked
+      const award = !isGameAwarded(local) ? null : local.customConsole ? { label: 'Beaten' } : awardInfo(local.HighestAwardKind);
+      if(local.customConsole && !award && local.manualStarted && !earned){
+        right = '<span class="pill pill-teal">In progress</span>';
+      }
       // where you are with it: Beaten or Mastered, In progress, or Backlog
       // Beaten and Mastered are yellow here in both modes, so they never look like the green Backlog and In progress
       if(award) right = `<span class="pill pill-gold">${award.label}</span>`;
+      else if(right){ /* set above */ }
       else if(earned) right = '<span class="pill pill-teal">In progress</span>';
       else right = isBacklogGame(local) ? '<span class="pill pill-teal">Backlog</span>' : '<span class="pill pill-muted">Not started</span>';
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
-    }else if(g.raId){
+    }else{
       right = '<span class="gd-act club-add">+ Backlog</span>'; // picking the card adds it, then opens its profile
     }
     const art = coverFor(g);
@@ -267,7 +277,23 @@ const clubs = (function(){
     el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', async () => {
       const g = games[Number(card.dataset.i)];
       const id = Number(card.dataset.gameId);
-      if(!g || !id) return;
+      if(!g) return;
+      // not on RetroAchievements: added as a game you track by hand (Now Playing and Mark as beaten in its profile)
+      if(!id && !g.raId){
+        if(card.dataset.busy) return;
+        card.dataset.busy = '1';
+        const label = card.querySelector('.club-add');
+        if(label) label.textContent = 'Adding…';
+        try{
+          await addManualGameFromSearch({ name: g.title, cover: coverFor(g) || null }, g.console || '');
+        }catch(err){}
+        delete card.dataset.busy;
+        const added = localFor(g, true);
+        if(added) openGameModal(added.GameID);
+        else if(label) label.textContent = '+ Backlog';
+        return;
+      }
+      if(!id) return;
       const have = libraryData.some(x => x.GameID === id);
       if(!have){
         if(card.dataset.busy) return;
