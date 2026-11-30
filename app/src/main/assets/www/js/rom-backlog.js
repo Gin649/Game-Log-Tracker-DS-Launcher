@@ -193,8 +193,10 @@ function betterBoxArt(gameId, title, consoleName, romPath){
     if(r && r.found){ folder = r.folder || ''; path = path || r.path || ''; }
   }catch(e){}
   return nativeCustomArt({ GameID: 'modal-' + gameId, Title: title, folder, romPath: path, ConsoleName: consoleName }).then(url => {
-    try{ if(url) localStorage.setItem('betterArt3:' + gameId, url); else localStorage.removeItem('betterArt3:' + gameId); }catch(e){}
-    return url;
+    // An empty answer can just mean ScreenScraper was busy or the phone was offline, so a cover found before is kept
+    // rather than dropping back to RetroAchievements' picture (for arcade games that is usually a screenshot).
+    try{ if(url) localStorage.setItem('betterArt3:' + gameId, url); }catch(e){}
+    return url || window.cachedBoxArt(gameId);
   });
 }
 window.cachedBoxArt = function(gameId){ try{ return localStorage.getItem('betterArt3:' + gameId) || ''; }catch(e){ return ''; } };
