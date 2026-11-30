@@ -190,7 +190,7 @@ const clubs = (function(){
     const html = `
       <div class="section-title">Game of the Month</div>
       <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
-      ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord</button>` : ''}
+      ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord \u2197</button>` : ''}
       ${themeHtml}
       <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent, club.anyVersion)).join('')
         : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
