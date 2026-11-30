@@ -293,7 +293,7 @@ function thorFillPlaytime(card, title, consoleName){
 // The ROMs RetroAchievements supports for a game: [{ md5, name }], kept for a week (an empty list when it has none on
 // file, or null when it couldn't be asked).
 async function thorRaHashes(gameId){
-  const key = 'ra-hashes:' + gameId;
+  const key = 'ra-hashes2:' + gameId;
   try{
     const r = await window.storage.get(key, false);
     const saved = r && r.value ? JSON.parse(r.value) : null;
@@ -302,7 +302,8 @@ async function thorRaHashes(gameId){
   try{
     const data = await raFetch('API_GetGameHashes.php', { i: gameId });
     const rows = (data && (data.Results || data.results)) || [];
-    const list = rows.map(x => ({ md5: String(x.MD5 || x.Md5 || x.Hash || '').toLowerCase(), name: String(x.Name || '') })).filter(x => x.md5);
+    const list = rows.map(x => ({ md5: String(x.MD5 || x.Md5 || x.Hash || '').toLowerCase(), name: String(x.Name || ''),
+      patch: !!(x.PatchUrl || x.patchUrl) })).filter(x => x.md5);
     try{ await window.storage.set(key, JSON.stringify({ ts: Date.now(), list }), false); }catch(e){}
     return list;
   }catch(e){ return null; }
@@ -343,6 +344,20 @@ async function thorRomCheck(card, gameId, info, msg){
     msg.insertAdjacentElement('afterend', warn);
   }
   warn.textContent = '\u26A0 ' + text;
+  // RetroAchievements has patches for this game, and ROM Hacks checks which were made for your exact ROM: offer it.
+  const hacksBtn = card.querySelector('#modal-patch-btn');
+  if(!good && hacksBtn && known.some(k => k.patch)){
+    const fix = document.createElement('button');
+    fix.type = 'button';
+    fix.className = 'gd-act rom-warn-fix';
+    fix.textContent = 'Look for a fix in ROM Hacks';
+    fix.addEventListener('click', () => {
+      const panel = card.querySelector('#modal-patch-panel');
+      if(panel && panel.style.display === 'none') hacksBtn.click();
+      hacksBtn.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    warn.appendChild(fix);
+  }
 }
 
 function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){

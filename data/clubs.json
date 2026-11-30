@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here or names a 'source' in the same format as PRGC's current.json. A club can have a footer line, and a game a theme. With \"any_version\": true, a card counts any version of the game you have: the same title on any console, or one in its alt_ids / alt_titles. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
+  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here or names a 'source' in the same format as PRGC's current.json (or \"ra-aotw\" for RetroAchievements' Achievement of the Week). A club can have a footer line, and a game a theme. With \"any_version\": true, a card counts any version of the game you have: the same title on any console, or one in its alt_ids / alt_titles. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
   "clubs": [
     {
       "id": "gin649",
@@ -197,6 +197,12 @@
           "ends": "2026-12-01T05:00:00Z"
         }
       ]
+    },
+    {
+      "id": "ra-aotw",
+      "name": "RA AotW",
+      "discord": null,
+      "source": "ra-aotw"
     }
   ]
 }

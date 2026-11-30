@@ -240,3 +240,9 @@ body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);o
 /* Under Play: the ROM isn't one RetroAchievements supports */
 .rom-warn{margin:8px 0 0;padding:8px 12px;font-size:0.78rem;line-height:1.4;color:var(--gold);
   background:rgba(var(--gold-rgb),0.10);border:1px solid rgba(var(--gold-rgb),0.35);border-radius:calc((var(--radius) + 6px) * var(--fr));}
+
+/* RA AotW: the week's achievement above its game */
+.club-ach{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 10px;background:rgba(var(--gold-rgb),0.08);
+  border:1px solid rgba(var(--gold-rgb),0.35);border-radius:calc((var(--radius) + 9px) * var(--fr));}
+.club-ach-desc{margin:0;font-size:0.72rem;color:var(--muted);line-height:1.35;}
+.rom-warn-fix{display:block;margin:8px 0 0;}

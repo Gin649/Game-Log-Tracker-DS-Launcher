@@ -38,6 +38,48 @@ const clubs = (function(){
     return s ? s.data : null;
   }
 
+  // RetroAchievements' Achievement of the Week, as a club with one game: the week's achievement and the game it's in.
+  // Asked with your RetroAchievements login, at most every 30 minutes.
+  async function aotwGames(){
+    if(typeof creds === 'undefined' || !creds || !creds.username) return [];
+    const s0 = await saved('clubs:aotw');
+    let d = s0 && Date.now() - (s0.ts || 0) < CLUBS_MAX_AGE ? s0.data : null;
+    if(!d){
+      try{ d = await raFetch('API_GetAchievementOfTheWeek.php', {}); if(d && d.Achievement) keep('clubs:aotw', d); }
+      catch(e){ d = s0 ? s0.data : null; }
+    }
+    if(!d || !d.Achievement || !d.Game) return [];
+    const start = Date.parse(d.StartAt);
+    return [{
+      event_name: 'Achievement of the Week', label: '', title: d.Game.Title, console_short: d.Console ? d.Console.Title : '',
+      retroachievements_id: d.Game.ID, starts: d.StartAt || null,
+      ends: start ? new Date(start + 7 * 86400000).toISOString() : null,
+      aotw: { id: Number(d.Achievement.ID), title: d.Achievement.Title || '', description: d.Achievement.Description || '',
+        points: Number(d.Achievement.Points) || 0 },
+    }];
+  }
+
+  // The week's achievement above its game: its badge, what to do, its points, and whether you've earned it in the mode
+  // you're in (from the game's achievement list, loaded once and kept up to date while you play).
+  const aotwAsked = new Set();
+  function aotwHtml(g){
+    const a = g.aotw;
+    const list = typeof achievementsListCache !== 'undefined' ? achievementsListCache[g.raId] : null;
+    if(!list && g.raId && !aotwAsked.has(g.raId) && typeof getAchievementsList === 'function'){
+      aotwAsked.add(g.raId);
+      getAchievementsList(g.raId).then(() => render()).catch(() => {});
+    }
+    const me = list ? list.find(x => Number(x.ID) === a.id) : null;
+    const earned = me && (statsMode === 'hardcore' ? me.DateEarnedHardcore : me.DateEarned);
+    const badge = me && me.BadgeName ? `https://media.retroachievements.org/Badge/${me.BadgeName}.png` : '';
+    const pill = me ? (earned ? '<span class="pill pill-gold">Earned</span>' : '<span class="pill pill-teal">Not yet</span>') : '';
+    return `<div class="club-ach">
+        <div class="club-art">${badge ? `<img src="${esc(badge)}" alt="">` : ''}</div>
+        <div class="club-info"><p class="club-title">${esc(a.title)}${a.points ? ` \u00b7 ${a.points} pts` : ''}</p><p class="club-ach-desc">${esc(a.description)}</p></div>
+        <div class="club-right">${pill}</div>
+      </div>`;
+  }
+
   // One shape for every game, whichever club it comes from.
   function readGame(g){
     const id = Number(g.retroachievements_id);
@@ -46,6 +88,7 @@ const clubs = (function(){
       raId: id > 0 ? id : null, cover: g.cover || null, starts: g.starts || null, ends: g.ends || null, theme: g.theme || '',
       altIds: (Array.isArray(g.alt_ids) ? g.alt_ids : []).map(Number).filter(n => n > 0),
       altTitles: Array.isArray(g.alt_titles) ? g.alt_titles.map(String) : [],
+      aotw: g.aotw || null,
       vote: g.next && g.next.vote && g.next.vote.status === 'open' ? { label: g.next.label || '', closes: g.next.vote.closes } : null,
     };
   }
@@ -58,7 +101,9 @@ const clubs = (function(){
       for(const c of (data && Array.isArray(data.clubs) ? data.clubs : [])){
         if(!c || !c.id || !c.name) continue;
         let games = Array.isArray(c.games) ? c.games : [];
-        if(c.source){
+        if(c.source === 'ra-aotw'){
+          games = await aotwGames();
+        }else if(c.source){
           const src = await cached('clubs:src:' + c.id, c.source);
           games = src && Array.isArray(src.playing) ? src.playing : [];
         }
@@ -193,6 +238,7 @@ const clubs = (function(){
       <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
       ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord \u2197</button>` : ''}
       ${themeHtml}
+      ${games.filter(g => g.aotw).map(aotwHtml).join('')}
       <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent, club.anyVersion)).join('')
         : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
       ${votes}
