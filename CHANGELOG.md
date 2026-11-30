@@ -13,6 +13,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Changed
 - Recent unlocks on Last Played shows your three newest; More shows the rest.
+- Backups and cloud sync are much smaller and faster. They leave out guides you imported (they stay on each device) and lookups the app can fetch again, and the cloud copy is compressed. A typical backup goes from about 3.7 MB to 0.25 MB. Both devices need v1.2.8 to sync with each other.
 
 ### Fixed
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.

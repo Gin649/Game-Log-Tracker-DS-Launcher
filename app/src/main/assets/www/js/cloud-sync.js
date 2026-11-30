@@ -18,6 +18,8 @@ const CLOUD_DEVICE_ONLY = ['apps-favs', 'apps-screen', 'app-apps-tile', 'app-tex
 function cloudSyncable(e){
   const key = String(e.key);
   if(CLOUD_DEVICE_ONLY.some(k => key === 'priv:' + k || key === 'shared:' + k)) return false;
+  // imported guides stay on each device: not synced, and never deleted because the cloud copy doesn't have them
+  if(typeof isImportedGuide === 'function' && isImportedGuide(key)) return false;
   // saved lookups carry the time they were saved ("ts"); they are fetched again when needed
   if(typeof e.value === 'string' && e.value.charAt(0) === '{' && e.value.indexOf('"ts":') !== -1){
     try{ const o = JSON.parse(e.value); if(o && typeof o.ts === 'number') return false; }catch(err){}

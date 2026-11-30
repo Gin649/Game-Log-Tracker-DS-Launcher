@@ -48,6 +48,9 @@ const REBUILDABLE_CACHE_PREFIXES = ['ra-hours:', 'ra-gameinfo:', 'ra-ach:', 'ra-
 // A base ROM remembered for the ROM patcher is raw bytes, which a JSON file can't hold. It is left out of backups and
 // picked again when needed.
 const isRememberedRom = (rawKey) => /^(priv|shared):rom:/.test(rawKey);
+// Guides you imported are big text files you still have (or can download again), so backups and cloud sync leave
+// them out. Manuals are kept in their own store and were never in backups.
+const isImportedGuide = (rawKey) => /^(priv|shared):guide:/.test(rawKey);
 function isRebuildableCache(rawKey){
   return REBUILDABLE_CACHE_PREFIXES.some(p => rawKey.startsWith('priv:' + p) || rawKey.startsWith('shared:' + p));
 }
@@ -69,7 +72,7 @@ async function buildBackupPayload(){
     exportedAt: new Date().toISOString(),
     version: 1,
     // the saved login (RetroAchievements) is never written into a backup file
-    entries: all.filter(e => !isRebuildableCache(String(e.key)) && !isRememberedRom(String(e.key)) && !isSavedLookup(e)
+    entries: all.filter(e => !isRebuildableCache(String(e.key)) && !isRememberedRom(String(e.key)) && !isImportedGuide(String(e.key)) && !isSavedLookup(e)
       && !/^(priv|shared):(ra|rawg)-credentials$/.test(String(e.key))),
   };
   // the time counted on this device for games RetroAchievements doesn't track lives in the app, not in storage
