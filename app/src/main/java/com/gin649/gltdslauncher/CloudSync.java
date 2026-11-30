@@ -43,7 +43,16 @@ final class CloudSync {
 
     private static final String SCOPE = "https://www.googleapis.com/auth/drive.appdata";
     // The test app keeps its own file, so testing can never write over the real app's data.
-    private static final String FILE = BuildConfig.DEBUG ? "sync-debug.json" : "sync.json";
+    // The zipped cloud copy (v1.2.8 on). The plain-text copy older versions use keeps its own name and is left alone,
+    // so a device still on an older version never meets a file it can't read; this one picks the old copy up the first
+    // time it syncs when there's no new one yet.
+    private static final String FILE = BuildConfig.DEBUG ? "sync2-debug.json" : "sync2.json";
+    private static final String OLD_FILE = BuildConfig.DEBUG ? "sync-debug.json" : "sync.json";
+    // What the copies this version writes are. A copy from a later version that changed it again is not read.
+    private static final int FORMAT = 2;
+    private static final String NEWER_FORMAT = "Please update the app to the latest version to load the current sync file.";
+    // ids of plain-text copies found under the old name: uploads never go over these (a new file is made instead)
+    private static final java.util.Set<String> OLD_IDS = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
     private static final String DRIVE = "https://www.googleapis.com/drive/v3/";
     private static final String UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
@@ -224,8 +233,10 @@ final class CloudSync {
             if (token != null) {
                 try {
                     if (deleteCopy) {
-                        String fileId = findFile(token).optString("id", "");
-                        if (!fileId.isEmpty()) send(token, new Request.Builder().url(DRIVE + "files/" + fileId).delete());
+                        for (String name : new String[]{FILE, OLD_FILE}) {
+                            String fileId = findNamed(token, name).optString("id", "");
+                            if (!fileId.isEmpty()) send(token, new Request.Builder().url(DRIVE + "files/" + fileId).delete());
+                        }
                     }
                 } catch (Exception ignored) {
                 }
@@ -262,6 +273,10 @@ final class CloudSync {
                 JSONObject o = new JSONObject().put("ok", true).put("exists", f.has("id"));
                 if (f.has("id")) {
                     JSONObject props = f.optJSONObject("appProperties");
+                    if (props != null && props.optInt("format", 1) > FORMAT) {
+                        reply(id, fail(NEWER_FORMAT));
+                        return;
+                    }
                     o.put("fileId", f.getString("id"));
                     o.put("modified", f.optString("modifiedTime", ""));
                     o.put("rev", props != null ? props.optString("rev", "") : "");
@@ -337,9 +352,10 @@ final class CloudSync {
             try {
                 JSONObject props = new JSONObject()
                         .put("rev", rev)
+                        .put("format", String.valueOf(FORMAT))
                         .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim());
                 JSONObject meta = new JSONObject().put("appProperties", props);
-                boolean create = fileId == null || fileId.isEmpty();
+                boolean create = fileId == null || fileId.isEmpty() || OLD_IDS.contains(fileId);
                 if (create) meta.put("name", FILE).put("parents", new JSONArray().put("appDataFolder"));
                 RequestBody body = new MultipartBody.Builder()
                         .setType(MediaType.parse("multipart/related"))
@@ -391,8 +407,17 @@ final class CloudSync {
         return o;
     }
 
+    /** The zipped copy, or (before the first sync from this version) the older plain-text one. */
     private static JSONObject findFile(String token) throws Exception {
-        String q = URLEncoder.encode("name = '" + FILE + "'", "UTF-8");
+        JSONObject f = findNamed(token, FILE);
+        if (f.has("id")) return f;
+        f = findNamed(token, OLD_FILE);
+        if (f.has("id")) OLD_IDS.add(f.optString("id"));
+        return f;
+    }
+
+    private static JSONObject findNamed(String token, String name) throws Exception {
+        String q = URLEncoder.encode("name = '" + name + "'", "UTF-8");
         JSONObject res = getJson(token, DRIVE + "files?spaces=appDataFolder&q=" + q
                 + "&orderBy=modifiedTime%20desc&pageSize=5&fields=files(id,modifiedTime,appProperties)");
         JSONArray files = res.optJSONArray("files");

@@ -90,7 +90,7 @@ async function cloudDownload(fileId){
   let text = '';
   for(let i = 0; i < res.chunks; i++) text += cloudBridge().cloudChunk(i);
   try{ return JSON.parse(text); }
-  catch(e){ throw new Error('The cloud copy is damaged.'); }
+  catch(e){ throw new Error("Couldn't read the current sync file. Please update the app to the latest version, then sync again."); }
 }
 
 // Puts the cloud copy in: a backup of this device first, then anything synced here that the copy no longer has is
