@@ -290,6 +290,61 @@ function thorFillPlaytime(card, title, consoleName){
   }catch(e){}
 }
 
+// The ROMs RetroAchievements supports for a game: [{ md5, name }], kept for a week (an empty list when it has none on
+// file, or null when it couldn't be asked).
+async function thorRaHashes(gameId){
+  const key = 'ra-hashes:' + gameId;
+  try{
+    const r = await window.storage.get(key, false);
+    const saved = r && r.value ? JSON.parse(r.value) : null;
+    if(saved && Date.now() - saved.ts < 7 * 24 * 3600 * 1000) return saved.list;
+  }catch(e){}
+  try{
+    const data = await raFetch('API_GetGameHashes.php', { i: gameId });
+    const rows = (data && (data.Results || data.results)) || [];
+    const list = rows.map(x => ({ md5: String(x.MD5 || x.Md5 || x.Hash || '').toLowerCase(), name: String(x.Name || '') })).filter(x => x.md5);
+    try{ await window.storage.set(key, JSON.stringify({ ts: Date.now(), list }), false); }catch(e){}
+    return list;
+  }catch(e){ return null; }
+}
+
+// Under Play: a line when the ROM Play would start isn't one RetroAchievements supports, so achievements wouldn't
+// unlock. Cartridge and arcade games only (see RaHash.java); the check runs in the background and says nothing when
+// the ROM is supported or can't be checked.
+async function thorRomCheck(card, gameId, info, msg){
+  const id = Number(gameId);
+  if(!(id > 0) || typeof thorBridge.romCheckAsync !== 'function') return;
+  const known = await thorRaHashes(id);
+  if(!known || !known.length || !card.isConnected) return;
+  const res = await new Promise(resolve => {
+    const rid = 'rc' + (++descSeq);
+    const timer = setTimeout(() => { descWaiting.delete(rid); resolve(null); }, 30000);
+    descWaiting.set(rid, t => { clearTimeout(timer); try{ resolve(JSON.parse(t)); }catch(e){ resolve(null); } });
+    try{ thorBridge.romCheckAsync(rid, JSON.stringify(info)); }
+    catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve(null); }
+  });
+  if(!res || !res.hash || !card.isConnected || card.dataset.gameId !== String(gameId)) return;
+  const ok = new Set(known.map(k => k.md5));
+  if(ok.has(res.hash)) return;
+  const good = (res.copies || []).find(c => c.hash && ok.has(c.hash));
+  let text;
+  if(good){
+    text = `This copy isn't a ROM RetroAchievements supports, so achievements won't unlock. Your copy ${good.name} is supported: hold Play to pick it.`;
+  }else{
+    const names = [...new Set(known.map(k => k.name).filter(Boolean))];
+    text = "This ROM isn't one RetroAchievements supports, so achievements won't unlock."
+      + (names.length ? ' Supported: ' + names.slice(0, 2).join(', ') + (names.length > 2 ? ` and ${names.length - 2} more.` : '.') : '');
+  }
+  let warn = card.querySelector('#modal-rom-warn');
+  if(!warn){
+    warn = document.createElement('div');
+    warn.id = 'modal-rom-warn';
+    warn.className = 'rom-warn';
+    msg.insertAdjacentElement('afterend', warn);
+  }
+  warn.textContent = '\u26A0 ' + text;
+}
+
 function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   if(!thorBridge) return;
   const info = { gameId: String(gameId), title: title, console: consoleName, art: artUrl || '', file: romPath || '' };
@@ -372,6 +427,8 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     const hasCopies = list.some(c => c.kind === 'main');
     if(msg.style.display === 'none'){ msg.style.display = 'block'; msg.textContent = hasCopies ? 'Hold Play to choose another copy.' : 'Hold Play to choose a patched copy.'; }
   }, 0);
+
+  thorRomCheck(card, gameId, info, msg);
 
   // No ROM for this game on the device: say so instead of offering Play.
   const emuBtn0 = card.querySelector('#modal-emu-btn');

@@ -236,3 +236,7 @@ body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);o
 /* Recent unlocks on Last Played: three, then More for the rest */
 .unlocks-more{display:block;margin:10px auto 0;font-family:var(--font-mono);font-weight:700;font-size:0.75rem;padding:7px 18px;color:var(--text);cursor:pointer;
   border-radius:calc((var(--radius) + 6px) * var(--fr));border:1px solid rgba(255,255,255,0.12);background:var(--raised-bg);box-shadow:var(--raise);}
+
+/* Under Play: the ROM isn't one RetroAchievements supports */
+.rom-warn{margin:8px 0 0;padding:8px 12px;font-size:0.78rem;line-height:1.4;color:var(--gold);
+  background:rgba(var(--gold-rgb),0.10);border:1px solid rgba(var(--gold-rgb),0.35);border-radius:calc((var(--radius) + 6px) * var(--fr));}

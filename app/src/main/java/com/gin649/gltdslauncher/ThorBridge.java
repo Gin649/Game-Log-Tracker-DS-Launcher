@@ -1122,6 +1122,40 @@ final class ThorBridge {
         }
     }
 
+    /**
+     * For the note under Play: RetroAchievements' fingerprint (hash) of the ROM Play would start, and of its other
+     * copies, worked out in the background. The answer comes back to window.thorDescription(reqId, json) as
+     * {"hash":"..","copies":[{"name":"..","hash":".."}]}; a hash is "" when it can't be worked out here (discs, DS),
+     * and then nothing is said about that ROM.
+     */
+    @JavascriptInterface
+    public void romCheckAsync(final String reqId, final String json) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject out = new JSONObject();
+                try {
+                    JSONObject o = new JSONObject(json);
+                    RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
+                    RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
+                    if (rom != null) {
+                        out.put("hash", RaHash.of(rom.file, rom.sys == null ? "" : rom.sys.folder));
+                        org.json.JSONArray copies = new org.json.JSONArray();
+                        java.util.List<RomIndex.Rom> list = Shared.index().copiesOf(rom);
+                        for (RomIndex.Rom c : list) {
+                            if (c.file.equals(rom.file)) continue;
+                            copies.put(new JSONObject().put("name", c.file.getName())
+                                    .put("hash", RaHash.of(c.file, c.sys == null ? "" : c.sys.folder)));
+                        }
+                        out.put("copies", copies);
+                    }
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out.toString());
+            }
+        });
+    }
+
     /** True only while describing files the person picked: hashing every ROM in a folder would be slow. */
     private static boolean pickedHash;
 
