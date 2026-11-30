@@ -197,8 +197,23 @@ const clubs = (function(){
       ${votes}
       ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
     if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
+    // The controller's highlight stays on the same tab, card or button through the redraw. Without this it would
+    // lose its element and jump back to the top of Last Played.
+    const pad = window.GLTPad;
+    const had = pad && typeof pad.focused === 'function' ? pad.focused() : null;
+    let keep = null;
+    if(had && el.contains(had)){
+      const card = had.closest('.club-card');
+      if(had.matches('.club-tab')) keep = [`.club-tab[data-club="${CSS.escape(had.dataset.club || '')}"]`];
+      else if(had.matches('.club-discord')) keep = ['.club-discord'];
+      else if(card) keep = [had.matches('.club-add') ? `.club-add[data-i="${card.dataset.i}"]` : null, `.club-card[data-i="${card.dataset.i}"]`].filter(Boolean);
+    }
     el.clubsHtml = html;
     el.innerHTML = html;
+    if(keep){
+      const again = keep.map(sel => el.querySelector(sel)).find(Boolean) || el.querySelector('.club-tab.on');
+      if(again) pad.focus(again);
+    }
     el.querySelectorAll('.club-tab').forEach(b => b.addEventListener('click', () => { shownTab = b.dataset.club; render(); }));
     el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', () => {
       const id = Number(card.dataset.gameId);
