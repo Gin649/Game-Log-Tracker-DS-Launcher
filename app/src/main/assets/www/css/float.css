@@ -299,3 +299,7 @@ body.pad-mode .np-resume.pad-focus{outline:none !important;box-shadow:0 0 0 2px 
 .saved-del{flex:none;padding:6px 12px;font-size:0.75rem;}
 .saved-del.armed{border-color:#e05757;color:#e05757;}
 .saved-empty{font-size:0.75rem;color:var(--muted);padding:4px 0 8px;}
+
+/* Beaten tab: a revised set's asterisk in the corner of the icon */
+.year-revised{position:absolute;top:2px;right:4px;min-width:18px;height:18px;line-height:20px;border-radius:9px;font-weight:700;font-size:0.9rem;
+  color:#0b0b14;background:var(--teal);box-shadow:0 2px 6px rgba(0,0,0,0.5);pointer-events:none;}

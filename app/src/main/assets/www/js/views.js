@@ -1019,7 +1019,7 @@ function renderByYear(){
               return `
               <div class="year-item" data-game-id="${g.GameID}" title="${esc(g.Title)}">
                 <img src="${imgUrl(g.ImageIcon)}" alt="${esc(g.Title)}">
-                ${pill}
+                ${pill}${typeof revisedStar === 'function' && !g.customConsole && revisedStar(g) ? '<span class="year-revised" title="Set revised: new achievements since you beat it">*</span>' : ''}
               </div>
             `;
             }).join('')}

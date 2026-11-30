@@ -11,7 +11,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 - Currently playing at the top of Last Played: the game you're playing (or last played) with RetroAchievements' live status for it, and a Resume button that takes you back into a running game or starts it again. While the game runs, its profile shows the same status above Play.
 - Set in Development: the profile of a game with no achievements yet shows a badge when someone on RetroAchievements is making a set for it. Tap it to see who's making it, when they started and how long their claim runs.
 - Social in game profiles, under ROM Hacks: the people you follow on RetroAchievements and how far they are in the game next to you, with who has beaten or mastered it and when. It only loads when you open it, so profiles open as fast as before.
-- Revised sets: when RetroAchievements adds achievements to a set you've beaten or mastered, the game gets a teal asterisk in the Library (tiles, cart and list views) and its profile says how many are new. Your award stays. Every game you've already beaten or mastered is checked once in the background, slowly, and again only when its set changes.
+- Revised sets: when RetroAchievements adds achievements to a set you've beaten or mastered, the game gets a teal asterisk in the Library (tiles, cart and list views) and on its icon in the Beaten tab and its profile says how many are new. Your award stays. Every game you've already beaten or mastered is checked once in the background, slowly, and again only when its set changes.
 - Saved guides and manuals in the Data window: every guide you imported and manual you downloaded, with its size, biggest first, so the ones you no longer need can be deleted in one place.
 
 ### Changed
