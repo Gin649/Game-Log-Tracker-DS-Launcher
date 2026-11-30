@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
-## v1.2.8 (coming soon)
+## v1.2.8
 
 ### Added
 - Last Played keeps up while you play: every 10 seconds the app checks for new unlocks. When there is one, the game's card shows the new count, percentage and bar (and BEATEN or MASTERED once you beat or master it), Recent unlocks shows it at the top, and the Achievement Tracker and your points update. The Library and Backlog tiles follow too. The game you're playing also shows its time counting up on its card.
