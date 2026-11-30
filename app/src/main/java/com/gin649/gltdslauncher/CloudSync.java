@@ -46,7 +46,7 @@ final class CloudSync {
     // The zipped cloud copy (v1.2.8 on). The plain-text copy older versions use keeps its own name and is left alone,
     // so a device still on an older version never meets a file it can't read; this one picks the old copy up the first
     // time it syncs when there's no new one yet.
-    private static final String FILE = BuildConfig.DEBUG ? "sync2-debug.json" : "sync2.json";
+    private static final String FILE = BuildConfig.DEBUG ? "GLTsync-debug.json" : "GLTsync.json";
     private static final String OLD_FILE = BuildConfig.DEBUG ? "sync-debug.json" : "sync.json";
     // What the copies this version writes are. A copy from a later version that changed it again is not read.
     private static final int FORMAT = 2;
