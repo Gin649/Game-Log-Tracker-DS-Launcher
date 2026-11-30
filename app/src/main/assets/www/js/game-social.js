@@ -49,13 +49,13 @@ async function gameSocialLoad(gameId){
   return rows;
 }
 
-// Their award in plain words, whichever mode the app is in: a hardcore mastery is gold, a softcore one teal.
+// Their award in plain words, whichever mode the app is in: a hardcore award is gold and says hardcore, a softcore one teal.
 function gameSocialAward(r){
   switch(r.kind){
-    case 'mastered': return { label: 'Mastered', cls: 'pill-gold' };
-    case 'completed': return { label: 'Mastered', cls: 'pill-teal', soft: true };
-    case 'beaten-hardcore': return { label: 'Beaten', cls: 'pill-gold' };
-    case 'beaten-softcore': return { label: 'Beaten', cls: 'pill-teal', soft: true };
+    case 'mastered': return { label: 'Mastered', cls: 'pill-gold', hard: true };
+    case 'completed': return { label: 'Mastered', cls: 'pill-teal' };
+    case 'beaten-hardcore': return { label: 'Beaten', cls: 'pill-gold', hard: true };
+    case 'beaten-softcore': return { label: 'Beaten', cls: 'pill-teal' };
     default: return null;
   }
 }
@@ -79,7 +79,7 @@ function gameSocialHtml(rows){
         ${socialAvatarHtml(r.name, 'gsoc-av')}
         <div class="gsoc-main">
           <div class="gsoc-top"><span class="gsoc-name">${esc(isMe ? r.name + ' (you)' : r.name)}</span>
-            ${aw ? `<span class="pill ${aw.cls}">${aw.label}${aw.soft ? ' · softcore' : ''}</span>` : ''}</div>
+            ${aw ? `<span class="pill ${aw.cls}">${aw.label}${aw.hard ? ' · hardcore' : ''}</span>` : ''}</div>
           <div class="gsoc-bar"><b style="width:${pct}%"></b></div>
           <div class="gsoc-sub"><span>${got(r)}/${r.total || '?'} · ${pct}%</span>${d ? `<span>${esc(d.toLocaleDateString())}</span>` : ''}</div>
         </div>
