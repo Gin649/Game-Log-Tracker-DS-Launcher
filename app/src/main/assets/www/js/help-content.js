@@ -190,11 +190,19 @@ window.HELP_GUIDE = {
       <p>On a two-screen device the header and the menu are shown on the top screen while it shows no game art.</p>` },
     { h: 'Last Played', html: `
       <ul>
+        <li><b>Currently playing:</b> the game you're playing (or last played) with RetroAchievements' live status for
+        it. <b>Resume</b> takes you back into a running game, or starts it again.</li>
         <li><b>Recently played:</b> your latest games, newest first. A game started from the launcher jumps to the
-        front straight away.</li>
+        front straight away. While you play, its card updates every 10 seconds with new unlocks, and shows BEATEN or
+        MASTERED as soon as you get there.</li>
         <li><b>Achievement Tracker:</b> points earned and achievements unlocked in the last 24 hours, 3 days, week and
         month, and in the current year.</li>
-        <li><b>Recent unlocks:</b> your latest achievements.</li>
+        <li><b>Recent unlocks:</b> your three newest achievements. <b>More</b> shows the rest.</li>
+        <li><b>Game of the Month:</b> a tab for each club (Gin649's GotM, PRGC, RH GotX, Club Retro and RA AotW,
+        RetroAchievements' Achievement of the Week) with the games it's playing, when each ends, and a pill for where
+        you are with it: Backlog, In progress, Beaten or Mastered. Pick a game to open its profile. One you don't have
+        shows <b>+ Backlog</b> and is added first, including picks that aren't on RetroAchievements (mark those
+        Now Playing and beaten in their profile). The club's join link opens in the Discord app.</li>
       </ul>` },
     { h: 'Game Library', html: `
       <p>Every game you've played. The search box, the <b>Hide Beaten</b> button and the game count sit at the top.</p>
@@ -209,7 +217,11 @@ window.HELP_GUIDE = {
     { h: 'Beaten', html: `
       <figure class="hp-shot"><img src="help/img/beaten.webp" alt="The Beaten tab: every game you beat this year" loading="lazy"><figcaption>The Beaten tab: every game you beat this year</figcaption></figure>
       <p>Every game you've beaten, grouped by year. Mastered games get a <b>Mastered</b> pill. Hold a cover to see the
-      game's title, and pinch to fit more covers in a row.</p>` },
+      game's title, and pinch to fit more covers in a row.</p>
+      <p>A teal <b>*</b> on a cover (and after the title in the Game Library) means the set was <b>revised</b>:
+      RetroAchievements added achievements after you beat or mastered it. Your award stays, and the game's profile
+      says how many are new. The app checks every game you've beaten once in the background, then again only when
+      its set changes.</p>` },
     { h: 'Apps', html: `
       <figure class="hp-shot"><img src="help/img/apps.webp" alt="The Apps tab showing your Favourites" loading="lazy"><figcaption>The Apps tab showing your Favourites</figcaption></figure>
       <p>Your installed Android apps, on devices where the launcher runs. Tap the star on an app to keep it in your
@@ -253,7 +265,18 @@ window.HELP_GUIDE = {
         switch discs during the game.</li>
         <li>The <b>controller button</b> next to Play chooses an emulator for this game only. Other games keep the
         system's setting.</li>
+        <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
       </ul>` },
+    { h: 'ROM check', html: `
+      <p>For cartridge and arcade games, a note appears under Play when your ROM isn't a version RetroAchievements
+      supports, which means achievements won't unlock. It lists the versions that are supported, or which of your
+      other copies to pick instead (hold Play to choose it). When RetroAchievements has a patch for the game, a
+      button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>` },
+    { h: 'Set in Development and revised sets', html: `
+      <p>A game with no achievements yet shows a <b>Set in Development</b> badge when someone on RetroAchievements is
+      making a set for it. Tap it to see who's making it, when they started and how long their claim runs.</p>
+      <p>When achievements are added to a set after you've beaten or mastered it, a teal note under the title says how
+      many are new. Your award stays.</p>` },
     { h: 'Android Ports Available', html: `
       <p>Some games have a native Android version (a recompilation or a reimplementation). When one can run on your
       device, the profile has an <b>Android Ports Available</b> section. Open it to download and play the port. When a
@@ -314,6 +337,10 @@ window.HELP_GUIDE = {
       <p>Find patches for the game on RAPatches, or use your own patch file. BPS, IPS, UPS, PPF, APS and xdelta
       patches are supported, disc images included. The patched game is saved as a copy, so the original stays as it
       is. Hold Play to start a patched copy.</p>` },
+    { h: 'Social', html: `
+      <p>Under ROM Hacks, <b>Social</b> shows the people you follow on RetroAchievements and how far each is in this
+      game, next to you, with a gold pill for a hardcore Beaten or Mastered and a teal one for casual, and the date.
+      Friends who haven't played it are counted on one line. It only loads when you open it.</p>` },
     { h: 'Play log', html: `
       <p>For games on consoles with no emulator to count time (PlayStation 5, Xbox Series X|S, Nintendo Switch 2 and
       PC), open <b>Play log</b> and add each session by hand: the date played and the time in hours and minutes.
@@ -478,10 +505,16 @@ window.HELP_GUIDE = {
       <p>If both devices have changed, you're asked which copy to keep, and a safety backup is made first.</p>
       <div class="hp-note">Logins and API keys are never synced, and neither are settings that belong to one device,
       such as Tracker on top screen.</div>` },
+    { h: 'Saved guides and manuals', html: `
+      <p>Guides you import and manuals you download stay on the device until you delete them. <b>Saved guides and
+      manuals</b> lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove
+      one.</p>` },
     { h: 'Backups on this device', html: `
       <p>A backup is made automatically each day you use the app, and the last 3 days are kept. <b>Back up now</b>
       makes one straight away and <b>List all backups</b> lets you go back to one. Backups include the launcher's
-      settings too (ROM folders, emulator picks, launch commands and picked art), but never your logins or keys.</p>` },
+      settings too (ROM folders, emulator picks, launch commands and picked art), but never your logins or keys.</p>
+      <div class="hp-note">Backups and cloud sync leave out imported guides, downloaded manuals and anything the app
+      can fetch again, so they stay small and quick. To sync, both devices need the same version of the app.</div>` },
     { h: 'Import and export', html: `
       <p><b>Download backup (.json)</b> saves everything the app stores to a file, to keep or move to another device.
       <b>Choose backup file…</b> loads one. Anything already on the device with the same name is replaced.</p>` },
@@ -491,7 +524,9 @@ window.HELP_GUIDE = {
   { id: 'more', title: 'Social, About and Troubleshooting', sections: [
     { h: 'Social', html: `
       <p>The people you follow on RetroAchievements, with what they're playing now. Tap someone to see their recent
-      unlocks.</p>` },
+      unlocks.</p>
+      <p>A game's profile has its own <b>Social</b> button, under ROM Hacks: how far each person you follow is in that
+      game next to you, and who has beaten or mastered it and when.</p>` },
     { h: 'About', html: `
       <p>The app's version, links to GitHub and the community Discord, an email address for questions, and credits.</p>` },
     { h: 'Play says "Not located on this device"', html: `
