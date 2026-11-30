@@ -13,6 +13,7 @@ const clubs = (function(){
   let shownTab = null;    // the club whose tab is open
   let loading = null;
   const covers = {};      // RA game id -> box art address, filled in as they are looked up
+  const ttb = {};         // RA game id -> RA's median time to beat in seconds, { casual, hardcore }, as they are looked up
 
   async function saved(key){
     try{ const r = await window.storage.get(key, false); return r && r.value ? JSON.parse(r.value) : null; }catch(e){ return null; }
@@ -60,7 +61,7 @@ const clubs = (function(){
           const src = await cached('clubs:src:' + c.id, c.source);
           games = src && Array.isArray(src.playing) ? src.playing : [];
         }
-        out.push({ id: String(c.id), name: String(c.name), discord: c.discord || null, games: games.map(readGame) });
+        out.push({ id: String(c.id), name: String(c.name), discord: c.discord || null, footer: c.footer || '', games: games.map(readGame) });
       }
       list = out;
       if(!shownTab || !list.some(c => c.id === shownTab)) shownTab = list.length ? list[0].id : null;
@@ -102,6 +103,27 @@ const clubs = (function(){
     });
   }
 
+  // RA's median time to beat, for the mode you are in (Game Details' own lookup, kept for a week).
+  function fetchTimes(games){
+    games.forEach(g => {
+      if(!g.raId || ttb[g.raId] || typeof getPlaytimeStats !== 'function') return;
+      ttb[g.raId] = {}; // asked only once per session
+      getPlaytimeStats(g.raId).then(st => {
+        if(!st) return;
+        ttb[g.raId] = { casual: st.casual && st.casual.beat, hardcore: st.hardcore && st.hardcore.beat };
+        if(ttb[g.raId].casual || ttb[g.raId].hardcore) render();
+      }).catch(() => {});
+    });
+  }
+  // "2h 20 min RA", "45 min RA" or "3h RA"
+  function ttbText(raId){
+    const t = raId && ttb[raId];
+    const secs = t && (statsMode === 'hardcore' ? t.hardcore : t.casual);
+    if(!secs) return '';
+    const mins = Math.round(secs / 60), h = Math.floor(mins / 60), m = mins % 60;
+    return (h ? h + 'h' + (m ? ' ' + m + ' min' : '') : m + ' min') + ' RA';
+  }
+
   function cardHtml(g, i, showEvent){
     const local = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
     const hc = statsMode === 'hardcore';
@@ -119,11 +141,13 @@ const clubs = (function(){
     }else if(g.raId){
       right = `<button type="button" class="gd-act club-add" data-i="${i}">+ Backlog</button>`;
     }
+    const time = ttbText(g.raId);
+    if(time) right = `<span class="club-ttb" title="RetroAchievements' median time to beat">${time}</span>` + right;
     const art = coverFor(g);
     return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${g.raId ? ` data-game-id="${g.raId}"` : ''}>
         <div class="club-art">${art ? `<img src="${esc(art)}" alt="">` : ''}</div>
         <div class="club-info"><p class="club-title">${esc(g.title)}</p><p class="club-sub">${esc(sub)}</p>${bar}</div>
-        ${right}
+        <div class="club-right">${right}</div>
       </div>`;
   }
 
@@ -144,10 +168,11 @@ const clubs = (function(){
     const html = `
       <div class="section-title">Game of the Month</div>
       <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord</button>` : ''}
       <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent)).join('')
         : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
       ${votes}
-      ${club.discord ? `<a class="club-discord" href="${esc(club.discord)}" target="_blank" rel="noopener">Join ${esc(club.name)} on Discord</a>` : ''}`;
+      ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
     if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
     el.clubsHtml = html;
     el.innerHTML = html;
@@ -172,7 +197,16 @@ const clubs = (function(){
       }
       render();
     }));
+    // Discord opens outside the app (in the Discord app, where most people are signed in, or the browser)
+    const dc = el.querySelector('.club-discord');
+    if(dc) dc.addEventListener('click', () => {
+      try{
+        if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(club.discord);
+        else window.open(club.discord, '_blank', 'noopener');
+      }catch(e){}
+    });
     fetchCovers(games);
+    fetchTimes(games);
   }
 
   return { load, render };

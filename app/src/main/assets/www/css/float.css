@@ -225,6 +225,11 @@ body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);o
 .club-sub{margin:0;font-size:0.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .club-bar{height:5px;margin-top:6px;border-radius:3px;background:rgba(0,0,0,0.35);box-shadow:var(--sink);overflow:hidden;}
 .club-bar b{display:block;height:100%;background:var(--teal);}
-.club-count{flex-shrink:0;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);}
+.club-right{flex-shrink:0;display:flex;align-items:center;gap:8px;}
+.club-count{font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);}
+.club-ttb{font-family:var(--font-mono);font-size:0.66rem;color:var(--muted);white-space:nowrap;}
 .club-vote{margin:10px 2px 0;font-size:0.72rem;color:var(--gold);}
-.club-discord{display:inline-block;margin:12px 0 0;font-size:0.72rem;color:var(--teal);text-decoration:none;}
+.club-discord{display:block;margin:-2px 0 12px;padding:0;background:none;border:none;box-shadow:none;cursor:pointer;
+  font-family:var(--font-ui);font-size:0.72rem;color:var(--teal);text-align:left;}
+.club-footer{margin:12px 2px 0;font-size:0.75rem;color:var(--muted);}
+.clubs{padding-bottom:72px;} /* room under the last card when scrolled all the way down */

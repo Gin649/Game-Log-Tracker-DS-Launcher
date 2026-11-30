@@ -1,11 +1,12 @@
 {
   "version": 1,
-  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here, or gives a source in the same format as PRGC's current.json. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
+  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here (with an optional footer line), or gives a source in the same format as PRGC's current.json. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
   "clubs": [
     {
       "id": "gin649",
       "name": "Gin649's GotM",
       "discord": "https://discord.gg/Ebe4EVKQFR",
+      "footer": "New Period Starts January 1st",
       "games": [
         { "event_name": "Game of the Month", "label": "October pick", "title": "Castlevania: Symphony of the Night", "console_short": "PS1", "retroachievements_id": 11240, "starts": "2026-10-01T04:00:00Z", "ends": "2027-01-01T05:00:00Z" },
         { "event_name": "Game of the Month", "label": "November pick", "title": "Zombies Ate My Neighbors", "console_short": "SNES", "retroachievements_id": 405, "starts": "2026-11-01T04:00:00Z", "ends": "2027-01-01T05:00:00Z" },

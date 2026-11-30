@@ -1881,6 +1881,27 @@ final class ThorBridge {
         });
     }
 
+    /**
+     * Opens a web link outside the app: Android hands it to the app that owns it (Discord for a Discord invite, where
+     * most people are already signed in) or to the default browser. Only http and https links are passed on.
+     */
+    @JavascriptInterface
+    public void openExternal(final String url) {
+        final android.net.Uri u = android.net.Uri.parse(url == null ? "" : url);
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.ROOT);
+        if (!scheme.equals("http") && !scheme.equals("https")) return;
+        act.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    act.startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    WebViewerActivity.open(act, u.toString(), ""); // nothing on the device can open it: the app's viewer
+                }
+            }
+        });
+    }
+
     @JavascriptInterface
     public void saveFile(String name, String base64) {
         try {
