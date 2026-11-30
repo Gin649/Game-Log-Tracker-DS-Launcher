@@ -44,7 +44,7 @@ const clubs = (function(){
     const id = Number(g.retroachievements_id);
     return {
       event: g.event_name || '', label: g.label || '', title: g.title || '', console: g.console_short || '',
-      raId: id > 0 ? id : null, cover: g.cover || null, starts: g.starts || null, ends: g.ends || null,
+      raId: id > 0 ? id : null, cover: g.cover || null, starts: g.starts || null, ends: g.ends || null, theme: g.theme || '',
       vote: g.next && g.next.vote && g.next.vote.status === 'open' ? { label: g.next.label || '', closes: g.next.vote.closes } : null,
     };
   }
@@ -164,11 +164,16 @@ const clubs = (function(){
       games.sort((a, b) => (Date.parse(a.ends) || 0) - (Date.parse(b.ends) || 0) || (Date.parse(a.starts) || 0) - (Date.parse(b.starts) || 0));
     }
     const showEvent = new Set(games.map(g => g.event)).size > 1; // a club with several events names each one
+    // a month's theme ("Novemb-her"), once per event
+    const themes = [];
+    games.forEach(g => { if(g.theme && !themes.some(t => t.event === g.event && t.theme === g.theme)) themes.push({ event: g.event, theme: g.theme }); });
+    const themeHtml = themes.map(t => `<p class="club-theme">${esc((showEvent && t.event ? t.event + ' theme: ' : 'Theme: ') + t.theme)}</p>`).join('');
     const votes = games.filter(g => g.vote).map(g => `<p class="club-vote">${esc((showEvent ? g.event + ': ' : '') + voteText(g.vote))}</p>`).join('');
     const html = `
       <div class="section-title">Game of the Month</div>
       <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
       ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord</button>` : ''}
+      ${themeHtml}
       <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent)).join('')
         : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
       ${votes}

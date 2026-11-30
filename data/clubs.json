@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here (with an optional footer line), or gives a source in the same format as PRGC's current.json. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
+  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here (with an optional footer line, and a theme per game), or gives a source in the same format as PRGC's current.json. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
   "clubs": [
     {
       "id": "gin649",
@@ -26,7 +26,10 @@
       "name": "RH GotX",
       "discord": "https://discord.gg/retrohandhelds",
       "games": [
-        { "event_name": "Game of the Week", "label": "GotW #245", "title": "RoboCop", "console_short": "Arcade", "retroachievements_id": 12366, "starts": "2026-11-29T01:00:00Z", "ends": "2026-12-06T01:00:00Z" }
+        { "event_name": "Game of the Week", "label": "GotW #245", "title": "RoboCop", "console_short": "Arcade", "retroachievements_id": 12366, "starts": "2026-11-29T01:00:00Z", "ends": "2026-12-06T01:00:00Z" },
+        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Super Mario Bros. 2", "console_short": "NES", "retroachievements_id": 1994, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" },
+        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Tomb Raider", "console_short": "PS1", "retroachievements_id": 11342, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" },
+        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Shantae", "console_short": "GBC", "retroachievements_id": 728, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" }
       ]
     }
   ]
