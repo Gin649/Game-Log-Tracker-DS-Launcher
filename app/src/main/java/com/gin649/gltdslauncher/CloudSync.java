@@ -287,7 +287,7 @@ final class CloudSync {
                     .header("Authorization", "Bearer " + token).build()).execute()) {
                 if (r.code() == 401) forgetToken();
                 if (!r.isSuccessful() || r.body() == null) throw new Exception("HTTP " + r.code());
-                downloaded = r.body().string();
+                downloaded = unzipIfNeeded(r.body().bytes());
                 reply(id, new JSONObject().put("ok", true).put("chunks", chunkCount()));
             } catch (Exception e) {
                 reply(id, fail("Couldn't download from Google Drive: " + e.getMessage()));
@@ -344,7 +344,7 @@ final class CloudSync {
                 RequestBody body = new MultipartBody.Builder()
                         .setType(MediaType.parse("multipart/related"))
                         .addPart(RequestBody.create(meta.toString(), JSON))
-                        .addPart(RequestBody.create(text, JSON))
+                        .addPart(RequestBody.create(gzip(text), GZIP))
                         .build();
                 Request.Builder b = new Request.Builder();
                 if (create) b.url(UPLOAD + "?uploadType=multipart&fields=id").post(body);
@@ -355,6 +355,29 @@ final class CloudSync {
                 reply(id, fail("Couldn't upload to Google Drive: " + e.getMessage()));
             }
         });
+    }
+
+    // The cloud copy is zipped (gzip), which makes it a fraction of the size, so syncing is quicker both ways. Copies
+    // uploaded before that are plain text, and still read.
+    private static final MediaType GZIP = MediaType.parse("application/gzip");
+
+    private static byte[] gzip(String text) throws Exception {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream z = new java.util.zip.GZIPOutputStream(out)) {
+            z.write(text.getBytes("UTF-8"));
+        }
+        return out.toByteArray();
+    }
+
+    private static String unzipIfNeeded(byte[] data) throws Exception {
+        if (data.length < 2 || (data[0] & 0xff) != 0x1f || (data[1] & 0xff) != 0x8b) return new String(data, "UTF-8");
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPInputStream z = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(data))) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = z.read(buf)) > 0) out.write(buf, 0, n);
+        }
+        return out.toString("UTF-8");
     }
 
     // Drive calls

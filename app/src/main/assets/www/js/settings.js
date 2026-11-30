@@ -42,12 +42,22 @@ function closeAboutModal(){
 // (ra-snap: is not one of them: the playtime at the moment a game was beaten can't be fetched again.)
 const REBUILDABLE_CACHE_PREFIXES = ['ra-hours:', 'ra-gameinfo:', 'ra-ach:', 'ra-dash:', 'boxcand:', 'boxcand2:',
   'ra-gamelist:', 'ra-gamelist-h:', 'ra-gamelist-all:', 'ra-consoles-supported', 'ss-info2:', 'ss-info3:', 'rawg-desc:', 'rating-avg:',
-  'rating-igdb:', 'rating-igdb2:', 'rating-mix1:', 'igdb-info2:', 'ra-playtime-stats:', 'guide-archive-index:', 'rapatches-tree-cache-v4', 'social-cache:', 'ports-catalog:', 'backlog-points'];
+  'rating-igdb:', 'rating-igdb2:', 'rating-mix1:', 'igdb-info2:', 'igdb-info3:', 'igdb-info4:', 'ra-playtime-stats:', 'guide-archive-index:',
+  'rapatches-tree-cache-v4', 'social-cache:', 'ports-catalog:', 'backlog-points', 'boxcand3:', 'cheatsauto:', 'ss-info:',
+  'ra-hashes:', 'ra-hashes2:', 'ra-claims', 'clubs:'];
 // A base ROM remembered for the ROM patcher is raw bytes, which a JSON file can't hold. It is left out of backups and
 // picked again when needed.
 const isRememberedRom = (rawKey) => /^(priv|shared):rom:/.test(rawKey);
 function isRebuildableCache(rawKey){
   return REBUILDABLE_CACHE_PREFIXES.some(p => rawKey.startsWith('priv:' + p) || rawKey.startsWith('shared:' + p));
+}
+// Any other saved lookup: these carry the time they were saved ("ts") and are fetched again when needed, the same rule
+// cloud sync uses. This keeps backups small as new lookups are added, without each one having to be listed above.
+function isSavedLookup(e){
+  if(/^(priv|shared):ra-snap:/.test(String(e && e.key))) return false; // your playtime when you beat a game: can't be fetched again
+  const v = e && e.value;
+  if(typeof v !== 'string' || v.charAt(0) !== '{' || v.indexOf('"ts":') === -1) return false;
+  try{ const o = JSON.parse(v); return !!o && typeof o.ts === 'number'; }catch(err){ return false; }
 }
 
 // Everything a backup holds. Inside the launcher it also carries the launcher's own settings (ROM folders, emulator
@@ -59,7 +69,7 @@ async function buildBackupPayload(){
     exportedAt: new Date().toISOString(),
     version: 1,
     // the saved login (RetroAchievements) is never written into a backup file
-    entries: all.filter(e => !isRebuildableCache(String(e.key)) && !isRememberedRom(String(e.key))
+    entries: all.filter(e => !isRebuildableCache(String(e.key)) && !isRememberedRom(String(e.key)) && !isSavedLookup(e)
       && !/^(priv|shared):(ra|rawg)-credentials$/.test(String(e.key))),
   };
   // the time counted on this device for games RetroAchievements doesn't track lives in the app, not in storage
