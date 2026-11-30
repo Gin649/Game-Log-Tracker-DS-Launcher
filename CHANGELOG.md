@@ -20,6 +20,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 ### Fixed
 - Game Details no longer shows the description of a different game with the same name (RoboCop for Arcade was showing Tiger's RoboCop wristwatch game). Descriptions now come from the game's own console, and arcade games are matched by their ROM file.
 - The box art picker no longer offers the cover of a different game with the same name from IGDB; it only shows the game's own cover for its console.
+- Arcade box art: ScreenScraper keeps many arcade games under the maker's own system (RoboCop is under Data East Classics), and those weren't being matched, so they fell back to a screenshot. They now get their real cover. A ScreenScraper outage is also no longer remembered as "no cover" for a day.
 - Box art no longer turns into a screenshot when ScreenScraper is busy or you're offline. The cover it found before is kept (arcade games were falling back to RetroAchievements' title-screen picture).
 
 ## v1.2.7

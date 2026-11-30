@@ -619,6 +619,29 @@ function ssSystemId(system) {
 const SS_ARCADE_FAMILY = new Set([75, 6, 7, 8, 142, 68, 53, 56]);
 const ssSameSystem = (a, b) => a === b || (SS_ARCADE_FAMILY.has(a) && SS_ARCADE_FAMILY.has(b));
 
+// Many arcade games sit under a maker's own system on ScreenScraper (RoboCop is under "Data East Classics"), each one
+// a child of Arcade (75). Those ids come from ScreenScraper's system list, saved for a month.
+let ssArcadeSet = null;
+async function ssArcadeIds(env, ctx) {
+  if (ssArcadeSet) return ssArcadeSet;
+  const key = new Request('https://ss-cache.internal/arcade-ids');
+  const hit = await caches.default.match(key);
+  if (hit) { try { ssArcadeSet = new Set(await hit.json()); return ssArcadeSet; } catch (e) { /* fetch it again */ } }
+  const ids = new Set(SS_ARCADE_FAMILY);
+  try {
+    const r = await fetch(`${SS_API}/systemesListe.php?${ssAuth(env)}`);
+    const list = ((JSON.parse(await r.text()).response || {}).systemes) || [];
+    for (const s of list) if (Number(s.id) === 75 || Number(s.parentid) === 75) ids.add(Number(s.id));
+    if (list.length) {
+      ssArcadeSet = ids;
+      ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify([...ids]), { headers: { 'Cache-Control': 'max-age=2592000' } })));
+    }
+  } catch (e) { /* the known arcade systems still count */ }
+  return ids;
+}
+// ScreenScraper's placeholder entries ("ZZZ(notgame):...") are never the game.
+const ssNotGame = g => (g.noms || []).some(n => /^zzz\(notgame\)/i.test(String(n.text || '')));
+
 // ScreenScraper answers a wrong or unknown login with plain text starting "Erreur de login".
 const ssLoginRefused = text => /^\s*Erreur de login/i.test(String(text || ''));
 
@@ -710,13 +733,17 @@ async function handleSsInfo(request, env, headers, ctx) {
   if (!title || title.length > 200) return json({ error: 'Missing or invalid title' }, 400);
   const sysId = ssSystemId(system);
 
-  const key = new Request(`https://ss-cache.internal/info5?t=${encodeURIComponent(normTitle(title))}&s=${sysId}${file && sysId ? '&f=' + encodeURIComponent(file.toLowerCase()) : ''}`);
+  const key = new Request(`https://ss-cache.internal/info7?t=${encodeURIComponent(normTitle(title))}&s=${sysId}${file && sysId ? '&f=' + encodeURIComponent(file.toLowerCase()) : ''}`);
   const cached = await caches.default.match(key);
   if (cached) return new Response(cached.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
   if (await ssPaused()) return json({ error: 'ScreenScraper is busy, try later' }, 503, 300);
 
   try {
+    // for an arcade folder, any arcade system counts (CPS1, Neo Geo, Data East Classics...)
+    const arcadeIds = SS_ARCADE_FAMILY.has(sysId) ? await ssArcadeIds(env, ctx) : null;
+    const sameSys = s => !!s && (Number(s.id) === sysId || (!!arcadeIds && (arcadeIds.has(Number(s.id)) || Number(s.parentid) === 75)));
     let game = null;
+    let unsure = false; // ScreenScraper failed rather than saying "not found": then nothing is cached
     if (file && sysId) {
       // the ROM's own file name is the closest thing to what ScreenScraper matches on
       const p = ssAuth(env); p.set('systemeid', sysId); p.set('romtype', 'rom'); p.set('romnom', file);
@@ -724,9 +751,10 @@ async function handleSsInfo(request, env, headers, ctx) {
       if ([429, 430, 431, 423, 401, 403].includes(r.status)) { await ssPause(r.status === 430 ? 3600 : 600); return json({ error: 'ScreenScraper limit', status: r.status }, 503, 300); }
       const t1 = await r.text();
       if (ssLoginRefused(t1)) { await ssPause(600); return json({ error: 'ScreenScraper refused the login (check SS_DEV_ID, SS_DEV_PASSWORD and SS_SOFTNAME)' }, 503, 60); }
+      if (!r.ok && r.status !== 404) unsure = true; // 404 is ScreenScraper's real "no such game"
       if (r.ok) {
-        try { game = (JSON.parse(t1).response || {}).jeu || null; } catch (e) { game = null; }
-        if (game && game.systeme && game.systeme.id && !ssSameSystem(Number(game.systeme.id), sysId)) game = null;
+        try { game = (JSON.parse(t1).response || {}).jeu || null; } catch (e) { game = null; unsure = true; }
+        if (game && game.systeme && game.systeme.id && !sameSys(game.systeme)) game = null;
       }
     }
     if (!game) {
@@ -736,17 +764,21 @@ async function handleSsInfo(request, env, headers, ctx) {
       if ([429, 430, 431, 423, 401, 403].includes(r.status)) { await ssPause(r.status === 430 ? 3600 : 600); return json({ error: 'ScreenScraper limit', status: r.status }, 503, 300); }
       const t2 = await r.text();
       if (ssLoginRefused(t2)) { await ssPause(600); return json({ error: 'ScreenScraper refused the login (check SS_DEV_ID, SS_DEV_PASSWORD and SS_SOFTNAME)' }, 503, 60); }
+      if (!r.ok && r.status !== 404) unsure = true;
       if (r.ok) {
         let games = [];
-        try { games = ((JSON.parse(t2).response || {}).jeux || []).filter(g => g && g.id); } catch (e) { games = []; }
+        try { games = ((JSON.parse(t2).response || {}).jeux || []).filter(g => g && g.id); } catch (e) { games = []; unsure = true; }
         // A search can return the same title on other systems (Dr. Mario on Game Boy as well as NES), so with a known
         // system only that system's entries count. No match is better than another system's box.
+        games = games.filter(g => !ssNotGame(g));
         const onSystem = games.filter(g => g.systeme && g.systeme.id);
-        const pool = sysId && onSystem.length ? onSystem.filter(g => Number(g.systeme.id) === sysId) : games;
+        const pool = sysId && onSystem.length ? onSystem.filter(g => sameSys(g.systeme)) : games;
         game = ssBestGame(pool, title);
       }
     }
 
+    // a failed lookup is tried again next time instead of being saved as "not found" for a day
+    if (!game && unsure) return json({ error: 'ScreenScraper lookup failed, try later' }, 503, 60);
     let out = { found: false };
     if (game) {
       const regions = ['wor', 'us', 'eu', 'ss', 'jp'];
