@@ -63,7 +63,10 @@ final class ScreenScraperClient {
     static Info lookup(Context ctx, String title, String system, boolean wantCarts, boolean wantRating) throws IOException {
         if (title == null || title.trim().isEmpty() || system == null || system.trim().isEmpty()) return null;
         // "3": answers saved before the Worker listed regional covers held one cover only, so they are asked for again
-        String key = "ss-info3:" + Matcher.compact(system) + ":" + Matcher.norm(title);
+        // An arcade game is matched by its ROM's file name ("robocop.zip"), which says exactly which game it is, rather
+        // than by the title, which can find another game of the same name.
+        String romFile = arcadeRomFile(title, system);
+        String key = "ss-info3:" + Matcher.compact(system) + ":" + Matcher.norm(title) + (romFile == null ? "" : ":" + romFile);
         CacheDb db = CacheDb.get(ctx);
         String saved = db.read(key);
         if (saved != null) {
@@ -82,8 +85,10 @@ final class ScreenScraperClient {
         }
         if (System.currentTimeMillis() < offUntil) return null;
 
-        HttpUrl url = HttpUrl.parse(WORKER + "/ss/info").newBuilder()
-                .addQueryParameter("title", title).addQueryParameter("system", system).build();
+        HttpUrl.Builder urlB = HttpUrl.parse(WORKER + "/ss/info").newBuilder()
+                .addQueryParameter("title", title).addQueryParameter("system", system);
+        if (romFile != null) urlB.addQueryParameter("file", romFile);
+        HttpUrl url = urlB.build();
         Request req = new Request.Builder().url(url).header("User-Agent", "GLTThor/1").build();
         Response res = HTTP.newCall(req).execute();
         try {
@@ -104,6 +109,19 @@ final class ScreenScraperClient {
             return null;
         } finally {
             res.close();
+        }
+    }
+
+    /** The file name of the arcade ROM for this game (from your arcade or fbneo folder), or null for anything else. */
+    private static String arcadeRomFile(String title, String system) {
+        try {
+            String sys = system.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!sys.equals("arcade") && !ArcadeNames.applies(sys)) return null;
+            RomIndex.Rom rom = Shared.findRom(title, system);
+            if (rom == null || rom.file == null || !ArcadeNames.applies(rom.sys.folder)) return null;
+            return rom.file.getName();
+        } catch (Exception e) {
+            return null; // the title alone is still tried
         }
     }
 
