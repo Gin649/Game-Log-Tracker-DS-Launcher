@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here (with an optional footer line, and a theme per game), or gives a source in the same format as PRGC's current.json. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
+  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here or names a 'source' in the same format as PRGC's current.json. A club can have a footer line, and a game a theme. With \"any_version\": true, a card counts any version of the game you have: the same title on any console, or one in its alt_ids / alt_titles. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
   "clubs": [
     {
       "id": "gin649",
@@ -8,11 +8,51 @@
       "discord": "https://discord.gg/Ebe4EVKQFR",
       "footer": "New Period Starts January 1st",
       "games": [
-        { "event_name": "Game of the Month", "label": "October pick", "title": "Castlevania: Symphony of the Night", "console_short": "PS1", "retroachievements_id": 11240, "starts": "2026-10-01T04:00:00Z", "ends": "2027-01-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "November pick", "title": "Zombies Ate My Neighbors", "console_short": "SNES", "retroachievements_id": 405, "starts": "2026-11-01T04:00:00Z", "ends": "2027-01-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "November pick", "title": "Rocket Knight Adventures", "console_short": "MD", "retroachievements_id": 34, "starts": "2026-11-01T04:00:00Z", "ends": "2027-01-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "December pick", "title": "Resident Evil", "console_short": "GC", "retroachievements_id": 3358, "starts": "2026-12-01T05:00:00Z", "ends": "2027-01-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "December pick", "title": "Daze Before Christmas", "console_short": "SNES", "retroachievements_id": 2219, "starts": "2026-12-01T05:00:00Z", "ends": "2027-01-01T05:00:00Z" }
+        {
+          "event_name": "Game of the Month",
+          "label": "October pick",
+          "title": "Castlevania: Symphony of the Night",
+          "console_short": "PS1",
+          "retroachievements_id": 11240,
+          "starts": "2026-10-01T04:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November pick",
+          "title": "Zombies Ate My Neighbors",
+          "console_short": "SNES",
+          "retroachievements_id": 405,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November pick",
+          "title": "Rocket Knight Adventures",
+          "console_short": "MD",
+          "retroachievements_id": 34,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "December pick",
+          "title": "Resident Evil",
+          "console_short": "GC",
+          "retroachievements_id": 3358,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "December pick",
+          "title": "Daze Before Christmas",
+          "console_short": "SNES",
+          "retroachievements_id": 2219,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        }
       ]
     },
     {
@@ -26,10 +66,127 @@
       "name": "RH GotX",
       "discord": "https://discord.gg/retrohandhelds",
       "games": [
-        { "event_name": "Game of the Week", "label": "GotW #245", "title": "RoboCop", "console_short": "Arcade", "retroachievements_id": 12366, "starts": "2026-11-29T01:00:00Z", "ends": "2026-12-06T01:00:00Z" },
-        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Super Mario Bros. 2", "console_short": "NES", "retroachievements_id": 1994, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Tomb Raider", "console_short": "PS1", "retroachievements_id": 11342, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" },
-        { "event_name": "Game of the Month", "label": "November 2026", "theme": "Novemb-her", "title": "Shantae", "console_short": "GBC", "retroachievements_id": 728, "starts": "2026-11-01T04:00:00Z", "ends": "2026-12-01T05:00:00Z" }
+        {
+          "event_name": "Game of the Week",
+          "label": "GotW #245",
+          "title": "RoboCop",
+          "console_short": "Arcade",
+          "retroachievements_id": 12366,
+          "starts": "2026-11-29T01:00:00Z",
+          "ends": "2026-12-06T01:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "theme": "Novemb-her",
+          "title": "Super Mario Bros. 2",
+          "console_short": "NES",
+          "retroachievements_id": 1994,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z",
+          "alt_titles": [
+            "Super Mario Advance"
+          ]
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "theme": "Novemb-her",
+          "title": "Tomb Raider",
+          "console_short": "PS1",
+          "retroachievements_id": 11342,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "theme": "Novemb-her",
+          "title": "Shantae",
+          "console_short": "GBC",
+          "retroachievements_id": 728,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        }
+      ],
+      "any_version": true
+    },
+    {
+      "id": "clubretro",
+      "name": "Club Retro",
+      "discord": "https://discord.gg/club-retro-1257049707600150719",
+      "games": [
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Kwirk",
+          "console_short": "GB",
+          "retroachievements_id": 2460,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Lady Sia",
+          "console_short": "GBA",
+          "retroachievements_id": 3681,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "The Legend of Zelda: Ocarina of Time",
+          "console_short": "N64",
+          "retroachievements_id": 10113,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Luigi's Mansion",
+          "console_short": "GC",
+          "retroachievements_id": 4325,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Micro Mages",
+          "console_short": "NES",
+          "retroachievements_id": 14336,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Skyblazer",
+          "console_short": "SNES",
+          "retroachievements_id": 2620,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "November 2026",
+          "title": "Chibi-Robo! Park Patrol",
+          "console_short": "DS",
+          "retroachievements_id": 1204,
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "Wildcard pick",
+          "title": "The Wolf Among Us",
+          "console_short": "PC",
+          "starts": "2026-11-01T04:00:00Z",
+          "ends": "2026-12-01T05:00:00Z"
+        }
       ]
     }
   ]

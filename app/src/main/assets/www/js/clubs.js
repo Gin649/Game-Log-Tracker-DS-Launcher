@@ -45,6 +45,8 @@ const clubs = (function(){
     return {
       event: g.event_name || '', label: g.label || '', title: g.title || '', console: g.console_short || '',
       raId: id > 0 ? id : null, cover: g.cover || null, starts: g.starts || null, ends: g.ends || null, theme: g.theme || '',
+      altIds: (Array.isArray(g.alt_ids) ? g.alt_ids : []).map(Number).filter(n => n > 0),
+      altTitles: Array.isArray(g.alt_titles) ? g.alt_titles.map(String) : [],
       vote: g.next && g.next.vote && g.next.vote.status === 'open' ? { label: g.next.label || '', closes: g.next.vote.closes } : null,
     };
   }
@@ -61,7 +63,8 @@ const clubs = (function(){
           const src = await cached('clubs:src:' + c.id, c.source);
           games = src && Array.isArray(src.playing) ? src.playing : [];
         }
-        out.push({ id: String(c.id), name: String(c.name), discord: c.discord || null, footer: c.footer || '', games: games.map(readGame) });
+        out.push({ id: String(c.id), name: String(c.name), discord: c.discord || null, footer: c.footer || '',
+          anyVersion: c.any_version === true, games: games.map(readGame) });
       }
       list = out;
       if(!shownTab || !list.some(c => c.id === shownTab)) shownTab = list.length ? list[0].id : null;
@@ -124,8 +127,23 @@ const clubs = (function(){
     return (h ? h + 'h' + (m ? ' ' + m + ' min' : '') : m + ' min') + ' RA';
   }
 
-  function cardHtml(g, i, showEvent){
-    const local = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
+  // Your copy of a club game. For a club that counts any version ("any_version" in clubs.json), that is any game in your
+  // Library with the same title on any console, or one listed in alt_ids / alt_titles, and the one you've got furthest
+  // with counts: beaten or mastered first, then the most achievements.
+  const titleKey = t => (typeof romMatchKey === 'function' ? romMatchKey(t) : String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+  function localFor(g, anyVersion){
+    const own = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
+    if(!anyVersion) return own;
+    const keys = new Set([g.title, ...g.altTitles].map(titleKey).filter(Boolean));
+    const hits = libraryData.filter(x => x === own || g.altIds.includes(x.GameID) || (!x.customConsole && keys.has(titleKey(x.Title))));
+    if(!hits.length) return null;
+    const hc = statsMode === 'hardcore';
+    const score = x => (isGameAwarded(x) ? 1e6 : 0) + (Number(hc ? x.NumAwardedHardcore : x.NumAwarded) || 0) / Math.max(1, Number(x.MaxPossible) || 1);
+    return hits.sort((a, b) => score(b) - score(a))[0];
+  }
+
+  function cardHtml(g, i, showEvent, anyVersion){
+    const local = localFor(g, anyVersion);
     const hc = statsMode === 'hardcore';
     const sub = [g.console, showEvent ? g.event : g.label, endsText(g.ends)].filter(Boolean).join(' · ');
     let right = '';
@@ -144,7 +162,8 @@ const clubs = (function(){
     const time = ttbText(g.raId);
     if(time) right = `<span class="club-ttb" title="RetroAchievements' median time to beat">${time}</span>` + right;
     const art = coverFor(g);
-    return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${g.raId ? ` data-game-id="${g.raId}"` : ''}>
+    const openId = local ? local.GameID : g.raId; // the version you have opens, or the club's one
+    return `<div class="club-card" role="button" tabindex="-1" data-i="${i}"${openId ? ` data-game-id="${openId}"` : ''}>
         <div class="club-art">${art ? `<img src="${esc(art)}" alt="">` : ''}</div>
         <div class="club-info"><p class="club-title">${esc(g.title)}</p><p class="club-sub">${esc(sub)}</p>${bar}</div>
         <div class="club-right">${right}</div>
@@ -174,7 +193,7 @@ const clubs = (function(){
       <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
       ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord</button>` : ''}
       ${themeHtml}
-      <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent)).join('')
+      <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent, club.anyVersion)).join('')
         : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
       ${votes}
       ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
