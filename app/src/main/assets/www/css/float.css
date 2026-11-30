@@ -268,3 +268,19 @@ body.pad-mode .club-card.pad-focus,.club-card:hover{transform:translateY(-3px);o
 .gp-dev-info p{margin:0 0 6px;}
 .gp-dev-info .gp-dev-note{color:var(--muted);}
 .gp-dev-info a{color:var(--teal);text-decoration:none;font-weight:600;}
+
+/* Revised sets: a teal asterisk and a note in the profile */
+.revised-star{color:var(--teal);font-weight:700;margin-left:3px;}
+.revised-note{margin:0 0 14px;padding:8px 12px;font-size:0.76rem;line-height:1.4;border-radius:8px;
+  background:rgba(var(--teal-rgb,45,212,191),0.08);border:1px solid rgba(var(--teal-rgb,45,212,191),0.3);}
+/* Social in a game profile */
+.gsoc-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border,rgba(255,255,255,0.08));}
+.gsoc-row.me{background:rgba(var(--gold-rgb),0.06);border-radius:8px;}
+.gsoc-row .soc-av-wrap{width:36px;height:36px;flex:none;}
+.gsoc-main{flex:1;min-width:0;}
+.gsoc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.gsoc-name{font-weight:700;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gsoc-bar{height:5px;border-radius:3px;background:rgba(255,255,255,0.1);margin:5px 0 3px;overflow:hidden;}
+.gsoc-bar b{display:block;height:100%;background:var(--gold);}
+.gsoc-sub{display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);font-family:'Space Mono',monospace;}
+.gsoc-note{font-size:0.72rem;color:var(--muted);margin:8px 4px 0;line-height:1.45;}
