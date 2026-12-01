@@ -2,10 +2,14 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
-## v1.3.0 (coming soon)
+## v1.3.0
 
 ### Changed
 - Game of the Month has its own tab, GotM, between Beaten and Apps, instead of sitting at the bottom of Last Played. To fit six tabs on the bottom screen, "Last Played" and "Game Library" go onto two lines and the tabs sit closer together; the text only gets smaller if they still don't fit.
+- RetroAchievements' Achievement of the Week moved to Last Played, between the Achievement Tracker and Recent unlocks.
+
+### Fixed
+- Long patch names in ROM Hacks now show in full instead of being cut off.
 
 ## v1.2.9
 
