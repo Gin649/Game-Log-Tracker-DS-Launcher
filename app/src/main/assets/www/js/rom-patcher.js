@@ -534,7 +534,7 @@ function applyPatchStrict(kind, patch, rom){
 }
 
 // Zip reading. Nearly every RAPatches file is a zip holding the patch and a readme. Entries are
-// stored or deflated, which the WebView can inflate itself. 7z can't be opened here.
+// stored or deflated, which the WebView can inflate itself. 7z and rar go through libarchive below.
 function readZipEntries(bytes){
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
@@ -573,6 +573,61 @@ async function extractZipEntry(bytes, e){
     return new Uint8Array(await new Response(stream).arrayBuffer());
   }
   throw new Error('unsupported zip compression');
+}
+
+// 7z and rar (old and new rar) are opened with libarchive.js, a WebAssembly build of libarchive
+// kept in js/vendor/libarchive. It is only loaded the first time one of these files turns up.
+function isZipBytes(b){ return !!b && b.length > 4 && b[0] === 0x50 && b[1] === 0x4B && (b[2] === 0x03 || b[2] === 0x05); }
+function is7zBytes(b){ return !!b && b.length > 6 && b[0] === 0x37 && b[1] === 0x7A && b[2] === 0xBC && b[3] === 0xAF && b[4] === 0x27 && b[5] === 0x1C; }
+function isRarBytes(b){ return !!b && b.length > 7 && b[0] === 0x52 && b[1] === 0x61 && b[2] === 0x72 && b[3] === 0x21 && b[4] === 0x1A && b[5] === 0x07; }
+function isOtherArchiveBytes(b){ return is7zBytes(b) || isRarBytes(b); }
+
+let libarchivePromise = null;
+function loadLibarchive(){
+  if(!libarchivePromise){
+    const base = new URL('js/vendor/libarchive/', document.baseURI).href;
+    libarchivePromise = import(base + 'libarchive.js').then(mod => {
+      mod.Archive.init({ workerUrl: base + 'worker-bundle.js' });
+      return mod.Archive;
+    }).catch(e => { libarchivePromise = null; throw e; });
+  }
+  return libarchivePromise;
+}
+
+// Unpacks a 7z or rar file and gives back every file in it as { name, data }, name being the path inside.
+async function readOtherArchive(bytes){
+  const Archive = await loadLibarchive();
+  const archive = await Archive.open(new File([bytes], 'archive'));
+  try{
+    if(await archive.hasEncryptedData()) throw new Error('it is password-protected');
+    const list = await archive.getFilesArray();
+    const out = [];
+    for(const item of list){
+      const f = item.file;
+      if(!f || typeof f.extract !== 'function') continue;
+      const name = (item.path || '') + (f.name || '');
+      const file = await f.extract();
+      out.push({ name, data: new Uint8Array(await file.arrayBuffer()) });
+    }
+    return out;
+  }finally{
+    try{ await archive.close(); }catch(e){}
+  }
+}
+
+// Every file inside a zip, 7z or rar as { name, data }. keep(name) skips files that aren't wanted
+// before they are unpacked (only possible for zips; 7z and rar are unpacked whole first).
+async function readAnyArchive(bytes, keep){
+  if(isZipBytes(bytes)){
+    const out = [];
+    for(const e of readZipEntries(bytes)){
+      if(e.name.endsWith('/') || (keep && !keep(e.name))) continue;
+      out.push({ name: e.name, data: await extractZipEntry(bytes, e), size: e.csize });
+    }
+    return out;
+  }
+  const all = await readOtherArchive(bytes);
+  return keep ? all.filter(f => keep(f.name)) : all;
 }
 
 // RAPatches
@@ -622,7 +677,7 @@ async function getRAPatchesTree(){
   if(!treeResp.ok) throw new Error(`Could not list RAPatches files (${treeResp.status}). GitHub limits how often this can be asked, so wait a while and try again.`);
   const treeData = await treeResp.json();
   const files = (treeData.tree || [])
-    .filter(e => e.type === 'blob' && /\.(bps|ips|ups|ppf|aps|xdelta3?|vcdiff|vcd|zip|7z)$/i.test(e.path))
+    .filter(e => e.type === 'blob' && /\.(bps|ips|ups|ppf|aps|xdelta3?|vcdiff|vcd|zip|7z|rar)$/i.test(e.path))
     .map(e => ({ path: e.path }));
 
   const cached = { branch, files, ts: Date.now() };
@@ -637,7 +692,7 @@ function fetchRAPatchUrl(branch, path){
 function normalizeForMatch(s){
   return String(s || '').toLowerCase().replace(/\[.*?\]|\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 }
-const stripPatchExt = (name) => name.replace(/\.(bps|ips|ups|ppf|aps|xdelta3?|vcdiff|vcd|zip|7z)$/i, '');
+const stripPatchExt = (name) => name.replace(/\.(bps|ips|ups|ppf|aps|xdelta3?|vcdiff|vcd|zip|7z|rar)$/i, '');
 
 function containsWordSequence(haystackWords, needleWords){
   if(needleWords.length === 0 || needleWords.length > haystackWords.length) return false;
@@ -865,7 +920,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
   let romFilename = null;
   let romFromStorage = false;
   let romConvertedFrom = null; // 'v64' | 'n64'
-  let romUnzippedFrom = null;  // the zip's name, if the ROM came out of one
+  let romUnzippedFrom = null;  // the archive's name, if the ROM came out of one
   let romLoadError = null;
   let romOnDevice = null;      // { name, folder, path } when the app found the ROM
   let romNotFound = false;
@@ -883,23 +938,33 @@ function setupRomPatchUI(gameId, title, card, consoleName){
     try{ return JSON.parse(deviceBridge.findRom(JSON.stringify({ title, console: consoleName }))); }catch(e){ return null; }
   };
 
-  // Every way of loading a ROM ends here: a zip is unpacked (the checksum must be the ROM's),
-  // then an N64 dump is put in .z64 order.
+  // Every way of loading a ROM ends here: a zip, 7z or rar is unpacked (the checksum must be the
+  // ROM's), then an N64 dump is put in .z64 order.
   async function setRom(bytes, filename){
     romLoadError = null; romUnzippedFrom = null; romConvertedFrom = null;
-    if(bytes && bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 0x03 || bytes[2] === 0x05)){
+    if(isZipBytes(bytes) || isOtherArchiveBytes(bytes)){
+      const archiveName = filename;
       try{
         const notRom = /\.(txt|nfo|md|diz|url|htm|html|pdf|jpe?g|png|gif|ini|sfv|md5|sha1|xml|db)$/i;
-        const entries = readZipEntries(bytes)
-          .filter(e => !/\/$/.test(e.name) && !/^__MACOSX\//.test(e.name) && !notRom.test(e.name))
-          .sort((x, y) => y.csize - x.csize); // the ROM is the biggest file
-        if(!entries.length) throw new Error('there is no ROM file inside it');
-        bytes = await extractZipEntry(bytes, entries[0]);
-        romUnzippedFrom = filename;
-        filename = entries[0].name.split('/').pop();
+        if(isZipBytes(bytes)){
+          const entries = readZipEntries(bytes)
+            .filter(e => !/\/$/.test(e.name) && !/^__MACOSX\//.test(e.name) && !notRom.test(e.name))
+            .sort((x, y) => y.csize - x.csize); // the ROM is the biggest file
+          if(!entries.length) throw new Error('there is no ROM file inside it');
+          bytes = await extractZipEntry(bytes, entries[0]);
+          filename = entries[0].name.split('/').pop();
+        }else{
+          const files = (await readOtherArchive(bytes))
+            .filter(f => !/^__MACOSX\//.test(f.name) && !notRom.test(f.name))
+            .sort((x, y) => y.data.length - x.data.length);
+          if(!files.length) throw new Error('there is no ROM file inside it');
+          bytes = files[0].data;
+          filename = files[0].name.split('/').pop();
+        }
+        romUnzippedFrom = archiveName;
       }catch(e){
         romBytes = null; romFilename = null;
-        romLoadError = `Couldn't open ${esc(filename)}: ${esc((e && e.message) || 'unknown error')}. Extract the ROM from the zip yourself and pick that file.`;
+        romLoadError = `Couldn't open ${esc(filename)}: ${esc((e && e.message) || 'unknown error')}. Extract the ROM from the archive yourself and pick that file.`;
         return;
       }
     }
@@ -1333,11 +1398,10 @@ function setupRomPatchUI(gameId, title, card, consoleName){
       const { name, bytes } = importedPatch;
       chosenLabel = name;
       importCustom = true;
-      const isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B;
-      if(isZip){ await applyFromZip({ label: name, url: '' }, bytes, null); return; }
+      if(isZipBytes(bytes) || isOtherArchiveBytes(bytes)){ await applyFromArchive({ label: name, url: '' }, bytes, null); return; }
       const kind = patchKindFromName(name);
       if(!kind || kind === 'archive'){
-        showFailure("That file isn't a patch this app can apply. Use an IPS, BPS, UPS, PPF, APS or xdelta file, or a zip containing one.");
+        showFailure("That file isn't a patch this app can apply. Use an IPS, BPS, UPS, PPF, APS or xdelta file, or a zip, 7z or rar containing one.");
         return;
       }
       await applyPatchBytes(name, kind, bytes, null);
@@ -1355,7 +1419,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
   }
 
   function unverifiedBadge(path){
-    if(/\.(zip|7z)$/i.test(path)) return 'Not checked yet: matched by name, the patch inside is checked when downloaded';
+    if(/\.(zip|7z|rar)$/i.test(path)) return 'Not checked yet: matched by name, the patch inside is checked when downloaded';
     if(discMode || /\.(bps|ups)$/i.test(path)) return 'Matched by name: checked against your game when it is applied';
     return 'Unverified: this format has no checksum to check';
   }
@@ -1434,7 +1498,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
   function showArchiveFallback(entry, reason){
     patchWrap.innerHTML = `
       <button class="guide-btn guide-btn-ghost" id="patch-back-btn">‹ Back to results</button>
-      ${mutedP(reason + ' Only BPS, IPS, UPS, PPF, APS and xdelta patches are applied here, so this one needs a separate tool.', '10px 0 0')}
+      ${mutedP(reason + ' Only BPS, IPS, UPS, PPF, APS and xdelta patches (on their own or in a zip, 7z or rar) are applied here, so this one needs a separate tool.', '10px 0 0')}
       ${entry.url ? `<a class="guide-btn guide-btn-primary" style="margin-top:10px;" href="${esc(entry.url)}" download="${esc(entry.label)}">Download patch file</a>` : ''}
     `;
     patchWrap.querySelector('#patch-back-btn').addEventListener('click', renderResults);
@@ -1446,44 +1510,42 @@ function setupRomPatchUI(gameId, title, card, consoleName){
     patchWrap.innerHTML = loadingHtml('Downloading patch…');
     try{
       const kind = patchKindFromName(entry.url) || 'archive';
-      const isZip = /\.zip$/i.test((entry.url || '').split('?')[0]);
-      if(kind === 'archive' && !isZip){
-        showArchiveFallback(entry, "This patch is packed in a 7z or rar archive, which can't be unpacked here.");
-        return;
-      }
       const resp = await fetch(entry.url);
       if(!resp.ok) throw new Error(`Could not download that patch (${resp.status}).`);
       const bytes = new Uint8Array(await resp.arrayBuffer());
-      if(isZip) await applyFromZip(entry, bytes, verifyGameId);
+      // Told apart by the file's first bytes, so a zip, 7z or rar is opened whatever its name says.
+      if(isZipBytes(bytes) || isOtherArchiveBytes(bytes)) await applyFromArchive(entry, bytes, verifyGameId);
+      else if(kind === 'archive') showArchiveFallback(entry, "This download isn't a patch or an archive this app can open.");
       else await applyPatchBytes(entry.label, kind, bytes, verifyGameId);
     }catch(e){
       showFailure('Could not apply that patch: ' + e.message);
     }
   }
 
-  // Opens a zip and applies the patch inside that fits this ROM. If that can't be told (several
-  // patches, or ones without a checksum), the person picks.
-  async function applyFromZip(entry, zipBytes, verifyGameId){
+  // Opens a zip, 7z or rar and applies the patch inside that fits this ROM. If that can't be told
+  // (several patches, or ones without a checksum), the person picks.
+  async function applyFromArchive(entry, archiveBytes, verifyGameId){
     let items = [];
+    const what = isZipBytes(archiveBytes) ? 'zip' : is7zBytes(archiveBytes) ? '7z' : 'rar';
+    if(what !== 'zip') patchWrap.innerHTML = loadingHtml(`Unpacking ${what}…`);
     try{
-      const entries = readZipEntries(zipBytes).filter(e =>
-        PATCH_FILE_RE.test(e.name) && !/(^|\/)__MACOSX\//.test(e.name) && !e.name.endsWith('/'));
+      const files = await readAnyArchive(archiveBytes, name => PATCH_FILE_RE.test(name) && !/(^|\/)__MACOSX\//.test(name));
       const romCrcs = discMode ? [] : [crc32(romBytes)];
       if(!discMode && romBytes.length > 512) romCrcs.push(crc32(romBytes.subarray(512)));
-      for(const pe of entries){
-        const data = await extractZipEntry(zipBytes, pe);
+      for(const pe of files){
+        const data = pe.data;
         const kind = patchKindFromName(pe.name);
         let matches = null; // only BPS and UPS can be checked up front
         if(!discMode && (kind === 'bps' || kind === 'ups') && data.length >= 12) matches = romCrcs.includes(readU32LEAt(data, data.length - 12));
         items.push({ label: pe.name.split('/').pop(), kind, data, matches });
       }
     }catch(e){
-      showArchiveFallback(entry, `Couldn't unpack this zip (${esc(e.message)}).`);
+      showArchiveFallback(entry, `Couldn't unpack this ${what} (${esc((e && e.message) || 'unknown error')}).`);
       return;
     }
     if(discMode) items = items.filter(i => i.kind !== 'aps');
     if(!items.length){
-      showArchiveFallback(entry, "This zip doesn't contain a patch that can be applied here.");
+      showArchiveFallback(entry, `This ${what} doesn't contain a patch that can be applied here.`);
       return;
     }
     const matched = items.filter(i => i.matches === true);
@@ -1498,7 +1560,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
       : (discMode ? 'Checked against your disc when applied' : 'No checksum to check up front');
     patchWrap.innerHTML = `
       <button class="guide-btn guide-btn-ghost" id="patch-back-btn">‹ Back to results</button>
-      ${mutedP('This zip has more than one patch. Pick the one to apply.', '10px 0')}
+      ${mutedP(`This ${what} has more than one patch. Pick the one to apply.`, '10px 0')}
       <div class="patch-result-list">${items.map(m => resultRow({ label: m.label }, badge(m), 'zip')).join('')}</div>
     `;
     patchWrap.querySelector('#patch-back-btn').addEventListener('click', renderResults);
