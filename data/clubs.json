@@ -127,74 +127,92 @@
       "games": [
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Kwirk",
+          "label": "December 2026",
+          "title": "The Frog For Whom the Bell Tolls",
           "console_short": "GB",
-          "retroachievements_id": 2460,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "retroachievements_id": 5045,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Lady Sia",
+          "label": "December 2026",
+          "title": "Summon Night: Swordcraft Story",
           "console_short": "GBA",
-          "retroachievements_id": 3681,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "retroachievements_id": 2588,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "The Legend of Zelda: Ocarina of Time",
-          "console_short": "N64",
-          "retroachievements_id": 10113,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "label": "December 2026",
+          "title": "LittleBigPlanet",
+          "console_short": "PSP",
+          "retroachievements_id": 3161,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Luigi's Mansion",
-          "console_short": "GC",
-          "retroachievements_id": 4325,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Micro Mages",
+          "label": "December 2026",
+          "title": "Contra",
           "console_short": "NES",
-          "retroachievements_id": 14336,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "retroachievements_id": 1447,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Skyblazer",
+          "label": "December 2026",
+          "title": "Final Fantasy: Mystic Quest",
           "console_short": "SNES",
-          "retroachievements_id": 2620,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "retroachievements_id": 909,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November 2026",
-          "title": "Chibi-Robo! Park Patrol",
+          "label": "December 2026",
+          "title": "Discworld Noir",
+          "console_short": "PS1",
+          "retroachievements_id": 6584,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "December 2026",
+          "title": "Resident Evil 4",
+          "console_short": "GC",
+          "retroachievements_id": 2356,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "December 2026",
+          "title": "Mega Man: The Power Battle",
+          "console_short": "Arcade",
+          "retroachievements_id": 11794,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "Runner-up raffle",
+          "title": "Scribblenauts",
           "console_short": "DS",
-          "retroachievements_id": 1204,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "retroachievements_id": 6616,
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
           "label": "Wildcard pick",
-          "title": "The Wolf Among Us",
+          "title": "Batman: Arkham Asylum",
           "console_short": "PC",
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2026-12-01T05:00:00Z"
+          "starts": "2026-12-01T05:00:00Z",
+          "ends": "2027-01-01T05:00:00Z"
         }
       ]
     },
