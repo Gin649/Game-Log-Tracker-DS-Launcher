@@ -173,7 +173,8 @@ const clubs = (function(){
     games.forEach(g => {
       if(!g.raId || covers[g.raId] || (typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId))) return;
       covers[g.raId] = g.cover || ''; // asked only once per session
-      getGameExtended(g.raId).then(ext => {
+      // in the background queue, so a tab full of club games is asked for a few at a time
+      getGameExtended(g.raId, { background: true }).then(ext => {
         if(ext && ext.ImageBoxArt){ covers[g.raId] = imgUrl(ext.ImageBoxArt); render(); }
       }).catch(() => {});
     });

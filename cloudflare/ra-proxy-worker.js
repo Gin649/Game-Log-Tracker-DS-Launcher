@@ -89,6 +89,12 @@ async function countUserIfNew(env, apiKey) {
   }
 }
 
+// RetroAchievements calls whose answer doesn't depend on who asks, with the query values that pick the game.
+// These are kept in Cloudflare's cache for a day (see the pass-through at the bottom).
+const SHARED_RA_ENDPOINTS = {
+  'API_GetGameExtended.php': ['i', 'f'],
+};
+
 // RA reports some failures as a 200 with an error object, so check the body too.
 function looksLikeApiError(body) {
   return /^\s*\{\s*"(Error|message|errors)"\s*:/.test(body.slice(0, 120));
@@ -1000,6 +1006,22 @@ export default {
 
     const raUrl = `https://retroachievements.org/API/${endpoint}${url.search}`;
 
+    // Game info is the same for everyone, so one answer is kept for a day and shared by every user.
+    // RetroAchievements limits each key, and opening the GotM tab used to ask for a lot of these at once.
+    // The cache key leaves out the user and their key.
+    const shared = SHARED_RA_ENDPOINTS[endpoint];
+    let sharedKey = null;
+    if (shared) {
+      const p = new URLSearchParams();
+      for (const name of shared) if (url.searchParams.has(name)) p.set(name, url.searchParams.get(name));
+      sharedKey = new Request(`https://ra-cache.internal/${endpoint}?${p}`);
+      const hit = await caches.default.match(sharedKey);
+      if (hit) {
+        ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        return new Response(hit.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
+      }
+    }
+
     try {
       const raResponse = await fetch(raUrl, {
         headers: { 'Accept': 'application/json' },
@@ -1012,6 +1034,9 @@ export default {
       // Runs in the background but is kept alive until it finishes.
       if (raResponse.ok && !looksLikeApiError(body)) {
         ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        if (sharedKey) {
+          ctx.waitUntil(caches.default.put(sharedKey, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
+        }
       }
 
       return new Response(body, {

@@ -7,7 +7,7 @@ function fetchWithTimeout(url, ms){
 }
 
 // The app calls RetroAchievements itself (no CORS), at /ra/<endpoint>. If that fails for any reason
-// other than a rejected login, the request goes through the Cloudflare Worker instead.
+// other than a rejected login or a 429, the request goes through the Cloudflare Worker instead.
 // RetroAchievements rate-limits per key (HTTP 429). Background bulk loads (playtimes for the whole library)
 // go through a small gate and step aside whenever something the person is waiting on is running; a 429 on
 // them backs off and retries instead of trying every other route. Requests the person is waiting on
@@ -58,7 +58,8 @@ async function raFetch(endpoint, params, opts){
     catch(e){
       if(!e.rateLimited || tries >= (bg ? 3 : 1)) throw e;
       const backoff = 2000 * Math.pow(2, tries);
-      if(bg) raCooldownUntil = Math.max(raCooldownUntil, Date.now() + backoff);
+      // background loads wait too, so they don't add to the limit while it lasts
+      raCooldownUntil = Math.max(raCooldownUntil, Date.now() + backoff);
       await new Promise(r => setTimeout(r, backoff));
     }
   }
@@ -97,7 +98,8 @@ async function raFetchOnce(endpoint, params, background){
   if(thorBridge){
     try{ return await attempt('app', `/ra/${endpoint}?${qs}`, 20000); }
     catch(e){
-      if(e.authFailure || (background && e.rateLimited)) throw e;
+      // RetroAchievements limits the key, not the route, so after a 429 the other routes would only be limited too
+      if(e.authFailure || e.rateLimited) throw e;
       nativeErr = e;
     }
   }
@@ -105,11 +107,11 @@ async function raFetchOnce(endpoint, params, background){
   try{
     return await attempt('worker', `https://ra-proxy.gin649.workers.dev/${endpoint}?${qs}`, 12000);
   }catch(e){
-    if(e.authFailure || background) throw e;
+    if(e.authFailure || background || e.rateLimited) throw e;
     workerErr = e;
   }
 
-  // The app and the Worker both failed (a 429 from either lands here too): try RetroAchievements directly.
+  // The app and the Worker both failed for some other reason than a 429: try RetroAchievements directly.
   // The login only ever goes to RetroAchievements or to the app's own Worker, never to a public proxy.
   const target = `https://retroachievements.org/API/${endpoint}?${qs}`;
 

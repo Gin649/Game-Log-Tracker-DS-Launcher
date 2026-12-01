@@ -4,7 +4,7 @@ function showError(msg){
   $('#connect-error').innerHTML = `<div class="error-box">${msg}</div>`;
 }
 
-async function getGameExtended(gameId){
+async function getGameExtended(gameId, opts){
   if(gameExtendedCache[gameId]) return gameExtendedCache[gameId];
 
   const cacheKey = `ra-gameinfo:${gameId}`;
@@ -19,7 +19,7 @@ async function getGameExtended(gameId){
     }
   }catch(e){}
 
-  const data = await raFetch('API_GetGameExtended.php', { i: gameId });
+  const data = await raFetch('API_GetGameExtended.php', { i: gameId }, opts);
   gameExtendedCache[gameId] = data;
   try{ await window.storage.set(cacheKey, JSON.stringify({ data, ts: Date.now() }), false); }catch(e){}
   return data;
