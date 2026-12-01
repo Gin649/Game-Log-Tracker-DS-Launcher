@@ -2,6 +2,14 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.2.9
+
+### Added
+- ROM Hacks can now open patches packed in 7z and rar files, as well as zips. A ROM kept in a 7z or rar can be patched too.
+
+### Fixed
+- A ROM hack added to your Backlog after patching now shows Play in its own profile. It said "Not located on this device" because the patched file is named after the patch, not the hack. The hack now remembers its patched file.
+
 ## v1.2.8
 
 ### Added
