@@ -51,13 +51,20 @@ function raGate(run, bg){
   });
 }
 
+// Calls whose answer is the same for everyone. They go to the Worker first, which keeps one answer and shares it
+// with every user (SHARED_RA_ENDPOINTS in the Worker), so they usually don't count against your key at all.
+const RA_SHARED_ENDPOINTS = new Set(['API_GetGameExtended.php', 'API_GetGameHashes.php', 'API_GetGameProgression.php',
+  'API_GetGameList.php', 'API_GetConsoleIDs.php', 'API_GetActiveClaims.php']);
+
 async function raFetch(endpoint, params, opts){
   const bg = !!(opts && opts.background);
   for(let tries = 0; ; tries++){
     try{ return await raGate(() => raFetchOnce(endpoint, params, bg), bg); }
     catch(e){
-      if(!e.rateLimited || tries >= (bg ? 3 : 1)) throw e;
-      const backoff = 2000 * Math.pow(2, tries);
+      if(!e.rateLimited || tries >= (bg ? 3 : 2)) throw e;
+      // something you're waiting on: say why it's slow, then wait and try again instead of showing an error
+      if(!bg && tries === 0 && typeof showToast === 'function') showToast('RetroAchievements is busy, retrying…');
+      const backoff = 3000 * Math.pow(2, tries);
       // background loads wait too, so they don't add to the limit while it lasts
       raCooldownUntil = Math.max(raCooldownUntil, Date.now() + backoff);
       await new Promise(r => setTimeout(r, backoff));
@@ -94,6 +101,17 @@ async function raFetchOnce(endpoint, params, background){
     return data;
   }
 
+  const workerUrl = `https://ra-proxy.gin649.workers.dev/${endpoint}?${qs}`;
+  let workerErr = null;
+  const shared = RA_SHARED_ENDPOINTS.has(endpoint);
+  if(shared){
+    try{ return await attempt('worker', workerUrl, 12000); }
+    catch(e){
+      if(e.authFailure || e.rateLimited) throw e;
+      workerErr = e;
+    }
+  }
+
   let nativeErr = null;
   if(thorBridge){
     try{ return await attempt('app', `/ra/${endpoint}?${qs}`, 20000); }
@@ -103,13 +121,14 @@ async function raFetchOnce(endpoint, params, background){
       nativeErr = e;
     }
   }
-  let workerErr = null;
-  try{
-    return await attempt('worker', `https://ra-proxy.gin649.workers.dev/${endpoint}?${qs}`, 12000);
-  }catch(e){
-    if(e.authFailure || background || e.rateLimited) throw e;
-    workerErr = e;
-  }
+  if(!shared){
+    try{
+      return await attempt('worker', workerUrl, 12000);
+    }catch(e){
+      if(e.authFailure || background || e.rateLimited) throw e;
+      workerErr = e;
+    }
+  }else if(background) throw workerErr || nativeErr;
 
   // The app and the Worker both failed for some other reason than a 429: try RetroAchievements directly.
   // The login only ever goes to RetroAchievements or to the app's own Worker, never to a public proxy.
@@ -121,7 +140,7 @@ async function raFetchOnce(endpoint, params, background){
     if(e.authFailure) throw e;
     const limited = [nativeErr, workerErr, e].find(x => x && x.rateLimited);
     if(limited) throw limited;
-    throw new Error('Could not reach RetroAchievements (' + [nativeErr && nativeErr.message, workerErr.message, e.message].filter(Boolean).join('; ') + ')');
+    throw new Error('Could not reach RetroAchievements (' + [nativeErr && nativeErr.message, workerErr && workerErr.message, e.message].filter(Boolean).join('; ') + ')');
   }
 }
 

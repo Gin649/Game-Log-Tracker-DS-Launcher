@@ -89,10 +89,16 @@ async function countUserIfNew(env, apiKey) {
   }
 }
 
-// RetroAchievements calls whose answer doesn't depend on who asks, with the query values that pick the game.
-// These are kept in Cloudflare's cache for a day (see the pass-through at the bottom).
+// RetroAchievements calls whose answer doesn't depend on who asks: the query values that pick the answer, and how
+// long (in seconds) one answer is kept in Cloudflare's cache and shared by every user (see the pass-through at the
+// bottom). The app sends these to the Worker first for that reason.
 const SHARED_RA_ENDPOINTS = {
-  'API_GetGameExtended.php': ['i', 'f'],
+  'API_GetGameExtended.php': { params: ['i', 'f'], ttl: 86400 },
+  'API_GetGameHashes.php': { params: ['i'], ttl: 86400 },
+  'API_GetGameProgression.php': { params: ['i', 'h'], ttl: 86400 },
+  'API_GetGameList.php': { params: ['i', 'f', 'h', 'c', 'o'], ttl: 86400 },
+  'API_GetConsoleIDs.php': { params: ['a', 'g'], ttl: 86400 },
+  'API_GetActiveClaims.php': { params: [], ttl: 3600 },
 };
 
 // RA reports some failures as a 200 with an error object, so check the body too.
@@ -1006,14 +1012,14 @@ export default {
 
     const raUrl = `https://retroachievements.org/API/${endpoint}${url.search}`;
 
-    // Game info is the same for everyone, so one answer is kept for a day and shared by every user.
-    // RetroAchievements limits each key, and opening the GotM tab used to ask for a lot of these at once.
+    // Game info, hashes and the like are the same for everyone, so one answer is kept and shared by every user.
+    // RetroAchievements limits each key, and opening game profiles used to ask for these with each person's key.
     // The cache key leaves out the user and their key.
     const shared = SHARED_RA_ENDPOINTS[endpoint];
     let sharedKey = null;
     if (shared) {
       const p = new URLSearchParams();
-      for (const name of shared) if (url.searchParams.has(name)) p.set(name, url.searchParams.get(name));
+      for (const name of shared.params) if (url.searchParams.has(name)) p.set(name, url.searchParams.get(name));
       sharedKey = new Request(`https://ra-cache.internal/${endpoint}?${p}`);
       const hit = await caches.default.match(sharedKey);
       if (hit) {
@@ -1035,7 +1041,7 @@ export default {
       if (raResponse.ok && !looksLikeApiError(body)) {
         ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
         if (sharedKey) {
-          ctx.waitUntil(caches.default.put(sharedKey, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
+          ctx.waitUntil(caches.default.put(sharedKey, new Response(body, { headers: { 'Cache-Control': 'max-age=' + shared.ttl } })));
         }
       }
 
