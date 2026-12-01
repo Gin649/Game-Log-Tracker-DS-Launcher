@@ -91,6 +91,30 @@ function preRaStar(gameId){
   return p && p.beaten ? '<span class="pre-ra-star" title="Beaten before it was tracked on RetroAchievements">*</span>' : '';
 }
 
+// The file Play starts for a game that keeps its own ROM's path (a hack patched in ROM Hacks, whose file is named after
+// the patch, or a ROM added from the ROMs folder), by GameID. Kept apart from the Backlog list because once you play
+// the game, RetroAchievements lists it and its Backlog entry is dropped, and the path used to go with it.
+function romPathsKey(){
+  return `ra-rom-paths:${creds.username.trim().toLowerCase()}`;
+}
+async function loadRomPaths(){
+  try{
+    const r = await window.storage.get(romPathsKey(), false);
+    if(r && r.value) return JSON.parse(r.value) || {};
+  }catch(e){}
+  return {};
+}
+async function saveRomPaths(map){
+  try{ await window.storage.set(romPathsKey(), JSON.stringify(map), false); }catch(e){}
+}
+async function rememberRomPath(gameId, path){
+  if(!gameId || !path) return;
+  const map = await loadRomPaths();
+  if(map[gameId] === path) return;
+  map[gameId] = path;
+  await saveRomPaths(map);
+}
+
 // Games the per-game call shows progress on that the bulk progress list hasn't caught up with.
 // Keeps them out of the Backlog across restarts; loadAll() drops them once the list agrees.
 function pendingRealGamesKey(){

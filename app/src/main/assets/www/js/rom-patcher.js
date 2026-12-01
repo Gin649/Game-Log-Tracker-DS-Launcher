@@ -1062,7 +1062,10 @@ function setupRomPatchUI(gameId, title, card, consoleName){
   async function pinHackRom(hackGameId, path){
     if(!hackGameId || !path || Number(hackGameId) === Number(gameId)) return;
     const li = libraryData.findIndex(x => Number(x.GameID) === Number(hackGameId));
-    if(li < 0 || libraryData[li].romPath === path) return;
+    if(li < 0) return;
+    // kept even once the game has moved to the Library, where the Backlog entry below no longer exists
+    try{ await rememberRomPath(Number(hackGameId), path); }catch(e){}
+    if(libraryData[li].romPath === path) return;
     libraryData[li].romPath = path;
     try{
       const manual = await loadManualGames();

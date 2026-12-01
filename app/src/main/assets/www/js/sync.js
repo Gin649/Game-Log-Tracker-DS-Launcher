@@ -36,13 +36,21 @@ async function buildLibraryFromProgress(results){
   // Manually added games not played yet; ones RA now lists are dropped.
   const realIds = new Set(libraryData.map(g => g.GameID));
   const manual = await loadManualGames();
+  const pendingReal = await loadPendingRealGames();
+  // their ROM paths are kept before the entries go, and given to the Library entries RA's list made
+  const romPaths = await loadRomPaths();
+  let pathsChanged = false;
+  [...manual, ...pendingReal].forEach(g => {
+    if(g.romPath && romPaths[g.GameID] !== g.romPath){ romPaths[g.GameID] = g.romPath; pathsChanged = true; }
+  });
+  if(pathsChanged) await saveRomPaths(romPaths);
+  libraryData.forEach(g => { if(!g.romPath && romPaths[g.GameID]) g.romPath = romPaths[g.GameID]; });
   const stillManual = manual.filter(g => !realIds.has(g.GameID));
   const renamed = await normalizeCustomConsoleNames(stillManual);
   if(stillManual.length !== manual.length || renamed) await saveManualGames(stillManual);
   libraryData = [...libraryData, ...stillManual];
 
   // Games promoteManualGameToReal() saw progress on that this list doesn't have yet.
-  const pendingReal = await loadPendingRealGames();
   const stillPending = pendingReal.filter(g => !realIds.has(g.GameID));
   if(stillPending.length !== pendingReal.length) await savePendingRealGames(stillPending);
   libraryData = [...libraryData, ...stillPending];
