@@ -20,6 +20,43 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
+// The tabs stay on one row. When they don't fit (the Thor's bottom screen, or a larger text size), their text and side
+// padding shrink just enough to fit; when they fit, they're left exactly as they are. Looked at again when the screen,
+// text size or theme changes, and when the Apps tab appears (it is added once the launcher has started).
+(function fitTabs(){
+  const root = document.documentElement;
+  const tabs = document.querySelector('.tabs');
+  if(!tabs) return;
+  let lastKey = '';
+  function fit(){
+    if(!tabs.clientWidth) return;
+    const btns = Array.from(tabs.querySelectorAll('.tab-btn')).filter(b => b.style.display !== 'none');
+    const key = [tabs.clientWidth, btns.length, root.style.fontSize, root.getAttribute('data-theme') || '', document.fonts ? document.fonts.status : ''].join('|');
+    if(key === lastKey) return;
+    lastKey = key;
+    btns.forEach(b => { b.style.fontSize = ''; b.style.paddingLeft = ''; b.style.paddingRight = ''; b.style.marginRight = ''; });
+    if(tabs.scrollWidth - tabs.clientWidth <= 0) return;
+    // First bring the tabs closer together, which keeps the text at full size
+    btns.forEach(b => { b.style.paddingLeft = b.style.paddingRight = '5px'; b.style.marginRight = '0px'; });
+    // then, if that isn't enough, shrink the text too. A few passes, as the text doesn't shrink in exact step.
+    for(let pass = 0; pass < 4; pass++){
+      const over = tabs.scrollWidth - tabs.clientWidth;
+      if(over <= 0) break;
+      const ratio = Math.max(0.5, (tabs.clientWidth - 2 - btns.length * 10) / (tabs.scrollWidth - btns.length * 10));
+      btns.forEach(b => { b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * ratio) + 'px'; });
+    }
+  }
+  let queued = false;
+  const soon = () => { if(queued) return; queued = true; requestAnimationFrame(() => { queued = false; fit(); }); };
+  if(window.ResizeObserver) new ResizeObserver(soon).observe(tabs);
+  window.addEventListener('resize', soon);
+  // text size and theme changes land on <html>; the Apps tab is shown by changing its style
+  new MutationObserver(soon).observe(root, { attributes: true, attributeFilter: ['style', 'data-theme', 'class'] });
+  new MutationObserver(soon).observe(tabs, { attributes: true, subtree: true, attributeFilter: ['style'] });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastKey = ''; soon(); });
+  soon();
+})();
+
 // Show the dashboard and load the saved login.
 (async () => {
   statsMode = await loadStatsMode();

@@ -1,5 +1,5 @@
-// Game of the Month clubs, at the bottom of Last Played: a tab for each club (yours, PRGC, RH GotX) with the games it is
-// playing now, your progress on each, and In Library / + Backlog.
+// Game of the Month clubs, on the GotM tab (between Beaten and Apps): a tab for each club (yours, PRGC, RH GotX, Club
+// Retro and RA AotW) with the games it is playing now, your progress on each, and In Library / + Backlog.
 //
 // The list of clubs is data/clubs.json in the app's GitHub repo, so a club or a pick can be changed without a new
 // release. A club either lists its games there or names a source in the same format as PRGC's current.json
@@ -255,7 +255,7 @@ const clubs = (function(){
       ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
     if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
     // The controller's highlight stays on the same tab, card or button through the redraw. Without this it would
-    // lose its element and jump back to the top of Last Played.
+    // lose its element and jump back to the top of the tab.
     const pad = window.GLTPad;
     const had = pad && typeof pad.focused === 'function' ? pad.focused() : null;
     let keep = null;
@@ -325,7 +325,12 @@ const clubs = (function(){
   return { load, render };
 })();
 
-// Drawn once the saved copies are read, looked at again every 30 minutes while the app is open, and redrawn whenever
-// your Library changes (renderLibraryViews), so the progress on each card stays current.
+// Drawn once the saved copies are read, looked at again every 30 minutes while the app is open (and when you open the
+// tab, if it's been longer), and redrawn whenever your Library changes (renderLibraryViews), so the progress on each
+// card stays current.
 setTimeout(() => clubs.load(), 1500);
+(function(){
+  const btn = document.querySelector('.tab-btn[data-tab="gotm"]');
+  if(btn) btn.addEventListener('click', () => clubs.load());
+})();
 setInterval(() => { if(!document.hidden) clubs.load(); }, CLUBS_MAX_AGE);

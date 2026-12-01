@@ -209,7 +209,7 @@ body.pad-mode .blade-side .chip.pad-focus{outline-offset:-3px !important;}
    the browser then left the tile half under the search bar when moving up. A small margin keeps it all in view. */
 body.pad-mode .cart.pad-focus{scroll-margin:16px 10px;}
 
-/* ---------- Game of the Month clubs (Last Played) ---------- */
+/* ---------- Game of the Month clubs (GotM tab) ---------- */
 .club-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;}
 .club-tab{font-family:var(--font-mono);font-weight:700;font-size:0.72rem;padding:7px 12px;color:var(--muted);cursor:pointer;
   border-radius:calc((var(--radius) + 6px) * var(--fr));border:1px solid rgba(255,255,255,0.10);background:var(--raised-bg);box-shadow:var(--raise);}
@@ -303,3 +303,7 @@ body.pad-mode .np-resume.pad-focus{outline:none !important;box-shadow:0 0 0 2px 
 /* Beaten tab: a revised set's asterisk in the corner of the icon */
 .year-revised{position:absolute;top:2px;right:4px;min-width:18px;height:18px;line-height:20px;border-radius:9px;font-weight:700;font-size:0.9rem;
   color:#0b0b14;background:var(--teal);box-shadow:0 2px 6px rgba(0,0,0,0.5);pointer-events:none;}
+
+/* Six tabs on one row: a two-word name goes onto two lines when space is short, and startup.js brings the tabs closer
+   together (and only then shrinks the text) when they still don't fit */
+.tab-btn{line-height:1.15;text-align:center;}
