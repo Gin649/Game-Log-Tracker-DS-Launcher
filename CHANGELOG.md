@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.3.3
+
+### Fixed
+- Games you've played but haven't earned an achievement in yet now show In progress instead of Not started, in game profiles and on the Game of the Month cards.
+
 ## v1.3.2
 
 ### Fixed
