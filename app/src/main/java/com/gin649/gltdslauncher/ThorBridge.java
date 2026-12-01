@@ -1194,6 +1194,47 @@ final class ThorBridge {
         });
     }
 
+    /**
+     * Looks through the console's ROM folders for a file whose RetroAchievements hash is one of these, for a game its
+     * title didn't find (a ROM hack's patched file is named after the patch, or a file was renamed). Answers {path}
+     * through deliverDescription, with an empty path when nothing matches. The newest files are hashed first, since
+     * a patched hack is usually the most recent file, and hashes are kept while the app runs (RaHash).
+     */
+    @JavascriptInterface
+    public void findRomByHashAsync(final String reqId, final String json) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject out = new JSONObject();
+                try {
+                    JSONObject o = new JSONObject(json);
+                    JSONArray want = o.optJSONArray("md5s");
+                    java.util.Set<String> md5s = new java.util.HashSet<String>();
+                    for (int i = 0; want != null && i < want.length(); i++) md5s.add(want.optString(i).toLowerCase(java.util.Locale.ROOT));
+                    String found = "";
+                    SystemMap map = Shared.systems();
+                    if (!md5s.isEmpty() && map != null) {
+                        Shared.index().awaitReady(4000);
+                        List<RomIndex.Rom> roms = new java.util.ArrayList<RomIndex.Rom>(Shared.index().forSystems(map.forConsole(o.optString("console"))));
+                        java.util.Collections.sort(roms, new java.util.Comparator<RomIndex.Rom>() {
+                            @Override
+                            public int compare(RomIndex.Rom a, RomIndex.Rom b) {
+                                return Long.compare(b.file.lastModified(), a.file.lastModified());
+                            }
+                        });
+                        for (RomIndex.Rom r : roms) {
+                            String h = RaHash.of(r.file, r.sys == null ? "" : r.sys.folder);
+                            if (!h.isEmpty() && md5s.contains(h)) { found = r.file.getPath(); break; }
+                        }
+                    }
+                    out.put("path", found);
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out.toString());
+            }
+        });
+    }
+
     /** True only while describing files the person picked: hashing every ROM in a folder would be slow. */
     private static boolean pickedHash;
 

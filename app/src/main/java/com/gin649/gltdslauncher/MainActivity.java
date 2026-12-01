@@ -246,6 +246,25 @@ public class MainActivity extends Activity {
     }
 
     /**
+     * Serves the bundled files with the right type for scripts and WebAssembly. Android guesses the type from the file
+     * name, and some versions don't know .wasm or .mjs; a module script or worker with the wrong type is refused, which
+     * left unpacking a 7z or rar patch waiting forever on some devices.
+     */
+    private static final class TypedAssets implements WebViewAssetLoader.PathHandler {
+        private final WebViewAssetLoader.PathHandler inner;
+        TypedAssets(WebViewAssetLoader.PathHandler inner) { this.inner = inner; }
+        @Override
+        public WebResourceResponse handle(String path) {
+            WebResourceResponse r = inner.handle(path);
+            if (r == null || path == null) return r;
+            String p = path.toLowerCase(java.util.Locale.ROOT);
+            if (p.endsWith(".wasm")) r.setMimeType("application/wasm");
+            else if (p.endsWith(".js") || p.endsWith(".mjs")) r.setMimeType("text/javascript");
+            return r;
+        }
+    }
+
+    /**
      * Calls the RetroAchievements Web API straight from the app. There is no CORS check outside the
      * browser, so the tracker does not need the Worker or any public proxy for these requests.
      */
@@ -478,7 +497,7 @@ public class MainActivity extends Activity {
         // That is a real https origin, so IndexedDB, fetch to the Cloudflare workers and CORS all behave normally.
         assetLoader = new WebViewAssetLoader.Builder()
                 .setDomain(Config.APP_HOST_BUILTIN)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", new TypedAssets(new WebViewAssetLoader.AssetsPathHandler(this)))
                 .build();
 
         webView.addJavascriptInterface(new ThorBridge(this), "ThorBridge");

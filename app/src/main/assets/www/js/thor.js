@@ -311,6 +311,22 @@ async function thorRaHashes(gameId){
   }catch(e){ return null; }
 }
 
+// The path of a file in the console's ROM folders whose hash is one RetroAchievements lists for this game, or ''.
+// Cartridge and arcade games only (the ones RaHash can work out). Runs in the background on the device.
+async function thorFindByHash(gameId, consoleName){
+  const id = Number(gameId);
+  if(!(id > 0) || typeof thorBridge.findRomByHashAsync !== 'function') return '';
+  const known = await thorRaHashes(id);
+  if(!known || !known.length) return '';
+  return new Promise(resolve => {
+    const rid = 'fh' + (++descSeq);
+    const timer = setTimeout(() => { descWaiting.delete(rid); resolve(''); }, 120000);
+    descWaiting.set(rid, t => { clearTimeout(timer); try{ resolve(JSON.parse(t).path || ''); }catch(e){ resolve(''); } });
+    try{ thorBridge.findRomByHashAsync(rid, JSON.stringify({ console: consoleName || '', md5s: known.map(k => k.md5) })); }
+    catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve(''); }
+  });
+}
+
 // Under Play: a line when the ROM Play would start isn't one RetroAchievements supports, so achievements wouldn't
 // unlock. Cartridge and arcade games only (see RaHash.java); the check runs in the background and says nothing when
 // the ROM is supported or can't be checked.
@@ -459,20 +475,38 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     btn.innerHTML = 'Not located on this device';
     if(emuBtn0) emuBtn0.style.display = 'none';
 
-    // Not found under the game's own name: try the other names IGDB has for it (regional and alternative titles).
-    if(typeof getIgdbInfo !== 'function' || (typeof isHackTitle === 'function' && isHackTitle(title))) return;
-    getIgdbInfo(title, consoleName).then(g => {
-      if(!g || !g.alts || !g.alts.length || !card.isConnected) return;
-      let found = false;
-      try{ found = thorBridge.hasRom(JSON.stringify(Object.assign({}, info, { alts: g.alts }))); }catch(e){}
-      if(!found) return;
-      info.alts = g.alts; // used by Play and the emulator choice from here on
+    const playable = () => {
       btn.disabled = false;
       btn.classList.remove('no-rom');
       btn.innerHTML = '<span class="arrow">\u25b6</span> Play on this device';
       if(emuBtn0) emuBtn0.style.display = '';
-      thorFillPlaytime(card, thorMatchTitle(title, g.alts), consoleName);
-    }).catch(() => {});
+    };
+
+    // Not found under the game's own name: look for a file whose hash RetroAchievements knows for this game (a ROM
+    // hack's patched file is named after the patch, or the file was renamed). Found once, the path is remembered.
+    thorFindByHash(gameId, consoleName).then(path => {
+      if(!path){ tryAltNames(); return; }
+      const g = typeof findLibraryGame === 'function' ? findLibraryGame(Number(gameId)) : null;
+      if(g) g.romPath = path;
+      if(typeof rememberRomPath === 'function') rememberRomPath(Number(gameId), path).catch(() => {});
+      if(!card.isConnected || card.dataset.gameId !== String(gameId)) return;
+      info.file = path; // used by Play and the emulator choice from here on
+      playable();
+    }).catch(() => tryAltNames());
+
+    // Then the other names IGDB has for it (regional and alternative titles).
+    function tryAltNames(){
+      if(typeof getIgdbInfo !== 'function' || (typeof isHackTitle === 'function' && isHackTitle(title))) return;
+      getIgdbInfo(title, consoleName).then(g => {
+        if(!g || !g.alts || !g.alts.length || !card.isConnected) return;
+        let found = false;
+        try{ found = thorBridge.hasRom(JSON.stringify(Object.assign({}, info, { alts: g.alts }))); }catch(e){}
+        if(!found) return;
+        info.alts = g.alts; // used by Play and the emulator choice from here on
+        playable();
+        thorFillPlaytime(card, thorMatchTitle(title, g.alts), consoleName);
+      }).catch(() => {});
+    }
   }, 0);
 
   const emuBtn = card.querySelector('#modal-emu-btn');
