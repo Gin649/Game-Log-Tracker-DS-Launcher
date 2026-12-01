@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Fixed
 - Games you've played but haven't earned an achievement in yet now show In progress instead of Not started, in game profiles and on the Game of the Month cards.
+- ROM Hacks now unpacks 7z and rar patches on devices where it couldn't before, such as the Odin 3 on Android 15.
 
 ## v1.3.2
 
