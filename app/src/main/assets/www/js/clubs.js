@@ -218,7 +218,8 @@ const clubs = (function(){
       // Beaten and Mastered are yellow here in both modes, so they never look like the green Backlog and In progress
       if(award) right = `<span class="pill pill-gold">${award.label}</span>`;
       else if(right){ /* set above */ }
-      else if(earned) right = '<span class="pill pill-teal">In progress</span>';
+      // a Library game (not Backlog) has been played, even before its first achievement
+      else if(earned || (!local.manual && !local.customConsole)) right = '<span class="pill pill-teal">In progress</span>';
       else right = isBacklogGame(local) ? '<span class="pill pill-teal">Backlog</span>' : '<span class="pill pill-muted">Not started</span>';
       if(earned && total && !award) bar = `<div class="club-bar"><b style="width:${Math.round(earned / total * 100)}%"></b></div>`;
     }else{

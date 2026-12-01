@@ -539,7 +539,10 @@ async function openGameModal(gameId, opts){
         statusHtml: (() => {
           const award = awardInfo(awardKind);
           if(award) return heroStatusHtml(award.label, award.cls === 'pill-gold' ? 'gold' : '', raBeatenDateLabel, preRaStar(gameId));
-          return heroStatusHtml(earned ? 'In progress' : 'Not started', 'muted', '', preRaStar(gameId));
+          // played counts too: a game in the Library (not the Backlog) is one RetroAchievements has seen you play,
+          // even with no achievements yet
+          const played = earned || (local && !local.manual) || Number(estHoursCache[gameId] && estHoursCache[gameId].hours) > 0;
+          return heroStatusHtml(played ? 'In progress' : 'Not started', 'muted', '', preRaStar(gameId));
         })(),
         leftStat: `<div class="gp-stat"><div class="gp-k gp-krow"><span>Achievements</span><span class="gp-pct">${pct}%</span></div>
           <div><span class="gp-big">${earned}/${totalAch || '?'}</span></div>
