@@ -1,5 +1,7 @@
-// Game of the Month clubs, on the GotM tab (between Beaten and Apps): a tab for each club (yours, PRGC, RH GotX, Club
-// Retro and RA AotW) with the games it is playing now, your progress on each, and In Library / + Backlog.
+// Game of the Month clubs, on the GotM tab (between Beaten and Apps): a tab for each club (yours, PRGC, RH GotX and
+// Club Retro) with the games it is playing now, your progress on each, and In Library / + Backlog.
+// RetroAchievements' Achievement of the Week comes in clubs.json too, but it's shown on Last Played instead, between
+// the Achievement Tracker and Recent unlocks (older versions of the app still show it as a club tab).
 //
 // The list of clubs is data/clubs.json in the app's GitHub repo, so a club or a pick can be changed without a new
 // release. A club either lists its games there or names a source in the same format as PRGC's current.json
@@ -10,6 +12,7 @@ const CLUBS_MAX_AGE = 30 * 60 * 1000;
 
 const clubs = (function(){
   let list = null;        // [{ id, name, discord, games: [...] }], games already read from each club's source
+  let aotw = null;        // the Achievement of the Week's game, for Last Played
   let shownTab = null;    // the club whose tab is open
   let loading = null;
   const covers = {};      // RA game id -> box art address, filled in as they are looked up
@@ -98,11 +101,14 @@ const clubs = (function(){
     loading = (async () => {
       const data = await cached('clubs:list', CLUBS_URL);
       const out = [];
+      let week = null;
       for(const c of (data && Array.isArray(data.clubs) ? data.clubs : [])){
         if(!c || !c.id || !c.name) continue;
         let games = Array.isArray(c.games) ? c.games : [];
         if(c.source === 'ra-aotw'){
-          games = await aotwGames();
+          const w = await aotwGames();
+          week = w.length ? readGame(w[0]) : null;
+          continue;
         }else if(c.source){
           const src = await cached('clubs:src:' + c.id, c.source);
           games = src && Array.isArray(src.playing) ? src.playing : [];
@@ -111,6 +117,7 @@ const clubs = (function(){
           anyVersion: c.any_version === true, games: games.map(readGame) });
       }
       list = out;
+      aotw = week;
       if(!shownTab || !list.some(c => c.id === shownTab)) shownTab = list.length ? list[0].id : null;
       render();
     })().finally(() => { loading = null; });
@@ -225,55 +232,9 @@ const clubs = (function(){
       </div>`;
   }
 
-  function render(){
-    const el = document.getElementById('clubs');
-    if(!el) return;
-    if(!list || !list.length){ el.innerHTML = ''; el.style.display = 'none'; el.clubsHtml = ''; return; }
-    el.style.display = '';
-    const club = list.find(c => c.id === shownTab) || list[0];
-    const now = Date.now();
-    const games = club.games.filter(g => !g.ends || Date.parse(g.ends) > now);
-    // your club's picks: the ones ending soonest first, then the oldest pick first
-    if(!club.games.some(g => g.event && g.event !== 'Game of the Month')){
-      games.sort((a, b) => (Date.parse(a.ends) || 0) - (Date.parse(b.ends) || 0) || (Date.parse(a.starts) || 0) - (Date.parse(b.starts) || 0));
-    }
-    const showEvent = new Set(games.map(g => g.event)).size > 1; // a club with several events names each one
-    // a month's theme ("Novemb-her"), once per event
-    const themes = [];
-    games.forEach(g => { if(g.theme && !themes.some(t => t.event === g.event && t.theme === g.theme)) themes.push({ event: g.event, theme: g.theme }); });
-    const themeHtml = themes.map(t => `<p class="club-theme">${esc((showEvent && t.event ? t.event + ' theme: ' : 'Theme: ') + t.theme)}</p>`).join('');
-    const votes = games.filter(g => g.vote).map(g => `<p class="club-vote">${esc((showEvent ? g.event + ': ' : '') + voteText(g.vote))}</p>`).join('');
-    const html = `
-      <div class="section-title">Game of the Month</div>
-      <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
-      ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord \u2197</button>` : ''}
-      ${themeHtml}
-      ${games.filter(g => g.aotw).map(aotwHtml).join('')}
-      <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent, club.anyVersion)).join('')
-        : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
-      ${votes}
-      ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
-    if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
-    // The controller's highlight stays on the same tab, card or button through the redraw. Without this it would
-    // lose its element and jump back to the top of the tab.
-    const pad = window.GLTPad;
-    const had = pad && typeof pad.focused === 'function' ? pad.focused() : null;
-    let keep = null;
-    if(had && el.contains(had)){
-      const card = had.closest('.club-card');
-      if(had.matches('.club-tab')) keep = [`.club-tab[data-club="${CSS.escape(had.dataset.club || '')}"]`];
-      else if(had.matches('.club-discord')) keep = ['.club-discord'];
-      else if(card) keep = [`.club-card[data-i="${card.dataset.i}"]`];
-    }
-    el.clubsHtml = html;
-    el.innerHTML = html;
-    if(keep){
-      const again = keep.map(sel => el.querySelector(sel)).find(Boolean) || el.querySelector('.club-tab.on');
-      if(again) pad.focus(again);
-    }
-    el.querySelectorAll('.club-tab').forEach(b => b.addEventListener('click', () => { shownTab = b.dataset.club; render(); }));
-    // Picking a card (tap, or B on the controller) opens the game's profile. A game you don't have yet is added to
-    // your Backlog first, then its profile opens.
+  // Picking a card (tap, or B on the controller) opens the game's profile. A game you don't have yet is added to
+  // your Backlog first, then its profile opens.
+  function bindCards(el, games){
     el.querySelectorAll('.club-card').forEach(card => card.addEventListener('click', async () => {
       const g = games[Number(card.dataset.i)];
       const id = Number(card.dataset.gameId);
@@ -311,6 +272,77 @@ const clubs = (function(){
       }
       openGameModal(id);
     }));
+  }
+
+  // Retro Achievement of the Week on Last Played: the week's achievement, then its game as a card like the clubs'.
+  // Hidden when there isn't one (not signed in, or RetroAchievements didn't answer and nothing is saved).
+  function renderAotw(){
+    const box = document.getElementById('aotw-section');
+    const el = document.getElementById('aotw');
+    if(!box || !el) return;
+    const g = aotw && (!aotw.ends || Date.parse(aotw.ends) > Date.now()) ? aotw : null;
+    if(!g){ box.style.display = 'none'; el.innerHTML = ''; el.clubsHtml = ''; return; }
+    box.style.display = '';
+    const html = aotwHtml(g) + `<div class="club-list">${cardHtml(g, 0, false, false)}</div>`;
+    if(el.clubsHtml === html) return;
+    const pad = window.GLTPad;
+    const had = pad && typeof pad.focused === 'function' ? pad.focused() : null;
+    const keep = had && el.contains(had) && had.closest('.club-card');
+    el.clubsHtml = html;
+    el.innerHTML = html;
+    if(keep){ const again = el.querySelector('.club-card'); if(again) pad.focus(again); }
+    bindCards(el, [g]);
+    fetchCovers([g]);
+  }
+
+  function render(){
+    renderAotw();
+    const el = document.getElementById('clubs');
+    if(!el) return;
+    if(!list || !list.length){ el.innerHTML = ''; el.style.display = 'none'; el.clubsHtml = ''; return; }
+    el.style.display = '';
+    const club = list.find(c => c.id === shownTab) || list[0];
+    const now = Date.now();
+    const games = club.games.filter(g => !g.ends || Date.parse(g.ends) > now);
+    // your club's picks: the ones ending soonest first, then the oldest pick first
+    if(!club.games.some(g => g.event && g.event !== 'Game of the Month')){
+      games.sort((a, b) => (Date.parse(a.ends) || 0) - (Date.parse(b.ends) || 0) || (Date.parse(a.starts) || 0) - (Date.parse(b.starts) || 0));
+    }
+    const showEvent = new Set(games.map(g => g.event)).size > 1; // a club with several events names each one
+    // a month's theme ("Novemb-her"), once per event
+    const themes = [];
+    games.forEach(g => { if(g.theme && !themes.some(t => t.event === g.event && t.theme === g.theme)) themes.push({ event: g.event, theme: g.theme }); });
+    const themeHtml = themes.map(t => `<p class="club-theme">${esc((showEvent && t.event ? t.event + ' theme: ' : 'Theme: ') + t.theme)}</p>`).join('');
+    const votes = games.filter(g => g.vote).map(g => `<p class="club-vote">${esc((showEvent ? g.event + ': ' : '') + voteText(g.vote))}</p>`).join('');
+    const html = `
+      <div class="section-title">Game of the Month</div>
+      <div class="club-tabs">${list.map(c => `<button type="button" class="club-tab${c.id === club.id ? ' on' : ''}" data-club="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      ${club.discord ? `<button type="button" class="club-discord">Join ${esc(club.name)} on Discord \u2197</button>` : ''}
+      ${themeHtml}
+      <div class="club-list">${games.length ? games.map((g, i) => cardHtml(g, i, showEvent, club.anyVersion)).join('')
+        : '<div class="empty">No games picked right now. Check back soon.</div>'}</div>
+      ${votes}
+      ${club.footer ? `<p class="club-footer">${esc(club.footer)}</p>` : ''}`;
+    if(el.clubsHtml === html) return; // nothing changed, so nothing is redrawn
+    // The controller's highlight stays on the same tab, card or button through the redraw. Without this it would
+    // lose its element and jump back to the top of the tab.
+    const pad = window.GLTPad;
+    const had = pad && typeof pad.focused === 'function' ? pad.focused() : null;
+    let keep = null;
+    if(had && el.contains(had)){
+      const card = had.closest('.club-card');
+      if(had.matches('.club-tab')) keep = [`.club-tab[data-club="${CSS.escape(had.dataset.club || '')}"]`];
+      else if(had.matches('.club-discord')) keep = ['.club-discord'];
+      else if(card) keep = [`.club-card[data-i="${card.dataset.i}"]`];
+    }
+    el.clubsHtml = html;
+    el.innerHTML = html;
+    if(keep){
+      const again = keep.map(sel => el.querySelector(sel)).find(Boolean) || el.querySelector('.club-tab.on');
+      if(again) pad.focus(again);
+    }
+    el.querySelectorAll('.club-tab').forEach(b => b.addEventListener('click', () => { shownTab = b.dataset.club; render(); }));
+    bindCards(el, games);
     // Discord opens outside the app (in the Discord app, where most people are signed in, or the browser)
     const dc = el.querySelector('.club-discord');
     if(dc) dc.addEventListener('click', () => {

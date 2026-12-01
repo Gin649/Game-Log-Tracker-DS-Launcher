@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Game of the Month clubs on the Last Played tab. A club either lists its games here or names a 'source' in the same format as PRGC's current.json (or \"ra-aotw\" for RetroAchievements' Achievement of the Week). A club can have a footer line, and a game a theme. With \"any_version\": true, a card counts any version of the game you have: the same title on any console, or one in its alt_ids / alt_titles. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
+  "about": "Game of the Month clubs on the GotM tab. A club either lists its games here or names a 'source' in the same format as PRGC's current.json (or \"ra-aotw\" for RetroAchievements' Achievement of the Week, which v1.3.0 and later show on Last Played instead of as a tab). A club can have a footer line, and a game a theme. With \"any_version\": true, a card counts any version of the game you have: the same title on any console, or one in its alt_ids / alt_titles. Games show until their 'ends' time (UTC). Edit this file to change the clubs; the app picks it up without a new release.",
   "clubs": [
     {
       "id": "gin649",

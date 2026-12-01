@@ -198,11 +198,9 @@ window.HELP_GUIDE = {
         <li><b>Achievement Tracker:</b> points earned and achievements unlocked in the last 24 hours, 3 days, week and
         month, and in the current year.</li>
         <li><b>Recent unlocks:</b> your three newest achievements. <b>More</b> shows the rest.</li>
-        <li><b>Game of the Month:</b> a tab for each club (Gin649's GotM, PRGC, RH GotX, Club Retro and RA AotW,
-        RetroAchievements' Achievement of the Week) with the games it's playing, when each ends, and a pill for where
-        you are with it: Backlog, In progress, Beaten or Mastered. Pick a game to open its profile. One you don't have
-        shows <b>+ Backlog</b> and is added first, including picks that aren't on RetroAchievements (mark those
-        Now Playing and beaten in their profile). The club's join link opens in the Discord app.</li>
+        <li><b>Retro Achievement of the Week:</b> RetroAchievements' achievement of the week, with whether you've earned
+        it, and its game underneath. Pick the game to open its profile (it's added to your Backlog first if you don't
+        have it).</li>
       </ul>` },
     { h: 'Game Library', html: `
       <p>Every game you've played. The search box, the <b>Hide Beaten</b> button and the game count sit at the top.</p>
@@ -222,6 +220,12 @@ window.HELP_GUIDE = {
       RetroAchievements added achievements after you beat or mastered it. Your award stays, and the game's profile
       says how many are new. The app checks every game you've beaten once in the background, then again only when
       its set changes.</p>` },
+    { h: 'GotM', html: `
+      <p>Game of the Month clubs: a tab for each club (Gin649's GotM, PRGC, RH GotX and Club Retro) with the games
+      it's playing, when each ends, and a pill for where you are with it: Backlog, In progress, Beaten or Mastered.
+      Pick a game to open its profile. One you don't have shows <b>+ Backlog</b> and is added first, including picks
+      that aren't on RetroAchievements (mark those Now Playing and beaten in their profile). The club's join link opens
+      in the Discord app.</p>` },
     { h: 'Apps', html: `
       <figure class="hp-shot"><img src="help/img/apps.webp" alt="The Apps tab showing your Favourites" loading="lazy"><figcaption>The Apps tab showing your Favourites</figcaption></figure>
       <p>Your installed Android apps, on devices where the launcher runs. Tap the star on an app to keep it in your
