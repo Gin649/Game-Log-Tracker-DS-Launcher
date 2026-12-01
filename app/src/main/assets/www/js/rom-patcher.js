@@ -1056,6 +1056,21 @@ function setupRomPatchUI(gameId, title, card, consoleName){
     return m ? Number(m[1]) : null;
   }
 
+  // A hack has its own entry on RetroAchievements, but its patched file is named after the patch, so
+  // matching by title can miss it. The entry keeps the patched file's path so Play starts that file.
+  // Never done for the game being viewed itself, or Play on the original would open the hack.
+  async function pinHackRom(hackGameId, path){
+    if(!hackGameId || !path || Number(hackGameId) === Number(gameId)) return;
+    const li = libraryData.findIndex(x => Number(x.GameID) === Number(hackGameId));
+    if(li < 0 || libraryData[li].romPath === path) return;
+    libraryData[li].romPath = path;
+    try{
+      const manual = await loadManualGames();
+      const mi = manual.findIndex(x => Number(x.GameID) === Number(hackGameId));
+      if(mi >= 0){ manual[mi].romPath = path; await saveManualGames(manual); }
+    }catch(e){}
+  }
+
   async function addGameToBacklog(raGameId, statusEl, btn){
     if(!raGameId) raGameId = gameId;
     if(libraryData.some(x => Number(x.GameID) === Number(raGameId))){
@@ -1090,6 +1105,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
       if(basePath && typeof deviceBridge.patchedNote === 'function') deviceBridge.patchedNote(playPath, basePath);
     }catch(e){}
     let backlogId = null; // the game the Backlog button added, so Play can mark that one as played
+    if(!importCustom) pinHackRom(hackId, playPath); // already in the backlog from an earlier try
     patchWrap.innerHTML = `
       ${lines.map(n => `<div class="hash-status ${n.cls || 'ok'}" style="margin-top:8px;">${esc(n.text)}</div>`).join('')}
       <div class="hash-status ok" style="margin-top:8px;">${already
@@ -1140,6 +1156,7 @@ function setupRomPatchUI(gameId, title, card, consoleName){
         return;
       }
       backlogId = await addGameToBacklog(hackId, afterMsg, blBtn) || backlogId;
+      await pinHackRom(backlogId, playPath);
     });
     patchWrap.querySelector('#patch-back-btn').addEventListener('click', renderResults);
   }

@@ -167,6 +167,11 @@ final class Launcher {
         // A game added from a ROM you picked keeps that file's path: play that game, not a look-alike by name.
         // When the same game is in more than one ROM folder, the copy in the preferred folder is played.
         RomIndex.Rom pinned = Shared.findRomByPath(file);
+        // a file saved since the last scan of the ROM folders (a ROM hack just patched, say) is started as it is
+        if (pinned == null && file != null && !file.isEmpty()) {
+            File f = new File(file);
+            if (f.isFile() && Config.inRomFolders(f)) return launchFile(act, f);
+        }
         RomIndex.Rom r = pinned != null ? Shared.index().preferred(pinned) : Shared.findRom(title, console);
         // Standalone emulators such as Dolphin don't read .m3u playlists: ask which disc to start instead
         if (r != null && !usesRetroArch(act, r)) {

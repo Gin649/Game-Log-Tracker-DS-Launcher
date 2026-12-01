@@ -719,6 +719,12 @@ final class ThorBridge {
     public boolean hasRom(String json) {
         try {
             JSONObject o = new JSONObject(json);
+            // a game that keeps its own file's path (a ROM hack patched in ROM Hacks, say) is found by that path
+            String file = o.optString("file");
+            if (!file.isEmpty()) {
+                File f = new File(file);
+                if (f.isFile() && insideRoms(f)) return true;
+            }
             return Shared.findRom(matchTitle(o), o.optString("console")) != null;
         } catch (Exception e) {
             return true; // when unsure, leave Play usable
@@ -730,7 +736,8 @@ final class ThorBridge {
     public String emuOptions(String json) {
         try {
             JSONObject o = new JSONObject(json);
-            RomIndex.Rom rom = Shared.findRom(matchTitle(o), o.optString("console"));
+            RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
+            RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
             if (rom == null) return "{\"ok\":false,\"message\":\"No ROM found for this game on the device.\"}";
             return Launcher.emulatorOptions(act, rom).toString();
         } catch (Exception e) {
@@ -743,7 +750,8 @@ final class ThorBridge {
     public boolean setEmu(String json) {
         try {
             JSONObject o = new JSONObject(json);
-            RomIndex.Rom rom = Shared.findRom(matchTitle(o), o.optString("console"));
+            RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
+            RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
             if (rom == null) return false;
             String v = o.optString("value");
             if (v.isEmpty()) Prefs.remove(act, Launcher.gameKey(rom));
