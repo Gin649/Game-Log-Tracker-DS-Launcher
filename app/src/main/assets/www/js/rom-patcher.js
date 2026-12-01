@@ -602,7 +602,26 @@ function withTimeout(promise, ms, what){
   return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(what)), ms); })])
     .finally(() => clearTimeout(timer));
 }
+// In the launcher, 7z and rar are unpacked by the app itself (ArchiveUnpack.java): the unpacker below runs in a
+// background worker that some devices never start. Gives null when the app can't open it, so the worker gets a try.
+function unpackNatively(bytes){
+  if(typeof thorBridge === 'undefined' || !thorBridge || typeof thorBridge.unpackArchive !== 'function') return null;
+  let b64 = '';
+  for(let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  let res;
+  try{ res = JSON.parse(thorBridge.unpackArchive(btoa(b64))); }catch(e){ return null; }
+  if(!res || !res.ok || !Array.isArray(res.files)) return null;
+  return res.files.map(f => {
+    const bin = atob(f.data || '');
+    const data = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+    return { name: f.name || '', data };
+  });
+}
+
 async function readOtherArchive(bytes){
+  const native = unpackNatively(bytes);
+  if(native) return native;
   const Archive = await withTimeout(loadLibarchive(), 20000, 'the unpacker could not be loaded on this device');
   const archive = await withTimeout(Archive.open(new File([bytes], 'archive')), 30000, 'the unpacker did not answer');
   try{

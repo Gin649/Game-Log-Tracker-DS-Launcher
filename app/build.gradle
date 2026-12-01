@@ -92,4 +92,8 @@ dependencies {
     // Google sign-in for cloud sync (only the Drive app-folder permission is asked for)
     implementation 'com.google.android.gms:play-services-auth:21.2.0'
     annotationProcessor 'androidx.room:room-compiler:2.6.1'
+    // ROM Hacks: 7z and rar patch downloads are unpacked in the app (ArchiveUnpack)
+    implementation 'org.apache.commons:commons-compress:1.21'
+    implementation 'org.tukaani:xz:1.9'
+    implementation 'com.github.junrar:junrar:7.5.5'
 }

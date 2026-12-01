@@ -1235,6 +1235,12 @@ final class ThorBridge {
         });
     }
 
+    /** Unpacks a 7z or rar patch download (base64) for ROM Hacks: see ArchiveUnpack. */
+    @JavascriptInterface
+    public String unpackArchive(String base64) {
+        return ArchiveUnpack.unpack(base64);
+    }
+
     /** True only while describing files the person picked: hashing every ROM in a folder would be slow. */
     private static boolean pickedHash;
 
