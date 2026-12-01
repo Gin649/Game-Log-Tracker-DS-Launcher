@@ -7,7 +7,7 @@ const SOCIAL_CACHE_MS = 2 * 60 * 1000;    // reopening within this reuses what's
 const SOCIAL_UNLOCK_DAYS = 14;
 const SOCIAL_UNLOCK_SHOWN = 5;
 const SOCIAL_AWARDS_SHOWN = 5;
-const SOCIAL_WORKERS = 6;                 // summary requests at once
+const SOCIAL_WORKERS = 2;                 // summary requests at once (they also go through the background queue)
 const SOCIAL_FRIENDS_URL = 'https://retroachievements.org/friends.php';
 let socialFriends = [];   // [{ name, points, summary, failed }]
 let socialTotal = 0;
@@ -74,11 +74,14 @@ async function socialSave(){
 // day, less often for people who have been quiet. Refresh ignores this.
 function socialTtl(f){
   const info = socialInfo(f);
-  if(!info.date) return 60 * 60 * 1000;
+  // How often each person is asked about again. RetroAchievements limits your key, and this is one request per
+  // person, so people who haven't played lately are asked far less often.
+  if(!info.date) return 6 * 3600 * 1000;
   const idle = Date.now() - info.date.getTime();
-  if(info.playing || idle < 24 * 3600 * 1000) return 0;
-  if(idle < 30 * 86400 * 1000) return 15 * 60 * 1000;
-  return 2 * 3600 * 1000;
+  if(info.playing) return 60 * 1000;
+  if(idle < 24 * 3600 * 1000) return 5 * 60 * 1000;
+  if(idle < 30 * 86400 * 1000) return 60 * 60 * 1000;
+  return 12 * 3600 * 1000;
 }
 
 function socialInitials(name){
@@ -223,7 +226,8 @@ async function loadSocial(force){
         if(i >= queue.length) return;
         const f = queue[i];
         try{
-          f.summary = socialSlim(await raFetch('API_GetUserSummary.php', { u: f.name, g: 1, a: 0 }));
+          // in the background queue: spaced out, waits while you open something else, and backs off on a 429
+          f.summary = socialSlim(await raFetch('API_GetUserSummary.php', { u: f.name, g: 1, a: 0 }, { background: true }));
           f.at = Date.now();
           f.failed = false;
         }catch(e){
