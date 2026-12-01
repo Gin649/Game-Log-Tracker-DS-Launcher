@@ -2,10 +2,18 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.3.2
+
+### Fixed
+- A ROM hack patched in ROM Hacks no longer shows "Not located on this device" after you've played it. The app now remembers the patched file once the hack moves to your Library.
+- Cartridge and arcade games whose ROM file name doesn't match the game's title (patched hacks, renamed files) are now found by the ROM's RetroAchievements hash, so Play works without renaming anything.
+- ROM Hacks no longer gets stuck on "Unpacking…" with 7z and rar patches on some devices. If a patch can't be unpacked, it now says so and offers the patch file to download.
+
 ## v1.3.1
 
 ### Fixed
-- Quick fix.
+- Fewer "RetroAchievements is rate-limiting requests (HTTP 429)" errors, especially when opening several games in a row from Game of the Month. Game info is now shared between everyone through the app's server, and the current Game of the Month picks are loaded ahead of time.
+- When RetroAchievements is busy, game profiles now say so and try again by themselves instead of showing an error.
 
 ## v1.3.0
 
