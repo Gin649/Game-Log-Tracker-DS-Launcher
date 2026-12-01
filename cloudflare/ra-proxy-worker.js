@@ -25,6 +25,8 @@
 //                      for viewing the count (pick something only you know).
 //   4. Deploy. Check your count anytime at:
 //        https://ra-proxy.gin649.workers.dev/__stats?key=<your STATS_KEY>
+//      The same key runs the club game pre-loading now (see GAME OF THE MONTH PRE-LOADING):
+//        https://ra-proxy.gin649.workers.dev/__preload?key=<your STATS_KEY>
 // If you skip this setup, the proxy still works fine — counting is skipped
 // automatically whenever USER_HASHES isn't bound.
 //
@@ -157,14 +159,16 @@ async function currentClubGames(env) {
   return [...out.values()];
 }
 
+// Returns what it did, which the run-now link (/__preload) shows.
 async function preloadClubGames(env) {
-  if (!env.RA_USERNAME || !env.RA_API_KEY || !env.USER_HASHES) return;
+  if (!env.RA_USERNAME || !env.RA_API_KEY || !env.USER_HASHES) return { error: 'RA_USERNAME, RA_API_KEY or USER_HASHES missing' };
   const games = await currentClubGames(env);
+  const report = { games: games.length, fetched: [], skipped: [], failed: [], stoppedBy429: false };
   for (const g of games) {
     const every = (g.weekly ? 7 : 30) * DAY;
     const metaKey = `${SHARED_KV_PREFIX}meta:${g.id}`;
     const last = Number(await env.USER_HASHES.get(metaKey)) || 0;
-    if (Date.now() - last < every * 1000) continue; // fetched recently enough: same game, nothing to do
+    if (Date.now() - last < every * 1000) { report.skipped.push(g.id); continue; } // fetched recently enough: same game, nothing to do
     let allOk = true;
     for (const endpoint of PRELOAD_ENDPOINTS) {
       const params = new URLSearchParams({ i: String(g.id) });
@@ -172,20 +176,35 @@ async function preloadClubGames(env) {
       let r;
       try { r = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': RA_USER_AGENT } }); }
       catch (e) { allOk = false; continue; }
-      if (r.status === 429) return; // slow down: whatever is left waits for tomorrow's run
+      if (r.status === 429) { report.stoppedBy429 = true; return report; } // whatever is left waits for the next run
       const body = await r.text();
       if (!r.ok || looksLikeApiError(body)) { allOk = false; continue; }
       // kept a couple of days past the next refresh so it never runs out between runs
       await env.USER_HASHES.put(SHARED_KV_PREFIX + sharedCacheId(endpoint, params), body, { expirationTtl: every + 2 * DAY });
       await new Promise((res) => setTimeout(res, 1500)); // gently, one call every second and a half
     }
-    if (allOk) await env.USER_HASHES.put(metaKey, String(Date.now()), { expirationTtl: every + 2 * DAY });
+    if (allOk) {
+      await env.USER_HASHES.put(metaKey, String(Date.now()), { expirationTtl: every + 2 * DAY });
+      report.fetched.push(g.id);
+    } else report.failed.push(g.id);
   }
+  return report;
 }
 
 // RA reports some failures as a 200 with an error object, so check the body too.
 function looksLikeApiError(body) {
   return /^\s*\{\s*"(Error|message|errors)"\s*:/.test(body.slice(0, 120));
+}
+
+// Run the pre-loading now instead of waiting for the daily run: /__preload?key=<your STATS_KEY>.
+// Games already fetched recently are still skipped, so it's safe to open any time.
+async function handlePreload(request, env, headers) {
+  const key = new URL(request.url).searchParams.get('key');
+  if (!env.STATS_KEY || !key || key !== env.STATS_KEY) {
+    return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { ...headers, 'Content-Type': 'application/json' } });
+  }
+  const report = await preloadClubGames(env);
+  return new Response(JSON.stringify(report, null, 2), { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
 }
 
 async function handleStats(request, env, headers) {
@@ -1057,6 +1076,9 @@ export default {
     if (url.pathname === '/__stats') {
       return handleStats(request, env, headers);
     }
+
+    // Private run-now link for the club game pre-loading, also only reachable with your STATS_KEY.
+    if (url.pathname === '/__preload') return handlePreload(request, env, headers);
 
     if (request.method !== 'GET') {
       return new Response(JSON.stringify({ error: 'Method not allowed' }), {
