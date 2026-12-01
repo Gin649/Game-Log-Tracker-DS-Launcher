@@ -101,6 +101,88 @@ const SHARED_RA_ENDPOINTS = {
   'API_GetActiveClaims.php': { params: [], ttl: 3600 },
 };
 
+// ------------------------------------------------------------------------------
+// GAME OF THE MONTH PRE-LOADING
+// Once a day (the Worker's Cron Trigger) the Worker looks at the clubs in the app's data/clubs.json, plus PRGC's
+// list and RetroAchievements' Achievement of the Week, and fetches each current game's info, hashes and playtime
+// medians ahead of time with the Worker's own RetroAchievements login. They are kept in KV, which every Cloudflare
+// data centre can read, so opening a club game in the app doesn't use anyone's key.
+// A game already fetched is left alone until it's due again: weekly picks once a week, everything else once a month.
+// Needs two secrets on this Worker: RA_USERNAME and RA_API_KEY. Without them the pre-loading is skipped.
+// The answers go in the USER_HASHES namespace under the ra-shared: prefix (the headcount ignores them).
+const CLUBS_JSON_URL = 'https://raw.githubusercontent.com/Gin649/Game-Log-Tracker-DS-Launcher/main/data/clubs.json';
+const PRELOAD_ENDPOINTS = ['API_GetGameExtended.php', 'API_GetGameHashes.php', 'API_GetGameProgression.php'];
+const SHARED_KV_PREFIX = 'ra-shared:';
+const RA_USER_AGENT = 'GameLogTracker-Worker/1 (+https://github.com/Gin649/Game-Log-Tracker-DS-Launcher)';
+const DAY = 86400;
+
+// The text the shared cache and KV are keyed by, the same for every user: endpoint plus the values that pick the answer.
+function sharedCacheId(endpoint, searchParams) {
+  const shared = SHARED_RA_ENDPOINTS[endpoint];
+  const p = new URLSearchParams();
+  for (const name of shared.params) if (searchParams.has(name)) p.set(name, searchParams.get(name));
+  return `${endpoint}?${p}`;
+}
+
+async function getJsonQuietly(url, init) {
+  try {
+    const r = await fetch(url, init);
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+
+// Every club game being played now: { id, weekly }.
+async function currentClubGames(env) {
+  const clubs = await getJsonQuietly(CLUBS_JSON_URL);
+  const out = new Map();
+  const add = (g) => {
+    const id = Number(g && g.retroachievements_id);
+    if (!(id > 0)) return;
+    if (g.ends && Date.parse(g.ends) < Date.now()) return;
+    const weekly = /week/i.test(`${g.event_name || ''} ${g.label || ''}`);
+    // a game in both a weekly and a monthly pick is fetched on the weekly schedule
+    out.set(id, { id, weekly: weekly || (out.get(id) || {}).weekly || false });
+  };
+  for (const c of (clubs && clubs.clubs) || []) {
+    if (Array.isArray(c.games)) c.games.forEach(add);
+    if (c.source === 'ra-aotw') {
+      const d = await getJsonQuietly(`https://retroachievements.org/API/API_GetAchievementOfTheWeek.php?y=${encodeURIComponent(env.RA_API_KEY)}`,
+        { headers: { 'Accept': 'application/json', 'User-Agent': RA_USER_AGENT } });
+      if (d && d.Game) add({ retroachievements_id: d.Game.ID, event_name: 'Achievement of the Week' });
+    } else if (c.source) {
+      const src = await getJsonQuietly(c.source);
+      ((src && src.playing) || []).forEach(add);
+    }
+  }
+  return [...out.values()];
+}
+
+async function preloadClubGames(env) {
+  if (!env.RA_USERNAME || !env.RA_API_KEY || !env.USER_HASHES) return;
+  const games = await currentClubGames(env);
+  for (const g of games) {
+    const every = (g.weekly ? 7 : 30) * DAY;
+    const metaKey = `${SHARED_KV_PREFIX}meta:${g.id}`;
+    const last = Number(await env.USER_HASHES.get(metaKey)) || 0;
+    if (Date.now() - last < every * 1000) continue; // fetched recently enough: same game, nothing to do
+    let allOk = true;
+    for (const endpoint of PRELOAD_ENDPOINTS) {
+      const params = new URLSearchParams({ i: String(g.id) });
+      const url = `https://retroachievements.org/API/${endpoint}?${params}&z=${encodeURIComponent(env.RA_USERNAME)}&y=${encodeURIComponent(env.RA_API_KEY)}`;
+      let r;
+      try { r = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': RA_USER_AGENT } }); }
+      catch (e) { allOk = false; continue; }
+      if (r.status === 429) return; // slow down: whatever is left waits for tomorrow's run
+      const body = await r.text();
+      if (!r.ok || looksLikeApiError(body)) { allOk = false; continue; }
+      // kept a couple of days past the next refresh so it never runs out between runs
+      await env.USER_HASHES.put(SHARED_KV_PREFIX + sharedCacheId(endpoint, params), body, { expirationTtl: every + 2 * DAY });
+      await new Promise((res) => setTimeout(res, 1500)); // gently, one call every second and a half
+    }
+    if (allOk) await env.USER_HASHES.put(metaKey, String(Date.now()), { expirationTtl: every + 2 * DAY });
+  }
+}
+
 // RA reports some failures as a 200 with an error object, so check the body too.
 function looksLikeApiError(body) {
   return /^\s*\{\s*"(Error|message|errors)"\s*:/.test(body.slice(0, 120));
@@ -129,7 +211,7 @@ async function handleStats(request, env, headers) {
     const page = await env.USER_HASHES.list({ cursor });
     for (const k of page.keys) {
       if (k.name.startsWith(COUNTED_PREFIX)) users++;
-      else if (k.name !== '__count') legacyUnverified++;
+      else if (k.name !== '__count' && !k.name.startsWith(SHARED_KV_PREFIX)) legacyUnverified++;
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
@@ -956,6 +1038,11 @@ async function handleSteamScore(request, env, headers, ctx) {
 }
 
 export default {
+  // the daily Cron Trigger
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(preloadClubGames(env));
+  },
+
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const headers = corsHeaders(origin);
@@ -1018,19 +1105,25 @@ export default {
     const shared = SHARED_RA_ENDPOINTS[endpoint];
     let sharedKey = null;
     if (shared) {
-      const p = new URLSearchParams();
-      for (const name of shared.params) if (url.searchParams.has(name)) p.set(name, url.searchParams.get(name));
-      sharedKey = new Request(`https://ra-cache.internal/${endpoint}?${p}`);
+      const id = sharedCacheId(endpoint, url.searchParams);
+      sharedKey = new Request(`https://ra-cache.internal/${id}`);
       const hit = await caches.default.match(sharedKey);
       if (hit) {
         ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
         return new Response(hit.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
       }
+      // a pre-loaded club game (see GAME OF THE MONTH PRE-LOADING)
+      const kept = env.USER_HASHES ? await env.USER_HASHES.get(SHARED_KV_PREFIX + id) : null;
+      if (kept) {
+        ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        ctx.waitUntil(caches.default.put(sharedKey, new Response(kept, { headers: { 'Cache-Control': 'max-age=' + shared.ttl } })));
+        return new Response(kept, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
+      }
     }
 
     try {
       const raResponse = await fetch(raUrl, {
-        headers: { 'Accept': 'application/json' },
+        headers: { 'Accept': 'application/json', 'User-Agent': RA_USER_AGENT },
         cf: { cacheTtl: 0, cacheEverything: false },
       });
 

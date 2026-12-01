@@ -259,6 +259,8 @@ public class MainActivity extends Activity {
             c.setConnectTimeout(8000);
             c.setReadTimeout(15000);
             c.setRequestProperty("Accept", "application/json");
+            // a name RetroAchievements can recognise, rather than Android's default one
+            c.setRequestProperty("User-Agent", "GameLogTrackerDSLauncher/" + BuildConfig.VERSION_NAME);
             int code = c.getResponseCode();
             java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
             if (in == null) in = new java.io.ByteArrayInputStream(new byte[0]);
