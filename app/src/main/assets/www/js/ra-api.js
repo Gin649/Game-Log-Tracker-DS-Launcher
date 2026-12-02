@@ -256,6 +256,16 @@ function findLibraryGame(gameId){
   return libraryData.find(g => g.GameID === gameId) || null;
 }
 
+// Background playtime lookups wait until the app has been open for a little while, so they don't pile onto the
+// requests Last Played makes as it opens (that first-minute burst was where the last few 429s came from). Playtimes
+// already saved on the device still show straight away; only the lookups from RetroAchievements wait.
+const PLAYTIME_START_DELAY_MS = 12000;
+const appOpenedAt = Date.now();
+function waitForStartup(){
+  const wait = appOpenedAt + PLAYTIME_START_DELAY_MS - Date.now();
+  return wait > 0 ? new Promise(r => setTimeout(r, wait)) : Promise.resolve();
+}
+
 // played in the last day, going by the library's last played date
 function playedLately(gameId){
   const g = findLibraryGame(gameId);
@@ -430,6 +440,7 @@ async function getEstimatedHours(gameId, force, background, savedOnly){
   let hours = null;
   let real = false;
   try{
+    if(background) await waitForStartup();
     const data = await raFetch('API_GetGameInfoAndUserProgress.php', { g: gameId, a: 1 }, { background: !!background });
 
     if(data && data.Achievements){
