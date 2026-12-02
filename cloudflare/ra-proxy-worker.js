@@ -902,7 +902,8 @@ async function handleSsInfo(request, env, headers, ctx) {
   const kvKey = await ssKvKey(key.url);
   const saved = await ssKvGet(env, kvKey);
   if (saved) {
-    ctx.waitUntil(caches.default.put(key, new Response(saved, { headers: { 'Cache-Control': 'max-age=2592000' } })));
+    // kept here for a day only, so a game doesn't outlive its 30 days in KV by another month in this cache
+    ctx.waitUntil(caches.default.put(key, new Response(saved, { headers: { 'Cache-Control': 'max-age=86400' } })));
     return new Response(saved, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
   }
   if (await ssPaused()) return json({ error: 'ScreenScraper is busy, try later' }, 503, 300);
