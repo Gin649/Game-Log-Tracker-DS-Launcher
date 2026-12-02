@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker DS Launcher, newest first.
 
 ### Fixed
 - The Social page no longer runs into RetroAchievements' rate limit right after opening the app. People you follow are refreshed a few at a time in the background, and less often when they haven't played lately.
+- The "RetroAchievements is busy, retrying…" popup no longer appears. When RetroAchievements is busy, the app now waits and tries again quietly in the background.
 
 ## v1.3.3
 

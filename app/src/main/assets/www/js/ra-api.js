@@ -62,8 +62,7 @@ async function raFetch(endpoint, params, opts){
     try{ return await raGate(() => raFetchOnce(endpoint, params, bg), bg); }
     catch(e){
       if(!e.rateLimited || tries >= (bg ? 3 : 2)) throw e;
-      // something you're waiting on: say why it's slow, then wait and try again instead of showing an error
-      if(!bg && tries === 0 && typeof showToast === 'function') showToast('RetroAchievements is busy, retrying…');
+      // wait quietly and try again instead of showing an error or a popup
       const backoff = 3000 * Math.pow(2, tries);
       // background loads wait too, so they don't add to the limit while it lasts
       raCooldownUntil = Math.max(raCooldownUntil, Date.now() + backoff);
