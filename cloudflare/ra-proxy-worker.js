@@ -716,7 +716,7 @@ const SS_SYSTEMS = {
   30: ['ngage'],
   34: ['xboxone'],
   40: ['atari5200', '5200'],
-  42: ['atarist', 'atarist'],
+  42: ['atarist', 'ataristste'],
   43: ['atari800', 'atari8bit', 'atari5200computer'],
   48: ['colecovision', 'coleco'],
   52: ['gameandwatch', 'gamewatch'],
@@ -725,7 +725,7 @@ const SS_SYSTEMS = {
   60: ['ps4', 'playstation4'],
   64: ['amiga'],
   65: ['amstradcpc', 'cpc'],
-  66: ['c64', 'commodore64'],
+  66: ['c64', 'commodore64', 'commodorec64128max', 'commodorec64'],
   68: ['neogeomvs'],
   70: ['neogeocd'],
   72: ['pcfx'],
@@ -751,6 +751,7 @@ const SS_SYSTEMS = {
   130: ['amigacd32', 'cd32'],
   133: ['cdi', 'philipscdi'],
   135: ['dos', 'pcdos', 'msdos'],
+  138: ['windows', 'pc', 'pcwindows', 'pcmicrosoftwindows', 'microsoftwindows'],
   171: ['jaguarcd', 'atarijaguarcd'],
   205: ['ti994a', 'ti99'],
   207: ['supervision', 'watarasupervision'],
@@ -900,7 +901,7 @@ async function handleSsInfo(request, env, headers, ctx) {
   if (cached) return new Response(cached.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
   // Not in this data centre's cache: a game anyone has looked up before is in KV, which every data centre can read.
   const kvKey = await ssKvKey(key.url);
-  const saved = await ssKvGet(env, kvKey);
+  const saved = sysId ? await ssKvGet(env, kvKey) : null;
   if (saved) {
     // kept here for a day only, so a game doesn't outlive its 30 days in KV by another month in this cache
     ctx.waitUntil(caches.default.put(key, new Response(saved, { headers: { 'Cache-Control': 'max-age=86400' } })));
@@ -1009,7 +1010,9 @@ async function handleSsInfo(request, env, headers, ctx) {
     }
     const body = JSON.stringify(out);
     ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { 'Cache-Control': 'max-age=' + (out.found ? 2592000 : 86400) } })));
-    if (out.found) ctx.waitUntil(ssKvSave(env, kvKey, body)); // only games it found; "not found" isn't kept
+    // Only games it found ("not found" isn't kept), and only with a console the Worker knows: without one, ScreenScraper
+    // answers with the title on any console, which mustn't be shared as this console's game.
+    if (out.found && sysId) ctx.waitUntil(ssKvSave(env, kvKey, body));
     return json(out, 200, out.found ? 86400 : 3600);
   } catch (err) {
     return json({ error: 'ScreenScraper lookup failed', detail: String(err) }, 502);

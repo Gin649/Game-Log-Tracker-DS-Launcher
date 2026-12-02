@@ -308,7 +308,9 @@ function renderGameDetails(wrap, stats, description, aboutOnly, ctx, mine, hack,
     </div>`;
 
   // the other consoles it's on: filled in after (see gdAlsoOn)
-  html += `<div class="gd-card gd-also" style="display:none"><span class="gd-k gd-sec">Reviews of the Game on Other Consoles</span><div class="gd-also-rows"></div></div>`;
+  html += `<div class="gd-card gd-also" style="display:none"><button type="button" class="gd-series-toggle gd-also-toggle"><span class="gd-k">Reviews of the Game on Other Consoles</span>
+      <span class="gd-series-n gd-also-n"></span><span class="gd-chev">▾</span></button><div class="gd-also-rows" style="display:none"></div>
+      <button type="button" class="gd-more gd-also-more" style="display:none">See more</button></div>`;
 
   // the other games in the series, last and closed (it can be a long list): opened, it lists them all
   // Other versions of this same game (Super Punch-Out!! on another console) are in "Reviews of the Game on Other Consoles", not the series list
@@ -433,6 +435,7 @@ function gdSeries(wrap, series){
 // IGDB often lists one game's versions as separate entries (the NES RoboCop, and another for the computer versions),
 // so every entry with the same title is gathered. Each console says whether RetroAchievements has the game there and
 // whether it's in your ROMs folder, and has a button to open it (when it's in your app) or add it to your Backlog.
+const GD_ALSO_PAGE = 5; // consoles filled in at a time in "Reviews of the Game on Other Consoles"
 async function gdAlsoOn(wrap, ctx){
   const box = wrap.querySelector('.gd-also');
   if(!box || !ctx || !ctx.title || isHackTitle(ctx.title)) return;
@@ -459,52 +462,86 @@ async function gdAlsoOn(wrap, ctx){
   // this one first, then the rest as IGDB lists them
   rows.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 
+  // Closed to begin with: nothing is looked up for the other consoles until it's opened. Opened, the first
+  // GD_ALSO_PAGE consoles are filled in, and See more adds the next ones, so a game on many consoles doesn't send a
+  // lookup for every one of them.
+  const toggle = box.querySelector('.gd-also-toggle');
   const rowsEl = box.querySelector('.gd-also-rows');
-  // each row: the game's name with its console under it, then lined-up columns: BEST, the RA badge, the score, and
-  // In Library (opens it) or + Backlog
-  rowsEl.innerHTML = rows.map((r, i) => `<div class="gd-also-row${r.here ? ' here' : ''}" data-i="${i}">
-      <div class="gd-also-sys">${esc(r.src && r.src.name ? r.src.name : ctx.title)}<small>${esc(r.name)}${r.here ? ' · this one' : ''}</small></div>
-      <span class="gd-also-best"></span><span class="gd-also-ra"></span><span class="gd-also-score">…</span>
-      <span class="gd-also-act">${r.here ? (ctx.aboutOnly || gdInLibrary(ctx.title, ctx.consoleName, Number(ctx.consoleId) || null) || ctx.gameId ? '<span class="gd-lib">In Library</span>' : '') : '<button type="button" class="gd-act" disabled>…</button>'}</span></div>`).join('');
+  const more = box.querySelector('.gd-also-more');
+  box.querySelector('.gd-also-n').textContent = String(rows.length);
   box.style.display = '';
   const rowEl = (i) => rowsEl.querySelector(`[data-i="${i}"]`);
-
-  // on RetroAchievements there (with achievements), and the In Library / + Backlog button
-  rows.forEach(async (r, i) => {
-    const raGame = await gdRaGame(ctx.title, r.cid);
-    const el = rowEl(i);
-    if(el && (raGame || (r.here && !ctx.aboutOnly && r.cid))) el.querySelector('.gd-also-ra').innerHTML = '<span class="gd-chip gd-chip-ra">RA</span>';
-    const btn = rowEl(i) && rowEl(i).querySelector('.gd-act');
-    if(btn) gdActionButton(btn, {
-      title: raGame ? (raGame.Title ?? raGame.title) : ctx.title, consoleName: r.name, cid: r.cid, raGame,
-      igdb: r.src ? { id: r.src.id, name: r.src.name, platforms: [r.p], genres: r.src.genres || [], released: r.src.released || null, cover: r.src.cover || null } : null,
-      platformName: r.p,
-    });
-  });
-
-  // the scores, two consoles at a time, then the best
   const scores = new Array(rows.length).fill(null);
-  let next = 0;
-  const worker = async () => {
-    while(next < rows.length){
-      const i = next++;
-      let sc = null;
-      try{ const r = await getGameRating(ctx.title, rows[i].name); sc = r && r.score ? r.score : null; }catch(e){}
-      scores[i] = sc;
-      const el = rowEl(i);
-      if(!el) return;
-      el.querySelector('.gd-also-score').textContent = sc ? String(sc) : '—';
-    }
+  let shown = 0;
+
+  // each row: the game's name with its console under it, then lined-up columns: BEST, the RA badge, the score, and
+  // In Library (opens it) or + Backlog
+  const rowHtml = (r, i) => `<div class="gd-also-row${r.here ? ' here' : ''}" data-i="${i}">
+      <div class="gd-also-sys">${esc(r.src && r.src.name ? r.src.name : ctx.title)}<small>${esc(r.name)}${r.here ? ' · this one' : ''}</small></div>
+      <span class="gd-also-best"></span><span class="gd-also-ra"></span><span class="gd-also-score">…</span>
+      <span class="gd-also-act">${r.here ? (ctx.aboutOnly || gdInLibrary(ctx.title, ctx.consoleName, Number(ctx.consoleId) || null) || ctx.gameId ? '<span class="gd-lib">In Library</span>' : '') : '<button type="button" class="gd-act" disabled>…</button>'}</span></div>`;
+
+  // BEST goes on the highest score among the consoles shown so far (none on a tie or with fewer than two scores)
+  const markBest = () => {
+    rowsEl.querySelectorAll('.gd-also-row.best').forEach(el => {
+      el.classList.remove('best');
+      el.querySelector('.gd-also-best').textContent = '';
+    });
+    const rated = scores.filter(x => x);
+    if(rated.length < 2) return;
+    const best = Math.max(...rated);
+    if(rated.filter(x => x === best).length > 1) return;
+    const el = rowEl(scores.indexOf(best));
+    if(el){ el.classList.add('best'); el.querySelector('.gd-also-best').textContent = 'BEST'; }
   };
-  await Promise.all([worker(), worker()]);
-  if(!box.isConnected) return;
-  const rated = scores.filter(x => x);
-  if(rated.length < 2) return;
-  const best = Math.max(...rated);
-  if(rated.filter(x => x === best).length > 1) return; // a tie: no single best version
-  const i = scores.indexOf(best);
-  const el = rowEl(i);
-  if(el){ el.classList.add('best'); el.querySelector('.gd-also-best').textContent = 'BEST'; }
+
+  async function showMore(){
+    const from = shown, to = Math.min(rows.length, shown + GD_ALSO_PAGE);
+    if(from >= to) return;
+    shown = to;
+    rowsEl.insertAdjacentHTML('beforeend', rows.slice(from, to).map((r, k) => rowHtml(r, from + k)).join(''));
+    more.style.display = box.classList.contains('open') && shown < rows.length ? '' : 'none';
+
+    // on RetroAchievements there (with achievements), and the In Library / + Backlog button
+    for(let i = from; i < to; i++){
+      const r = rows[i];
+      gdRaGame(ctx.title, r.cid).then(raGame => {
+        const el = rowEl(i);
+        if(el && (raGame || (r.here && !ctx.aboutOnly && r.cid))) el.querySelector('.gd-also-ra').innerHTML = '<span class="gd-chip gd-chip-ra">RA</span>';
+        const btn = el && el.querySelector('.gd-act');
+        if(btn) gdActionButton(btn, {
+          title: raGame ? (raGame.Title ?? raGame.title) : ctx.title, consoleName: r.name, cid: r.cid, raGame,
+          igdb: r.src ? { id: r.src.id, name: r.src.name, platforms: [r.p], genres: r.src.genres || [], released: r.src.released || null, cover: r.src.cover || null } : null,
+          platformName: r.p,
+        });
+      }).catch(() => {});
+    }
+
+    // the scores, two consoles at a time, then the best
+    let next = from;
+    const worker = async () => {
+      while(next < to){
+        const i = next++;
+        let sc = null;
+        try{ const r = await getGameRating(ctx.title, rows[i].name); sc = r && r.score ? r.score : null; }catch(e){}
+        scores[i] = sc;
+        const el = rowEl(i);
+        if(!el) return;
+        el.querySelector('.gd-also-score').textContent = sc ? String(sc) : '—';
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    if(box.isConnected) markBest();
+  }
+
+  toggle.addEventListener('click', () => {
+    const open = rowsEl.style.display === 'none';
+    rowsEl.style.display = open ? '' : 'none';
+    box.classList.toggle('open', open);
+    more.style.display = open && shown && shown < rows.length ? '' : 'none';
+    if(open && !shown) showMore();
+  });
+  more.addEventListener('click', () => showMore());
 }
 
 function setupGameDetailsUI(gameId, title, card, opts){

@@ -638,6 +638,8 @@
   .gd-chev{color:var(--muted);transition:transform 0.2s;}
   .gd-series.open .gd-chev{transform:rotate(180deg);}
   .gd-series .gd-list{margin-top:10px;}
+  .gd-also.open .gd-chev{transform:rotate(180deg);}
+  .gd-also .gd-also-rows{margin-top:10px;}
   .gd-li .gd-chip{font-size:0.6rem;font-weight:800;}
   /* full screen Game Details: the marquee is the title, with only the shrink button over its right end */
   .fs-head.gd-fs-head{left:auto;background:transparent !important;box-shadow:none !important;border:none !important;pointer-events:none;}
