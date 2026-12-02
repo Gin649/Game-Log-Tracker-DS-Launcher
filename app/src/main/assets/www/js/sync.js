@@ -140,7 +140,9 @@ async function loadAll(opts){
     }
 
     try{
+      const unlocksAskedAt = Date.now();
       const unlocks = await raFetch('API_GetUserRecentAchievements.php', { m: 4320 });
+      window.unlocksCheckedAt = unlocksAskedAt; // the live check only asks for unlocks since this
       dash.unlocks = unlocks; gotFresh = true;
       renderUnlocks(unlocks);
     }catch(e){

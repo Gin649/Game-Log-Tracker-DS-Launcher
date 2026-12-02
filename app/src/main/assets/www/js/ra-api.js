@@ -385,8 +385,10 @@ async function saveSnap(gameId, existing, slots, hours){
   catch(e){}
 }
 
-async function getEstimatedHours(gameId, force, background){
-  if(!force && estHoursCache[gameId] !== undefined) return estHoursCache[gameId];
+// savedOnly: use what's saved on this device, however old, and don't ask RetroAchievements (older games at start).
+async function getEstimatedHours(gameId, force, background, savedOnly){
+  const memo = estHoursCache[gameId];
+  if(!force && memo !== undefined && (!memo.stale || savedOnly)) return memo;
   // games added by hand that aren't on RetroAchievements have negative IDs, so there's nothing to ask it
   if(!(Number(gameId) > 0)) return (estHoursCache[gameId] = estHoursCache[gameId] || { hours: null, beaten: false, real: false });
 
@@ -410,8 +412,10 @@ async function getEstimatedHours(gameId, force, background){
         const ttl = parsed.hours == null && playedLately(gameId) ? 5 * 60 * 1000 : cachedDataTtl(gameId);
         // An estimate saved while the game counted as unbeaten (or the other way round) was worked out the other way.
         const sameMethod = !!parsed.real || (parsed.beaten === undefined ? !beaten : parsed.beaten === beaten);
-        if(Date.now() - parsed.ts < ttl && !awardedCountChanged(parsed, gameId) && missingSlots.length === 0 && sameMethod){
-          estHoursCache[gameId] = { hours: parsed.hours, beaten, real: !!parsed.real };
+        const upToDate = Date.now() - parsed.ts < ttl && !awardedCountChanged(parsed, gameId) && missingSlots.length === 0 && sameMethod;
+        if(upToDate || savedOnly){
+          // stale: shown for now, and looked up again when its profile is opened or the Library is sorted by playtime
+          estHoursCache[gameId] = { hours: parsed.hours, beaten, real: !!parsed.real, stale: !upToDate };
           if(!achievementsListCache[gameId]){
             const stored = await readStoredAchList(gameId);
             if(stored) achievementsListCache[gameId] = stored;
@@ -421,6 +425,7 @@ async function getEstimatedHours(gameId, force, background){
       }
     }catch(e){}
   }
+  if(savedOnly) return undefined; // nothing saved: looked up later, when it's needed
 
   let hours = null;
   let real = false;
@@ -473,19 +478,47 @@ async function getEstimatedHours(gameId, force, background){
   return estHoursCache[gameId];
 }
 
-async function loadEstimatedHoursFor(games, onProgress, forceIds){
+// Games played in the last 90 days (and the ones on Last Played) are looked up when the app opens. Older ones only use
+// what's saved on this device, and are looked up when their profile is opened or the Library is sorted by playtime
+// (opts.all), so a big library doesn't send hundreds of requests to RetroAchievements at start.
+const PLAYTIME_RECENT_MS = 90 * 24 * 60 * 60 * 1000;
+function playedInLast90Days(g){
+  const d = parseRADate(g.LastPlayed || g.lastPlayed);
+  return !!d && Date.now() - d.getTime() < PLAYTIME_RECENT_MS;
+}
+
+// Sorting the Library by playtime needs every game's, so the older ones skipped at start are looked up then
+// (once per session), and the list is redrawn every few seconds as they come in.
+let allPlaytimesAsked = false;
+function loadAllPlaytimes(){
+  if(allPlaytimesAsked) return;
+  allPlaytimesAsked = true;
+  let lastDraw = 0;
+  const draw = () => { try{ renderLibrary(); }catch(e){ console.error('renderLibrary failed:', e); } };
+  loadEstimatedHoursFor(libraryData, () => {
+    if(Date.now() - lastDraw < 4000) return;
+    lastDraw = Date.now();
+    draw();
+  }, null, { all: true }).then(draw);
+}
+
+async function loadEstimatedHoursFor(games, onProgress, forceIds, opts){
   const CONCURRENCY = 2;
-  const targets = games.filter(g =>
-    g && Number(g.GameID) > 0 &&
-    (estHoursCache[g.GameID] === undefined || (forceIds && forceIds.has(g.GameID)))
-  );
+  const all = !!(opts && opts.all);
+  const onLastPlayed = new Set((typeof recentGamesData !== 'undefined' ? recentGamesData : []).map(g => g.GameID));
+  const targets = games.filter(g => {
+    if(!g || !(Number(g.GameID) > 0)) return false;
+    const known = estHoursCache[g.GameID];
+    return known === undefined || (all && known.stale) || (forceIds && forceIds.has(g.GameID));
+  });
   let idx = 0;
   let doneSinceRender = 0;
   async function worker(){
     while(idx < targets.length){
       const g = targets[idx++];
       const force = !!(forceIds && forceIds.has(g.GameID));
-      await getEstimatedHours(g.GameID, force, true);
+      const savedOnly = !force && !all && !onLastPlayed.has(g.GameID) && !playedInLast90Days(g);
+      await getEstimatedHours(g.GameID, force, true, savedOnly);
       doneSinceRender++;
       if(onProgress && doneSinceRender % 4 === 0) onProgress();
     }

@@ -602,6 +602,17 @@ async function openGameModal(gameId, opts){
   placeHeroCover(card);
   // no achievements yet: a set may be being made for it (claims.js)
   if(!totalAch && typeof showSetInDevelopment === 'function') showSetInDevelopment(card, { raId: gameId, title, console: console_ });
+  // An older game's playtime isn't looked up when the app opens, so it's done here, quietly, when you open the game.
+  if(gameId > 0 && (!est || est.stale)){
+    getEstimatedHours(gameId).then(fresh => {
+      if(!fresh || card.dataset.gameId !== String(gameId)) return; // nothing found, or you moved on to another game
+      const valEl = card.querySelector('#modal-playtime-val');
+      const labelEl = card.querySelector('#modal-playtime-label');
+      if(valEl) valEl.textContent = formatDuration(fresh);
+      if(labelEl) labelEl.textContent = fresh.real ? 'Playtime' : (fresh.beaten ? 'Time to beat' : 'Est. playtime');
+      try{ renderLibrary(); }catch(e){ /* non-fatal */ }
+    }).catch(() => {});
+  }
   const ptRefreshBtn = card.querySelector('#modal-playtime-refresh');
   if(ptRefreshBtn){
     ptRefreshBtn.addEventListener('click', async () => {

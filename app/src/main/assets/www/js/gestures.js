@@ -95,7 +95,7 @@
     }
   }
 
-  // While a game started from here is running, every 10 seconds the app asks RetroAchievements for your recent unlocks
+  // While a game started from here is running, every 15 seconds the app asks RetroAchievements for your recent unlocks
   // (one small request). Nothing is redrawn unless there is a new one. When there is, the game it belongs to is brought up
   // to date (its count, percentage and award) on Last Played, the Library and the Backlog, Recent unlocks shows it, the
   // Achievement Tracker and your points catch up, and an open profile for that game updates where you are. Called from
@@ -108,16 +108,26 @@
   };
   const unlockKey = a => a.AchievementID + ':' + a.Date + ':' + Number(a.HardcoreMode || 0);
   async function liveCheckOnce(){
+    // Only the unlocks since the last check that got an answer, plus 2 minutes of overlap so none fall in a gap
+    // (a failed check or the app being in the background just makes the next window longer). When there's nothing
+    // to go from yet, the full 3 days Recent unlocks shows are asked for once.
+    const askedAt = Date.now();
+    const since = window.shownUnlockKeys ? window.unlocksCheckedAt : 0;
+    const minutes = since ? Math.min(4320, Math.ceil((askedAt - since) / 60000) + 2) : 4320;
     let list;
-    try{ list = await raFetch('API_GetUserRecentAchievements.php', { m: 4320 }); }catch(e){ return; }
+    try{ list = await raFetch('API_GetUserRecentAchievements.php', { m: minutes }); }catch(e){ return; }
     if(!Array.isArray(list)) return;
+    window.unlocksCheckedAt = askedAt;
     // What Recent unlocks shows now (renderUnlocks keeps it), so an unlock made before the first check still counts.
     if(!window.shownUnlockKeys){ renderUnlocks(list); return; } // nothing shown yet to compare with: this is the starting point
     const before = new Set(window.shownUnlockKeys);
     const fresh = list.filter(a => !before.has(unlockKey(a)));
     if(!fresh.length) return;
 
-    renderUnlocks(list);
+    // a short answer only has the new ones, so they go on top of what Recent unlocks already shows
+    const merged = minutes >= 4320 ? list
+      : fresh.concat(unlocksLast || []).sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
+    renderUnlocks(merged);
     try{ achTracker.addUnlocks(fresh); }catch(e){}
     const gameIds = [...new Set(fresh.map(a => Number(a.GameID)).filter(n => n > 0))];
     for(const gameId of gameIds){

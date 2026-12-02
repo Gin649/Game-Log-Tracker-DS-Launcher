@@ -824,7 +824,7 @@ function wireGames(wrap){
     if(th){
       const k = th.getAttribute('data-key');
       if(wrap.id === 'backlog-table-wrap'){ pressBacklogSort(k); renderBacklog(); }
-      else{ pressLibrarySort(k); renderLibrary(); }
+      else{ pressLibrarySort(k); renderLibrary(); if(k === 'estHours') loadAllPlaytimes(); }
       return;
     }
     const game = hit('.cart, .lib-table tbody tr:not(.lib-sec)');

@@ -110,7 +110,7 @@ window.thorResumed = function(){
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
-// While a game runs, every 10 seconds the app looks for new unlocks (see liveCheck in gestures.js), which brings
+// While a game runs, every 15 seconds the app looks for new unlocks (see liveCheck in gestures.js), which brings
 // Last Played, Recent unlocks, the Achievement Tracker, your points, the Library and an open profile up to date when
 // there is one, and the playing game's time counts up on its card and in its profile. Only while the tracker is on screen, so a
 // single-screen device stops when you are in the game. The same check catches the game closing when the tracker
@@ -127,7 +127,6 @@ if(thorBridge){
     if(document.hidden) return;
     let running = false;
     try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running && typeof window.liveCheck === 'function') window.liveCheck();
     if(running){ thorRefreshPlayed(false); window.thorPatchLiveCard(); }
     if(running) thorLivePlaytime(++playTicks % 6 === 0);
     if(running && typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
@@ -138,6 +137,13 @@ if(thorBridge){
     }
     wasRunning = running;
   }, 10000);
+  // New unlocks are looked for every 15 seconds while a game runs (liveCheck in gestures.js).
+  setInterval(() => {
+    if(document.hidden) return;
+    let running = false;
+    try{ running = thorBridge.gameRunning(); }catch(e){}
+    if(running && typeof window.liveCheck === 'function') window.liveCheck();
+  }, 15000);
 }
 
 // The playtime of the game playing now: it counts up from RA's real playtime when the game started, or from nothing
