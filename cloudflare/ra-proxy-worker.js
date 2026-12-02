@@ -895,6 +895,9 @@ async function handleSsInfo(request, env, headers, ctx) {
   const file = (u.searchParams.get('file') || '').trim();
   if (!title || title.length > 200) return json({ error: 'Missing or invalid title' }, 400);
   const sysId = ssSystemId(system);
+  // A console the Worker doesn't know (Android, iOS...): ScreenScraper would be asked by title alone, which is slow and
+  // can answer with the game on another console, so it's "not found" straight away and the apps use IGDB instead.
+  if (!sysId) return json({ found: false }, 200, 86400);
 
   const key = new Request(`https://ss-cache.internal/info7?t=${encodeURIComponent(normTitle(title))}&s=${sysId}${file && sysId ? '&f=' + encodeURIComponent(file.toLowerCase()) : ''}`);
   const cached = await caches.default.match(key);
