@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.3.4 (coming soon)
+
+### Fixed
+- The Social page no longer runs into RetroAchievements' rate limit right after opening the app. People you follow are refreshed a few at a time in the background, and less often when they haven't played lately.
+
 ## v1.3.3
 
 ### Fixed
