@@ -64,6 +64,48 @@ async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// --- SCREENSCRAPER GAME INFO IN KV ---
+// /ss/info answers are kept in Cloudflare's cache, but that cache belongs to one data centre, so someone served by
+// another one made the Worker ask ScreenScraper again. Games ScreenScraper found are also saved in KV, which every
+// data centre reads, so a game looked up once loads quickly for everyone and doesn't use up the ScreenScraper
+// allowance again. Only the game info is saved, never pictures (those stay in the cache). KV's free plan allows
+// 1,000 writes a day shared with the user count and the club pre-loading, so at most SS_KV_DAILY_MAX games are saved a
+// day; past that, lookups still work, they just aren't saved until the next day (counted from midnight UTC).
+// The count is kept in each data centre's cache, so it's per data centre, not exact across all of them.
+// If KV fails or is over its limit, the lookup carries on as if it weren't there.
+const SS_KV_PREFIX = 'ss-info:';
+const SS_KV_DAILY_MAX = 500;
+
+async function ssKvKey(cacheUrl) {
+  const q = cacheUrl.slice(cacheUrl.indexOf('?') + 1);
+  // KV names can be at most 512 bytes; a long title or file name is shortened to a fingerprint instead
+  return SS_KV_PREFIX + (q.length <= 400 ? q : 'h' + await sha256Hex(q));
+}
+
+async function ssKvGet(env, kvKey) {
+  if (!env.USER_HASHES) return null;
+  try { return await env.USER_HASHES.get(kvKey); } catch (e) { return null; }
+}
+
+function ssKvDayKey() {
+  return new Request('https://ss-cache.internal/kv-writes?d=' + new Date().toISOString().slice(0, 10));
+}
+
+async function ssKvSave(env, kvKey, body) {
+  if (!env.USER_HASHES) return;
+  try {
+    const dayKey = ssKvDayKey();
+    const hit = await caches.default.match(dayKey);
+    const done = hit ? Number(await hit.text()) || 0 : 0;
+    if (done >= SS_KV_DAILY_MAX) return;
+    await env.USER_HASHES.put(kvKey, body);
+    const secondsLeft = Math.max(60, Math.ceil((Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1) - Date.now()) / 1000));
+    await caches.default.put(dayKey, new Response(String(done + 1), { headers: { 'Cache-Control': 'max-age=' + secondsLeft } }));
+  } catch (e) {
+    // over KV's daily limit, or KV is down: the game just isn't saved this time
+  }
+}
+
 // --- USER HEADCOUNT ---
 // Called best-effort after a successful RA response, never blocks or slows down
 // the actual proxying. Each user is ONE key: a salted hash of their own API key
@@ -225,17 +267,22 @@ async function handleStats(request, env, headers) {
   // looked up in Social); they are kept for reference and not added to users.
   let users = 0;
   let legacyUnverified = 0;
+  let ssGamesSaved = 0; // ScreenScraper games saved in KV (see SCREENSCRAPER GAME INFO IN KV)
   let cursor;
   do {
     const page = await env.USER_HASHES.list({ cursor });
     for (const k of page.keys) {
       if (k.name.startsWith(COUNTED_PREFIX)) users++;
+      else if (k.name.startsWith(SS_KV_PREFIX)) ssGamesSaved++;
       else if (k.name !== '__count' && !k.name.startsWith(SHARED_KV_PREFIX)) legacyUnverified++;
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
 
-  return new Response(JSON.stringify({ users, legacyUnverified }), {
+  // saved today, as counted by the data centre that answered this page
+  let ssSavedToday = 0;
+  try { const hit = await caches.default.match(ssKvDayKey()); ssSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
+  return new Response(JSON.stringify({ users, legacyUnverified, ssGamesSaved, ssSavedToday, ssDailyMax: SS_KV_DAILY_MAX }), {
     status: 200,
     headers: { ...headers, 'Content-Type': 'application/json' },
   });
@@ -849,6 +896,13 @@ async function handleSsInfo(request, env, headers, ctx) {
   const key = new Request(`https://ss-cache.internal/info7?t=${encodeURIComponent(normTitle(title))}&s=${sysId}${file && sysId ? '&f=' + encodeURIComponent(file.toLowerCase()) : ''}`);
   const cached = await caches.default.match(key);
   if (cached) return new Response(cached.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
+  // Not in this data centre's cache: a game anyone has looked up before is in KV, which every data centre can read.
+  const kvKey = await ssKvKey(key.url);
+  const saved = await ssKvGet(env, kvKey);
+  if (saved) {
+    ctx.waitUntil(caches.default.put(key, new Response(saved, { headers: { 'Cache-Control': 'max-age=2592000' } })));
+    return new Response(saved, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
+  }
   if (await ssPaused()) return json({ error: 'ScreenScraper is busy, try later' }, 503, 300);
 
   try {
@@ -952,6 +1006,7 @@ async function handleSsInfo(request, env, headers, ctx) {
     }
     const body = JSON.stringify(out);
     ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { 'Cache-Control': 'max-age=' + (out.found ? 2592000 : 86400) } })));
+    if (out.found) ctx.waitUntil(ssKvSave(env, kvKey, body)); // only games it found; "not found" isn't kept
     return json(out, 200, out.found ? 86400 : 3600);
   } catch (err) {
     return json({ error: 'ScreenScraper lookup failed', detail: String(err) }, 502);
