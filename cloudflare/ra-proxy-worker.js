@@ -77,6 +77,10 @@ async function sha256Hex(text) {
 const SS_KV_PREFIX = 'ss-info:';
 const SS_KV_DAILY_MAX = 500;
 const SS_KV_DAYS = 30;
+// IGDB game info (/igdb/info) is saved the same way, with its own daily cap so the two together stay well under KV's
+// 1,000 writes a day.
+const IGDB_KV_PREFIX = 'igdb-info:';
+const IGDB_KV_DAILY_MAX = 300;
 
 async function ssKvKey(cacheUrl) {
   const q = cacheUrl.slice(cacheUrl.indexOf('?') + 1);
@@ -89,17 +93,22 @@ async function ssKvGet(env, kvKey) {
   try { return await env.USER_HASHES.get(kvKey); } catch (e) { return null; }
 }
 
-function ssKvDayKey() {
-  return new Request('https://ss-cache.internal/kv-writes?d=' + new Date().toISOString().slice(0, 10));
+// kind: 'ss' or 'igdb', each with its own daily count
+function ssKvDayKey(kind) {
+  return new Request('https://ss-cache.internal/kv-writes?k=' + (kind || 'ss') + '&d=' + new Date().toISOString().slice(0, 10));
 }
 
 async function ssKvSave(env, kvKey, body) {
+  return kvSaveCapped(env, kvKey, body, 'ss', SS_KV_DAILY_MAX);
+}
+
+async function kvSaveCapped(env, kvKey, body, kind, max) {
   if (!env.USER_HASHES) return;
   try {
-    const dayKey = ssKvDayKey();
+    const dayKey = ssKvDayKey(kind);
     const hit = await caches.default.match(dayKey);
     const done = hit ? Number(await hit.text()) || 0 : 0;
-    if (done >= SS_KV_DAILY_MAX) return;
+    if (done >= max) return;
     await env.USER_HASHES.put(kvKey, body, { expirationTtl: SS_KV_DAYS * 86400 });
     const secondsLeft = Math.max(60, Math.ceil((Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1) - Date.now()) / 1000));
     await caches.default.put(dayKey, new Response(String(done + 1), { headers: { 'Cache-Control': 'max-age=' + secondsLeft } }));
@@ -270,12 +279,14 @@ async function handleStats(request, env, headers) {
   let users = 0;
   let legacyUnverified = 0;
   let ssGamesSaved = 0; // ScreenScraper games saved in KV (see SCREENSCRAPER GAME INFO IN KV)
+  let igdbGamesSaved = 0; // IGDB game info saved in KV (see IGDB_KV_PREFIX)
   let cursor;
   do {
     const page = await env.USER_HASHES.list({ cursor });
     for (const k of page.keys) {
       if (k.name.startsWith(COUNTED_PREFIX)) users++;
       else if (k.name.startsWith(SS_KV_PREFIX)) ssGamesSaved++;
+      else if (k.name.startsWith(IGDB_KV_PREFIX)) igdbGamesSaved++;
       else if (k.name !== '__count' && !k.name.startsWith(SHARED_KV_PREFIX)) legacyUnverified++;
     }
     cursor = page.list_complete ? undefined : page.cursor;
@@ -283,8 +294,11 @@ async function handleStats(request, env, headers) {
 
   // saved today, as counted by the data centre that answered this page
   let ssSavedToday = 0;
-  try { const hit = await caches.default.match(ssKvDayKey()); ssSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
-  return new Response(JSON.stringify({ users, legacyUnverified, ssGamesSaved, ssSavedToday, ssDailyMax: SS_KV_DAILY_MAX }), {
+  let igdbSavedToday = 0;
+  try { const hit = await caches.default.match(ssKvDayKey('ss')); ssSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
+  try { const hit = await caches.default.match(ssKvDayKey('igdb')); igdbSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
+  return new Response(JSON.stringify({ users, legacyUnverified, ssGamesSaved, ssSavedToday, ssDailyMax: SS_KV_DAILY_MAX,
+    igdbGamesSaved, igdbSavedToday, igdbDailyMax: IGDB_KV_DAILY_MAX }), {
     status: 200,
     headers: { ...headers, 'Content-Type': 'application/json' },
   });
@@ -440,7 +454,8 @@ async function handleIgdbScore(request, env, headers) {
 //              console, that console's releases when IGDB has them
 //   series = the other games in its series, [{ name, platform, year }], oldest first
 // The last three are for the app's Game Details; each is looked up on its own, so if one fails the rest still come back
-// (as an empty list). Nothing is stored here.
+// (as an empty list). Answers are kept for a day in this data centre's cache, and games IGDB found are also saved in KV
+// for 30 days (see IGDB_KV_PREFIX), so a game anyone has opened loads quickly for everyone.
 async function igdbCall(env, path, body) {
   const call = token => fetch('https://api.igdb.com/v4/' + path, {
     method: 'POST',
@@ -574,7 +589,7 @@ async function igdbExtras(env, gameId, system) {
   return out;
 }
 
-async function handleIgdbInfo(request, env, headers) {
+async function handleIgdbInfo(request, env, headers, ctx) {
   const json = (body, status) => new Response(JSON.stringify(body), {
     status,
     headers: { ...headers, 'Content-Type': 'application/json' },
@@ -585,12 +600,30 @@ async function handleIgdbInfo(request, env, headers) {
   if (!title || title.length > 200) return json({ error: 'Missing or invalid name' }, 400);
   if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) return json({ error: 'IGDB not configured' }, 503);
 
+  const sysKey = system.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cacheReq = new Request(`https://igdb-cache.internal/info1?t=${encodeURIComponent(normTitle(title))}&s=${encodeURIComponent(sysKey)}`);
+  const answer = (body) => new Response(body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
+  const keep = (body, found) => {
+    ctx.waitUntil(caches.default.put(cacheReq, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
+    if (found) ctx.waitUntil(kvSaveCapped(env, kvKey, body, 'igdb', IGDB_KV_DAILY_MAX));
+    return answer(body);
+  };
+  const cached = await caches.default.match(cacheReq);
+  if (cached) return answer(cached.body);
+  const q = cacheReq.url.slice(cacheReq.url.indexOf('?') + 1);
+  const kvKey = IGDB_KV_PREFIX + (q.length <= 400 ? q : 'h' + await sha256Hex(q));
+  const saved = await ssKvGet(env, kvKey);
+  if (saved) {
+    ctx.waitUntil(caches.default.put(cacheReq, new Response(saved, { headers: { 'Cache-Control': 'max-age=86400' } })));
+    return answer(saved);
+  }
+
   try {
     const safe = title.replace(/[\\"]/g, ' ');
     const res = await igdbCall(env, 'games', `search "${safe}"; fields name,summary,alternative_names.name,cover.image_id,platforms; limit 20;`);
     if (!res.ok) return json({ error: 'IGDB request failed', status: res.status }, 502);
     const game = pickIgdbGame(await res.json(), title, igdbPlatformIds(system));
-    if (!game) return json({ name: null, id: null, alts: [], beat: null, summary: null, cover: null, modes: [], releases: [], series: [] }, 200);
+    if (!game) return keep(JSON.stringify({ name: null, id: null, alts: [], beat: null, summary: null, cover: null, modes: [], releases: [], series: [] }), false);
 
     const seen = new Set([normTitle(game.name)]);
     const alts = [];
@@ -612,7 +645,7 @@ async function handleIgdbInfo(request, env, headers) {
     const cover = game.cover && game.cover.image_id ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg` : null;
     let extras = { modes: [], releases: [], series: [] };
     try { extras = await igdbExtras(env, game.id, system); } catch (e) {}
-    return json({ name: game.name, id: game.id, alts, beat, summary: game.summary || null, cover, ...extras }, 200);
+    return keep(JSON.stringify({ name: game.name, id: game.id, alts, beat, summary: game.summary || null, cover, ...extras }), true);
   } catch (err) {
     return json({ error: 'IGDB lookup failed', detail: String(err) }, 502);
   }
@@ -931,9 +964,14 @@ async function handleSsInfo(request, env, headers, ctx) {
         if (game && game.systeme && game.systeme.id && !sameSys(game.systeme)) game = null;
       }
     }
-    if (!game) {
+    // A PC game ScreenScraper doesn't have under Windows is looked for under DOS too (older PC games are often only
+    // listed there). Both are PC, so it's still the game's own platform.
+    const searchIds = sysId === 138 ? [138, 135] : [sysId];
+    for (const searchId of searchIds) {
+      if (game) break;
+      const onThis = s => (searchId === sysId ? sameSys(s) : !!s && Number(s.id) === searchId);
       const p = ssAuth(env); p.set('recherche', title);
-      if (sysId) p.set('systemeid', sysId);
+      if (searchId) p.set('systemeid', searchId);
       const r = await fetch(`${SS_API}/jeuRecherche.php?${p}`, { headers: { 'Accept': 'application/json' } });
       if ([429, 430, 431, 423, 401, 403].includes(r.status)) { await ssPause(r.status === 430 ? 3600 : 600); return json({ error: 'ScreenScraper limit', status: r.status }, 503, 300); }
       const t2 = await r.text();
@@ -946,7 +984,7 @@ async function handleSsInfo(request, env, headers, ctx) {
         // system only that system's entries count. No match is better than another system's box.
         games = games.filter(g => !ssNotGame(g));
         const onSystem = games.filter(g => g.systeme && g.systeme.id);
-        const pool = sysId && onSystem.length ? onSystem.filter(g => sameSys(g.systeme)) : games;
+        const pool = sysId && onSystem.length ? onSystem.filter(g => onThis(g.systeme)) : games;
         game = ssBestGame(pool, title);
       }
     }
@@ -1158,7 +1196,7 @@ export default {
 
     // IGDB alternative names and time to beat, for games RetroAchievements doesn't cover.
     if (url.pathname === '/igdb/info') {
-      return handleIgdbInfo(request, env, headers);
+      return handleIgdbInfo(request, env, headers, ctx);
     }
 
     // IGDB game search for the app's "Add a game" (games RetroAchievements doesn't list).
