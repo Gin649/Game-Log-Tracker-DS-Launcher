@@ -68,14 +68,15 @@ async function sha256Hex(text) {
 // /ss/info answers are kept in Cloudflare's cache, but that cache belongs to one data centre, so someone served by
 // another one made the Worker ask ScreenScraper again. Games ScreenScraper found are also saved in KV, which every
 // data centre reads, so a game looked up once loads quickly for everyone and doesn't use up the ScreenScraper
-// allowance again. Only the game info is saved, without the rating (it changes over time) and never pictures (those
-// stay in the cache). KV's free plan allows
+// allowance again. Only the game info is saved, never pictures (those stay in the cache). Each saved game expires
+// after 30 days, the same as the cache, so its rating and list of pictures are looked up again then. KV's free plan allows
 // 1,000 writes a day shared with the user count and the club pre-loading, so at most SS_KV_DAILY_MAX games are saved a
 // day; past that, lookups still work, they just aren't saved until the next day (counted from midnight UTC).
 // The count is kept in each data centre's cache, so it's per data centre, not exact across all of them.
 // If KV fails or is over its limit, the lookup carries on as if it weren't there.
 const SS_KV_PREFIX = 'ss-info:';
 const SS_KV_DAILY_MAX = 500;
+const SS_KV_DAYS = 30;
 
 async function ssKvKey(cacheUrl) {
   const q = cacheUrl.slice(cacheUrl.indexOf('?') + 1);
@@ -99,7 +100,7 @@ async function ssKvSave(env, kvKey, body) {
     const hit = await caches.default.match(dayKey);
     const done = hit ? Number(await hit.text()) || 0 : 0;
     if (done >= SS_KV_DAILY_MAX) return;
-    await env.USER_HASHES.put(kvKey, body);
+    await env.USER_HASHES.put(kvKey, body, { expirationTtl: SS_KV_DAYS * 86400 });
     const secondsLeft = Math.max(60, Math.ceil((Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1) - Date.now()) / 1000));
     await caches.default.put(dayKey, new Response(String(done + 1), { headers: { 'Cache-Control': 'max-age=' + secondsLeft } }));
   } catch (e) {
@@ -1007,8 +1008,7 @@ async function handleSsInfo(request, env, headers, ctx) {
     }
     const body = JSON.stringify(out);
     ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { 'Cache-Control': 'max-age=' + (out.found ? 2592000 : 86400) } })));
-    // only games it found ("not found" isn't kept), and without the rating, which changes over time
-    if (out.found) ctx.waitUntil(ssKvSave(env, kvKey, JSON.stringify({ ...out, rating: undefined })));
+    if (out.found) ctx.waitUntil(ssKvSave(env, kvKey, body)); // only games it found; "not found" isn't kept
     return json(out, 200, out.found ? 86400 : 3600);
   } catch (err) {
     return json({ error: 'ScreenScraper lookup failed', detail: String(err) }, 502);
