@@ -273,6 +273,7 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">B</span></td><td>Confirm: open, press or pick what is highlighted</td></tr>
         <tr><td><span class="hk">A</span></td><td>Go back: close the window, panel or menu that is open</td></tr>
         <tr><td><span class="hk sh">Select</span></td><td>Open or close the menu</td></tr>
+        <tr><td><span class="hk sh">Start</span> + <span class="hk sh">Select</span> (hold 3 s)</td><td>Open safe mode</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh (the same as pulling down)</td></tr>
         <tr><td><span class="hk">X</span></td><td>Jump to the search box of the Library, Backlog or Apps tab. In a game's profile, Play.</td></tr>
         <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span></td><td>Previous / next console</td></tr>
@@ -490,6 +491,9 @@ window.HELP_GUIDE = {
       <p><b>View Achievements</b> lists every achievement in the game, unlocked or not.</p>
       <ul>
         <li><b>Reorder</b> puts them in your own order (<b>Reset order</b> undoes it).</li>
+        <li>The <b>magnifying glass</b> next to Reorder searches the list. Type a word and press <b>Search</b> (or
+        <b>Start</b> on the controller keyboard) to show only the achievements whose name or description matches. The
+        <b>X</b> brings back the full list. Beaten Achievements has one too.</li>
         <li>The button next to Reorder switches to <b>tiles</b>. Pinch to change how many fit in a row; at 3 per row
         each tile also shows its name and points. Tap a tile to see its name, unlock time and description. Unlocked
         tiles have a gold frame for hardcore and teal for casual.</li>
@@ -510,7 +514,8 @@ window.HELP_GUIDE = {
         <li><b>Average playtime:</b> other players' time to beat and to master, with your own times beside them.</li>
         <li><b>About:</b> the write-up (from ES-DE, ScreenScraper, LaunchBox or IGDB), a screenshot, and the game's
         <b>manual</b> when one can be found. Manuals open in a built-in viewer and are saved on the device.</li>
-        <li><b>Reviews of the Game on Other Consoles:</b> every console the game came out on, each with its review
+        <li><b>Reviews of the Game on Other Consoles:</b> closed until you open it, with the number of consoles on its
+        bar. It loads 5 at a time; <b>See more</b> loads the next 5. Each console the game came out on has its review
         score. The best-reviewed version glows and says <b>BEST</b>, and a yellow <b>RA</b> badge means it has
         achievements on that console. <b>In Library</b> opens a version you already have; <b>+ Backlog</b> adds one
         you don't.</li>
@@ -542,6 +547,27 @@ window.HELP_GUIDE = {
       <p>For games on consoles with no emulator to count time (PlayStation 5, Xbox Series X|S, Nintendo Switch 2 and
       PC), open <b>Play log</b> and add each session by hand: the date played and the time in hours and minutes.
       The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>` },
+    { h: 'Save Manager', html: `
+      <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
+      game's own menu, never save states). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>,
+      <b>Joey64</b> and <b>Azahar</b>.</p>
+      <ul>
+        <li><b>Back up</b> keeps a copy in GameLogTracker/Backup saves on the device, and in Google Drive when cloud sync
+        is on. There's one backup per game; the one before it is kept as the <b>previous backup</b>.</li>
+        <li><b>Share</b> sends the save to a friend through any app (Discord, email…).</li>
+        <li><b>Import</b> puts a save into the emulator: from Google Drive (the newest is marked), this device, the
+        previous backup, or a file someone shared with you. The save that was there is kept first.</li>
+        <li><b>Go back to old save</b> undoes the last import.</li>
+        <li><b>Automatic backups:</b> each time you close a game, its save is backed up if it changed. It's on by
+        default and can be turned off in Launcher Settings.</li>
+      </ul>
+      <p>WatermelonDS and melonDS keep saves next to the game unless you chose a folder. For Joey64, choose the save
+      folder you picked in Joey64. For Azahar, choose its user folder (the one with an <b>sdmc</b> folder in it);
+      Save Manager reads each game's title ID from decrypted .3ds, .cci, .cxi and .cia files. Close the game before
+      managing its saves.</p>
+      <div class="hp-note">Emulators that keep saves in their own private app folder (Dolphin, DuckStation, Eden and
+      others) can't be reached by other apps. Use the emulator's own export instead.</div>
+      <div class="hp-note">Unlocking achievements with someone else's save goes against RetroAchievements rules.</div>` },
     { h: 'Games that are not on RetroAchievements', html: `
       <p>Games added from IGDB have a simpler profile. Tick <b>Now Playing</b> to move one to the Library, and
       <b>Mark as beaten</b> when you finish it. Beating it unticks Now Playing, and the game stays in your Library marked
@@ -623,7 +649,7 @@ window.HELP_GUIDE = {
     { h: 'Supported emulators', html: `
       <p>RetroArch and its cores cover most systems. These standalone emulators are supported as well:</p>
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
-      NetherSX2 / AetherSX2 · WatermelonDS · Azahar · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
+      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
       XenDroid · aPS3e · Flycast · GBA DS</p>
       <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
       emulators and RetroArch cores that are installed.</p>` },
@@ -688,7 +714,9 @@ window.HELP_GUIDE = {
         <li><b>Back to tracker after a game:</b> needs usage access (see <a href="#hp-emulators">Emulators</a>).</li>
         <li><b>Home app:</b> <b>Set as home app</b> makes the launcher open when you press Home or start the device.
         <b>Change home app</b> switches back.</li>
-        <li><b>Close emulators after a game:</b> on AYN consoles only (see <a href="#hp-emulators">Emulators</a>).</li>
+        <li><b>Back up saves automatically:</b> Save Manager backs up a game's save each time you close it (see
+        <a href="#hp-profile">Game Profiles</a>).</li>
+        <li><b>Close emulators after a game:</b> on AYN consoles only, off by default (see <a href="#hp-emulators">Emulators</a>).</li>
         <li><b>Safe mode:</b> opens the safe mode screen.</li>
       </ul>
       <div class="hp-note">While the launcher is your home app, <b>Close App</b> is hidden from the menu, since Android
