@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
+## v1.3.5
+
+### Added
+- Search achievements: a magnifying glass next to Reorder on a game's achievements and beaten achievements. Type a word and press Search (or Start on the controller keyboard) to show only the achievements whose name or description matches. The X closes the search and brings back the full list.
+
 ## v1.3.4
 
 ### Changed

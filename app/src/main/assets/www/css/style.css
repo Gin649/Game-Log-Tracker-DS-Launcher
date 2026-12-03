@@ -696,6 +696,13 @@
   .ach-filter-btn.active .ach-missable-badge{border-color:var(--bg);color:var(--bg);}
   /* Achievement tile view. --ach-cols is set by a pinch, 3 to 6. At 3 (.named) the name and points show too. */
   .ach-view-toggle{padding:6px 9px;}
+  /* Achievement search: the magnifying glass and the search box under the buttons. */
+  .ach-icon-btn{padding:6px 9px;}
+  .ach-icon-btn svg{flex-shrink:0;}
+  .ach-search-row{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);}
+  .ach-search-input{flex:1;min-width:0;padding:7px 12px;background:var(--bg-alt);border:1px solid var(--gold-dim);border-radius:999px;color:var(--text);font-family:var(--font-ui);font-size:0.85rem;outline:none;}
+  .ach-search-input:focus{border-color:var(--gold);}
+  .ach-search-input::-webkit-search-cancel-button{display:none;}
   .ach-view-toggle svg{flex-shrink:0;}
   .ach-tiles{display:grid;grid-template-columns:repeat(var(--ach-cols,5),minmax(0,1fr));gap:5px;padding:8px;background:var(--bg-alt);position:relative;align-items:start;}
   .ach-tile{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;margin:0;background:transparent;border:0;border-radius:var(--radius);cursor:pointer;font:inherit;color:var(--text);text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;}

@@ -479,6 +479,7 @@ async function openGameModal(gameId, opts){
   card.dataset.awardKind = (local && local.HighestAwardKind) || ''; // the pill of the full-screen achievements
   openAchievementsGameId = null;
   openBeatenAchievementsGameId = null;
+  if(typeof resetBeatenAchSearch === 'function') resetBeatenAchSearch(); // a new game starts with no search
   clearSubsetPanels();
   pushProfileHistory();
   $('#modal-backdrop').classList.add('open');

@@ -149,6 +149,26 @@ function achTilesClass(reorderMode){
 }
 
 const ACH_ICON_TILES = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>';
+const ACH_ICON_SEARCH = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+
+// Searching a list: the magnifying glass opens a search box, and the list only changes when Search is pressed.
+// The beaten achievements list has one search of its own, cleared when another game is opened.
+const beatenAchSearch = { searchOpen: false, searchQ: '', searchDraft: '' };
+function achMatchesSearch(a, q){
+  const text = `${a.Title || a.title || ''} ${a.Description || a.description || ''}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => text.includes(w));
+}
+function achSearchBtnHtml(st, extraAttr){
+  return `<button class="ach-filter-btn ach-icon-btn ach-search-toggle${st.searchOpen ? ' active' : ''}" type="button"${extraAttr || ''} aria-label="Search achievements" title="Search achievements">${ACH_ICON_SEARCH}</button>`;
+}
+function achSearchRowHtml(st){
+  if(!st.searchOpen) return '';
+  return `<div class="ach-search-row">
+        <input class="ach-search-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search achievements" value="${esc(st.searchDraft || '')}">
+        <button class="ach-filter-btn active ach-search-go" type="button">Search</button>
+        <button class="ach-filter-btn ach-icon-btn ach-search-close" type="button" aria-label="Close search" title="Close search">✕</button>
+      </div>`;
+}
 const ACH_ICON_LIST = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>';
 
 // Every open achievements panel is drawn again: the game's own list, its beaten list and any open subsets.
@@ -280,7 +300,7 @@ function saveAchFilters(gameId){
   }catch(e){}
 }
 function achState(gameId){
-  if(!achPanelStates[gameId]) achPanelStates[gameId] = { ...loadAchFilters(gameId), reorderMode: false, importError: '' };
+  if(!achPanelStates[gameId]) achPanelStates[gameId] = { ...loadAchFilters(gameId), reorderMode: false, importError: '', searchOpen: false, searchQ: '', searchDraft: '' };
   return achPanelStates[gameId];
 }
 function resetAchState(gameId){
@@ -381,7 +401,8 @@ function renderAchievementsList(list, isHardcoreMode, order, reorderMode){
 }
 
 // The list with its filter bar (Reorder, Missable, Locked) and the export / import footer.
-function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly, order, reorderMode, importError){
+function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly, order, reorderMode, importError, search){
+  const st = search || { searchOpen: false, searchQ: '', searchDraft: '' };
   if(!list || list.length === 0) return '<div class="achievements-list-loading">No achievement data available.</div>';
   const missableCount = list.filter(isMissable).length;
   const showMissable = missableCount > 0 && !reorderMode;
@@ -394,6 +415,7 @@ function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly,
     ? `<button class="ach-filter-btn active" id="ach-reorder-toggle" type="button">✓ Done</button>`
     : `<button class="ach-filter-btn" id="ach-reorder-toggle" type="button">⇅ Reorder</button>`;
   const viewBtn = `<button class="ach-filter-btn ach-view-toggle${achTileView ? ' active' : ''}" type="button" aria-label="${achTileView ? 'Show as a list' : 'Show as tiles'}" title="${achTileView ? 'Show as a list' : 'Show as tiles'}">${ACH_ICON_TILES}</button>`;
+  const searchBtn = reorderMode ? '' : achSearchBtnHtml(st);
   const resetBtn = (!reorderMode && order) ? `<button class="ach-filter-btn" id="ach-reorder-reset" type="button">Reset order</button>` : '';
   const filterBtns = `${showMissable ? `<button class="ach-filter-btn ${missableOnly ? 'active' : ''}" id="ach-missable-toggle" type="button">
              <span class="ach-missable-badge ach-filter-icon" aria-hidden="true">!</span> Missable (<span class="ach-filter-count">${missableCount}</span>)
@@ -403,9 +425,10 @@ function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly,
            </button>` : ''}`;
   // Full screen keeps the right end for the award pill, so the filters sit with the other buttons.
   const filterBar = `<div class="ach-filter-row">
-        <div class="ach-filter-left">${leftBtns}${fs ? filterBtns + viewBtn : viewBtn}${resetBtn}</div>
+        <div class="ach-filter-left">${leftBtns}${fs ? filterBtns + viewBtn : viewBtn}${searchBtn}${resetBtn}</div>
         <div class="ach-filter-right">${fs ? achFsPill() : filterBtns}</div>
       </div>
+      ${reorderMode ? '' : achSearchRowHtml(st)}
       ${reorderMode ? `<div class="ach-reorder-hint">${achShowTiles() ? 'Press and hold a tile, then drag it.' : 'Press and hold a row, then drag it. Or use ▲▼.'} Your order saves automatically.</div>` : ''}`;
   let rows = list;
   if(!reorderMode){
@@ -414,10 +437,12 @@ function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly,
       const lockedIds = new Set(lockedList);
       rows = rows.filter(a => lockedIds.has(a));
     }
+    if(st.searchQ) rows = rows.filter(a => achMatchesSearch(a, st.searchQ));
   }
   const filterLabel = (missableOnly && lockedOnly) ? 'locked missable' : lockedOnly ? 'locked' : 'missable';
+  const searching = !reorderMode && !!st.searchQ;
   const body = rows.length === 0
-    ? `<div class="achievements-list-loading">No ${filterLabel} achievements in this set.</div>`
+    ? `<div class="achievements-list-loading">${searching ? `No achievements match "${esc(st.searchQ)}".` : `No ${filterLabel} achievements in this set.`}</div>`
     : achShowTiles()
       ? `<div class="${achTilesClass(reorderMode)}" id="ach-rows" style="--ach-cols:${achGridCols()}">${renderAchievementsList(rows, isHardcoreMode, order, reorderMode)}</div>`
       : `<div class="ach-rows${reorderMode ? ' reordering' : ''}" id="ach-rows">${renderAchievementsList(rows, isHardcoreMode, order, reorderMode)}</div>`;
@@ -430,6 +455,94 @@ function renderAchievementsPanel(list, isHardcoreMode, missableOnly, lockedOnly,
   return filterBar + body + shareFooter;
 }
 
+// Wires the magnifying glass and search box in a list that was just drawn. focusInput puts the cursor
+// back in the box, so a list redrawn by the live check doesn't take it away while typing.
+function wireAchSearch(wrap, st, redraw, focusInput){
+  const toggle = wrap.querySelector('.ach-search-toggle');
+  if(!toggle) return;
+  const input = wrap.querySelector('.ach-search-input');
+  const close = () => { st.searchOpen = false; st.searchQ = ''; st.searchDraft = ''; redraw(); };
+  toggle.addEventListener('click', () => {
+    if(st.searchOpen){ close(); return; }
+    st.searchOpen = true;
+    redraw();
+    const box = wrap.querySelector('.ach-search-input');
+    if(box) box.focus();
+  });
+  if(!input) return;
+  const run = () => {
+    st.searchDraft = input.value;
+    st.searchQ = input.value.trim();
+    redraw();
+    const box = wrap.querySelector('.ach-search-input');
+    if(box) box.blur(); // hides the on-screen keyboard so the results can be seen
+  };
+  input.addEventListener('input', () => { st.searchDraft = input.value; });
+  input.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); run(); } });
+  const go = wrap.querySelector('.ach-search-go');
+  if(go) go.addEventListener('click', run);
+  const x = wrap.querySelector('.ach-search-close');
+  if(x) x.addEventListener('click', close);
+  if(focusInput){
+    input.focus();
+    const n = input.value.length;
+    try{ input.setSelectionRange(n, n); }catch(e){}
+  }
+}
+
+// The beaten achievements list is redrawn from several places, so its search is handled here for the whole page.
+function redrawBeatenAch(wrap){
+  const list = achievementsListCache[openBeatenAchievementsGameId];
+  if(wrap && list) wrap.innerHTML = renderBeatenAchievementsList(list, statsMode === 'hardcore');
+}
+function runBeatenAchSearch(wrap){
+  const input = wrap.querySelector('.ach-search-input');
+  if(!input) return;
+  beatenAchSearch.searchDraft = input.value;
+  beatenAchSearch.searchQ = input.value.trim();
+  redrawBeatenAch(wrap);
+}
+function closeBeatenAchSearch(wrap){
+  beatenAchSearch.searchOpen = false;
+  beatenAchSearch.searchQ = '';
+  beatenAchSearch.searchDraft = '';
+  redrawBeatenAch(wrap);
+}
+function resetBeatenAchSearch(){
+  beatenAchSearch.searchOpen = false;
+  beatenAchSearch.searchQ = '';
+  beatenAchSearch.searchDraft = '';
+}
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if(!t || !t.closest) return;
+  const wrap = t.closest('#modal-beaten-achievements');
+  if(!wrap) return;
+  if(t.closest('.ach-search-toggle')){
+    if(beatenAchSearch.searchOpen){ closeBeatenAchSearch(wrap); return; }
+    beatenAchSearch.searchOpen = true;
+    redrawBeatenAch(wrap);
+    const box = wrap.querySelector('.ach-search-input');
+    if(box) box.focus();
+  }else if(t.closest('.ach-search-go')){
+    runBeatenAchSearch(wrap);
+  }else if(t.closest('.ach-search-close')){
+    closeBeatenAchSearch(wrap);
+  }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains('ach-search-input') && t.closest('#modal-beaten-achievements')) beatenAchSearch.searchDraft = t.value;
+});
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if(e.key !== 'Enter' || !t || !t.classList || !t.classList.contains('ach-search-input')) return;
+  const wrap = t.closest('#modal-beaten-achievements');
+  if(!wrap) return;
+  e.preventDefault();
+  runBeatenAchSearch(wrap);
+});
+
 // Renders (or re-renders after a mode switch) one achievements panel, keeping its filters.
 function renderAchWrapContent(achWrap, gameId, gameTitle){
   const list = achievementsListCache[gameId];
@@ -438,7 +551,10 @@ function renderAchWrapContent(achWrap, gameId, gameTitle){
   const order = achOrderCache[gameId] || null;
   const local = findGameLocal(gameId);
   const title = gameTitle || (local ? local.Title : '');
-  achWrap.innerHTML = renderAchievementsPanel(list, statsMode === 'hardcore', state.missableOnly, state.lockedOnly, order, state.reorderMode, state.importError);
+  const oldInput = achWrap.querySelector('.ach-search-input');
+  const hadFocus = !!oldInput && document.activeElement === oldInput;
+  achWrap.innerHTML = renderAchievementsPanel(list, statsMode === 'hardcore', state.missableOnly, state.lockedOnly, order, state.reorderMode, state.importError, state);
+  wireAchSearch(achWrap, state, () => renderAchWrapContent(achWrap, gameId, title), hadFocus);
   const toggleBtn = achWrap.querySelector('#ach-missable-toggle');
   if(toggleBtn){
     toggleBtn.addEventListener('click', () => {
@@ -758,11 +874,16 @@ function renderBeatenAchievementsList(list, isHardcoreMode){
   if(beaten.length === 0){
     return '<div class="achievements-list-loading">This game\'s achievement set hasn\'t been marked with progression/win-condition achievements on RetroAchievements yet.</div>';
   }
-  const { earned, locked } = splitEarnedLocked(beaten, isHardcoreMode);
+  const st = beatenAchSearch;
+  const shown = st.searchQ ? beaten.filter(a => achMatchesSearch(a, st.searchQ)) : beaten;
+  const { earned, locked } = splitEarnedLocked(shown, isHardcoreMode);
   const bar = `<div class="ach-filter-row"><div class="ach-filter-left">
         <button class="ach-filter-btn ach-view-toggle${achTileView ? '' : ' active'}" data-view="list" type="button">${ACH_ICON_LIST} List</button>
         <button class="ach-filter-btn ach-view-toggle${achTileView ? ' active' : ''}" data-view="tiles" type="button">${ACH_ICON_TILES} Tiles</button>
-      </div><div class="ach-filter-right">${achFsPill()}</div></div>`;
+        ${achSearchBtnHtml(st, ' data-beaten-search="1"')}
+      </div><div class="ach-filter-right">${achFsPill()}</div></div>
+      ${achSearchRowHtml(st)}`;
+  if(shown.length === 0) return bar + `<div class="achievements-list-loading">No achievements match "${esc(st.searchQ)}".</div>`;
   const items = earned.map(a => achItemHtml(a, false, isHardcoreMode)).join('') + locked.map(a => achItemHtml(a, true, isHardcoreMode)).join('');
   return bar + (achShowTiles() ? `<div class="${achTilesClass(false)}" style="--ach-cols:${achGridCols()}">${items}</div>` : items);
 }
