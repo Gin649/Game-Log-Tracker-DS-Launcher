@@ -89,7 +89,7 @@ final class SaveManager {
         return false;
     }
 
-    static Where locate(Activity act, RomIndex.Rom rom) {
+    static Where locate(Context act, RomIndex.Rom rom) {
         Where w = new Where();
         w.rom = rom;
         String[] emu = Launcher.emulatorOf(act, rom);
@@ -295,6 +295,97 @@ final class SaveManager {
         if (out.exists()) out.delete();
         if (!tmp.renameTo(out)) throw new Exception("Couldn't write the backup.");
         return out;
+    }
+
+    /**
+     * Backs the save up: replaces the game's one backup on this device and, when cloud sync is on, on Google Drive.
+     * Returns what happened, in words for the person.
+     */
+    static String backup(Context c, Where w, long gameId) throws Exception {
+        long saved = newest(w.files);
+        byte[] data = pack(w);
+        String name = fileName(w);
+        File out = writeBackup(c, w.rom, w.rom.name, name, data);
+        out.setLastModified(saved); // the backup carries the save's own date, to tell later if a save is newer or older
+        String token = CloudSync.saveToken(c);
+        if (token == null) return "Backed up on this device.";
+        try {
+            String driveName = driveName(gameId, w.rom);
+            org.json.JSONObject f = CloudSync.saveFind(token, driveName);
+            String file = name.length() > 100 ? name.substring(name.length() - 100) : name;
+            org.json.JSONObject props = new org.json.JSONObject().put("file", file).put("saved", String.valueOf(saved))
+                    .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim()).put("emu", w.emu);
+            CloudSync.saveUpload(token, f.optString("id", ""), driveName, data, props);
+            return "Backed up on this device and Google Drive.";
+        } catch (Exception e) {
+            return "Backed up on this device. Google Drive didn't take it: " + e.getMessage();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Automatic backups: when a game started from here closes, its save is backed up the same way as Back up, at most
+    // once a day per game and only when the save changed since the last backup. On unless turned off in Launcher
+    // settings. Noticing the game close needs usage access, like "Back to tracker after a game".
+
+    private static final long AUTO_EVERY_MS = 24L * 60 * 60 * 1000;
+    /** The RetroAchievements game the next launch is for (set by the page's Play), so Drive finds the same backup. */
+    static volatile long nextGameId;
+    private static volatile RomIndex.Rom runningRom;
+    private static volatile long runningGameId;
+
+    static boolean autoOn(Context c) {
+        return !"0".equals(Prefs.get(c, "saves.auto", "1"));
+    }
+
+    static void setAutoOn(Context c, boolean on) {
+        Prefs.put(c, "saves.auto", on ? "1" : "0");
+    }
+
+    private static String autoKey(RomIndex.Rom rom) {
+        return "saves.autoAt." + rom.sys.folder + "/" + rom.rel;
+    }
+
+    /** When this game was last backed up automatically (0: never). */
+    static long autoAt(Context c, RomIndex.Rom rom) {
+        try {
+            return Long.parseLong(Prefs.get(c, autoKey(rom), "0"));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    static void gameStarted(RomIndex.Rom rom) {
+        runningRom = rom;
+        runningGameId = nextGameId;
+        nextGameId = 0;
+    }
+
+    static void gameEnded(Context ctx) {
+        final RomIndex.Rom rom = runningRom;
+        final long gameId = runningGameId;
+        runningRom = null;
+        if (rom == null) return;
+        final Context c = ctx.getApplicationContext();
+        if (!autoOn(c)) return;
+        IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    // the emulator can still be writing the save as it closes: give it a moment
+                    Thread.sleep(3000);
+                    if (System.currentTimeMillis() - autoAt(c, rom) < AUTO_EVERY_MS) return;
+                    if (!filesAccess()) return;
+                    Where w = locate(c, rom);
+                    if (!w.supported || w.needFolder || w.files.isEmpty()) return;
+                    File local = localBackup(c, rom);
+                    if (local != null && newest(w.files) <= local.lastModified()) return; // nothing new since the last backup
+                    backup(c, w, gameId);
+                    Prefs.put(c, autoKey(rom), String.valueOf(System.currentTimeMillis()));
+                } catch (Exception ignored) {
+                    // an automatic backup that can't be made is tried again after the next game
+                }
+            }
+        });
     }
 
     /** The Drive name for this game's backup: by RetroAchievements game, so another device finds it whatever the ROM is called. */

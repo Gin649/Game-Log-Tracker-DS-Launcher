@@ -67,11 +67,12 @@ function smHtml(s, importOpen){
   }else if(!s.problem){
     h += `<div class="sm-note">No in-game save yet. Saves from games that use a battery appear here once you've saved in game.</div>`;
   }
-  if(s.backup || s.drive || s.cloud){
+  if(s.backup || s.drive || s.cloud || (s.auto && s.save)){
     h += `<div class="sm-box"><div class="sm-k">Backups</div>
       <div class="sm-line"><span>This device</span><b>${s.backup ? smDate(s.backup.modified) : 'None yet'}</b></div>
       ${s.cloud ? `<div class="sm-line"><span>Google Drive</span><b>${s.drive ? smDate(s.drive.modified) + (s.drive.device ? ' · ' + e(s.drive.device) : '')
         : (s.driveSignIn ? 'Sign in again in Cloud sync' : (s.driveError ? 'Couldn\'t check' : 'None yet'))}</b></div>` : ''}
+      ${s.auto ? `<div class="sm-auto">${s.autoAt ? 'Backed up automatically: ' + smDate(s.autoAt) : 'Backed up automatically once a day after you play, when the save changed'}</div>` : ''}
     </div>`;
   }
   if(s.running){

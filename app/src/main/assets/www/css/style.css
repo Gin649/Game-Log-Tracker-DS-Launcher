@@ -1654,6 +1654,7 @@ html.pad-kb-on body{padding-bottom:52vh;}
   .sm-k{font-family:var(--font-mono);font-weight:700;font-size:0.62rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
   .sm-line{display:flex;justify-content:space-between;gap:10px;font-size:0.78rem;margin-top:3px;}
   .sm-line b{font-family:var(--font-mono);font-weight:400;font-size:0.72rem;color:var(--teal);text-align:right;}
+  .sm-auto{font-size:0.7rem;color:var(--muted);margin-top:6px;}
   .sm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
   .sm-act{font-family:var(--font-mono);font-weight:700;font-size:0.72rem;padding:9px 10px;border-radius:calc((var(--radius) + 6px) * var(--fr, 1));
     color:var(--on-gold);background:linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0)), var(--gold);border:none;

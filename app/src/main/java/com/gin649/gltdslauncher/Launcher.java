@@ -1,6 +1,7 @@
 package com.gin649.gltdslauncher;
 
 import android.app.Activity;
+import android.content.Context;
 import android.app.ActivityOptions;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -44,7 +45,7 @@ final class Launcher {
      * "retroarch:core"; older installs saved plain "standalone" or "retroarch", which mean the system's first
      * emulator of that kind. With no choice, a standalone emulator is used when one is installed, else RetroArch.
      */
-    private static Plan plan(Activity act, SystemMap.Sys sys, String choice) {
+    private static Plan plan(Context act, SystemMap.Sys sys, String choice) {
         Plan p = new Plan();
         p.raPkg = Config.RA_PACKAGE;
         boolean wantRa = choice.startsWith("retroarch");
@@ -159,7 +160,7 @@ final class Launcher {
      * The emulator a game starts in, for Save Manager: {"retroarch", "RetroArch", core} or a standalone's
      * {id, label, ""}. Null when nothing is set up to play it.
      */
-    static String[] emulatorOf(Activity act, RomIndex.Rom rom) {
+    static String[] emulatorOf(Context act, RomIndex.Rom rom) {
         String gameChoice = Prefs.get(act, gameKey(rom), "");
         Plan p = plan(act, rom.sys, gameChoice.isEmpty() ? Prefs.get(act, "emu." + rom.sys.folder, "") : gameChoice);
         if (p.error != null) return null;
@@ -419,6 +420,7 @@ final class Launcher {
                         return;
                     }
                     ArtWatch.start(fact, pkg, Playtime.key(fact, from));
+                    SaveManager.gameStarted(from);
                     LibrarySync.markPlayed(fact, from);
                 }
             }, START_DELAY_MS + (onTop ? cartMs : 0));
@@ -432,6 +434,7 @@ final class Launcher {
         }
 
         ArtWatch.start(act, pkg, Playtime.key(act, rom));
+        SaveManager.gameStarted(rom);
         LibrarySync.markPlayed(act, rom);
         return result(true, "Starting " + rom.name + " in " + started + "..." + fhint);
     }

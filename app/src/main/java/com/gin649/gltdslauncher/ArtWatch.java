@@ -113,6 +113,7 @@ final class ArtWatch {
 
     static synchronized void stop() {
         if (active) MainActivity.lockForGame(false);
+        if (active && game && app != null) SaveManager.gameEnded(app);
         active = false;
         MAIN.removeCallbacks(TICK);
     }

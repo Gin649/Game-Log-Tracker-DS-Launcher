@@ -306,6 +306,7 @@ final class ThorBridge {
     public String launch(String json) {
         try {
             JSONObject o = new JSONObject(json);
+            SaveManager.nextGameId = o.optLong("gameId", 0);
             return Launcher.launch(act, matchTitle(o), o.optString("console"), o.optString("disc"), o.optString("file")).toString();
         } catch (Exception e) {
             return "{\"ok\":false,\"message\":\"Bad launch request.\"}";
@@ -1116,6 +1117,9 @@ final class ThorBridge {
         if (local != null) o.put("backup", new JSONObject().put("modified", local.lastModified()).put("name", local.getName()));
         File old = SaveManager.oldSave(act, rom);
         if (old != null) o.put("old", new JSONObject().put("modified", old.lastModified()));
+        o.put("auto", SaveManager.autoOn(act));
+        long autoAt = SaveManager.autoAt(act, rom);
+        if (autoAt > 0) o.put("autoAt", autoAt);
         o.put("cloud", CloudSync.isOn(act));
         if (CloudSync.isOn(act)) {
             try {
@@ -1153,25 +1157,7 @@ final class ThorBridge {
             if (!force && local != null && local.lastModified() > saved) {
                 return saveState(rom, w, gameId).put("ok", false).put("confirmOlder", true).put("backupDate", local.lastModified());
             }
-            byte[] data = SaveManager.pack(w);
-            String name = SaveManager.fileName(w);
-            File out = SaveManager.writeBackup(act, rom, rom.name, name, data);
-            out.setLastModified(saved); // the backup carries the save's own date, to tell later if a save is older
-            String msg = "Backed up on this device.";
-            String token = CloudSync.saveToken(act);
-            if (token != null) {
-                try {
-                    String driveName = SaveManager.driveName(gameId, rom);
-                    JSONObject f = CloudSync.saveFind(token, driveName);
-                    String file = name.length() > 100 ? name.substring(name.length() - 100) : name;
-                    JSONObject props = new JSONObject().put("file", file).put("saved", String.valueOf(saved))
-                            .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim()).put("emu", w.emu);
-                    CloudSync.saveUpload(token, f.optString("id", ""), driveName, data, props);
-                    msg = "Backed up on this device and Google Drive.";
-                } catch (Exception e) {
-                    msg = "Backed up on this device. Google Drive didn't take it: " + e.getMessage();
-                }
-            }
+            String msg = SaveManager.backup(act, w, gameId);
             return saveState(rom, w, gameId).put("message", msg);
         });
     }
