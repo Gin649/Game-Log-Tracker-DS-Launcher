@@ -158,6 +158,23 @@ function achMatchesSearch(a, q){
   const text = `${a.Title || a.title || ''} ${a.Description || a.description || ''}`.toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => text.includes(w));
 }
+// With the controller in use, the search box opens the controller keyboard (as the other search boxes do) and
+// the highlight moves to what was just redrawn; with touch, the box just gets the cursor and Android's keyboard.
+function achPadMode(){
+  return document.body.classList.contains('pad-mode') && !!window.GLTPad;
+}
+function achPadFocus(el){
+  if(el && achPadMode()) window.GLTPad.focus(el);
+}
+function achOpenSearchBox(box){
+  if(!box) return;
+  if(achPadMode() && window.PadKeyboard && window.PadKeyboard.canType(box)){
+    achPadFocus(box);
+    window.PadKeyboard.open(box, (b) => { if(b.isConnected) achPadFocus(b); });
+    return;
+  }
+  box.focus();
+}
 function achSearchBtnHtml(st, extraAttr){
   return `<button class="ach-filter-btn ach-icon-btn ach-search-toggle${st.searchOpen ? ' active' : ''}" type="button"${extraAttr || ''} aria-label="Search achievements" title="Search achievements">${ACH_ICON_SEARCH}</button>`;
 }
@@ -461,13 +478,12 @@ function wireAchSearch(wrap, st, redraw, focusInput){
   const toggle = wrap.querySelector('.ach-search-toggle');
   if(!toggle) return;
   const input = wrap.querySelector('.ach-search-input');
-  const close = () => { st.searchOpen = false; st.searchQ = ''; st.searchDraft = ''; redraw(); };
+  const close = () => { st.searchOpen = false; st.searchQ = ''; st.searchDraft = ''; redraw(); achPadFocus(wrap.querySelector('.ach-search-toggle')); };
   toggle.addEventListener('click', () => {
     if(st.searchOpen){ close(); return; }
     st.searchOpen = true;
     redraw();
-    const box = wrap.querySelector('.ach-search-input');
-    if(box) box.focus();
+    achOpenSearchBox(wrap.querySelector('.ach-search-input'));
   });
   if(!input) return;
   const run = () => {
@@ -476,6 +492,7 @@ function wireAchSearch(wrap, st, redraw, focusInput){
     redraw();
     const box = wrap.querySelector('.ach-search-input');
     if(box) box.blur(); // hides the on-screen keyboard so the results can be seen
+    achPadFocus(box);
   };
   input.addEventListener('input', () => { st.searchDraft = input.value; });
   input.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); run(); } });
@@ -501,12 +518,16 @@ function runBeatenAchSearch(wrap){
   beatenAchSearch.searchDraft = input.value;
   beatenAchSearch.searchQ = input.value.trim();
   redrawBeatenAch(wrap);
+  const box = wrap.querySelector('.ach-search-input');
+  if(box) box.blur();
+  achPadFocus(box);
 }
 function closeBeatenAchSearch(wrap){
   beatenAchSearch.searchOpen = false;
   beatenAchSearch.searchQ = '';
   beatenAchSearch.searchDraft = '';
   redrawBeatenAch(wrap);
+  achPadFocus(wrap.querySelector('.ach-search-toggle'));
 }
 function resetBeatenAchSearch(){
   beatenAchSearch.searchOpen = false;
@@ -522,8 +543,7 @@ document.addEventListener('click', (e) => {
     if(beatenAchSearch.searchOpen){ closeBeatenAchSearch(wrap); return; }
     beatenAchSearch.searchOpen = true;
     redrawBeatenAch(wrap);
-    const box = wrap.querySelector('.ach-search-input');
-    if(box) box.focus();
+    achOpenSearchBox(wrap.querySelector('.ach-search-input'));
   }else if(t.closest('.ach-search-go')){
     runBeatenAchSearch(wrap);
   }else if(t.closest('.ach-search-close')){
