@@ -113,13 +113,16 @@
     }
     return window;
   }
-  function scrollBy(sc, dy){
+  // Glide instead of jump when the highlight moves the page (Display Options, Motion, Reduced keeps the jumps)
+  const glide = () => !(window.Motion && window.Motion.reduced());
+  function scrollBy(sc, dy, smooth){
     if(!sc) return;
     if(sc === TOP_MENU){
       try{ if(nativePad) nativePad.scrollTopMenu(dy); }catch(e){}
       return;
     }
-    if(sc === window) window.scrollBy(0, dy); else sc.scrollTop += dy;
+    const behavior = smooth && glide() ? 'smooth' : 'auto';
+    if(sc === window) window.scrollBy({ top: dy, behavior }); else sc.scrollBy({ top: dy, behavior });
   }
 
   function candidates(root){
@@ -168,20 +171,29 @@
     return null;
   }
 
-  function setFocus(el){
+  // opts.smooth: the page glides to the highlight (a D-pad move). opts.noScroll: the page isn't moved at all.
+  function setFocus(el, opts){
     if(focusEl && focusEl !== el) focusEl.classList.remove('pad-focus');
     focusEl = el;
     if(!el){ focusSig = null; return; }
     focusSig = signature(el);
     el.classList.add('pad-focus');
     memory.set(getRoot(), el);
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    // Something taller than the room under the pinned heading (a big game tile) can be left with its top under the
-    // search bar: line its top up just below the heading instead.
-    if(!el.closest(PINNED) && !el.closest('.modal-backdrop, .fs-panel, #dropdown-menu') && el.closest('.tab-panel')){
-      const under = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stk-all')) || 0;
-      const top = el.getBoundingClientRect().top;
-      if(under && top < under) window.scrollBy(0, top - under - 8);
+    const o = opts || {};
+    if(!o.noScroll){
+      // Something taller than the room under the pinned heading (a big game tile) can be left with its top under the
+      // search bar: line its top up just below the heading instead.
+      const inPage = !el.closest(PINNED) && !el.closest('.modal-backdrop, .fs-panel, #dropdown-menu') && el.closest('.tab-panel');
+      const under = inPage ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stk-all')) || 0) : 0;
+      if(o.smooth && glide()){
+        // the page can't be measured mid-glide, so the room under the heading is given as the margin to keep
+        if(under) el.style.scrollMarginTop = Math.max(110, under + 8) + 'px';
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      }else{
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const top = el.getBoundingClientRect().top;
+        if(under && top < under) window.scrollBy(0, top - under - 8);
+      }
     }
     if(window.thorTileFocus) window.thorTileFocus(el);
   }
@@ -189,7 +201,7 @@
   // A profile that has just opened: the highlight goes on Play, but the profile stays at its top, cover and all,
   // instead of scrolling down to bring Play to the middle (a wide cover pushes Play further down).
   function focusPlayAtTop(play){
-    setFocus(play);
+    setFocus(play, { noScroll: true });
     const bd = $('#modal-backdrop');
     if(bd) bd.scrollTop = 0;
   }
@@ -408,8 +420,8 @@
         next = document.querySelector('.tab-btn.active') || next;
       }
     }
-    if(next) setFocus(next);
-    else if(dir === 'up' || dir === 'down') scrollBy(getScroller(), dir === 'down' ? STEP_SCROLL : -STEP_SCROLL);
+    if(next) setFocus(next, { smooth: true });
+    else if(dir === 'up' || dir === 'down') scrollBy(getScroller(), dir === 'down' ? STEP_SCROLL : -STEP_SCROLL, true);
   }
 
   // Puts the highlight on the first game of the tab that is showing: the first recently played
@@ -563,7 +575,7 @@
     const top = topOverlay();
     if(!top || top.type !== 'manual') return false;
     const body = top.el.querySelector('.manual-reader-body');
-    if(body) body.scrollTop += dir * body.clientHeight * 0.9;
+    if(body) body.scrollBy({ top: dir * body.clientHeight * 0.9, behavior: glide() ? 'smooth' : 'auto' });
     return true;
   }
   function manualZoom(dir){
