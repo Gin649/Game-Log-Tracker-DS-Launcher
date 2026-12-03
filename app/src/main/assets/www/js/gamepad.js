@@ -236,7 +236,7 @@
     // A profile that has just opened without Play (a game not on this device) starts at its top as well
     if(profileOpen && root.id === 'modal-backdrop' && Date.now() - profileSeenAt < 1500){
       const bd = $('#modal-backdrop');
-      if(bd && el.getBoundingClientRect().bottom <= window.innerHeight) bd.scrollTop = 0;
+      if(bd) bd.scrollTop = 0;
     }
     return el;
   }
