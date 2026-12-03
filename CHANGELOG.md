@@ -2,6 +2,26 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.3.6 (coming soon)
+
+### Changed
+- The app is now called Game Log Tracker, the same as the web app (it was Game Log Tracker DS Launcher). Updating works as before and keeps everything.
+- Smoother screens: tabs and lists slide in from the side you moved to, a game's profile rises in with its cover flying up from the tile you picked, and windows fade out as they close. Turn it off with Display Options, Motion, Reduced.
+- The console bar has L and R at its ends, showing the shoulder buttons that change console. They light up when pressed, and you can tap them too.
+
+### Added
+- Save Manager, the last section of a game's profile, for in-game saves in RetroArch, WatermelonDS, melonDS and Joey64:
+  - Back up a game's save to GameLogTracker/Backup saves, and to Google Drive with cloud sync on. The backup before it is kept as a previous backup.
+  - Share a save with a friend, or import one from Google Drive, this device, the previous backup or a shared file.
+  - Go back to old save undoes an import.
+  - Saves are backed up automatically each time you close a game, if they changed (on by default; Launcher settings).
+- melonDS can now be used for Nintendo DS games.
+- Close emulators after a game (Launcher settings, AYN consoles only, off by default): when you leave a game for the launcher or the home screen, the emulator is closed instead of staying paused in the background, so the next game starts fresh and the save is finished before it's backed up.
+- Safe mode: hold Start and Select for three seconds, or it opens by itself if the app closes unexpectedly three times in a row. From there you can start the launcher again, choose another home app, open Launcher settings or App info, or get help on Discord.
+
+### Fixed
+- If the tracker's page stops unexpectedly, the app now reopens it instead of closing.
+
 ## v1.3.5
 
 ### Added
