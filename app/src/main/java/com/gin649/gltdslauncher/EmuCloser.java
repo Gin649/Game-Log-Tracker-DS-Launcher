@@ -74,9 +74,9 @@ final class EmuCloser {
         });
     }
 
-    /** The setting: close the emulator when its game ends. On unless turned off. */
+    /** The setting: close the emulator when its game ends. Off unless turned on. */
     static boolean on(Context c) {
-        return !"0".equals(Prefs.get(c, PREF, "1"));
+        return "1".equals(Prefs.get(c, PREF, "0"));
     }
 
     static void setOn(Context c, boolean v) {

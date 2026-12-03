@@ -1695,3 +1695,10 @@ html.reduce-motion .mo-in,html.reduce-motion .mo-in-r,html.reduce-motion .mo-in-
 html.reduce-motion .modal-backdrop.mo-open,html.reduce-motion .modal-backdrop.mo-open > *{animation:none;}
 html.reduce-motion .modal-backdrop.mo-closing{display:none;}
 html.top-panel #about-backdrop.mo-open > *{animation:none;} /* About is drawn on the top screen; its copy here stays invisible */
+/* Save Manager with the controller: the gold buttons hide a gold ring, so the chosen one gets a bright ring outside
+   it, a glow and a small lift, and the rows and links get a clear ring too. */
+body.pad-mode .sm-act.pad-focus{outline:3px solid var(--text);outline-offset:3px;
+  box-shadow:0 0 0 7px rgba(var(--gold-rgb),0.55),0 6px 14px rgba(0,0,0,0.5);transform:scale(1.04);position:relative;z-index:2;}
+body.pad-mode .sm-act.sm-undo.pad-focus{outline-color:var(--teal);box-shadow:0 0 0 7px rgba(var(--teal-rgb),0.45),0 6px 14px rgba(0,0,0,0.5);}
+body.pad-mode .sm-row.pad-focus{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 7px rgba(var(--gold-rgb),0.3);}
+body.pad-mode .sm-link.pad-focus{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px;box-shadow:none;}
