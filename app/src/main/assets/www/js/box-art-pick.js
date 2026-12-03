@@ -39,7 +39,22 @@ function applyBoxPick(card, gameId, title, consoleName, original, romPath){
     if(!url || card.dataset.gameId !== String(gameId)) return;
     card.dataset.boxPicked = '1';
     const art = card.querySelector('.modal-art');
-    if(art) art.src = url;
+    if(!art) return;
+    // The choice follows you through backups and cloud sync, but a cover picked from one device's own files (ES-DE
+    // media on the Thor, say) isn't there on another device. Then this device's usual cover is shown instead, and the
+    // choice is kept for the device it came from.
+    art.addEventListener('error', function fallBack(){
+      art.removeEventListener('error', fallBack);
+      if(card.dataset.gameId !== String(gameId) || art.getAttribute('src') !== url) return;
+      delete card.dataset.boxPicked;
+      art.src = (typeof cachedBoxArt === 'function' && cachedBoxArt(gameId)) || original || '';
+      if(typeof betterBoxArt === 'function'){
+        betterBoxArt(gameId, title, consoleName, romPath).then(better => {
+          if(better && card.dataset.gameId === String(gameId) && !card.dataset.boxPicked) art.src = better;
+        }).catch(() => {});
+      }
+    });
+    art.src = url;
   });
 }
 
