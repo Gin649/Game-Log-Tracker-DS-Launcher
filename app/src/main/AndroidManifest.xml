@@ -79,6 +79,17 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboardHidden|keyboard|navigation|uiMode" />
 
+        <!-- Safe mode: its own process and task, so it works even when the rest of the app keeps having trouble -->
+        <activity
+            android:name=".SafeModeActivity"
+            android:exported="false"
+            android:process=":safe"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.safe"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboardHidden|keyboard|navigation|uiMode" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

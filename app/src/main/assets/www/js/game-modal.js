@@ -494,6 +494,7 @@ async function openGameModal(gameId, opts){
       <div class="modal-body"><div class="loading">Loading game info</div></div>
     `;
   $('#modal-close-btn').addEventListener('click', closeGameModal);
+  if(window.Motion) Motion.profileOpened(card); // the cover flies up from the tile you picked
 
   if(local && local.customConsole){
     renderCustomGameModal(gameId, local, card);

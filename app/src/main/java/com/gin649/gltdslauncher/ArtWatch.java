@@ -112,8 +112,17 @@ final class ArtWatch {
     }
 
     static synchronized void stop() {
+        stop(false);
+    }
+
+    /**
+     * Stops watching. backHome is true when the game ended by going back to the launcher or the home screen (not by
+     * switching to another app, or because a new game is starting): the emulator is then closed, if that's on and the
+     * console allows it, before Save Manager looks at the save.
+     */
+    private static void stop(boolean backHome) {
         if (active) MainActivity.lockForGame(false);
-        if (active && game && app != null) SaveManager.gameEnded(app);
+        if (active && game && app != null) SaveManager.gameEnded(app, backHome ? pkg : null);
         active = false;
         MAIN.removeCallbacks(TICK);
     }
@@ -143,7 +152,7 @@ final class ArtWatch {
         if (ArtActivity.resumed) {
             // Showing again: either it came back by itself, or the game never took the screen.
             if (sawCovered || age > NO_TAKEOVER_MS) {
-                stop();
+                stop(sawCovered);
                 ScreenSwap.toMenuLayout(app); // "Tracker on top screen": back to the menu layout
                 return;
             }
@@ -169,10 +178,11 @@ final class ArtWatch {
             goneStreak++;
         }
         if (goneStreak >= 2) { // gone on two checks in a row
-            stop();
             // Another app in front (Chrome, Files...) means you moved on yourself: leave the screen alone. The art comes
             // back only when the game closed to the home screen or to a frontend.
-            if (!otherAppInFront()) {
+            boolean other = otherAppInFront();
+            stop(!other);
+            if (!other) {
                 ScreenSwap.toMenuLayout(app);
                 TopPanel.bringArtFront();
             } else {

@@ -131,6 +131,7 @@
       if(el.disabled || el.getAttribute('aria-disabled') === 'true') return;
       if(el.getAttribute('tabindex') === '-1') return;
       if(el.tagName === 'INPUT' && /^(hidden|file)$/.test(el.type)) return;
+      if(el.closest('.mo-closing')) return; // a window fading away as it closes (motion.js)
       if(el.matches('.tile-remove, .app-star')) return; // a tile's ✕ and an app's star are for touch only
       if(el.matches('.ag-result .ag-checkbox')) return; // a search result's tick box: B on the row ticks it
       const r = el.getBoundingClientRect();
@@ -536,6 +537,9 @@
     chips[next].click(); // redraws the row, so look the active chip up again afterwards
     const active = row.querySelector('.chip.active');
     if(active) revealChip(row, active);
+    // light up the L or R at the end of the row for a moment, so it's clear which button did it
+    const key = row.querySelector(`.blade-key[data-step="${delta < 0 ? -1 : 1}"]`);
+    if(key){ key.classList.add('lit'); setTimeout(() => key.classList.remove('lit'), 220); }
     if(keepFocus && active) setFocus(active);
     else focusFirstGame();
   }

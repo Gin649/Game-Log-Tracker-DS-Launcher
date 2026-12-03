@@ -375,19 +375,22 @@ final class SaveManager {
         nextGameId = 0;
     }
 
-    static void gameEnded(Context ctx) {
+    static void gameEnded(Context ctx, final String closePkg) {
         final RomIndex.Rom rom = runningRom;
         final long gameId = runningGameId;
         runningRom = null;
-        if (rom == null) return;
         final Context c = ctx.getApplicationContext();
-        if (!autoOn(c)) return;
+        final boolean backup = rom != null && autoOn(c);
+        if (!backup && closePkg == null) return;
         IO.execute(new Runnable() {
             @Override
             public void run() {
                 try {
-                    // the emulator can still be writing the save as it closes: give it a moment
-                    Thread.sleep(3000);
+                    // Close the emulator first (if that's on), so its save is finished before it's backed up. Otherwise
+                    // the emulator can still be writing the save as it goes to the background: give it a moment.
+                    boolean closed = closePkg != null && EmuCloser.wanted(c) && EmuCloser.closeNow(c, closePkg);
+                    if (!backup) return;
+                    Thread.sleep(closed ? 500 : 3000);
                     if (!filesAccess()) return;
                     Where w = locate(c, rom);
                     if (!w.supported || w.needFolder || w.files.isEmpty()) return;

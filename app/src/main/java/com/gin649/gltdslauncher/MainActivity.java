@@ -97,6 +97,13 @@ public class MainActivity extends Activity {
             }
         }
 
+        // Closed unexpectedly three times in a row: open safe mode instead of trying a fourth time.
+        if (SafeModeActivity.onAppStart(this)) {
+            relaunching = true;
+            finish();
+            return;
+        }
+
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // A tracker opened again on the other screen while a game runs keeps the controller with the game, like the old one.
@@ -507,6 +514,28 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new PadNative(), "PadNative");
 
         webView.setWebViewClient(new WebViewClient() {
+            // The page's own process stopped. Without this, Android closes the whole app. Instead the tracker reopens
+            // (a crash counts towards safe mode; the system freeing memory doesn't).
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                if (detail == null || detail.didCrash()) SafeModeActivity.noteCrash(MainActivity.this);
+                try {
+                    root.removeView(view);
+                    view.destroy();
+                } catch (Exception ignored) {
+                }
+                if (view == webView) webView = null;
+                relaunching = true;
+                try {
+                    Intent again = new Intent(MainActivity.this, MainActivity.class);
+                    again.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(again);
+                } catch (Exception ignored) {
+                }
+                finish();
+                return true;
+            }
+
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
@@ -956,6 +985,7 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        SafeModeActivity.track(this, event); // Start + Select held for three seconds opens safe mode
         if (PadRouter.key(event)) return true;
         return super.dispatchKeyEvent(event);
     }

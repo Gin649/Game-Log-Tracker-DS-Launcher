@@ -447,7 +447,11 @@ window.HELP_GUIDE = {
     { h: 'After a game closes', html: `
       <p>With <b>Back to tracker after a game</b> on, the top screen goes back to the tracker's art when you quit the
       emulator, and your playtime and progress are brought up to date. This needs <b>usage access</b>, which is only
-      used to see whether the emulator is still open. Turn it on in Launcher Settings.</p>` },
+      used to see whether the emulator is still open. Turn it on in Launcher Settings.</p>
+      <p>On AYN consoles (Thor, Odin), <b>Close emulators after a game</b> (Launcher Settings) also closes the emulator
+      when you leave its game for the launcher or the home screen, instead of leaving it paused in the background. The
+      next game then starts fresh, and the save is finished before Save Manager backs it up. Progress that isn't saved
+      in the game or in a save state is lost when it closes. Switching to another app doesn't close it.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
@@ -459,7 +463,10 @@ window.HELP_GUIDE = {
       <b>Xbox</b>.</p>` },
     { h: 'Console bar and game view', html: `
       <ul>
-        <li><b>Console bar:</b> show console <b>Logos</b> or <b>Names</b>.</li>
+        <li><b>Console bar:</b> show console <b>Logos</b> or <b>Names</b>. The <b>L</b> and <b>R</b> at its ends are the
+        shoulder buttons that change console; you can tap them too.</li>
+        <li><b>Motion:</b> <b>Smooth</b> slides tabs and lists in and lets a game's cover fly up into its profile.
+        <b>Reduced</b> turns that off.</li>
         <li><b>Game view:</b> <b>List View</b> (a sortable table) or <b>Tile View</b> (covers).</li>
         <li><b>Tile View Options</b> (Tile View only): <b>Art view</b> shows the cover, <b>Cart view</b> shows the game's
         real cartridge or disc. Games without a cartridge picture get one made from the console's blank shell and the
@@ -488,6 +495,8 @@ window.HELP_GUIDE = {
         <li><b>Back to tracker after a game:</b> needs usage access (see <a href="#hp-emulators">Emulators</a>).</li>
         <li><b>Home app:</b> <b>Set as home app</b> makes the launcher open when you press Home or start the device.
         <b>Change home app</b> switches back.</li>
+        <li><b>Close emulators after a game:</b> on AYN consoles only (see <a href="#hp-emulators">Emulators</a>).</li>
+        <li><b>Safe mode:</b> opens the safe mode screen.</li>
       </ul>
       <div class="hp-note">While the launcher is your home app, <b>Close App</b> is hidden from the menu, since Android
       would only open it again.</div>` },
@@ -545,6 +554,10 @@ window.HELP_GUIDE = {
     { h: 'My achievements haven’t updated', html: `
       <p>Pull down or press <span class="hk">Y</span> to refresh. RetroAchievements can take a few minutes to add
       playtime.</p>` },
+    { h: 'The launcher keeps closing or won’t open', html: `
+      <p>Hold <b>Start</b> and <b>Select</b> for three seconds to open <b>safe mode</b>. It also opens by itself if the
+      app closes unexpectedly three times in a row. From there you can start the launcher again, choose another home
+      app, open Launcher Settings or Android's App info, or get help on Discord. Nothing is changed or deleted.</p>` },
     { h: 'Text is too small or too large', html: `
       <p>Use <b>Text size</b> in Display Options, or <b>Display size</b> in Launcher Settings.</p>` },
     { h: 'Getting more help', html: `

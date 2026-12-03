@@ -399,6 +399,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     // The top screen can hold input focus too; pass controller input on to the tracker.
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        SafeModeActivity.track(this, event); // Start + Select held for three seconds opens safe mode
         if (PadRouter.key(event)) return true;
         return super.dispatchKeyEvent(event);
     }

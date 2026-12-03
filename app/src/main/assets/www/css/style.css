@@ -1573,6 +1573,9 @@ body.pad-mode .chip.pad-focus:not([data-sys="All"]){position:relative;z-index:4;
 .chip-row.blades .chip.near.far{flex:0 1 2.6rem;height:1.875rem;font-size:0.625rem;color:var(--muted);background:var(--panel);}
 .chip-row.blades .chip.sliver{flex:1 1 0;min-width:3px;max-width:14px;background:var(--border);}
 .chip-row.blades .chip.first{border-color:var(--gold);}
+/* L and R at the ends of the console row, like the shoulder buttons that change console */
+.chip-row.blades .blade-key{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.25rem;padding:0 4px;margin:0 3px;border:1.5px solid var(--muted);border-radius:5px;color:var(--muted);font-family:var(--font-mono);font-size:0.6875rem;font-weight:700;line-height:1;cursor:pointer;opacity:0.85;transition:color .15s,border-color .15s,background-color .15s;}
+.chip-row.blades .blade-key.lit,.chip-row.blades .blade-key:active{color:var(--on-gold);border-color:var(--gold);background:var(--gold);opacity:1;}
 
 /* Roomier tabs, so the controller's square around a heading sits clear of the words. */
 .tab-btn{padding:10px 14px;margin-right:6px;}
@@ -1674,3 +1677,21 @@ html.pad-kb-on body{padding-bottom:52vh;}
     font-size:0.72rem;color:var(--gold);}
   .sm-folder{margin-top:10px;font-family:var(--font-mono);font-size:0.65rem;color:var(--muted);word-break:break-all;}
   .sm-link{background:none;border:none;color:var(--teal);font-family:var(--font-mono);font-size:0.65rem;padding:0 0 0 6px;text-decoration:underline;}
+
+/* Screen motion (motion.js). Opacity and transform only, so moving never lays out or repaints the page. */
+@keyframes mo-in{from{opacity:0;}to{opacity:1;}}
+@keyframes mo-in-r{from{opacity:0;transform:translate3d(22px,0,0);}to{opacity:1;transform:none;}}
+@keyframes mo-in-l{from{opacity:0;transform:translate3d(-22px,0,0);}to{opacity:1;transform:none;}}
+@keyframes mo-rise{from{opacity:0;transform:translate3d(0,16px,0) scale(.985);}to{opacity:1;transform:none;}}
+@keyframes mo-out{from{opacity:1;}to{opacity:0;}}
+.mo-in{animation:mo-in .2s ease-out;}
+.mo-in-r{animation:mo-in-r .24s cubic-bezier(.2,.7,.2,1);}
+.mo-in-l{animation:mo-in-l .24s cubic-bezier(.2,.7,.2,1);}
+.modal-backdrop.mo-open{animation:mo-in .18s ease-out;}
+.modal-backdrop.mo-open > *{animation:mo-rise .28s cubic-bezier(.2,.7,.2,1);}
+.modal-backdrop.mo-closing{display:block;pointer-events:none;animation:mo-out .16s ease-in forwards;}
+.mo-ghost{position:fixed;z-index:150;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;}
+html.reduce-motion .mo-in,html.reduce-motion .mo-in-r,html.reduce-motion .mo-in-l,
+html.reduce-motion .modal-backdrop.mo-open,html.reduce-motion .modal-backdrop.mo-open > *{animation:none;}
+html.reduce-motion .modal-backdrop.mo-closing{display:none;}
+html.top-panel #about-backdrop.mo-open > *{animation:none;} /* About is drawn on the top screen; its copy here stays invisible */

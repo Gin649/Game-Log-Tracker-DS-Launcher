@@ -477,12 +477,21 @@ function drawBlades(chipRow, at){
   let l = '', r = '';
   for(let off = -left; off < 0; off++) l += blade(off);
   for(let off = 1; off <= right; off++) r += blade(off);
-  chipRow.innerHTML = `<div class="blade-side left">${l}</div>${blade(0)}<div class="blade-side">${r}</div>`;
+  // L and R at either end show which shoulder buttons change console. Tapping one does the same.
+  chipRow.innerHTML = `<span class="blade-key" data-step="-1" aria-hidden="true">L</span><div class="blade-side left">${l}</div>${blade(0)}<div class="blade-side">${r}</div><span class="blade-key" data-step="1" aria-hidden="true">R</span>`;
 }
 
 function pickSystem(sys){
+  // which way the ring turned, so the list can slide in from that side (motion.js)
+  const b = $('#system-chips')._blades;
+  let dir = 0;
+  if(b && b.chips){
+    const n = b.chips.length, from = b.chips.indexOf(systemFilter), to = b.chips.indexOf(sys);
+    if(from !== -1 && to !== -1 && from !== to) dir = ((to - from + n) % n) <= n / 2 ? 1 : -1;
+  }
   systemFilter = sys;
   renderLibraryViews();
+  if(dir && window.Motion) Motion.consoleSwap(dir);
 }
 
 // Touch on the blades: a tap picks that console, a sideways drag turns the ring a console at a time, and holding
@@ -508,6 +517,8 @@ function wireBlades(chipRow){
     }
     if(cancelled || d.held) return;
     const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const key = hit && hit.closest ? hit.closest('#system-chips .blade-key') : null;
+    if(key){ bladeStep(chipRow, +key.getAttribute('data-step')); return; }
     const chip = hit && hit.closest ? hit.closest('#system-chips .chip') : null;
     if(chip && chip.getAttribute('data-sys') !== systemFilter) pickSystem(chip.getAttribute('data-sys'));
   };
@@ -543,9 +554,19 @@ function wireBlades(chipRow){
   // The controller (and a mouse) picks a blade with a plain click. A touch was already dealt with above.
   chipRow.addEventListener('click', (e) => {
     if(!chipRow.classList.contains('blades') || Date.now() - bladeTouchAt < 500) return;
+    const key = e.target.closest ? e.target.closest('.blade-key') : null;
+    if(key){ bladeStep(chipRow, +key.getAttribute('data-step')); return; }
     const chip = e.target.closest ? e.target.closest('.chip') : null;
     if(chip) pickSystem(chip.getAttribute('data-sys'));
   });
+}
+
+// The console before (-1) or after (1) the one in the middle, as L and R do.
+function bladeStep(chipRow, step){
+  const b = chipRow._blades;
+  if(!b || !step) return;
+  const n = b.chips.length;
+  pickSystem(b.chips[((b.at + step) % n + n) % n]);
 }
 
 // Title comparison everywhere ignores case and accents ("Pokémon" = "Pokemon").

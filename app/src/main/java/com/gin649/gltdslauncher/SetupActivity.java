@@ -538,6 +538,59 @@ public class SetupActivity extends Activity {
         usageAccessRow();
         homeAppRow();
         autoBackupRow();
+        closeEmuRow();
+        safeModeRow();
+    }
+
+    /** Closing the emulator when its game ends, on consoles that allow it (AYN's). */
+    private void closeEmuRow() {
+        int st = EmuCloser.state();
+        if (st == EmuCloser.UNKNOWN) {
+            EmuCloser.check(new Runnable() {
+                @Override
+                public void run() {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!isFinishing() && !isDestroyed() && step == 0) render();
+                        }
+                    });
+                }
+            });
+            return;
+        }
+        if (st != EmuCloser.READY) {
+            text("Close emulators after a game: not available", 15, MUTED);
+            text("This console doesn't let one app close another, so emulators stay open and paused in the background "
+                    + "until the next game.", 13, MUTED);
+            return;
+        }
+        final boolean on = EmuCloser.on(this);
+        text("Close emulators after a game: " + (on ? "on" : "off"), 15, on ? TEAL : MUTED);
+        text("When you leave a game for the launcher or the home screen, the emulator is closed instead of staying paused "
+                + "in the background, so the next game starts fresh and the save is finished before it's backed up. "
+                + "Progress that isn't saved in the game (or in a save state) is lost when it closes. Switching to another "
+                + "app doesn't close it. Uses a service from AYN; needs usage access.", 13, MUTED);
+        action(on ? "Turn off" : "Turn on", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                EmuCloser.setOn(SetupActivity.this, !on);
+                render();
+            }
+        });
+    }
+
+    /** Where safe mode is, for when the launcher itself has trouble. */
+    private void safeModeRow() {
+        text("Safe mode", 15, TEXT);
+        text("If the launcher ever has trouble, hold Start and Select for three seconds to open safe mode. It also opens "
+                + "by itself if the app closes unexpectedly three times in a row.", 13, MUTED);
+        action("Open safe mode", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SafeModeActivity.open(SetupActivity.this);
+            }
+        });
     }
 
     /** Save Manager's automatic backups: each time a game closes, its save is backed up if it changed. */
