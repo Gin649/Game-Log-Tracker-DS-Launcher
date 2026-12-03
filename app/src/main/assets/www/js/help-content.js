@@ -7,14 +7,14 @@
 //   <table class="hp-keys">          a button table (first column buttons, second what they do)
 //   <div data-diagram="thor"></div>  the drawing of the controller
 window.HELP_GUIDE = {
-  title: 'Game Log Tracker DS Launcher',
+  title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
 
   // ------------------------------------------------------------------------------------------------------------
   { id: 'start', title: 'Getting Started', sections: [
     { h: 'Welcome', html: `
-      <p>Game Log Tracker DS Launcher is a game launcher and a RetroAchievements tracker in one. It's made for two-screen
+      <p>Game Log Tracker is a game launcher and a RetroAchievements tracker in one. It's made for two-screen
       handhelds like the AYN Thor, and it works on one-screen devices too.</p>
       <p>Instead of browsing every ROM you own, you <b>pick the games you want to play</b>. You add a game to your
       <b>Backlog</b> and press Play. Once you've played it, it moves to your <b>Game Library</b>, where your

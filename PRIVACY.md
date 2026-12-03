@@ -1,6 +1,6 @@
 # Privacy policy
 
-Game Log Tracker DS Launcher ("the launcher") is an Android app for tracking and launching your games. This page explains what it does with your information.
+Game Log Tracker ("the app") is an Android app for tracking and launching your games. This page explains what it does with your information.
 
 ## What stays on your device
 

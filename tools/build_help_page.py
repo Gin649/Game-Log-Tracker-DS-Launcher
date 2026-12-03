@@ -39,7 +39,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Log Tracker DS Launcher: Instruction Booklet</title>
+<title>Game Log Tracker: Instruction Booklet</title>
 <link rel="icon" href="data:image/webp;base64,{logo}">
 <style>
 {theme_css()}

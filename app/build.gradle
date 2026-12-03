@@ -20,7 +20,7 @@ android {
         versionName releaseVersionName
 
         // Name shown under the icon; the debug build overrides it (see buildTypes).
-        manifestPlaceholders = [appLabel: 'Game Log Tracker DS Launcher']
+        manifestPlaceholders = [appLabel: 'Game Log Tracker']
 
         buildConfigField 'String', 'UPDATE_REPO', "\"${updateRepo}\""
 
@@ -60,7 +60,7 @@ android {
             // Installs next to the release app instead of replacing it.
             applicationIdSuffix '.debug'
             signingConfig signingConfigs.debug
-            manifestPlaceholders = [appLabel: 'Debug Game Log Tracker DS Launcher']
+            manifestPlaceholders = [appLabel: 'Debug Game Log Tracker']
         }
         release {
             minifyEnabled false

@@ -1,4 +1,4 @@
-Parts of Game Log Tracker DS Launcher (the ROM patcher and the CHD/RVZ compression tools, and the approach
+Parts of Game Log Tracker (the Android app) (the ROM patcher and the CHD/RVZ compression tools, and the approach
 they follow) are based on JoeyOS by Joey's Retro Handhelds, used with permission under the MIT License below.
 
 MIT License

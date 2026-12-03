@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Game Log Tracker DS Launcher, newest first.
+Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
 ## v1.3.5
 

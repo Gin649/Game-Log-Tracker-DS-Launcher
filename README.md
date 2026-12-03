@@ -2,7 +2,7 @@
   <img src="docs/readme/logo.png" alt="Game Log Tracker logo" width="200">
 </p>
 
-<h1 align="center">Game Log Tracker DS Launcher</h1>
+<h1 align="center">Game Log Tracker</h1>
 
 <p align="center">
   <b>Track your RetroAchievements on one screen. Play your games on the other.</b><br>
@@ -19,7 +19,7 @@
   <img src="docs/help/img/thor.webp" alt="The launcher on an AYN Thor: your profile on the top screen, recently played games on the bottom" width="520">
 </p>
 
-Game Log Tracker DS Launcher is the Android app version you've been waiting for. Track your RetroAchievements and completions on the bottom screen, see your game's art on the top screen, and start your games in RetroArch or a standalone emulator with one tap.
+Game Log Tracker for Android is the Android app version you've been waiting for. Track your RetroAchievements and completions on the bottom screen, see your game's art on the top screen, and start your games in RetroArch or a standalone emulator with one tap.
 
 Everything you add is saved on your own device, in your choice of local or default system folder.
 
