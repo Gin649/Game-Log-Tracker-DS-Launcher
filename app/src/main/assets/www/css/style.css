@@ -1690,9 +1690,14 @@ html.pad-kb-on body{padding-bottom:52vh;}
 .modal-backdrop.mo-open{animation:mo-in .18s ease-out;}
 .modal-backdrop.mo-open > *{animation:mo-rise .28s cubic-bezier(.2,.7,.2,1);}
 .modal-backdrop.mo-closing{display:block;pointer-events:none;animation:mo-out .16s ease-in forwards;}
-.mo-ghost{position:fixed;z-index:150;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;}
+@keyframes mo-zoom-in{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:none;}}
+@keyframes mo-zoom-out{from{opacity:1;transform:none;}to{opacity:0;transform:scale(.94);}}
+.modal-backdrop.mo-zoom.mo-open{animation:mo-in .3s ease-out;}
+.modal-backdrop.mo-zoom.mo-open > *{animation:mo-zoom-in .3s cubic-bezier(.2,.7,.2,1);}
+.modal-backdrop.mo-zoom.mo-closing{animation:mo-out .24s ease-in forwards;}
+.modal-backdrop.mo-zoom.mo-closing > *{animation:mo-zoom-out .24s ease-in forwards;}
 html.reduce-motion .mo-in,html.reduce-motion .mo-in-r,html.reduce-motion .mo-in-l,
-html.reduce-motion .modal-backdrop.mo-open,html.reduce-motion .modal-backdrop.mo-open > *{animation:none;}
+html.reduce-motion .modal-backdrop.mo-open,html.reduce-motion .modal-backdrop.mo-open > *,html.reduce-motion .modal-backdrop.mo-closing > *{animation:none;}
 html.reduce-motion .modal-backdrop.mo-closing{display:none;}
 html.top-panel #about-backdrop.mo-open > *{animation:none;} /* About is drawn on the top screen; its copy here stays invisible */
 /* Save Manager with the controller: the gold buttons hide a gold ring, so the chosen one gets a bright ring outside

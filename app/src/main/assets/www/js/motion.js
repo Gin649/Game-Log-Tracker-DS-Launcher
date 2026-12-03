@@ -1,5 +1,5 @@
-// Screen motion: tabs slide in from the side you moved to, a game's profile rises in (its cover flies up from the
-// tile you picked), windows fade out as they close, and the list slides over when you change console.
+// Screen motion: tabs slide in from the side you moved to, a game's profile zooms in as the page behind zooms
+// through and fades, other windows fade and rise in and fade out, and the list slides over when you change console.
 // Everything moves with opacity and transform only, which the graphics chip does by itself, so nothing is laid out
 // or painted again while it moves. Display Options, Motion, Reduced turns it all off.
 (function(){
@@ -19,6 +19,7 @@
   document.querySelectorAll('.motion-btn').forEach(b => b.addEventListener('click', (e) => {
     e.stopPropagation();
     apply(b.dataset.motion === 'reduced' ? 'reduced' : 'smooth');
+    if(reduced && !document.getElementById('modal-backdrop').classList.contains('open')) pageBack();
     try{ window.storage.set(KEY, reduced ? 'reduced' : 'smooth', false); }catch(err){}
   }));
 
@@ -54,38 +55,31 @@
     slideIn(list, dir);
   }
 
-  // The tile or row last pressed, so its picture can fly up into the profile that opens.
-  let pressed = null;
-  document.addEventListener('click', (e) => {
-    const el = e.target && e.target.closest ? e.target.closest('[data-game-id]') : null;
-    pressed = el ? { el, at: Date.now() } : null;
-  }, true);
-
-  function coverFly(card){
-    if(!pressed || Date.now() - pressed.at > 700) return;
-    const src = pressed.el.querySelector('img');
-    pressed = null;
-    const wrap = card.querySelector('.modal-art-wrap');
-    if(!src || !wrap || !src.complete || !src.naturalWidth) return;
-    const a = src.getBoundingClientRect(), t = wrap.getBoundingClientRect();
-    if(a.width < 8 || a.height < 8 || t.width < 8 || a.bottom < 0 || a.top > innerHeight) return;
-    // Lands at the same shape as it started, as big as fits where the profile's picture goes
-    const s = Math.min(t.width / a.width, (t.width * 0.75) / a.height);
-    const ex = t.left + (t.width - a.width * s) / 2, ey = t.top + (t.width * 0.75 - a.height * s) / 2;
-    const ghost = document.createElement('img');
-    ghost.src = src.currentSrc || src.src;
-    ghost.className = 'mo-ghost';
-    ghost.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;`
-      + `object-fit:${getComputedStyle(src).objectFit || 'contain'};border-radius:${getComputedStyle(src).borderRadius};`;
-    document.body.appendChild(ghost);
-    const move = ghost.animate([
-      { transform: 'translate(0,0) scale(1)', opacity: 1 },
-      { transform: `translate(${ex - a.left}px,${ey - a.top}px) scale(${s})`, opacity: 1, offset: 0.8 },
-      { transform: `translate(${ex - a.left}px,${ey - a.top}px) scale(${s})`, opacity: 0 }
-    ], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
-    const done = () => ghost.remove();
-    move.onfinish = done;
-    setTimeout(done, 800); // in case the animation never finishes (the page was hidden meanwhile)
+  // A game's profile: zoom through. The page behind grows a little and fades away as the profile settles in
+  // from slightly smaller, and the reverse when it closes. The page is left invisible (not moved) while the profile
+  // is open, so nothing on it stays transformed.
+  const ZOOM_IN = 300, ZOOM_OUT = 240;
+  const page = () => document.getElementById('dashboard');
+  function zoomPage(opening){
+    const pg = page();
+    if(!pg) return;
+    pg.getAnimations().forEach(a => a.cancel());
+    // grow around the middle of what is on screen, not the middle of the whole long page
+    pg.style.transformOrigin = `50% ${window.innerHeight / 2 - pg.getBoundingClientRect().top}px`;
+    const shown = { transform: 'none', opacity: 1 }, gone = { transform: 'scale(1.08)', opacity: 0 };
+    const a = pg.animate(opening ? [shown, gone] : [gone, shown],
+      { duration: opening ? ZOOM_IN : ZOOM_OUT, easing: opening ? 'cubic-bezier(.2,.7,.2,1)' : 'ease-out' });
+    if(opening){
+      a.onfinish = () => { if(document.getElementById('modal-backdrop').classList.contains('open')) pg.style.opacity = '0'; };
+    }else{
+      pg.style.opacity = '';
+    }
+  }
+  function pageBack(){
+    const pg = page();
+    if(!pg) return;
+    pg.getAnimations().forEach(a => a.cancel());
+    pg.style.opacity = '';
   }
 
   // Windows (a game's profile, About, Social...): fade and rise in when they open, fade out when they close.
@@ -99,11 +93,16 @@
         if(open === wasOpen) return;
         wasOpen = open;
         clearTimeout(bd._moTimer);
-        bd.classList.remove('mo-open', 'mo-closing');
-        if(reduced) return;
+        const zoom = bd.id === 'modal-backdrop';
+        bd.classList.remove('mo-open', 'mo-closing', 'mo-zoom');
+        if(reduced){ if(zoom) pageBack(); return; }
         void bd.offsetWidth;
+        if(zoom){
+          bd.classList.add('mo-zoom');
+          zoomPage(open);
+        }
         bd.classList.add(open ? 'mo-open' : 'mo-closing');
-        bd._moTimer = setTimeout(() => bd.classList.remove('mo-open', 'mo-closing'), open ? 320 : 170);
+        bd._moTimer = setTimeout(() => bd.classList.remove('mo-open', 'mo-closing', 'mo-zoom'), open ? ZOOM_IN + 20 : ZOOM_OUT + 10);
       }).observe(bd, { attributes: true, attributeFilter: ['class'] });
     });
   }
@@ -113,7 +112,6 @@
   window.Motion = {
     reduced: () => reduced,
     consoleSwap,
-    // openGameModal calls this once the profile's frame is on screen
-    profileOpened(card){ if(!reduced) coverFly(card); else pressed = null; }
+    profileOpened(){} // openGameModal tells us when a profile opens; the zoom starts from the window itself
   };
 })();

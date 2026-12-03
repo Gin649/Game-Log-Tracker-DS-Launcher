@@ -465,7 +465,7 @@ window.HELP_GUIDE = {
       <ul>
         <li><b>Console bar:</b> show console <b>Logos</b> or <b>Names</b>. The <b>L</b> and <b>R</b> at its ends are the
         shoulder buttons that change console; you can tap them too.</li>
-        <li><b>Motion:</b> <b>Smooth</b> slides tabs and lists in and lets a game's cover fly up into its profile.
+        <li><b>Motion:</b> <b>Smooth</b> slides tabs and lists in, and a game's profile zooms in as the page behind it zooms away.
         <b>Reduced</b> turns that off.</li>
         <li><b>Game view:</b> <b>List View</b> (a sortable table) or <b>Tile View</b> (covers).</li>
         <li><b>Tile View Options</b> (Tile View only): <b>Art view</b> shows the cover, <b>Cart view</b> shows the game's
