@@ -256,7 +256,8 @@
   // The guide inside the app is the one it was released with. The online user guide is updated whenever the guide
   // changes, and publishes its words as help-guide.json too: the app fetches that a little after it opens, keeps the
   // last copy it got, and shows it from then on (the built-in guide is used until then, and whenever there's no
-  // copy). Only words and pictures are taken from it: anything that could run is removed, and it must have the
+  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (openHelp).
+  // Only words and pictures are taken from it: anything that could run is removed, and it must have the
   // guide's shape or it's ignored.
   const SITE = 'https://gin649.github.io/Game-Log-Tracker-DS-Launcher/';
   const LATEST_KEY = 'help-guide-latest';
@@ -266,8 +267,7 @@
       .replace(/<\s*(script|iframe|object|style)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
       .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[^>]*>/gi, '')
       .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|data|vbscript):/gi, '$1=$2#blocked:')
-      .replace(/(src\s*=\s*["'])help\/img\//gi, '$1' + SITE + 'help/img/'); // pictures added after this release
+      .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|data|vbscript):/gi, '$1=$2#blocked:');
   }
   function fromWeb(g){
     const str = v => typeof v === 'string';
@@ -318,6 +318,11 @@
         scroller: () => backdrop,
       });
       view.book.querySelector('.hp-close').addEventListener('click', closeHelp);
+      // Pictures come from the app. One added to the guide after this release isn't in the app yet: load it from the
+      // website instead (the next release builds it in).
+      view.book.querySelectorAll('img[src^="help/img/"]').forEach(img => img.addEventListener('error', () => {
+        img.src = SITE + img.getAttribute('src');
+      }, { once: true }));
     }
     backdrop.classList.add('open');
     if(typeof closeDropdownMenu === 'function') closeDropdownMenu();
