@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.3.6 (coming soon)
+## v1.3.6
 
 ### Changed
 - The app is now called Game Log Tracker, the same as the web app (it was Game Log Tracker DS Launcher). Updating works as before and keeps everything.
