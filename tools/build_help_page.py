@@ -7,9 +7,11 @@ Help window uses, so after changing the guide just run this again:
     python3 tools/build_help_page.py
 
 The page goes in docs/ with its pictures beside it (docs/help/img, copied from the app), which is what GitHub Pages
-serves.
+serves. It also writes docs/help-guide.json, the same words as data, which the app's Help fetches to stay up to date.
 """
 import base64
+import json
+import subprocess
 import shutil
 import pathlib
 import re
@@ -87,6 +89,17 @@ document.querySelectorAll('.web-themes button').forEach(b => b.addEventListener(
     shutil.copytree(WWW / "help/img", img_out)
     OUT.write_text(page, encoding="utf-8")
     print(f"Wrote {OUT.relative_to(ROOT)} ({len(page) // 1024} KB)")
+
+    # The same words as data, for the app: its Help fetches this file so it shows the latest guide without an app
+    # update (see "The latest guide from the web" in help.js). Node reads help-content.js the way a browser would.
+    guide = subprocess.run(
+        ["node", "-e", "global.window={};require('vm').runInThisContext(require('fs').readFileSync(process.argv[1],'utf8'));"
+                       "process.stdout.write(JSON.stringify(window.HELP_GUIDE))", str(WWW / "js/help-content.js")],
+        check=True, capture_output=True, text=True).stdout
+    data = json.loads(guide)
+    out_json = OUT.parent / "help-guide.json"
+    out_json.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {out_json.relative_to(ROOT)} ({out_json.stat().st_size // 1024} KB, {len(data['chapters'])} chapters)")
 
 
 if __name__ == "__main__":

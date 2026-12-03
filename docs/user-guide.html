@@ -797,7 +797,7 @@ window.HELP_GUIDE = {
 // The booklet has a cover, a contents page and one "page" per chapter. Typing in the search box keeps only the
 // sections that have every word typed, with the words highlighted. The controller keys are in HelpBook.key below.
 (function(){
-  const G = window.HELP_GUIDE;
+  let G = window.HELP_GUIDE;
   if(!G) return;
 
   const SIZE_KEY = 'help-text-size';
@@ -1044,6 +1044,63 @@ window.HELP_GUIDE = {
   // ---------- In the app: the Help window ----------
   let view = null;
   const backdrop = document.getElementById('help-backdrop');
+
+  // ---------- The latest guide from the web ----------
+  // The guide inside the app is the one it was released with. The online user guide is updated whenever the guide
+  // changes, and publishes its words as help-guide.json too: the app fetches that a little after it opens, keeps the
+  // last copy it got, and shows it from then on (the built-in guide is used until then, and whenever there's no
+  // copy). Only words and pictures are taken from it: anything that could run is removed, and it must have the
+  // guide's shape or it's ignored.
+  const SITE = 'https://gin649.github.io/Game-Log-Tracker-DS-Launcher/';
+  const LATEST_KEY = 'help-guide-latest';
+
+  function cleanHtml(html){
+    return String(html)
+      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[\s\S]*?(<\s*\/\s*\1\s*>|$)/gi, '')
+      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[^>]*>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|data|vbscript):/gi, '$1=$2#blocked:')
+      .replace(/(src\s*=\s*["'])help\/img\//gi, '$1' + SITE + 'help/img/'); // pictures added after this release
+  }
+  function fromWeb(g){
+    const str = v => typeof v === 'string';
+    if(!g || !str(g.title) || !Array.isArray(g.chapters) || !g.chapters.length) return null;
+    const ok = g.chapters.every(ch => ch && str(ch.id) && /^[a-z0-9-]+$/.test(ch.id) && str(ch.title) && Array.isArray(ch.sections)
+      && ch.sections.every(sec => sec && str(sec.h) && str(sec.html)));
+    if(!ok) return null;
+    return {
+      title: g.title,
+      subtitle: str(g.subtitle) ? g.subtitle : (G.subtitle || ''),
+      chapters: g.chapters.map(ch => ({ id: ch.id, title: ch.title, sections: ch.sections.map(sec => ({ h: sec.h, html: cleanHtml(sec.html) })) })),
+    };
+  }
+  function useLatest(g){
+    if(view) return false; // Help is already drawn: the newer words show next time the app opens
+    G = g;
+    return true;
+  }
+  if(backdrop){
+    try{
+      const saved = fromWeb(JSON.parse(localStorage.getItem(LATEST_KEY) || 'null'));
+      if(saved) useLatest(saved);
+    }catch(e){}
+    setTimeout(async () => {
+      if(navigator.onLine === false) return;
+      try{
+        const ctl = new AbortController();
+        const stop = setTimeout(() => ctl.abort(), 8000);
+        const res = await fetch(SITE + 'help-guide.json', { cache: 'no-cache', signal: ctl.signal });
+        clearTimeout(stop);
+        if(!res.ok) return;
+        const text = await res.text();
+        if(text.length > 2000000) return;
+        const g = fromWeb(JSON.parse(text));
+        if(!g) return;
+        try{ localStorage.setItem(LATEST_KEY, text); }catch(e){}
+        useLatest(g);
+      }catch(e){}
+    }, 20000); // after the app's own start-up work
+  }
 
   function openHelp(){
     if(!backdrop) return;

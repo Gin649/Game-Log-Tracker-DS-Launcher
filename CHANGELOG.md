@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.3.7 (coming soon)
+
+### Changed
+- Help now shows the latest guide: a little after the app opens it fetches the newest version of the guide from the web and keeps it, so guide updates reach you without an app update. Without internet, the guide built into the app is used.
+
 ## v1.3.6
 
 ### Changed
