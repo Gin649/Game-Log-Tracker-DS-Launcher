@@ -511,6 +511,7 @@
   "standalone": "armsx2",
   "standalones": [
    "armsx2",
+   "armsx2_nightly",
    "nethersx2"
   ],
   "media": "disc"

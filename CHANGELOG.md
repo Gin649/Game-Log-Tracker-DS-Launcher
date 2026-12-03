@@ -16,6 +16,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
   - Go back to old save undoes an import.
   - Saves are backed up automatically each time you close a game, if they changed (on by default; Launcher settings).
 - melonDS can now be used for Nintendo DS games.
+- ARMSX2 Nightly can now be used for PS2 games. It installs next to the regular ARMSX2, and you can choose either one.
 - Close emulators after a game (Launcher settings, AYN consoles only, off by default): when you leave a game for the launcher or the home screen, the emulator is closed instead of staying paused in the background, so the next game starts fresh and the save is finished before it's backed up.
 - Safe mode: hold Start and Select for three seconds, or it opens by itself if the app closes unexpectedly three times in a row. From there you can start the launcher again, choose another home app, open Launcher settings or App info, or get help on Discord.
 

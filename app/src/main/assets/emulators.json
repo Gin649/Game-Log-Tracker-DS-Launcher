@@ -130,6 +130,24 @@
   ]
  },
  {
+  "id": "armsx2_nightly",
+  "label": "ARMSX2 Nightly",
+  "packages": [
+   "com.armsx2.nightly"
+  ],
+  "labels": [
+   "armsx2 nightly"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "com.armsx2.MainActivity",
+  "activities": [
+   "com.armsx2.Main",
+   "com.armsx2.BootSplashActivity",
+   "kr.co.iefriends.pcsx2.MainActivity"
+  ]
+ },
+ {
   "id": "nethersx2",
   "label": "NetherSX2 / AetherSX2",
   "packages": [
