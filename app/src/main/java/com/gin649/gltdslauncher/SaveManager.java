@@ -323,11 +323,10 @@ final class SaveManager {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
-    // Automatic backups: when a game started from here closes, its save is backed up the same way as Back up, at most
-    // once a day per game and only when the save changed since the last backup. On unless turned off in Launcher
-    // settings. Noticing the game close needs usage access, like "Back to tracker after a game".
+    // Automatic backups: every time a game started from here closes, its save is backed up the same way as Back up
+    // when it changed since the last backup. On unless turned off in Launcher settings. Noticing the game close needs
+    // usage access, like "Back to tracker after a game".
 
-    private static final long AUTO_EVERY_MS = 24L * 60 * 60 * 1000;
     /** The RetroAchievements game the next launch is for (set by the page's Play), so Drive finds the same backup. */
     static volatile long nextGameId;
     private static volatile RomIndex.Rom runningRom;
@@ -373,7 +372,6 @@ final class SaveManager {
                 try {
                     // the emulator can still be writing the save as it closes: give it a moment
                     Thread.sleep(3000);
-                    if (System.currentTimeMillis() - autoAt(c, rom) < AUTO_EVERY_MS) return;
                     if (!filesAccess()) return;
                     Where w = locate(c, rom);
                     if (!w.supported || w.needFolder || w.files.isEmpty()) return;

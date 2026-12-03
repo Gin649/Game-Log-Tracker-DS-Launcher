@@ -72,7 +72,7 @@ function smHtml(s, importOpen){
       <div class="sm-line"><span>This device</span><b>${s.backup ? smDate(s.backup.modified) : 'None yet'}</b></div>
       ${s.cloud ? `<div class="sm-line"><span>Google Drive</span><b>${s.drive ? smDate(s.drive.modified) + (s.drive.device ? ' · ' + e(s.drive.device) : '')
         : (s.driveSignIn ? 'Sign in again in Cloud sync' : (s.driveError ? 'Couldn\'t check' : 'None yet'))}</b></div>` : ''}
-      ${s.auto ? `<div class="sm-auto">${s.autoAt ? 'Backed up automatically: ' + smDate(s.autoAt) : 'Backed up automatically once a day after you play, when the save changed'}</div>` : ''}
+      ${s.auto ? `<div class="sm-auto">${s.autoAt ? 'Backed up automatically: ' + smDate(s.autoAt) : 'Backed up automatically each time you close the game, when the save changed'}</div>` : ''}
     </div>`;
   }
   if(s.running){

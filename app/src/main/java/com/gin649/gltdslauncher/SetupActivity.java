@@ -540,11 +540,11 @@ public class SetupActivity extends Activity {
         autoBackupRow();
     }
 
-    /** Save Manager's automatic backups: after a game closes, its save is backed up once a day if it changed. */
+    /** Save Manager's automatic backups: each time a game closes, its save is backed up if it changed. */
     private void autoBackupRow() {
         final boolean on = SaveManager.autoOn(this);
         text("Back up saves automatically: " + (on ? "on" : "off"), 15, on ? TEAL : MUTED);
-        text("After you close a game, its in-game save is backed up once a day if it changed (RetroArch, WatermelonDS, "
+        text("Each time you close a game, its in-game save is backed up if it changed (RetroArch, WatermelonDS, "
                 + "melonDS and Joey64). It goes in GameLogTracker/Backup saves, and on Google Drive with cloud sync on. "
                 + "Needs usage access, like Back to tracker after a game.", 13, MUTED);
         action(on ? "Turn off" : "Turn on", new View.OnClickListener() {
