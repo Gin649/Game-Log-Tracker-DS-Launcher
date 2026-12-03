@@ -1054,6 +1054,197 @@ final class ThorBridge {
         act.pickRoms();
     }
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // Save Manager (SaveManager.java). Each call works in the background and answers window.thorDescription(reqId, json)
+    // with {ok, message, ...the game's save state}. The game is {gameId, title, console, file}.
+
+    private static final String CLOSE_GAME = "Please close the game to manage your saves.";
+
+    private interface SaveJob {
+        JSONObject run(RomIndex.Rom rom, SaveManager.Where w, long gameId) throws Exception;
+    }
+
+    private void saveJob(final String reqId, final String json, final boolean writes, final SaveJob job) {
+        SaveManager.IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject out;
+                try {
+                    JSONObject o = new JSONObject(json);
+                    long gameId = o.optLong("gameId", 0);
+                    RomIndex.Rom rom = SaveManager.findRom(matchTitle(o), o.optString("console"), o.optString("file"));
+                    if (rom == null) {
+                        out = new JSONObject().put("ok", false).put("noRom", true)
+                                .put("message", "Save Manager works with games you have a ROM for on this device.");
+                    } else if (!SaveManager.filesAccess()) {
+                        out = new JSONObject().put("ok", false)
+                                .put("message", "Allow \"All files access\" for this app in Android settings, then try again.");
+                    } else if (writes && ArtWatch.gameRunning()) {
+                        out = saveState(rom, SaveManager.locate(act, rom), gameId).put("ok", false).put("message", CLOSE_GAME);
+                    } else {
+                        out = job.run(rom, SaveManager.locate(act, rom), gameId);
+                    }
+                } catch (Exception e) {
+                    out = new JSONObject();
+                    try {
+                        out.put("ok", false).put("message", e.getMessage() == null ? "Something went wrong." : e.getMessage());
+                    } catch (Exception ignored) {
+                    }
+                }
+                MainActivity.deliverDescription(reqId, out.toString());
+            }
+        });
+    }
+
+    /** Everything the Save Manager section shows for a game. */
+    private JSONObject saveState(RomIndex.Rom rom, SaveManager.Where w, long gameId) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("ok", true);
+        o.put("emu", w.emu).put("emuLabel", w.emuLabel).put("core", w.core).put("supported", w.supported);
+        o.put("needFolder", w.needFolder).put("folder", w.folder);
+        o.put("pickable", SaveManager.needsPick(w.emu) || "retroarch".equals(w.emu));
+        o.put("problem", w.problem);
+        o.put("running", ArtWatch.gameRunning());
+        o.put("multi", w.multi);
+        o.put("canImport", w.supported && !w.needFolder && w.problem.isEmpty() && (w.multi || w.newTarget != null || !w.files.isEmpty()));
+        if (!w.files.isEmpty()) {
+            o.put("save", new JSONObject().put("name", SaveManager.fileName(w))
+                    .put("size", SaveManager.size(w.files)).put("modified", SaveManager.newest(w.files))
+                    .put("files", w.files.size()));
+        }
+        File local = SaveManager.localBackup(act, rom);
+        if (local != null) o.put("backup", new JSONObject().put("modified", local.lastModified()).put("name", local.getName()));
+        File old = SaveManager.oldSave(act, rom);
+        if (old != null) o.put("old", new JSONObject().put("modified", old.lastModified()));
+        o.put("cloud", CloudSync.isOn(act));
+        if (CloudSync.isOn(act)) {
+            try {
+                String token = CloudSync.saveToken(act);
+                if (token == null) {
+                    o.put("driveSignIn", true);
+                } else {
+                    JSONObject f = CloudSync.saveFind(token, SaveManager.driveName(gameId, rom));
+                    if (f.has("id")) {
+                        JSONObject p = f.optJSONObject("appProperties");
+                        long saved = p == null ? 0 : Long.parseLong(p.optString("saved", "0"));
+                        o.put("drive", new JSONObject().put("modified", saved)
+                                .put("device", p == null ? "" : p.optString("device")).put("name", p == null ? "" : p.optString("file")));
+                    }
+                }
+            } catch (Exception e) {
+                o.put("driveError", true);
+            }
+        }
+        return o;
+    }
+
+    @JavascriptInterface
+    public void savesInfo(String reqId, String json) {
+        saveJob(reqId, json, false, (rom, w, gameId) -> saveState(rom, w, gameId));
+    }
+
+    /** Backs the save up on the device and on Drive; asks first (confirmOlder) when the save is older than the backup. */
+    @JavascriptInterface
+    public void savesBackup(String reqId, String json, final boolean force) {
+        saveJob(reqId, json, true, (rom, w, gameId) -> {
+            if (w.files.isEmpty()) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no in-game save to back up yet.");
+            long saved = SaveManager.newest(w.files);
+            File local = SaveManager.localBackup(act, rom);
+            if (!force && local != null && local.lastModified() > saved) {
+                return saveState(rom, w, gameId).put("ok", false).put("confirmOlder", true).put("backupDate", local.lastModified());
+            }
+            byte[] data = SaveManager.pack(w);
+            String name = SaveManager.fileName(w);
+            File out = SaveManager.writeBackup(act, rom, rom.name, name, data);
+            out.setLastModified(saved); // the backup carries the save's own date, to tell later if a save is older
+            String msg = "Backed up on this device.";
+            String token = CloudSync.saveToken(act);
+            if (token != null) {
+                try {
+                    String driveName = SaveManager.driveName(gameId, rom);
+                    JSONObject f = CloudSync.saveFind(token, driveName);
+                    String file = name.length() > 100 ? name.substring(name.length() - 100) : name;
+                    JSONObject props = new JSONObject().put("file", file).put("saved", String.valueOf(saved))
+                            .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim()).put("emu", w.emu);
+                    CloudSync.saveUpload(token, f.optString("id", ""), driveName, data, props);
+                    msg = "Backed up on this device and Google Drive.";
+                } catch (Exception e) {
+                    msg = "Backed up on this device. Google Drive didn't take it: " + e.getMessage();
+                }
+            }
+            return saveState(rom, w, gameId).put("message", msg);
+        });
+    }
+
+    @JavascriptInterface
+    public void savesShare(String reqId, String json) {
+        saveJob(reqId, json, true, (rom, w, gameId) -> {
+            if (w.files.isEmpty()) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no in-game save to share yet.");
+            SaveManager.share(act, SaveManager.fileName(w), SaveManager.pack(w));
+            return saveState(rom, w, gameId);
+        });
+    }
+
+    /** source: "device" (this game's backup), "drive" (the Google Drive backup) or "file" (name and base64 given). */
+    @JavascriptInterface
+    public void savesImport(String reqId, String json, final String source, final String name, final String base64) {
+        saveJob(reqId, json, true, (rom, w, gameId) -> {
+            byte[] data;
+            String fileName;
+            if ("device".equals(source)) {
+                File local = SaveManager.localBackup(act, rom);
+                if (local == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup on this device.");
+                data = SaveManager.readAll(local);
+                fileName = local.getName();
+            } else if ("drive".equals(source)) {
+                String token = CloudSync.saveToken(act);
+                if (token == null) return saveState(rom, w, gameId).put("ok", false).put("message", "Sign in to Google again in Cloud sync.");
+                JSONObject f = CloudSync.saveFind(token, SaveManager.driveName(gameId, rom));
+                if (!f.has("id")) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup of this game on Google Drive.");
+                data = CloudSync.saveDownload(token, f.getString("id"));
+                JSONObject p = f.optJSONObject("appProperties");
+                fileName = p == null ? "" : p.optString("file");
+            } else {
+                data = SaveManager.unb64(base64);
+                fileName = name == null ? "" : name;
+            }
+            if (data.length == 0) return saveState(rom, w, gameId).put("ok", false).put("message", "That save is empty.");
+            SaveManager.put(act, w, fileName, data, true);
+            SaveManager.Where now = SaveManager.locate(act, rom);
+            boolean kept = SaveManager.oldSave(act, rom) != null && !w.files.isEmpty();
+            return saveState(rom, now, gameId).put("message", kept
+                    ? "Save imported. Your old save is kept: Go back to old save puts it back."
+                    : "Save imported.");
+        });
+    }
+
+    /** Puts back the save from before the last import; the save it replaces becomes the old save, so it can be undone. */
+    @JavascriptInterface
+    public void savesGoBack(String reqId, String json) {
+        saveJob(reqId, json, true, (rom, w, gameId) -> {
+            File old = SaveManager.oldSave(act, rom);
+            if (old == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no old save to go back to.");
+            byte[] oldData = SaveManager.readAll(old);
+            String oldName = old.getName();
+            byte[] current = w.files.isEmpty() ? null : SaveManager.pack(w);
+            String currentName = w.files.isEmpty() ? null : SaveManager.fileName(w);
+            SaveManager.put(act, w, oldName, oldData, false);
+            if (current != null) {
+                File swapped = SaveManager.writeBackup(act, rom, rom.name + SaveManager.BEFORE_IMPORT, currentName, current);
+                swapped.setLastModified(System.currentTimeMillis());
+            } else {
+                old.delete();
+            }
+            return saveState(rom, SaveManager.locate(act, rom), gameId).put("message", "Your old save is back.");
+        });
+    }
+
+    /** Asks for the folder an emulator keeps its saves in; the answer goes to window.thorSaveFolder(emu, path). */
+    @JavascriptInterface
+    public void savesPickFolder(String emu) {
+        act.pickSaveFolder(emu);
+    }
+
     /** The systems that have ROMs, as [{folder, ra:[names], count}]. */
     @JavascriptInterface
     public String romSystems() {

@@ -252,6 +252,7 @@ function renderCustomGameModal(gameId, local, card){
 
       <button class="btn-view-achievements" id="modal-yt-btn"><span class="arrow">▸</span> Search YouTube</button>
       <div class="guide-panel" id="modal-yt-panel" style="display:none;"></div>
+      ${saveManagerHtml()}
 
       <div class="modal-links">
         <a href="https://howlongtobeat.com/?q=${encodeURIComponent(local.Title)}" target="_blank" rel="noopener">Search HowLongToBeat ↗</a>
@@ -332,6 +333,7 @@ function renderCustomGameModal(gameId, local, card){
   });
 
   thorWirePlay(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
+  setupSaveManager(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
   applyBoxPick(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
   if(typeof betterBoxArt === 'function' && !local.ImageIcon){
     betterBoxArt(gameId, local.Title, local.ConsoleName, local.romPath).then(url => {
@@ -591,6 +593,7 @@ async function openGameModal(gameId, opts){
 
       <button class="btn-view-achievements" id="modal-yt-btn"><span class="arrow">▸</span> Search YouTube</button>
       <div class="guide-panel" id="modal-yt-panel" style="display:none;"></div>
+      ${saveManagerHtml()}
 
       <div class="modal-links">
         <a href="${raUrl}" target="_blank" rel="noopener">RetroAchievements page ↗</a>
@@ -676,6 +679,7 @@ async function openGameModal(gameId, opts){
 
   const beatenAchBtn = card.querySelector('#modal-view-beaten-ach-btn');
   thorWirePlay(card, gameId, title, console_, boxArt, local && local.romPath);
+  setupSaveManager(card, { gameId, title, console: console_, file: local && local.romPath });
   applyBoxPick(card, gameId, title, console_, boxArt, local && local.romPath);
   if(typeof betterBoxArt === 'function'){
     betterBoxArt(gameId, title, console_, local && local.romPath).then(url => {

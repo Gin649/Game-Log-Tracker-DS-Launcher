@@ -396,6 +396,46 @@ final class CloudSync {
         return out.toString("UTF-8");
     }
 
+    // Save Manager's backups: one file per game in the same private Drive folder as the sync file, named
+    // "save-<game>", with the original file name, device and date kept in its appProperties.
+
+    /** A Drive token when cloud sync is on and still signed in, else null. Not on the main thread. */
+    static String saveToken(Context c) {
+        return isOn(c) ? silentToken(c) : null;
+    }
+
+    /** The game's backup on Drive ({id, modifiedTime, appProperties}), or an empty object when there is none. */
+    static JSONObject saveFind(String token, String name) throws Exception {
+        return findNamed(token, name);
+    }
+
+    /** Puts the game's one backup on Drive, replacing the one there (fileId) when there is one. */
+    static void saveUpload(String token, String fileId, String name, byte[] data, JSONObject props) throws Exception {
+        JSONObject meta = new JSONObject().put("appProperties", props);
+        boolean create = fileId == null || fileId.isEmpty();
+        if (create) meta.put("name", name).put("parents", new JSONArray().put("appDataFolder"));
+        RequestBody body = new MultipartBody.Builder()
+                .setType(MediaType.parse("multipart/related"))
+                .addPart(RequestBody.create(meta.toString(), JSON))
+                .addPart(RequestBody.create(data, MediaType.parse("application/octet-stream")))
+                .build();
+        Request.Builder b = new Request.Builder();
+        if (create) b.url(UPLOAD + "?uploadType=multipart&fields=id").post(body);
+        else b.url(UPLOAD + "/" + fileId + "?uploadType=multipart&fields=id").patch(body);
+        send(token, b);
+    }
+
+    /** The bytes of a backup on Drive. */
+    static byte[] saveDownload(String token, String fileId) throws Exception {
+        Request req = new Request.Builder().url(DRIVE + "files/" + fileId + "?alt=media")
+                .header("Authorization", "Bearer " + token).build();
+        try (Response r = HTTP.newCall(req).execute()) {
+            if (r.code() == 401) forgetToken();
+            if (!r.isSuccessful() || r.body() == null) throw new Exception("HTTP " + r.code());
+            return r.body().bytes();
+        }
+    }
+
     // Drive calls
 
     private static JSONObject needSignIn() {

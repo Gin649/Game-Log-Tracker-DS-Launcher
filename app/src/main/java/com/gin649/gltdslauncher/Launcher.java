@@ -155,6 +155,18 @@ final class Launcher {
         return out;
     }
 
+    /**
+     * The emulator a game starts in, for Save Manager: {"retroarch", "RetroArch", core} or a standalone's
+     * {id, label, ""}. Null when nothing is set up to play it.
+     */
+    static String[] emulatorOf(Activity act, RomIndex.Rom rom) {
+        String gameChoice = Prefs.get(act, gameKey(rom), "");
+        Plan p = plan(act, rom.sys, gameChoice.isEmpty() ? Prefs.get(act, "emu." + rom.sys.folder, "") : gameChoice);
+        if (p.error != null) return null;
+        if (p.recipe == null) return new String[]{"retroarch", "RetroArch", p.core == null ? "" : p.core};
+        return new String[]{p.recipe.id, p.recipe.label, ""};
+    }
+
     /** True when this game would start in RetroArch (which understands .m3u), false for a standalone emulator. */
     private static boolean usesRetroArch(Activity act, RomIndex.Rom rom) {
         String gameChoice = Prefs.get(act, gameKey(rom), "");

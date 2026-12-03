@@ -42,6 +42,9 @@ public class MainActivity extends Activity {
 
     private static final int REQ_FILE = 1;
     private static final int REQ_PICK_ROMS = 2;
+    private static final int REQ_SAVE_FOLDER = 41;
+    /** The emulator a Save Manager folder is being picked for. */
+    private String saveFolderEmu = "";
     private static final int BG = Color.rgb(21, 18, 31);
 
     private FrameLayout root;
@@ -838,6 +841,21 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == REQ_SAVE_FOLDER) {
+            final String emu = saveFolderEmu;
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+            String path = PathUtil.fromTree(data.getData());
+            if (path == null) {
+                Toast.makeText(this, "Pick a folder on this device's storage or SD card.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            SaveManager.setPickedFolder(this, emu, path);
+            if (webView != null) {
+                webView.evaluateJavascript("window.thorSaveFolder&&window.thorSaveFolder("
+                        + JSONObject.quote(emu) + "," + JSONObject.quote(path) + ")", null);
+            }
+            return;
+        }
         if (requestCode == REQ_PICK_ROMS) {
             if (resultCode != RESULT_OK || data == null) return;
             final java.util.List<Uri> uris = new java.util.ArrayList<Uri>();
@@ -865,6 +883,22 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    /** Lets the person pick the folder an emulator keeps its saves in (Save Manager); the answer goes to window.thorSaveFolder. */
+    void pickSaveFolder(final String emu) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                saveFolderEmu = emu == null ? "" : emu;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                try {
+                    startActivityForResult(i, REQ_SAVE_FOLDER);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No folder picker is available on this device.", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     /** Lets the person pick one or more ROM files; the result goes to the page as window.thorRomsPicked. */
