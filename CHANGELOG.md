@@ -2,9 +2,10 @@
 
 Notable changes to Game Log Tracker DS Launcher, newest first.
 
-## v1.3.4 (coming soon)
+## v1.3.4
 
 ### Changed
+- Quicker loading of the app in general.
 - Reviews of the Game on Other Consoles starts closed and loads 5 consoles at a time with See more, so Game Details opens faster.
 - Playtimes are looked up a few seconds after the app opens, so Last Played loads first and RetroAchievements isn't asked for everything at once.
 - Older games' playtimes are looked up when you open the game or sort the Library by playtime, instead of all at once when the app opens.
