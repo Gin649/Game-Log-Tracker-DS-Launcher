@@ -65,7 +65,7 @@ final class EmuCloser {
             @Override
             public void run() {
                 if (state == UNKNOWN) {
-                    String id = run("id -u");
+                    String id = shell("id -u");
                     state = "0".equals(id) ? READY : MISSING;
                     Log.i(TAG, state == READY ? "Emulators can be closed through " + SERVICE : "No " + SERVICE + " on this console");
                 }
@@ -86,7 +86,7 @@ final class EmuCloser {
     /** True when the setting is on and the console can do it (checked first if it wasn't yet). Blocks: not on the main thread. */
     static boolean wanted(Context c) {
         if (!on(c)) return false;
-        if (state == UNKNOWN) state = "0".equals(run("id -u")) ? READY : MISSING;
+        if (state == UNKNOWN) state = "0".equals(shell("id -u")) ? READY : MISSING;
         return state == READY;
     }
 
@@ -122,14 +122,14 @@ final class EmuCloser {
             Log.w(TAG, "Could not write the close script", e);
             return false;
         }
-        String answer = run("/system/bin/sh " + script.getAbsolutePath() + " " + pkg + " " + uid);
+        String answer = shell("/system/bin/sh " + script.getAbsolutePath() + " " + pkg + " " + uid);
         Log.i(TAG, "Closing " + pkg + ": " + answer);
         if (answer == null) state = MISSING; // the service went away
         return "stopped".equals(answer);
     }
 
     /** Runs a command through the service and returns what it printed, trimmed, or null when it couldn't. */
-    private static String run(String command) {
+    private static String shell(String command) {
         IBinder b = service();
         if (b == null) return null;
         Parcel data = Parcel.obtain();
