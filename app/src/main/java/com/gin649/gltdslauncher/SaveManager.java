@@ -44,6 +44,8 @@ final class SaveManager {
     private static final String[] N64_EXT = {"eep", "sra", "fla", "mpk", "srm", "sav", "eeprom", "sram", "flash"};
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     static final String BEFORE_IMPORT = " (before import)";
+    /** The backup before the latest one, so a save that went bad in game can't wipe out the last good copy. */
+    static final String PREVIOUS = " (previous backup)";
 
     /** Everything about one game's save, worked out fresh each time. */
     static final class Where {
@@ -267,6 +269,11 @@ final class SaveManager {
         return named(backupDir(c, rom), rom.name);
     }
 
+    /** The backup before the latest one, or null. */
+    static File previousBackup(Context c, RomIndex.Rom rom) {
+        return named(backupDir(c, rom), rom.name + PREVIOUS);
+    }
+
     /** The save that was there before the last import, or null. */
     static File oldSave(Context c, RomIndex.Rom rom) {
         return named(backupDir(c, rom), rom.name + BEFORE_IMPORT);
@@ -305,6 +312,15 @@ final class SaveManager {
         long saved = newest(w.files);
         byte[] data = pack(w);
         String name = fileName(w);
+        // the backup being replaced becomes the previous backup (unless it's the very same save)
+        File last = localBackup(c, w.rom);
+        if (last != null) {
+            byte[] lastData = readAll(last);
+            if (!java.util.Arrays.equals(lastData, data)) {
+                File prev = writeBackup(c, w.rom, w.rom.name + PREVIOUS, last.getName(), lastData);
+                prev.setLastModified(last.lastModified());
+            }
+        }
         File out = writeBackup(c, w.rom, w.rom.name, name, data);
         out.setLastModified(saved); // the backup carries the save's own date, to tell later if a save is newer or older
         String token = CloudSync.saveToken(c);

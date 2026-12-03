@@ -1115,6 +1115,8 @@ final class ThorBridge {
         }
         File local = SaveManager.localBackup(act, rom);
         if (local != null) o.put("backup", new JSONObject().put("modified", local.lastModified()).put("name", local.getName()));
+        File prev = SaveManager.previousBackup(act, rom);
+        if (prev != null) o.put("previous", new JSONObject().put("modified", prev.lastModified()));
         File old = SaveManager.oldSave(act, rom);
         if (old != null) o.put("old", new JSONObject().put("modified", old.lastModified()));
         o.put("auto", SaveManager.autoOn(act));
@@ -1171,14 +1173,17 @@ final class ThorBridge {
         });
     }
 
-    /** source: "device" (this game's backup), "drive" (the Google Drive backup) or "file" (name and base64 given). */
+    /**
+     * source: "device" (this game's backup), "previous" (the backup before it), "drive" (the Google Drive backup) or
+     * "file" (name and base64 given).
+     */
     @JavascriptInterface
     public void savesImport(String reqId, String json, final String source, final String name, final String base64) {
         saveJob(reqId, json, true, (rom, w, gameId) -> {
             byte[] data;
             String fileName;
-            if ("device".equals(source)) {
-                File local = SaveManager.localBackup(act, rom);
+            if ("device".equals(source) || "previous".equals(source)) {
+                File local = "previous".equals(source) ? SaveManager.previousBackup(act, rom) : SaveManager.localBackup(act, rom);
                 if (local == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup on this device.");
                 data = SaveManager.readAll(local);
                 fileName = local.getName();

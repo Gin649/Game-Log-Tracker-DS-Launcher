@@ -59,7 +59,9 @@ function smHtml(s, importOpen){
     return where + `<div class="sm-note">Where does ${e(s.emuLabel)} keep its saves? Choose the folder you picked in ${e(s.emuLabel)}'s settings.</div>
       <button class="sm-act sm-wide" data-sm="folder">Choose folder</button>`;
   }
-  let h = where;
+  let h = where + `<div class="sm-intro">${s.auto
+    ? 'Your save is backed up each time you close the game. To use a save from another device or a friend, press Import.'
+    : 'Press Back up to keep a copy of your save. To use a save from another device or a friend, press Import.'}</div>`;
   if(s.problem) h += `<div class="sm-note">${e(s.problem)}</div>`;
   if(s.save){
     h += `<div class="sm-row"><span class="sm-ico" aria-hidden="true">▣</span><div class="sm-name">In-game save
@@ -92,6 +94,8 @@ function smHtml(s, importOpen){
           <small>${smDate(s.drive.modified)}${s.drive.device ? ' · from ' + e(s.drive.device) : ''}</small></div>${newest && newest[0] === 'drive' ? '<span class="sm-new">NEWEST</span>' : '<span class="sm-chev">›</span>'}</button>` : ''}
         ${s.backup ? `<button class="sm-row sm-pick" data-sm="from-device"><div class="sm-name">From this device
           <small>${smDate(s.backup.modified)}</small></div>${newest && newest[0] === 'device' && s.drive ? '<span class="sm-new">NEWEST</span>' : '<span class="sm-chev">›</span>'}</button>` : ''}
+        ${s.previous ? `<button class="sm-row sm-pick" data-sm="from-previous"><div class="sm-name">Previous backup
+          <small>${smDate(s.previous.modified)} · the backup before the latest one</small></div><span class="sm-chev">›</span></button>` : ''}
         <button class="sm-row sm-pick" data-sm="from-file"><div class="sm-name">From a shared file<small>A save a friend sent you</small></div><span class="sm-chev">›</span></button>
         <div class="sm-end"><button class="btn-ghost" data-sm="cancel">Cancel</button></div>
         <input type="file" class="sm-file" style="display:none">
@@ -174,6 +178,8 @@ function setupSaveManager(card, game){
       act('savesImport', ['drive', '', '']);
     }else if(what === 'from-device'){
       act('savesImport', ['device', '', '']);
+    }else if(what === 'from-previous'){
+      act('savesImport', ['previous', '', '']);
     }else if(what === 'from-file'){
       const input = panel.querySelector('.sm-file');
       if(!input) return;

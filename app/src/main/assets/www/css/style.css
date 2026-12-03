@@ -1641,6 +1641,7 @@ html.pad-kb-on body{padding-bottom:52vh;}
   .sm-panel{font-size:0.85rem;}
   .sm-panel.sm-busy{opacity:0.6;pointer-events:none;}
   .sm-where{font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);margin-bottom:10px;}
+  .sm-intro{font-size:0.78rem;line-height:1.5;margin:0 0 10px;}
   .sm-note{font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0 0 10px;}
   .sm-note a{color:var(--teal);}
   .sm-gold{color:var(--gold);}
