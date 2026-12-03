@@ -10,7 +10,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - The console bar has L and R at its ends, showing the shoulder buttons that change console. They light up when pressed, and you can tap them too.
 
 ### Added
-- Save Manager, the last section of a game's profile, for in-game saves in RetroArch, WatermelonDS, melonDS and Joey64:
+- Save Manager, the last section of a game's profile, for in-game saves in RetroArch, WatermelonDS, melonDS, Joey64 and Azahar (3DS):
   - Back up a game's save to GameLogTracker/Backup saves, and to Google Drive with cloud sync on. The backup before it is kept as a previous backup.
   - Share a save with a friend, or import one from Google Drive, this device, the previous backup or a shared file.
   - Go back to old save undoes an import.

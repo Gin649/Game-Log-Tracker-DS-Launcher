@@ -40,7 +40,7 @@ final class SaveManager {
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     /** Emulators a folder has to be picked for (Android doesn't tell other apps where they keep their saves). */
-    private static final String[] PICKED = {"watermelonds", "melonds", "joey64"};
+    private static final String[] PICKED = {"watermelonds", "melonds", "joey64", "azahar"};
     private static final String[] N64_EXT = {"eep", "sra", "fla", "mpk", "srm", "sav", "eeprom", "sram", "flash"};
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     static final String BEFORE_IMPORT = " (before import)";
@@ -120,6 +120,9 @@ final class SaveManager {
                     break;
                 case "joey64":
                     findN64(w, rom);
+                    break;
+                case "azahar":
+                    find3ds(w, rom);
                     break;
                 default:
                     break;
@@ -210,6 +213,97 @@ final class SaveManager {
             if (!saveExt) continue;
             if (squash(n.substring(0, dot)).contains(want)) w.files.add(f);
         }
+    }
+
+    /**
+     * Azahar (3DS): a game's save is a folder in the emulated SD card of Azahar's user folder, named after the game's
+     * title ID, read from the game file itself:
+     *   sdmc/Nintendo 3DS/000…0/000…0/title/00040000/0005c900/data/00000001/  (the save's files)
+     *   …/data/00000001.metadata                                             (Azahar's note on the save's format)
+     * Everything under data/ is the save, so it goes to and comes back from a zip as a whole.
+     */
+    private static void find3ds(Where w, RomIndex.Rom rom) {
+        File root = new File(w.folder);
+        if (!root.isDirectory()) {
+            w.problem = "The Azahar folder isn't there any more. Choose it again.";
+            return;
+        }
+        File n3ds = null;
+        for (File f : new File[] {new File(root, "sdmc/Nintendo 3DS"), new File(root, "Nintendo 3DS"), root}) {
+            if (f.getName().equals("Nintendo 3DS") && f.isDirectory()) {
+                n3ds = f;
+                break;
+            }
+        }
+        if (n3ds == null) {
+            w.problem = "That isn't Azahar's user folder (there's no sdmc folder in it). Choose the folder you picked when you set up Azahar.";
+            return;
+        }
+        long id = titleId(rom.file);
+        if (id == 0) {
+            w.problem = "Couldn't read this game's title ID from its file. Save Manager works with decrypted .3ds, .cci, .cxi and .cia files.";
+            return;
+        }
+        String zeros = "00000000000000000000000000000000";
+        File data = new File(n3ds, zeros + "/" + zeros + "/title/" + String.format(Locale.ROOT, "%08x/%08x", id >>> 32, id & 0xffffffffL) + "/data");
+        w.base = data;
+        w.unpackTo = data;
+        w.multi = true;
+        if (data.isDirectory()) walk(data, 0, 8, w.files);
+    }
+
+    /** A 3DS game's title ID (0 when it can't be read): from a .3ds/.cci (NCSD), .cxi (NCCH) or .cia file. */
+    static long titleId(File f) {
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r")) {
+            byte[] h = new byte[0x200];
+            r.readFully(h);
+            String magic = new String(h, 0x100, 4, java.nio.charset.StandardCharsets.US_ASCII);
+            if (magic.equals("NCSD") || magic.equals("NCCH")) {
+                long id = le64(h, magic.equals("NCSD") ? 0x108 : 0x118);
+                return (id >>> 32) == 0x00040000L ? id : 0;
+            }
+            // CIA: header, certificates, ticket, then the TMD, each starting on a 64-byte boundary. The title ID is in
+            // the TMD's header, after its signature.
+            long headerSize = le32(h, 0), certSize = le32(h, 8), ticketSize = le32(h, 12), tmdSize = le32(h, 16);
+            if (headerSize != 0x2020 || tmdSize < 0xC4) return 0;
+            long tmd = align64(headerSize) + align64(certSize) + align64(ticketSize);
+            byte[] t = new byte[4];
+            r.seek(tmd);
+            r.readFully(t);
+            int sigType = ((t[0] & 0xff) << 24) | ((t[1] & 0xff) << 16) | ((t[2] & 0xff) << 8) | (t[3] & 0xff);
+            long sigLen;
+            switch (sigType) {
+                case 0x10000: sigLen = 0x200 + 0x3C; break; // RSA-4096
+                case 0x10001: sigLen = 0x100 + 0x3C; break; // RSA-2048
+                case 0x10002: sigLen = 0x3C + 0x40; break;  // ECDSA
+                case 0x10003: sigLen = 0x200 + 0x3C; break;
+                case 0x10004: sigLen = 0x100 + 0x3C; break;
+                case 0x10005: sigLen = 0x3C + 0x40; break;
+                default: return 0;
+            }
+            byte[] id = new byte[8];
+            r.seek(tmd + 4 + sigLen + 0x4C);
+            r.readFully(id);
+            long v = 0;
+            for (byte b : id) v = (v << 8) | (b & 0xff); // big-endian in the TMD
+            return (v >>> 32) == 0x00040000L ? v : 0;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static long le64(byte[] b, int o) {
+        long v = 0;
+        for (int i = 7; i >= 0; i--) v = (v << 8) | (b[o + i] & 0xff);
+        return v;
+    }
+
+    private static long le32(byte[] b, int o) {
+        return (b[o] & 0xffL) | (b[o + 1] & 0xffL) << 8 | (b[o + 2] & 0xffL) << 16 | (b[o + 3] & 0xffL) << 24;
+    }
+
+    private static long align64(long v) {
+        return (v + 63) & ~63L;
     }
 
     private static void walk(File dir, int depth, int max, List<File> out) {
