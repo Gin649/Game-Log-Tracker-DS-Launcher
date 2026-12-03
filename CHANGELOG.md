@@ -7,6 +7,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Changed
 - Help now shows the latest guide: a little after the app opens it fetches the newest version of the guide from the web and keeps it, so guide updates reach you without an app update. Without internet, the guide built into the app is used.
 
+### Fixed
+- A box art you chose from one device's own files (like ES-DE media on the Thor) no longer shows a broken picture on another device after a backup or cloud sync. That device shows its usual cover instead, and your choice is kept for the device it came from.
+
 ## v1.3.6
 
 ### Changed
