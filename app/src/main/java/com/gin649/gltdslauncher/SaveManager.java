@@ -15,26 +15,23 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.zip.Inflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
  * Save Manager: a game's in-game save (never save states) for the emulators whose saves another app can reach:
- * RetroArch, WatermelonDS, PPSSPP, Joey64 and ARMSX2. It backs the save up (one copy per game, in
+ * RetroArch, WatermelonDS, melonDS and Joey64. It backs the save up (one copy per game, in
  * GameLogTracker/Backup saves and on Google Drive when cloud sync is on), shares it, imports one (keeping the save
  * that was there as "before import" first) and puts that old save back.
  *
- * A save is one file (RetroArch .srm, a DS .sav) or several (a PSP game's save folders, a PS2 game's folders on a
- * folder memory card, an N64 game's files), which travel as one .zip. Nothing is touched while a game is running.
+ * A save is one file (RetroArch .srm, a DS .sav) or several (an N64 game's files in Joey64), which travel as one .zip. Nothing is touched while a game is running.
  */
 final class SaveManager {
 
@@ -43,7 +40,7 @@ final class SaveManager {
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     /** Emulators a folder has to be picked for (Android doesn't tell other apps where they keep their saves). */
-    private static final String[] PICKED = {"watermelonds", "ppsspp", "joey64", "armsx2"};
+    private static final String[] PICKED = {"watermelonds", "melonds", "joey64"};
     private static final String[] N64_EXT = {"eep", "sra", "fla", "mpk", "srm", "sav", "eeprom", "sram", "flash"};
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     static final String BEFORE_IMPORT = " (before import)";
@@ -55,8 +52,6 @@ final class SaveManager {
         String emuLabel = "";
         /** RetroArch's core for this game (empty for a standalone emulator). */
         String core = "";
-        /** ARMSX2: the folder memory card the game's saves are on (or the first one), for imports. */
-        String card = "";
         boolean supported;
         boolean needFolder;
         String folder = "";
@@ -108,7 +103,7 @@ final class SaveManager {
         w.supported = "retroarch".equals(w.emu) || needsPick(w.emu);
         if (!w.supported) return w;
         w.folder = pickedFolder(act, w.emu);
-        if (needsPick(w.emu) && w.folder.isEmpty() && !"watermelonds".equals(w.emu)) {
+        if (needsPick(w.emu) && w.folder.isEmpty() && !isDs(w.emu)) {
             w.needFolder = true;
             return w;
         }
@@ -118,16 +113,11 @@ final class SaveManager {
                     findSingle(w, rom, ".srm", raDirs(act, rom), true);
                     break;
                 case "watermelonds":
-                    findSingle(w, rom, ".sav", dsDirs(act, rom), false);
+                case "melonds":
+                    findSingle(w, rom, ".sav", dsDirs(act, w.emu, rom), false);
                     break;
                 case "joey64":
                     findN64(w, rom);
-                    break;
-                case "ppsspp":
-                    findPsp(w, rom);
-                    break;
-                case "armsx2":
-                    findPs2(w, rom);
                     break;
                 default:
                     break;
@@ -147,9 +137,14 @@ final class SaveManager {
         return dirs;
     }
 
-    private static List<File> dsDirs(Context c, RomIndex.Rom rom) {
+    /** WatermelonDS and melonDS (which it comes from) both keep saves next to the game unless a folder was picked. */
+    static boolean isDs(String emu) {
+        return "watermelonds".equals(emu) || "melonds".equals(emu);
+    }
+
+    private static List<File> dsDirs(Context c, String emu, RomIndex.Rom rom) {
         List<File> dirs = new ArrayList<File>();
-        String picked = pickedFolder(c, "watermelonds");
+        String picked = pickedFolder(c, emu);
         if (!picked.isEmpty()) dirs.add(new File(picked));
         if (rom.file.getParentFile() != null) dirs.add(rom.file.getParentFile()); // the default: next to the game
         return dirs;
@@ -175,7 +170,7 @@ final class SaveManager {
             w.base = best.getParentFile();
         }
         // an import with no save yet: next to where this emulator puts saves, when that's known for sure
-        if ("watermelonds".equals(w.emu)) {
+        if (isDs(w.emu)) {
             File d = !w.folder.isEmpty() ? new File(w.folder) : rom.file.getParentFile();
             w.newTarget = new File(d, name);
         } else if (!w.folder.isEmpty()) {
@@ -224,288 +219,6 @@ final class SaveManager {
         }
     }
 
-    /** PPSSPP: the game's folders in PSP/SAVEDATA, which start with its game ID (ULUS10041...). */
-    private static void findPsp(Where w, RomIndex.Rom rom) {
-        // the folder picked in PPSSPP (holding PSP/), or PSP or SAVEDATA itself
-        File root = new File(w.folder);
-        File sd;
-        if (root.getName().equalsIgnoreCase("SAVEDATA")) sd = root;
-        else if (new File(root, "SAVEDATA").isDirectory()) sd = new File(root, "SAVEDATA");
-        else sd = new File(root, "PSP/SAVEDATA");
-        w.base = sd;
-        w.unpackTo = sd;
-        w.multi = true;
-        String id = pspGameId(rom.file);
-        if (id == null) {
-            w.problem = "Save Manager can't read this game's ID from a " + ext(rom.file) + " file. It works with ISO, CSO and PBP files.";
-            return;
-        }
-        File[] list = sd.listFiles();
-        if (list == null) return;
-        for (File f : list) if (f.isDirectory() && f.getName().toUpperCase(Locale.ROOT).startsWith(id)) addTree(f, w.files);
-    }
-
-    /** ARMSX2: the game's folders on its folder memory cards (memcards/Mcd001.ps2/BASLUS-21050...). */
-    private static void findPs2(Where w, RomIndex.Rom rom) {
-        File root = new File(w.folder);
-        File mc = root.getName().equalsIgnoreCase("memcards") ? root : new File(root, "memcards");
-        w.base = mc;
-        w.unpackTo = mc;
-        w.multi = true;
-        if (!mc.isDirectory()) {
-            w.problem = "There's no memcards folder in the ARMSX2 folder you chose. Choose the folder you picked in ARMSX2.";
-            return;
-        }
-        List<File> cards = new ArrayList<File>();
-        boolean fileCards = false;
-        File[] list = mc.listFiles();
-        if (list != null) {
-            for (File f : list) {
-                if (f.isDirectory()) cards.add(f);
-                else if (f.getName().toLowerCase(Locale.ROOT).endsWith(".ps2")) fileCards = true;
-            }
-        }
-        if (cards.isEmpty()) {
-            w.problem = fileCards
-                    ? "ARMSX2 is using memory card files, which hold many games together. Make a folder memory card in ARMSX2 to manage saves for each game."
-                    : "There's no memory card in the ARMSX2 folder yet.";
-            return;
-        }
-        String serial = ps2Serial(rom.file);
-        if (serial == null) {
-            w.problem = "Save Manager can't read this game's ID from a " + ext(rom.file) + " file. It works with ISO and CSO files.";
-            return;
-        }
-        w.card = cards.get(0).getName();
-        String plain = serial.replace("-", "");
-        for (File card : cards) {
-            File[] games = card.listFiles();
-            if (games == null) continue;
-            for (File g : games) {
-                String n = g.getName().toUpperCase(Locale.ROOT);
-                if (g.isDirectory() && (n.contains(serial) || n.contains(plain))) {
-                    if (w.files.isEmpty()) w.card = card.getName();
-                    addTree(g, w.files);
-                }
-            }
-        }
-    }
-
-    private static void addTree(File dir, List<File> out) {
-        File[] list = dir.listFiles();
-        if (list == null) return;
-        for (File f : list) {
-            if (f.isFile()) out.add(f);
-            else if (f.isDirectory()) addTree(f, out);
-        }
-    }
-
-    private static String ext(File f) {
-        String n = f.getName();
-        int dot = n.lastIndexOf('.');
-        return dot > 0 ? n.substring(dot + 1).toUpperCase(Locale.ROOT) : "this";
-    }
-
-    // ---------------------------------------------------------------------------------------------------------------
-    // Reading game IDs from discs (ISO, or CSO: ISO in compressed blocks) and PSP PBP files
-
-    private interface Disc {
-        int read(long pos, byte[] buf, int len) throws Exception;
-
-        void close();
-    }
-
-    private static Disc openDisc(File f) throws Exception {
-        final RandomAccessFile raf = new RandomAccessFile(f, "r");
-        byte[] magic = new byte[4];
-        raf.readFully(magic);
-        if (magic[0] == 'C' && magic[1] == 'I' && magic[2] == 'S' && magic[3] == 'O') return cso(raf);
-        return new Disc() {
-            public int read(long pos, byte[] buf, int len) throws Exception {
-                raf.seek(pos);
-                return raf.read(buf, 0, len);
-            }
-
-            public void close() {
-                try {
-                    raf.close();
-                } catch (Exception ignored) {
-                }
-            }
-        };
-    }
-
-    private static Disc cso(final RandomAccessFile raf) throws Exception {
-        byte[] h = new byte[24];
-        raf.seek(0);
-        raf.readFully(h);
-        final long total = le64(h, 8);
-        final int block = (int) le32(h, 16);
-        final int align = h[21] & 0xff;
-        final int blocks = (int) ((total + block - 1) / block);
-        final long[] index = new long[blocks + 1];
-        byte[] ix = new byte[(blocks + 1) * 4];
-        raf.seek(24);
-        raf.readFully(ix);
-        for (int i = 0; i <= blocks; i++) index[i] = le32(ix, i * 4);
-        return new Disc() {
-            public int read(long pos, byte[] buf, int len) throws Exception {
-                int done = 0;
-                while (done < len && pos < total) {
-                    int b = (int) (pos / block);
-                    int off = (int) (pos % block);
-                    boolean plain = (index[b] & 0x80000000L) != 0;
-                    long start = (index[b] & 0x7fffffffL) << align;
-                    long end = (index[b + 1] & 0x7fffffffL) << align;
-                    byte[] data = new byte[block];
-                    if (plain) {
-                        raf.seek(start);
-                        raf.read(data, 0, block);
-                    } else {
-                        byte[] packed = new byte[(int) (end - start)];
-                        raf.seek(start);
-                        raf.readFully(packed);
-                        Inflater inf = new Inflater(true);
-                        inf.setInput(packed);
-                        inf.inflate(data);
-                        inf.end();
-                    }
-                    int n = Math.min(len - done, block - off);
-                    System.arraycopy(data, off, buf, done, n);
-                    done += n;
-                    pos += n;
-                }
-                return done;
-            }
-
-            public void close() {
-                try {
-                    raf.close();
-                } catch (Exception ignored) {
-                }
-            }
-        };
-    }
-
-    /** A file in the disc's top folder (ISO 9660), or null. Only the first few KB are read. */
-    private static byte[] rootFile(Disc d, String want, int maxLen) throws Exception {
-        byte[] pvd = new byte[2048];
-        if (d.read(16L * 2048, pvd, 2048) < 2048 || pvd[1] != 'C' || pvd[2] != 'D') return null;
-        long dirLba = le32(pvd, 156 + 2);
-        long dirLen = le32(pvd, 156 + 10);
-        byte[] dir = new byte[(int) Math.min(dirLen, 64 * 1024)];
-        d.read(dirLba * 2048, dir, dir.length);
-        int i = 0;
-        while (i < dir.length) {
-            int len = dir[i] & 0xff;
-            if (len == 0) { // records don't cross a sector: skip to the next one
-                i = (i / 2048 + 1) * 2048;
-                continue;
-            }
-            int nameLen = dir[i + 32] & 0xff;
-            String name = new String(dir, i + 33, nameLen, "ISO-8859-1");
-            int semi = name.indexOf(';');
-            if (semi >= 0) name = name.substring(0, semi);
-            if (name.equalsIgnoreCase(want)) {
-                long lba = le32(dir, i + 2);
-                int size = (int) Math.min(le32(dir, i + 10), maxLen);
-                byte[] out = new byte[size];
-                d.read(lba * 2048, out, size);
-                return out;
-            }
-            i += len;
-        }
-        return null;
-    }
-
-    /** "ULUS10041" for a PSP game, from UMD_DATA.BIN on the disc or PARAM.SFO in a PBP. */
-    static String pspGameId(File f) {
-        String n = f.getName().toLowerCase(Locale.ROOT);
-        try {
-            if (n.endsWith(".pbp")) {
-                RandomAccessFile raf = new RandomAccessFile(f, "r");
-                try {
-                    byte[] h = new byte[40];
-                    raf.readFully(h);
-                    long sfo = le32(h, 8);
-                    long next = le32(h, 12);
-                    byte[] p = new byte[(int) Math.min(next - sfo, 64 * 1024)];
-                    raf.seek(sfo);
-                    raf.readFully(p);
-                    String id = sfoString(p, "DISC_ID");
-                    return id == null ? null : id.replace("-", "").toUpperCase(Locale.ROOT);
-                } finally {
-                    raf.close();
-                }
-            }
-            if (!(n.endsWith(".iso") || n.endsWith(".cso"))) return null;
-            Disc d = openDisc(f);
-            try {
-                byte[] umd = rootFile(d, "UMD_DATA.BIN", 64);
-                if (umd == null) return null;
-                String s = new String(umd, "ISO-8859-1");
-                int bar = s.indexOf('|');
-                if (bar > 0) s = s.substring(0, bar);
-                s = s.replace("-", "").trim().toUpperCase(Locale.ROOT);
-                return s.matches("[A-Z]{4}\\d{5}") ? s : null;
-            } finally {
-                d.close();
-            }
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /** "SLUS-21050" for a PS2 game, from SYSTEM.CNF (BOOT2 = cdrom0:\SLUS_210.50;1). */
-    static String ps2Serial(File f) {
-        String n = f.getName().toLowerCase(Locale.ROOT);
-        if (!(n.endsWith(".iso") || n.endsWith(".cso"))) return null;
-        try {
-            Disc d = openDisc(f);
-            try {
-                byte[] cnf = rootFile(d, "SYSTEM.CNF", 4096);
-                if (cnf == null) return null;
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("([A-Z]{4})[_-](\\d{3})\\.?(\\d{2})")
-                        .matcher(new String(cnf, "ISO-8859-1").toUpperCase(Locale.ROOT));
-                return m.find() ? m.group(1) + "-" + m.group(2) + m.group(3) : null;
-            } finally {
-                d.close();
-            }
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static String sfoString(byte[] p, String key) throws Exception {
-        if (p.length < 20 || p[1] != 'P' || p[2] != 'S' || p[3] != 'F') return null;
-        long keys = le32(p, 8);
-        long data = le32(p, 12);
-        long count = le32(p, 16);
-        for (int i = 0; i < count; i++) {
-            int e = 20 + i * 16;
-            int kOff = (p[e] & 0xff) | ((p[e + 1] & 0xff) << 8);
-            long len = le32(p, e + 4);
-            long dOff = le32(p, e + 12);
-            int ks = (int) (keys + kOff);
-            int ke = ks;
-            while (ke < p.length && p[ke] != 0) ke++;
-            if (key.equals(new String(p, ks, ke - ks, "ISO-8859-1"))) {
-                int ds = (int) (data + dOff);
-                int dl = (int) len;
-                while (dl > 0 && p[ds + dl - 1] == 0) dl--;
-                return new String(p, ds, dl, "UTF-8");
-            }
-        }
-        return null;
-    }
-
-    private static long le32(byte[] b, int o) {
-        return (b[o] & 0xffL) | ((b[o + 1] & 0xffL) << 8) | ((b[o + 2] & 0xffL) << 16) | ((b[o + 3] & 0xffL) << 24);
-    }
-
-    private static long le64(byte[] b, int o) {
-        return le32(b, o) | (le32(b, o + 4) << 32);
-    }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Packing a save, and the backup files
@@ -620,13 +333,7 @@ final class SaveManager {
             byte[] buf = new byte[64 * 1024];
             while ((e = z.getNextEntry()) != null) {
                 if (e.isDirectory()) continue;
-                String entry = e.getName();
-                // a friend's PS2 save goes on your memory card, whatever theirs was called
-                if (!w.card.isEmpty()) {
-                    int slash = entry.indexOf('/');
-                    if (slash > 0 && entry.substring(0, slash).toLowerCase(Locale.ROOT).endsWith(".ps2")) entry = w.card + entry.substring(slash);
-                }
-                File out = new File(dest, entry);
+                File out = new File(dest, e.getName());
                 if (!out.getCanonicalPath().startsWith(destPath + File.separator)) continue; // no paths outside the folder
                 File parent = out.getParentFile();
                 if (parent != null && !parent.isDirectory()) parent.mkdirs();

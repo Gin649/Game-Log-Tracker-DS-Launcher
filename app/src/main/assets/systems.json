@@ -260,6 +260,10 @@
   ],
   "core": "melondsds",
   "standalone": "watermelonds",
+  "standalones": [
+   "watermelonds",
+   "melonds"
+  ],
   "cores": [
    "melonds"
   ]

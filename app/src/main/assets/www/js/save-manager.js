@@ -1,5 +1,5 @@
 // Save Manager: the last section of a game's profile, inside the Android app only. It shows the game's in-game save
-// (never save states) for RetroArch, WatermelonDS, PPSSPP, Joey64 and ARMSX2, and lets you back it up (one copy on this
+// (never save states) for RetroArch, WatermelonDS, melonDS and Joey64, and lets you back it up (one copy on this
 // device in GameLogTracker/Backup saves and one on Google Drive when cloud sync is on), share it, import one (the save
 // that was there is kept first) and go back to the old save. The work is done by the app (SaveManager.java); nothing
 // loads until the section is opened, and nothing can be changed while a game is running.
@@ -99,7 +99,7 @@ function smHtml(s, importOpen){
   }
   h += `<div class="sm-warn">Unlocking achievements with someone else's save goes against RetroAchievements rules.</div>`;
   if(s.pickable){
-    h += `<div class="sm-folder">${s.folder ? 'Save folder: ' + e(s.folder) : (s.emu === 'watermelonds' ? 'Saves next to the game' : '')}
+    h += `<div class="sm-folder">${s.folder ? 'Save folder: ' + e(s.folder) : (['watermelonds', 'melonds'].includes(s.emu) ? 'Saves next to the game' : '')}
       <button class="sm-link" data-sm="folder">${s.folder ? 'Change' : 'Choose a save folder'}</button></div>`;
   }
   return h;
