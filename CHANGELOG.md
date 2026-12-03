@@ -6,7 +6,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Changed
 - The app is now called Game Log Tracker, the same as the web app (it was Game Log Tracker DS Launcher). Updating works as before and keeps everything.
-- Smoother screens: tabs and lists slide in from the side you moved to, a game's profile zooms in as the page behind it zooms away (and back out when you close it), and other windows fade in and out. Turn it off with Display Options, Motion, Reduced.
+- Smoother screens: tabs and lists slide in from the side you moved to, a game's profile zooms in as the page behind it zooms away (and back out when you close it), other windows fade in and out, and the page glides instead of jumping as you move with the controller. Turn it off with Display Options, Motion, Reduced.
 - The console bar has L and R at its ends, showing the shoulder buttons that change console. They light up when pressed, and you can tap them too.
 
 ### Added
@@ -21,6 +21,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Fixed
 - If the tracker's page stops unexpectedly, the app now reopens it instead of closing.
+- A game's profile opened with the controller now starts at the top, with the cover in view and Play selected, instead of scrolled down to Play.
 
 ## v1.3.5
 
