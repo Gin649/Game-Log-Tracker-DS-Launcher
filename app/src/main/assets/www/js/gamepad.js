@@ -186,6 +186,14 @@
     if(window.thorTileFocus) window.thorTileFocus(el);
   }
 
+  // A profile that has just opened: the highlight goes on Play, but the profile stays at its top, cover and all,
+  // instead of scrolling down to bring Play to the middle (a wide cover pushes Play further down).
+  function focusPlayAtTop(play){
+    setFocus(play);
+    const bd = $('#modal-backdrop');
+    if(bd) bd.scrollTop = 0;
+  }
+
   function initialFocus(list){
     const tab = list.find(i => i.el.classList.contains('tab-btn') && i.el.classList.contains('active'));
     if(tab) return tab.el;
@@ -214,7 +222,7 @@
       const play = list.find(i => i.el.id === 'modal-play-btn');
       if(play && gid !== profileShown){
         profileShown = gid;
-        setFocus(play.el);
+        focusPlayAtTop(play.el);
         return play.el;
       }
     }
@@ -768,7 +776,7 @@
         const play = document.getElementById('modal-play-btn'), card = $('#modal-card');
         if(play && isVisible(play) && card && String(card.dataset.gameId || '') === profileSeen){
           profileShown = profileSeen;
-          setFocus(play);
+          focusPlayAtTop(play);
         }
       }
     }, 120);
