@@ -168,7 +168,14 @@ final class SaveManager {
             if (!subfolders) continue;
             File[] subs = d.listFiles();
             if (subs == null) continue;
-            for (File s : subs) if (s.isDirectory()) best = newer(best, new File(s, name));
+            for (File s : subs) {
+                if (!s.isDirectory()) continue;
+                best = newer(best, new File(s, name));
+                // with "by core" and "by content folder" both on, RetroArch nests two folders deep (saves/mGBA/gba)
+                File[] subs2 = s.listFiles();
+                if (subs2 == null) continue;
+                for (File s2 : subs2) if (s2.isDirectory()) best = newer(best, new File(s2, name));
+            }
         }
         if (best != null) {
             w.files.add(best);
