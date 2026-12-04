@@ -68,6 +68,9 @@ function smHtml(s, importOpen){
   if(s.save){
     h += `<div class="sm-row"><span class="sm-ico" aria-hidden="true">▣</span><div class="sm-name">In-game save
       <small>${smSize(s.save.size)}${s.save.files > 1 ? ' · ' + s.save.files + ' files' : ''} · ${smDate(s.save.modified)}</small></div></div>`;
+  }else if(!s.problem && !s.folder && !['watermelonds', 'melonds'].includes(s.emu)){
+    // no save folder chosen yet: the save is most likely somewhere the app hasn't been told about
+    h += `<div class="sm-note">No save found. If you've already saved in game, choose ${e(s.emuLabel)}'s save folder below. You only need to do this once.</div>`;
   }else if(!s.problem){
     h += `<div class="sm-note">No in-game save yet. Saves from games that use a battery appear here once you've saved in game.</div>`;
   }
