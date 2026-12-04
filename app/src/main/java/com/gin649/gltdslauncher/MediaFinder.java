@@ -116,6 +116,50 @@ final class MediaFinder {
         return look(rom.sys.folder, rom.rel, rom.name, rom.file.getName(), true).physical;
     }
 
+    /** ES-DE's manuals folder and the folders other tools keep manuals in beside the ROMs. */
+    private static final String[] MANUAL_SUBS = {"manuals", "manual", "media/manuals", "media/manual"};
+
+    /**
+     * The PDF manual your frontend already has for a ROM (ES-DE's downloaded_media/[system]/manuals/, or a manuals
+     * folder beside the ROMs), or null when there is none.
+     */
+    static String manual(RomIndex.Rom rom) {
+        String rel = rom.rel;
+        String relParent = rel.contains("/") ? rel.substring(0, rel.lastIndexOf('/')) : "";
+        List<File> dirs = new ArrayList<File>();
+        if (!Config.MEDIA_ROOT.isEmpty()) {
+            File esBase = child(new File(Config.MEDIA_ROOT), rom.sys.folder);
+            if (esBase == null) {
+                SystemMap sm = Shared.systems();
+                String base = sm == null ? rom.sys.folder : sm.baseOf(rom.sys.folder);
+                if (!base.equals(rom.sys.folder)) esBase = child(new File(Config.MEDIA_ROOT), base);
+            }
+            if (esBase != null) dirs.add(new File(esBase, "manuals"));
+        }
+        for (File d : sysDirs(rom.sys.folder)) {
+            for (String sub : MANUAL_SUBS) dirs.add(new File(d, sub));
+        }
+        for (File dir : dirs) {
+            String hit = pdfIn(relParent.isEmpty() ? dir : new File(dir, relParent), rom.name);
+            if (hit == null && !relParent.isEmpty()) hit = pdfIn(dir, rom.name);
+            if (hit != null) return hit;
+        }
+        return null;
+    }
+
+    /** The PDF in dir named base (any capitalisation), or null. */
+    private static String pdfIn(File dir, String base) {
+        File exact = new File(dir, base + ".pdf");
+        if (exact.isFile()) return exact.getPath();
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+        String want = (base + ".pdf").toLowerCase(Locale.ROOT);
+        for (File f : files) {
+            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).equals(want)) return f.getPath();
+        }
+        return null;
+    }
+
     /**
      * The folder of this system that holds the ROM, ending in "/", or null when it isn't in one. A system can have a
      * folder in each ROM folder, so the one the ROM is actually in is used.

@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
         java.io.File f = ThorBridge.artForToken(token);
         if (f == null) return errorResponse(404, "Not found");
         String n = f.getName().toLowerCase(java.util.Locale.ROOT);
-        String type = n.endsWith(".png") ? "image/png" : n.endsWith(".webp") ? "image/webp" : n.endsWith(".gif") ? "image/gif" : "image/jpeg";
+        String type = n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".png") ? "image/png" : n.endsWith(".webp") ? "image/webp" : n.endsWith(".gif") ? "image/gif" : "image/jpeg";
         try {
             java.util.Map<String, String> headers = new java.util.HashMap<String, String>();
             headers.put("Cache-Control", "no-store");

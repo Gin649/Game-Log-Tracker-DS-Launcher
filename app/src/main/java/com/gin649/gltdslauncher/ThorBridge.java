@@ -536,6 +536,24 @@ final class ThorBridge {
     }
 
     /**
+     * The address of the PDF manual your frontend already has for a game's ROM (ES-DE's manuals folder), or "".
+     * Only looks at files on the device, so it is quick.
+     */
+    @JavascriptInterface
+    public String frontendManual(String title, String console) {
+        try {
+            if (!Config.useEsdeMedia()) return "";
+            RomIndex.Rom rom = Shared.findRom(title, console);
+            String p = rom == null ? null : MediaFinder.manual(rom);
+            if (p == null || !new File(p).isFile()) return "";
+            String token = Base64.encodeToString(p.getBytes("UTF-8"), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+            return "https://" + Config.APP_HOST_BUILTIN + "/art/" + token;
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    /**
      * The address of a screenshot for a game, or "". ScreenScraper is asked first (through the app's Worker). When it
      * has none, the screenshot your frontend already has for the game's ROM is used, and after that LaunchBox's.
      * Blocks on the network.

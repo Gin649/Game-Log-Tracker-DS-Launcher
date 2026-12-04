@@ -21,7 +21,10 @@ const MANUAL_SYSTEM_NAMES = [
   'Nintendo Virtual Boy', 'Panasonic 3DO', 'Philips CD-i', 'Sega 32X', 'Sega CD', 'Sega Dreamcast',
   'Sega Game Gear', 'Sega Genesis', 'Sega Master System', 'Sega Nomad', 'Sega Saturn', 'Sega SG-1000',
   'Sinclair ZX Spectrum', 'SNK Neo-Geo MVS', 'SNK Neo-Geo Pocket', 'SNK Neo-Geo Pocket Color',
-  'Sony Playstation', 'Sony Playstation 2', 'Sony PSP', 'Texas Instruments TI 99/4A', 'VTech CreatiVision'
+  'Sony Playstation', 'Sony Playstation 2', 'Sony PSP', 'Texas Instruments TI 99/4A', 'VTech CreatiVision',
+  'Nintendo Wii', 'Nintendo Wii U', 'Bandai WonderSwan', 'Bandai WonderSwan Color', 'SNK Neo-Geo AES',
+  'Microsoft DOS', 'Acorn Archimedes', 'Acorn BBC Micro', 'Acorn Electron', 'Casio Loopy', 'Commodore CDTV',
+  'Commodore Plus 4', 'Interton VC 4000', 'Magnavox Odyssey'
 ];
 
 // RetroAchievements console name (lowercase) -> the site's system name(s), where the names differ.
@@ -45,7 +48,13 @@ const MANUAL_SYSTEM_ALIASES = {
   'vic-20': ['Commodore VIC-20'],
   'amiga': ['Commodore Amiga'],
   'xbox': ['Microsoft Xbox'],
-  'xbox 360': ['Microsoft Xbox 360']
+  'xbox 360': ['Microsoft Xbox 360'],
+  'wonderswan': ['Bandai WonderSwan', 'Bandai WonderSwan Color'],
+  'ms-dos': ['Microsoft DOS'],
+  'pc (dos)': ['Microsoft DOS'],
+  'neo geo': ['SNK Neo-Geo AES', 'SNK Neo-Geo MVS'],
+  'bbc micro': ['Acorn BBC Micro'],
+  'commodore 16/plus 4': ['Commodore Plus 4']
 };
 
 // Systems that sometimes hold a different scan of the same game (a handheld model, a renamed
@@ -58,7 +67,11 @@ const MANUAL_RELATED = {
   'Nintendo Game Boy': ['Nintendo Game Boy Color'],
   'Nintendo Game Boy Color': ['Nintendo Game Boy'],
   'SNK Neo-Geo Pocket': ['SNK Neo-Geo Pocket Color'],
-  'SNK Neo-Geo Pocket Color': ['SNK Neo-Geo Pocket']
+  'SNK Neo-Geo Pocket Color': ['SNK Neo-Geo Pocket'],
+  'Bandai WonderSwan': ['Bandai WonderSwan Color'],
+  'Bandai WonderSwan Color': ['Bandai WonderSwan'],
+  'SNK Neo-Geo AES': ['SNK Neo-Geo MVS'],
+  'SNK Neo-Geo MVS': ['SNK Neo-Geo AES']
 };
 
 function manualNorm(s){
@@ -128,8 +141,9 @@ function manualAltSystemsFor(consoleName){
   return all.slice(0, 4);
 }
 
+// Every game but ROM hacks: Games Database, ScreenScraper or your ES-DE media may have its manual.
 function manualSupported(title, consoleName){
-  return !/^\s*~/.test(title || '') && manualSystemsFor(consoleName).length > 0;
+  return !/^\s*~/.test(title || '') && !!String(consoleName || '').trim();
 }
 
 function manualSizeLabel(bytes){
@@ -179,9 +193,13 @@ async function saveManualMeta(gameId, meta){
   try{ await window.storage.set(manualMetaKey(gameId), JSON.stringify({ ...meta, ts: Date.now() }), false); }catch(e){}
 }
 
-async function findManual(gameId, title, consoleName){
+// Games Database first, then ScreenScraper. A Games Database path starts with "/Media/"; a ScreenScraper one is
+// "ss:<game id>:<system id>:manuel(<region>)".
+async function findOnGamesDatabase(gameId, title, consoleName){
+  const systems = manualSystemsFor(consoleName);
+  if(!systems.length) return { found: false };
   const qs = new URLSearchParams();
-  manualSystemsFor(consoleName).forEach(s => qs.append('system', s));
+  systems.forEach(s => qs.append('system', s));
   manualTitleVariants(title).forEach(g => qs.append('game', g));
   // The release year and publisher let the Worker guess the file name if the page lookup misses.
   const ext = gameExtendedCache[gameId];
@@ -195,23 +213,85 @@ async function findManual(gameId, title, consoleName){
   return res.json();
 }
 
+async function findOnScreenScraper(title, consoleName){
+  const qs = new URLSearchParams({ title: cheatsCleanTitle(title).trim() || title, system: consoleName || '' });
+  const res = await fetchWithTimeout(`${SS_WORKER}/ss/manual/find?${qs}`, 30000);
+  if(!res.ok) throw new Error('ScreenScraper manual lookup failed (HTTP ' + res.status + ')');
+  const out = await res.json();
+  return ((out && out.manuals) || []).map(m => 'ss:' + m.path);
+}
+
+async function findManual(gameId, title, consoleName){
+  let gdError = null;
+  try{
+    const gd = await findOnGamesDatabase(gameId, title, consoleName);
+    if(gd && gd.found) return gd;
+  }catch(e){ gdError = e; }
+  let ss = [];
+  try{ ss = await findOnScreenScraper(title, consoleName); }
+  catch(e){ if(gdError) throw gdError; throw e; }
+  if(ss.length) return { found: true, path: ss[0] };
+  if(gdError) throw gdError;
+  return { found: false };
+}
+
+// Every manual either site has for the game, Games Database's first.
 async function findAlternatives(gameId, title, consoleName){
-  const qs = new URLSearchParams();
-  manualAltSystemsFor(consoleName).forEach(s => qs.append('system', s));
-  manualTitleVariants(title, true).forEach(g => qs.append('game', g));
-  qs.set('all', '1');
-  const res = await fetchWithTimeout(`${MANUAL_WORKER}/manual/find?${qs}`, 30000);
-  if(!res.ok) throw new Error('Alternative lookup failed (HTTP ' + res.status + ')');
-  return res.json();
+  const paths = [];
+  let reached = false;
+  const alt = manualAltSystemsFor(consoleName);
+  if(alt.length){
+    try{
+      const qs = new URLSearchParams();
+      alt.forEach(s => qs.append('system', s));
+      manualTitleVariants(title, true).forEach(g => qs.append('game', g));
+      qs.set('all', '1');
+      const res = await fetchWithTimeout(`${MANUAL_WORKER}/manual/find?${qs}`, 30000);
+      if(res.ok){ reached = true; ((await res.json()).paths || []).forEach(p => { if(!paths.includes(p)) paths.push(p); }); }
+    }catch(e){}
+  }
+  try{
+    (await findOnScreenScraper(title, consoleName)).forEach(p => { if(!paths.includes(p)) paths.push(p); });
+    reached = true;
+  }catch(e){}
+  if(!reached) throw new Error('Alternative lookup failed');
+  return { found: paths.length > 0, paths };
+}
+
+function manualDownloadUrl(path){
+  if(String(path).startsWith('ss:')){
+    const [j, s, m] = String(path).slice(3).split(':');
+    return `${SS_WORKER}/ss/manual?j=${encodeURIComponent(j)}&s=${encodeURIComponent(s)}&m=${encodeURIComponent(m)}`;
+  }
+  return `${MANUAL_WORKER}/manual/pdf?path=${encodeURIComponent(path)}`;
+}
+
+// The name shown for a saved manual.
+function manualNameFor(path, title){
+  if(String(path).startsWith('ss:')){
+    const rg = (String(path).match(/manuel\(([a-z]+)\)/i) || [])[1] || '';
+    const names = { us: 'USA', wor: 'World', eu: 'Europe', uk: 'UK', jp: 'Japan', fr: 'France', de: 'Germany', ss: '' };
+    const label = rg.toLowerCase() in names ? names[rg.toLowerCase()] : rg.toUpperCase();
+    return `${title} manual${label ? ' (' + label + ')' : ''}`;
+  }
+  return decodeURIComponent(String(path).split('/').pop()).replace(/_/g, ' ');
+}
+
+// The manual your ES-DE media already has for the game's ROM (launcher only), or ''.
+function frontendManualUrl(title, consoleName){
+  try{
+    if(typeof thorBridge !== 'undefined' && thorBridge && thorBridge.frontendManual) return thorBridge.frontendManual(title, consoleName || '') || '';
+  }catch(e){}
+  return '';
 }
 
 async function downloadManualPdf(path, onProgress){
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120000);
   try{
-    const res = await fetch(`${MANUAL_WORKER}/manual/pdf?path=${encodeURIComponent(path)}`, { signal: ctrl.signal });
+    const res = await fetch(manualDownloadUrl(path), { signal: ctrl.signal });
     if(!res.ok){
-      const err = new Error(res.status === 404 ? 'The manual is no longer on the site.' : 'Download failed (HTTP ' + res.status + ')');
+      const err = new Error(res.status === 404 ? 'The manual is no longer there.' : 'Download failed (HTTP ' + res.status + ')');
       err.gone = res.status === 404;
       throw err;
     }
@@ -268,9 +348,15 @@ function setupManualUI(body, ctx){
         <div class="gd-manual-actions">${btn('Read manual', 'read', true)}${btn('Look for Alternative Manual', 'alt')}${btn('Remove', 'remove')}</div>${extra || ''}`);
       return;
     }
+    // the manual ES-DE already scraped is read from where it is, without a second copy
+    if(frontendManualUrl(title, consoleName)){
+      set(`${note('PDF from your ES-DE media')}
+        <div class="gd-manual-actions">${btn('Read manual', 'read-fe', true)}${btn('Look for Alternative Manual', 'alt')}</div>${extra || ''}`);
+      return;
+    }
     if(meta && !meta.found){
-      set(`${note('No manual found on Games Database for this game.')}
-        <div class="gd-manual-actions">${btn('Try again', 'find')}<a class="gd-manual-btn" href="${MANUAL_LIST_URL}" target="_blank" rel="noopener">Browse site ↗</a></div>${extra || ''}`);
+      set(`${note('No manual found for this game.')}
+        <div class="gd-manual-actions">${btn('Try again', 'find')}${manualSystemsFor(consoleName).length ? `<a class="gd-manual-btn" href="${MANUAL_LIST_URL}" target="_blank" rel="noopener">Browse Games Database ↗</a>` : ''}</div>${extra || ''}`);
       return;
     }
     set(`<div class="gd-manual-actions">${btn('Download manual', 'find', true)}</div>${extra || ''}`);
@@ -290,7 +376,7 @@ function setupManualUI(body, ctx){
       const label = total ? `Downloading… ${manualSizeLabel(got)} of ${manualSizeLabel(total)}` : `Downloading… ${manualSizeLabel(got)}`;
       showProgress(label, total ? got / total : null);
     });
-    const name = decodeURIComponent(path.split('/').pop()).replace(/_/g, ' ');
+    const name = manualNameFor(path, title);
     try{
       await manualFilePut({ id: String(gameId), blob, name, size: blob.size, ts: Date.now(), path });
     }catch(e){
@@ -354,7 +440,8 @@ function setupManualUI(body, ctx){
         if(current && !all.includes(current)) all.unshift(current);
         await saveManualMeta(gameId, { found: true, path: current || all[0], alts: all });
       }
-      const next = all.length > 1 ? all[(all.indexOf(current) + 1) % all.length] : null;
+      // with nothing saved yet (reading ES-DE's copy), any manual found is an alternative
+      const next = !current ? (all[0] || null) : all.length > 1 ? all[(all.indexOf(current) + 1) % all.length] : null;
       if(!next){ busy = false; return showIdle(note('No alternative manual found for this game.')); }
 
       const kept = await fetchAndKeep(next);
@@ -376,6 +463,7 @@ function setupManualUI(body, ctx){
     if(act === 'find') run();
     else if(act === 'alt') runAlternative();
     else if(act === 'read') openManualReader(gameId, title);
+    else if(act === 'read-fe') openManualReader(gameId, title, frontendManualUrl(title, consoleName));
     else if(act === 'remove'){
       await manualFileDelete(gameId).catch(() => {});
       showIdle();
@@ -449,8 +537,17 @@ function closeManualReader(){
   document.documentElement.classList.remove('manual-reader-open');
 }
 
-async function openManualReader(gameId, title){
-  const file = await manualFileGet(gameId);
+// fromUrl: read a manual that isn't saved in the app (your ES-DE media) straight from that address.
+async function openManualReader(gameId, title, fromUrl){
+  let file = fromUrl ? null : await manualFileGet(gameId);
+  if(!file && fromUrl){
+    try{
+      const res = await fetch(fromUrl);
+      if(!res.ok) return;
+      const blob = await res.blob();
+      file = { id: String(gameId), blob, name: title + ' manual', size: blob.size };
+    }catch(e){ return; }
+  }
   if(!file) return;
   const el = buildManualReader();
   const body = el.querySelector('.manual-reader-body');

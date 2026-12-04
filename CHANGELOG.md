@@ -4,6 +4,11 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.3.7 (coming soon)
 
+### Added
+- Manuals for many more games. When Games Database has no manual, ScreenScraper is checked too, which adds systems like the Game Boy Advance. Look for Alternative Manual also lists ScreenScraper's copies of the manual for other regions.
+- Manuals ES-DE has already scraped open straight from your ES-DE media, with no download and no second copy.
+- Games Database manuals for Wii, Wii U, WonderSwan and WonderSwan Color, Neo Geo AES, DOS, Acorn Archimedes, BBC Micro and Electron, Casio Loopy, Commodore CDTV and Plus/4, Interton VC 4000 and Magnavox Odyssey.
+
 ### Changed
 - Help now shows the latest guide: a little after the app opens it fetches the newest version of the guide from the web and keeps it, so guide updates reach you without an app update. Without internet, the guide built into the app is used.
 

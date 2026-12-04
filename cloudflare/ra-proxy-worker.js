@@ -1097,6 +1097,117 @@ async function handleSsMedia(request, env, headers, ctx) {
   }
 }
 
+// --- SCREENSCRAPER MANUALS ---
+// The app's second manual source, after Games Database:
+//   GET /ss/manual/find?title=<title>&system=<console name or folder>  -> { found, manuals: [{ region, path }] }
+//   GET /ss/manual?j=<game id>&s=<system id>&m=manuel(<region>)        -> the PDF itself
+// find reuses /ss/info to get the game (usually already cached or in KV), then asks ScreenScraper once for that game's
+// media list, which /ss/info doesn't keep. Only asked when someone taps Download manual, and remembered for a month.
+const SS_MANUAL_REGIONS = ['us', 'wor', 'eu', 'uk', 'ss', 'jp'];
+const SS_MANUAL_MAX_BYTES = 60 * 1024 * 1024;
+
+async function handleSsManualFind(request, env, headers, ctx) {
+  const json = (body, status, maxAge) => new Response(JSON.stringify(body), {
+    status,
+    headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + (maxAge || 0) },
+  });
+  if (!env.SS_DEV_ID || !env.SS_DEV_PASSWORD) return json({ error: 'ScreenScraper not configured' }, 503);
+  const u = new URL(request.url);
+  const title = (u.searchParams.get('title') || '').trim();
+  const system = (u.searchParams.get('system') || '').trim();
+  if (!title || title.length > 200) return json({ error: 'Missing or invalid title' }, 400);
+  const sysId = ssSystemId(system);
+  if (!sysId) return json({ found: false, manuals: [] }, 200, 86400);
+
+  const key = new Request(`https://ss-cache.internal/manual1?t=${encodeURIComponent(normTitle(title))}&s=${sysId}`);
+  const cached = await caches.default.match(key);
+  if (cached) return new Response(cached.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
+
+  // the game itself, the same way /ss/info finds it
+  const infoUrl = new URL('/ss/info', u.origin);
+  infoUrl.searchParams.set('title', title);
+  infoUrl.searchParams.set('system', system);
+  const infoRes = await handleSsInfo(new Request(infoUrl.toString(), { headers: request.headers }), env, headers, ctx);
+  if (!infoRes.ok) return json({ error: 'ScreenScraper lookup failed, try later' }, 503, 60);
+  const info = await infoRes.json();
+  if (!info.found || !info.id) {
+    const none = JSON.stringify({ found: false, manuals: [] });
+    ctx.waitUntil(caches.default.put(key, new Response(none, { headers: { 'Cache-Control': 'max-age=86400' } })));
+    return json({ found: false, manuals: [] }, 200, 3600);
+  }
+  if (await ssPaused()) return json({ error: 'ScreenScraper is busy, try later' }, 503, 300);
+
+  try {
+    const p = ssAuth(env); p.set('gameid', String(info.id)); p.set('systemeid', String(sysId));
+    const r = await fetch(`${SS_API}/jeuInfos.php?${p}`, { headers: { 'Accept': 'application/json' } });
+    if ([429, 430, 431, 423, 401, 403].includes(r.status)) { await ssPause(r.status === 430 ? 3600 : 600); return json({ error: 'ScreenScraper limit', status: r.status }, 503, 300); }
+    const t = await r.text();
+    if (ssLoginRefused(t)) { await ssPause(600); return json({ error: 'ScreenScraper refused the login' }, 503, 60); }
+    if (!r.ok) return json({ error: 'ScreenScraper lookup failed, try later' }, 503, 60);
+    let game = null;
+    try { game = (JSON.parse(t).response || {}).jeu || null; } catch (e) { game = null; }
+    if (!game) return json({ error: 'ScreenScraper lookup failed, try later' }, 503, 60);
+    const sid = Number((game.systeme || {}).id) || sysId;
+
+    // one manual per region, US first, then World, Europe and the rest
+    const seen = new Set();
+    const list = [];
+    for (const m of (game.medias || [])) {
+      if (m.type !== 'manuel' || !m.url) continue;
+      if (m.format && String(m.format).toLowerCase() !== 'pdf') continue;
+      const rg = String(m.region || '');
+      if (seen.has(rg)) continue;
+      seen.add(rg);
+      list.push({ region: rg, path: `${game.id}:${sid}:${rg ? `manuel(${rg})` : 'manuel'}` });
+    }
+    const rank = rg => { const i = SS_MANUAL_REGIONS.indexOf(rg); return i < 0 ? SS_MANUAL_REGIONS.length : i; };
+    list.sort((a, b) => rank(a.region) - rank(b.region));
+    const out = { found: list.length > 0, manuals: list.slice(0, 6) };
+    const body = JSON.stringify(out);
+    ctx.waitUntil(caches.default.put(key, new Response(body, { headers: { 'Cache-Control': 'max-age=' + (out.found ? 2592000 : 604800) } })));
+    return json(out, 200, 86400);
+  } catch (err) {
+    return json({ error: 'ScreenScraper lookup failed', detail: String(err) }, 502);
+  }
+}
+
+async function handleSsManual(request, env, headers, ctx) {
+  const err = (msg, status) => new Response(JSON.stringify({ error: msg }), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
+  if (!env.SS_DEV_ID || !env.SS_DEV_PASSWORD) return err('ScreenScraper not configured', 503);
+  const u = new URL(request.url);
+  const j = u.searchParams.get('j') || '', s = u.searchParams.get('s') || '', m = u.searchParams.get('m') || '';
+  if (!/^\d{1,9}$/.test(j) || !/^\d{1,4}$/.test(s) || !/^manuel(\([a-z]{2,3}\))?$/i.test(m)) return err('Bad manual request', 400);
+
+  const key = new Request(`https://ss-cache.internal/manual-pdf?j=${j}&s=${s}&m=${encodeURIComponent(m)}`);
+  const send = (body, len) => new Response(body, { status: 200, headers: {
+    ...headers, 'Content-Type': 'application/pdf', 'Cache-Control': 'public, max-age=2592000',
+    'Access-Control-Expose-Headers': 'Content-Length', ...(len ? { 'Content-Length': String(len) } : {}) } });
+  const cached = await caches.default.match(key);
+  if (cached) return send(cached.body, cached.headers.get('Content-Length'));
+  if (await ssPaused()) return err('ScreenScraper is busy, try later', 503);
+
+  try {
+    const p = ssAuth(env); p.delete('output');
+    p.set('systemeid', s); p.set('jeuid', j); p.set('media', m);
+    const r = await fetch(`${SS_API}/mediaManuelJeu.php?${p}`);
+    if ([429, 430, 431, 423, 401, 403].includes(r.status)) { await ssPause(r.status === 430 ? 3600 : 600); return err('ScreenScraper limit', 503); }
+    const type = r.headers.get('Content-Type') || '';
+    if (!r.ok || /^text\//i.test(type)) {
+      const t = await r.text().catch(() => '');
+      if (ssLoginRefused(t)) { await ssPause(600); return err('ScreenScraper refused the login', 503); }
+      return err('No manual', 404); // ScreenScraper answers a missing manual with plain text
+    }
+    const bytes = await r.arrayBuffer();
+    if (bytes.byteLength > SS_MANUAL_MAX_BYTES) return err('Manual is too large', 413);
+    const head = new TextDecoder().decode(new Uint8Array(bytes.slice(0, 5)));
+    if (head !== '%PDF-') return err('No manual', 404);
+    ctx.waitUntil(caches.default.put(key, new Response(bytes, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(bytes.byteLength), 'Cache-Control': 'max-age=2592000' } })));
+    return send(bytes, bytes.byteLength);
+  } catch (e) {
+    return err('ScreenScraper manual failed', 502);
+  }
+}
+
 // ScreenScraper's own list of systems (id and name), for checking the ids in SS_SYSTEMS above.
 async function handleSsSystems(request, env, headers) {
   if (!env.SS_DEV_ID || !env.SS_DEV_PASSWORD) return new Response(JSON.stringify({ error: 'ScreenScraper not configured' }), { status: 503, headers: { ...headers, 'Content-Type': 'application/json' } });
@@ -1210,6 +1321,8 @@ export default {
     // ScreenScraper: game info, pictures and the system list.
     if (url.pathname === '/ss/info') return handleSsInfo(request, env, headers, ctx);
     if (url.pathname === '/ss/media') return handleSsMedia(request, env, headers, ctx);
+    if (url.pathname === '/ss/manual/find') return handleSsManualFind(request, env, headers, ctx);
+    if (url.pathname === '/ss/manual') return handleSsManual(request, env, headers, ctx);
     if (url.pathname === '/ss/systems') return handleSsSystems(request, env, headers);
     if (url.pathname === '/ss/check') return handleSsCheck(env, headers);
 
