@@ -215,6 +215,10 @@ async function findOnGamesDatabase(gameId, title, consoleName){
 
 async function findOnScreenScraper(title, consoleName){
   const qs = new URLSearchParams({ title: cheatsCleanTitle(title).trim() || title, system: consoleName || '' });
+  // the ROM's own file name matches on ScreenScraper far more exactly than the title does
+  let file = '';
+  try{ if(typeof thorBridge !== 'undefined' && thorBridge && thorBridge.romFileName) file = thorBridge.romFileName(title, consoleName || '') || ''; }catch(e){}
+  if(file) qs.set('file', file);
   const res = await fetchWithTimeout(`${SS_WORKER}/ss/manual/find?${qs}`, 30000);
   if(!res.ok) throw new Error('ScreenScraper manual lookup failed (HTTP ' + res.status + ')');
   const out = await res.json();

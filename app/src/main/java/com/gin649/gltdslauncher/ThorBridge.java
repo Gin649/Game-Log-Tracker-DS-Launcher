@@ -535,6 +535,17 @@ final class ThorBridge {
         }
     }
 
+    /** The file name of the ROM found for a game ("Game (USA).gba"), or "" when there is none. Quick, no network. */
+    @JavascriptInterface
+    public String romFileName(String title, String console) {
+        try {
+            RomIndex.Rom rom = Shared.findRom(title, console);
+            return rom == null ? "" : rom.file.getName();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
     /**
      * The address of the PDF manual your frontend already has for a game's ROM (ES-DE's manuals folder), or "".
      * Only looks at files on the device, so it is quick.

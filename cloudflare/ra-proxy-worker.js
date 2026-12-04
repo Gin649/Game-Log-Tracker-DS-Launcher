@@ -1099,7 +1099,7 @@ async function handleSsMedia(request, env, headers, ctx) {
 
 // --- SCREENSCRAPER MANUALS ---
 // The app's second manual source, after Games Database:
-//   GET /ss/manual/find?title=<title>&system=<console name or folder>  -> { found, manuals: [{ region, path }] }
+//   GET /ss/manual/find?title=<title>&system=<console name or folder>[&file=<rom file name>]  -> { found, manuals: [{ region, path }] }
 //   GET /ss/manual?j=<game id>&s=<system id>&m=manuel(<region>)        -> the PDF itself
 // find reuses /ss/info to get the game (usually already cached or in KV), then asks ScreenScraper once for that game's
 // media list, which /ss/info doesn't keep. Only asked when someone taps Download manual, and remembered for a month.
@@ -1115,11 +1115,12 @@ async function handleSsManualFind(request, env, headers, ctx) {
   const u = new URL(request.url);
   const title = (u.searchParams.get('title') || '').trim();
   const system = (u.searchParams.get('system') || '').trim();
+  const file = (u.searchParams.get('file') || '').trim().slice(0, 255);
   if (!title || title.length > 200) return json({ error: 'Missing or invalid title' }, 400);
   const sysId = ssSystemId(system);
   if (!sysId) return json({ found: false, manuals: [] }, 200, 86400);
 
-  const key = new Request(`https://ss-cache.internal/manual1?t=${encodeURIComponent(normTitle(title))}&s=${sysId}`);
+  const key = new Request(`https://ss-cache.internal/manual2?t=${encodeURIComponent(normTitle(title))}&s=${sysId}${file ? '&f=' + encodeURIComponent(file.toLowerCase()) : ''}`);
   const cached = await caches.default.match(key);
   if (cached) return new Response(cached.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
 
@@ -1127,6 +1128,7 @@ async function handleSsManualFind(request, env, headers, ctx) {
   const infoUrl = new URL('/ss/info', u.origin);
   infoUrl.searchParams.set('title', title);
   infoUrl.searchParams.set('system', system);
+  if (file) infoUrl.searchParams.set('file', file); // the ROM's file name matches more exactly than the title
   const infoRes = await handleSsInfo(new Request(infoUrl.toString(), { headers: request.headers }), env, headers, ctx);
   if (!infoRes.ok) return json({ error: 'ScreenScraper lookup failed, try later' }, 503, 60);
   const info = await infoRes.json();
