@@ -6,6 +6,13 @@ function showError(msg){
 
 async function getGameExtended(gameId, opts){
   if(gameExtendedCache[gameId]) return gameExtendedCache[gameId];
+  // background and normal asks are kept apart, so opening a game never waits behind the slower background queue
+  const bg = !!(opts && opts.background);
+  return raOnce('gameinfo:' + gameId + (bg ? ':bg' : ''), () => loadGameExtended(gameId, opts));
+}
+
+async function loadGameExtended(gameId, opts){
+  if(gameExtendedCache[gameId]) return gameExtendedCache[gameId];
 
   const cacheKey = `ra-gameinfo:${gameId}`;
   try{

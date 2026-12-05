@@ -171,7 +171,9 @@ const clubs = (function(){
       })().catch(() => {});
     });
     games.forEach(g => {
-      if(!g.raId || covers[g.raId] || (typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId))) return;
+      // "in" rather than a plain check: the mark below can be an empty address, which would let the game be asked
+      // for again on every redraw while its cover is still on the way
+      if(!g.raId || g.raId in covers || (typeof cachedBoxArt === 'function' && cachedBoxArt(g.raId))) return;
       covers[g.raId] = g.cover || ''; // asked only once per session
       // in the background queue, so a tab full of club games is asked for a few at a time
       getGameExtended(g.raId, { background: true }).then(ext => {

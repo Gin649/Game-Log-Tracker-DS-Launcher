@@ -368,6 +368,10 @@ async function getConsoleList(){
 
 // Every game with achievements on a system, with the file hashes RetroAchievements accepts for each.
 async function getGameHashListForConsole(consoleId){
+  return raOnce('gamelist-h:' + consoleId, () => loadGameHashListForConsole(consoleId));
+}
+
+async function loadGameHashListForConsole(consoleId){
   const cacheKey = `ra-gamelist-h:${consoleId}`;
   try{
     const r = await window.storage.get(cacheKey, false);
@@ -384,6 +388,10 @@ async function getGameHashListForConsole(consoleId){
 
 // all: true also lists games RetroAchievements has no achievements for (they still have a page and can be played).
 async function getGameListForConsole(consoleId, all){
+  return raOnce((all ? 'gamelist-all:' : 'gamelist:') + consoleId, () => loadGameListForConsole(consoleId, all));
+}
+
+async function loadGameListForConsole(consoleId, all){
   const cacheKey = all ? `ra-gamelist-all:${consoleId}` : `ra-gamelist:${consoleId}`;
   try{
     const r = await window.storage.get(cacheKey, false);

@@ -72,6 +72,16 @@ async function raFetch(endpoint, params, opts){
   }
 }
 
+// When two parts of the app ask for the same thing at once, the second one waits for the first answer
+// instead of sending its own request. Once the answer is in, the entry is dropped and the normal saved copy takes over.
+const raInFlight = new Map();
+function raOnce(key, run){
+  if(raInFlight.has(key)) return raInFlight.get(key);
+  const p = Promise.resolve().then(run).finally(() => raInFlight.delete(key));
+  raInFlight.set(key, p);
+  return p;
+}
+
 async function raFetchOnce(endpoint, params, background){
   const qs = new URLSearchParams({ u: creds.username, ...params, y: creds.apiKey }).toString(); // params.u lets Social ask about another user
 
