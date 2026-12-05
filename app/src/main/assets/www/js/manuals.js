@@ -409,13 +409,24 @@ function setupManualUI(body, ctx){
       if(!meta.found){ busy = false; return showIdle(); }
 
       let kept;
-      try{ kept = await fetchAndKeep(meta.path); }
-      catch(e){
-        // the address remembered from last time is gone from the site: look the manual up again
-        if(!(remembered && e && e.gone)) throw e;
-        meta = await lookUp();
-        if(!meta.found){ busy = false; return showIdle(); }
-        kept = await fetchAndKeep(meta.path);
+      try{
+        try{ kept = await fetchAndKeep(meta.path); }
+        catch(e){
+          // the address remembered from last time is gone from the site: look the manual up again
+          if(!(remembered && e && e.gone)) throw e;
+          meta = await lookUp();
+          if(!meta.found){ busy = false; return showIdle(); }
+          kept = await fetchAndKeep(meta.path);
+        }
+      }catch(e){
+        // Games Database found the manual but wouldn't hand it over: try ScreenScraper's copy before giving up
+        if(String(meta.path).startsWith('ss:')) throw e;
+        showProgress('Trying another source…', null);
+        const ss = await findOnScreenScraper(title, consoleName);
+        if(!ss.length) throw e;
+        kept = await fetchAndKeep(ss[0]);
+        meta = { found: true, path: ss[0] };
+        await saveManualMeta(gameId, meta);
       }
       busy = false;
       if(!kept) return showIdle(note(NO_ROOM));
