@@ -244,6 +244,138 @@ async function preloadClubGames(env) {
   return report;
 }
 
+// ------------------------------------------------------------------------------
+// RETROACHIEVEMENTS HASH LIST
+// The app keeps its own copy of RetroAchievements' list of supported ROMs (game ID, title, icon, points and the
+// MD5 hashes of every ROM a set supports), one file per console, so it can check ROMs and find renamed ones without
+// asking RetroAchievements each time. The Worker builds that list with its own login, a few consoles per run of the
+// hourly Cron Trigger, so it never makes more than a handful of calls at once and the daily club pre-loading keeps
+// its own run. Each console is asked about once a day; when its list hasn't changed nothing is written.
+// The list is kept in KV under the same name the pass-through uses for API_GetGameList.php?i=<id>&f=1&h=1, so the
+// app's existing per-console requests are answered from it too.
+//   GET /ra/hashes/index        { v, consoles: { <id>: { name, changed, checked, size } } }
+//   GET /ra/hashes?c=<id>       that console's list, exactly as RetroAchievements sends it (ETag = when it changed)
+//   /__hashes?key=<STATS_KEY>   runs one step now and shows what it did
+const HASH_CRON = '41 * * * *';
+const CLUB_CRON = '17 9 * * *';
+const HASH_INDEX_KEY = 'ra-hashlist:index';
+const HASH_CONSOLES_PER_RUN = 6;
+const HASH_EVERY_MS = 22 * 3600 * 1000; // a little under a day, so each console fits in once a day whatever the run times
+const HASH_KEEP_SECONDS = 7 * DAY; // kept for a week, so the app still has a list if the builds stop for a few days
+
+function hashListKvKey(consoleId) {
+  return SHARED_KV_PREFIX + sharedCacheId('API_GetGameList.php', new URLSearchParams({ i: String(consoleId), f: '1', h: '1' }));
+}
+
+async function readHashIndex(env) {
+  try {
+    const t = await env.USER_HASHES.get(HASH_INDEX_KEY);
+    const o = t ? JSON.parse(t) : null;
+    if (o && o.consoles) return o;
+  } catch (e) {}
+  return { v: 1, consoles: {}, listed: 0 };
+}
+
+// One step of the build: refreshes the console list once a day, then up to HASH_CONSOLES_PER_RUN consoles that are due.
+async function buildHashListStep(env) {
+  if (!env.RA_USERNAME || !env.RA_API_KEY || !env.USER_HASHES) return { error: 'RA_USERNAME, RA_API_KEY or USER_HASHES missing' };
+  const auth = `z=${encodeURIComponent(env.RA_USERNAME)}&y=${encodeURIComponent(env.RA_API_KEY)}`;
+  const raHeaders = { headers: { 'Accept': 'application/json', 'User-Agent': RA_USER_AGENT } };
+  const index = await readHashIndex(env);
+  const report = { checked: [], changed: [], failed: [], stoppedBy429: false };
+  let dirty = false;
+
+  if (Date.now() - (index.listed || 0) > HASH_EVERY_MS) {
+    let r = null;
+    try { r = await fetch(`https://retroachievements.org/API/API_GetConsoleIDs.php?a=1&g=1&${auth}`, raHeaders); } catch (e) {}
+    if (r && r.status === 429) { report.stoppedBy429 = true; return report; }
+    const list = r && r.ok ? await r.json().catch(() => null) : null;
+    if (Array.isArray(list) && list.length) {
+      const now = new Set();
+      for (const c of list) {
+        const id = String(c.ID || c.id || '');
+        if (!(Number(id) > 0)) continue;
+        now.add(id);
+        const had = index.consoles[id] || { changed: 0, checked: 0, size: 0 };
+        index.consoles[id] = { ...had, name: String(c.Name || c.name || '') };
+      }
+      // a console RetroAchievements no longer lists drops out of the index; its saved list runs out on its own
+      for (const id of Object.keys(index.consoles)) if (!now.has(id)) delete index.consoles[id];
+      index.listed = Date.now();
+      dirty = true;
+    }
+  }
+
+  const due = Object.entries(index.consoles)
+    .filter(([, c]) => Date.now() - (c.checked || 0) > HASH_EVERY_MS)
+    .sort((a, b) => (a[1].checked || 0) - (b[1].checked || 0))
+    .slice(0, HASH_CONSOLES_PER_RUN);
+  for (const [id, c] of due) {
+    if (report.checked.length) await new Promise((res) => setTimeout(res, 1500)); // gently, one call every second and a half
+    let r;
+    try { r = await fetch(`https://retroachievements.org/API/API_GetGameList.php?i=${id}&f=1&h=1&${auth}`, raHeaders); }
+    catch (e) { report.failed.push(id); continue; }
+    if (r.status === 429) { report.stoppedBy429 = true; break; } // whatever is left waits for the next run
+    const body = await r.text();
+    // checked without reading the whole list into objects, which keeps each run light
+    if (!r.ok || looksLikeApiError(body) || !/^\s*\[/.test(body)) { report.failed.push(id); continue; }
+    const key = hashListKvKey(id);
+    const old = await env.USER_HASHES.get(key);
+    if (old !== body) {
+      await env.USER_HASHES.put(key, body, { expirationTtl: HASH_KEEP_SECONDS });
+      c.changed = Date.now();
+      c.size = body.length;
+      report.changed.push(id);
+    } else if (Date.now() - (c.changed || 0) > (HASH_KEEP_SECONDS - 2 * DAY) * 1000) {
+      // unchanged for a long while: write it again so it doesn't run out of KV
+      await env.USER_HASHES.put(key, body, { expirationTtl: HASH_KEEP_SECONDS });
+    }
+    c.checked = Date.now();
+    report.checked.push(id);
+    dirty = true;
+  }
+  if (dirty) await env.USER_HASHES.put(HASH_INDEX_KEY, JSON.stringify(index));
+  report.remaining = Object.values(index.consoles).filter((c) => Date.now() - (c.checked || 0) > HASH_EVERY_MS).length;
+  return report;
+}
+
+async function handleHashIndex(env, headers) {
+  if (!env.USER_HASHES) return new Response('{"v":1,"consoles":{}}', { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
+  const index = await readHashIndex(env);
+  const consoles = {};
+  // only consoles that have a list yet
+  for (const [id, c] of Object.entries(index.consoles)) if (c.changed) consoles[id] = { name: c.name, changed: c.changed, checked: c.checked, size: c.size };
+  return new Response(JSON.stringify({ v: 1, consoles }), {
+    status: 200,
+    headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' },
+  });
+}
+
+async function handleHashList(request, env, headers) {
+  const id = new URL(request.url).searchParams.get('c') || '';
+  if (!/^\d{1,4}$/.test(id) || !env.USER_HASHES) {
+    return new Response('{"error":"Unknown console"}', { status: 404, headers: { ...headers, 'Content-Type': 'application/json' } });
+  }
+  const index = await readHashIndex(env);
+  const c = index.consoles[id];
+  const tag = c && c.changed ? `"${c.changed}"` : null;
+  if (tag && request.headers.get('If-None-Match') === tag) return new Response(null, { status: 304, headers: { ...headers, 'ETag': tag } });
+  const body = await env.USER_HASHES.get(hashListKvKey(id));
+  if (!body) return new Response('{"error":"Not built yet"}', { status: 404, headers: { ...headers, 'Content-Type': 'application/json' } });
+  const out = { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' };
+  if (tag) out['ETag'] = tag;
+  return new Response(body, { status: 200, headers: out });
+}
+
+async function handleHashRunNow(request, env, headers) {
+  const key = new URL(request.url).searchParams.get('key');
+  if (!env.STATS_KEY || !key || key !== env.STATS_KEY) {
+    return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { ...headers, 'Content-Type': 'application/json' } });
+  }
+  const report = await buildHashListStep(env);
+  return new Response(JSON.stringify(report, null, 2), { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
+}
+
 // RA reports some failures as a 200 with an error object, so check the body too.
 function looksLikeApiError(body) {
   return /^\s*\{\s*"(Error|message|errors)"\s*:/.test(body.slice(0, 120));
@@ -287,7 +419,7 @@ async function handleStats(request, env, headers) {
       if (k.name.startsWith(COUNTED_PREFIX)) users++;
       else if (k.name.startsWith(SS_KV_PREFIX)) ssGamesSaved++;
       else if (k.name.startsWith(IGDB_KV_PREFIX)) igdbGamesSaved++;
-      else if (k.name !== '__count' && !k.name.startsWith(SHARED_KV_PREFIX)) legacyUnverified++;
+      else if (k.name !== '__count' && !k.name.startsWith(SHARED_KV_PREFIX) && k.name !== HASH_INDEX_KEY) legacyUnverified++;
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
@@ -297,8 +429,15 @@ async function handleStats(request, env, headers) {
   let igdbSavedToday = 0;
   try { const hit = await caches.default.match(ssKvDayKey('ss')); ssSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
   try { const hit = await caches.default.match(ssKvDayKey('igdb')); igdbSavedToday = hit ? Number(await hit.text()) || 0 : 0; } catch (e) {}
+  const hashIndex = await readHashIndex(env);
+  const hashConsoles = Object.values(hashIndex.consoles);
+  const hashList = {
+    consoles: hashConsoles.length,
+    built: hashConsoles.filter((c) => c.changed).length,
+    lastChecked: hashConsoles.reduce((m, c) => Math.max(m, c.checked || 0), 0) ? new Date(hashConsoles.reduce((m, c) => Math.max(m, c.checked || 0), 0)).toISOString() : null,
+  };
   return new Response(JSON.stringify({ users, legacyUnverified, ssGamesSaved, ssSavedToday, ssDailyMax: SS_KV_DAILY_MAX,
-    igdbGamesSaved, igdbSavedToday, igdbDailyMax: IGDB_KV_DAILY_MAX }), {
+    igdbGamesSaved, igdbSavedToday, igdbDailyMax: IGDB_KV_DAILY_MAX, hashList }), {
     status: 200,
     headers: { ...headers, 'Content-Type': 'application/json' },
   });
@@ -1272,9 +1411,10 @@ async function handleSteamScore(request, env, headers, ctx) {
 }
 
 export default {
-  // the daily Cron Trigger
+  // Two Cron Triggers: the daily club pre-loading, and the hourly hash list step (see RETROACHIEVEMENTS HASH LIST).
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(preloadClubGames(env));
+    if (event.cron === HASH_CRON) ctx.waitUntil(buildHashListStep(env));
+    else ctx.waitUntil(preloadClubGames(env));
   },
 
   async fetch(request, env, ctx) {
@@ -1294,6 +1434,9 @@ export default {
 
     // Private run-now link for the club game pre-loading, also only reachable with your STATS_KEY.
     if (url.pathname === '/__preload') return handlePreload(request, env, headers);
+
+    // Private run-now link for one step of the hash list build.
+    if (url.pathname === '/__hashes') return handleHashRunNow(request, env, headers);
 
     if (request.method !== 'GET') {
       return new Response(JSON.stringify({ error: 'Method not allowed' }), {
@@ -1316,6 +1459,10 @@ export default {
     if (url.pathname === '/igdb/search') {
       return handleIgdbSearch(request, env, headers);
     }
+
+    // The app's copy of RetroAchievements' supported-ROM list (see RETROACHIEVEMENTS HASH LIST).
+    if (url.pathname === '/ra/hashes/index') return handleHashIndex(env, headers);
+    if (url.pathname === '/ra/hashes') return handleHashList(request, env, headers);
 
     // Steam players' review score, for PC games.
     if (url.pathname === '/steam/score') return handleSteamScore(request, env, headers, ctx);
