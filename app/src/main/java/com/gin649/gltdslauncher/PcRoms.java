@@ -1,0 +1,862 @@
+package com.gin649.gltdslauncher;
+
+import android.content.Context;
+import android.os.Environment;
+import android.os.StatFs;
+
+import com.hierynomus.msdtyp.AccessMask;
+import com.hierynomus.msfscc.FileAttributes;
+import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation;
+import com.hierynomus.mssmb2.SMB2CreateDisposition;
+import com.hierynomus.mssmb2.SMB2ShareAccess;
+import com.hierynomus.smbj.SMBClient;
+import com.hierynomus.smbj.SmbConfig;
+import com.hierynomus.smbj.auth.AuthenticationContext;
+import com.hierynomus.smbj.connection.Connection;
+import com.hierynomus.smbj.session.Session;
+import com.hierynomus.smbj.share.DiskShare;
+import com.hierynomus.smbj.share.Share;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Get from PC: copies a game that isn't on this device from a shared folder on the user's PC (or Mac or NAS) over
+ * Wi-Fi. The app keeps a list of the file names in each system folder on the PC (names only, never the games), so a
+ * game profile can tell straight away whether the PC has the game. Nothing here does anything until a PC is set up
+ * in Launcher settings.
+ */
+final class PcRoms {
+
+    private PcRoms() {}
+
+    static final String K_HOST = "pcHost";
+    static final String K_SHARE = "pcShare";
+    static final String K_USER = "pcUser";
+    static final String K_PASS = "pcPass";
+    /** Folders the user matched to a system by hand: {"PC folder name": "snes"}, or "" for "not a system folder". */
+    static final String K_MAP = "pcFolderMap";
+
+    private static final String INDEX_FILE = "pc_index.json";
+    private static final long REFRESH_EVERY_MS = 24L * 60 * 60 * 1000;
+    private static final long LIVE_RECHECK_MS = 2L * 60 * 1000;
+
+    private static final ExecutorService BG = Executors.newSingleThreadExecutor();
+    private static final ExecutorService COPY = Executors.newSingleThreadExecutor();
+    private static final Object SCAN_LOCK = new Object();
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Settings
+
+    static boolean setUp(Context c) {
+        return !Prefs.get(c, K_HOST, "").isEmpty() && !Prefs.get(c, K_SHARE, "").isEmpty()
+                && !Prefs.get(c, K_USER, "").isEmpty() && !Prefs.get(c, K_PASS, "").isEmpty();
+    }
+
+    static void save(Context c, String host, String share, String user, String pass) {
+        Prefs.put(c, K_HOST, host.trim());
+        Prefs.put(c, K_SHARE, cleanShare(share));
+        Prefs.put(c, K_USER, user.trim());
+        if (pass != null && !pass.isEmpty()) Prefs.put(c, K_PASS, PcSecret.lock(pass));
+    }
+
+    /** Forgets the PC and its file list. */
+    static void forget(Context c) {
+        Prefs.remove(c, K_HOST);
+        Prefs.remove(c, K_SHARE);
+        Prefs.remove(c, K_USER);
+        Prefs.remove(c, K_PASS);
+        Prefs.remove(c, K_MAP);
+        index = null;
+        new File(c.getFilesDir(), INDEX_FILE).delete();
+    }
+
+    private static String cleanShare(String s) {
+        String t = s == null ? "" : s.trim().replace('\\', '/');
+        while (t.startsWith("/")) t = t.substring(1);
+        while (t.endsWith("/")) t = t.substring(0, t.length() - 1);
+        return t;
+    }
+
+    static JSONObject folderMap(Context c) {
+        try {
+            return new JSONObject(Prefs.get(c, K_MAP, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Matches a PC folder to a system by hand ("" for not a system folder). */
+    static void setFolder(Context c, String folder, String base) {
+        try {
+            JSONObject m = folderMap(c);
+            m.put(folder, base == null ? "" : base);
+            Prefs.put(c, K_MAP, m.toString());
+            lastLiveCheck = 0; // the folder's files haven't been read yet: the next lookup reads the PC again
+            Index idx = index(c);
+            if (idx != null) {
+                for (Folder f : idx.folders) {
+                    if (f.name.equals(folder)) f.base = base == null ? "" : base;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The built-in system a PC folder holds ("Super Nintendo" gives "snes"), or "" when it isn't known. */
+    static String baseFor(Context c, SystemMap map, String folderName) {
+        JSONObject m = folderMap(c);
+        if (m.has(folderName)) return m.optString(folderName, "");
+        if (map == null) return "";
+        String sys = map.systemForName(folderName);
+        return sys == null ? "" : map.baseOf(sys);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // The saved list of files on the PC
+
+    static final class Folder {
+        String name;
+        String base = "";
+    }
+
+    static final class Entry {
+        String folder;  // the system folder on the PC it is in
+        String rel;     // its path inside that folder, with / between folders
+        long size;
+    }
+
+    static final class Index {
+        long at;
+        final List<Folder> folders = new ArrayList<Folder>();
+        final List<Entry> files = new ArrayList<Entry>();
+    }
+
+    private static volatile Index index;
+    private static volatile long lastLiveCheck;
+
+    static synchronized Index index(Context c) {
+        if (index != null) return index;
+        File f = new File(c.getFilesDir(), INDEX_FILE);
+        if (!f.isFile()) return null;
+        try {
+            JSONObject o = new JSONObject(readAll(new FileInputStream(f)));
+            Index idx = new Index();
+            idx.at = o.optLong("at");
+            JSONArray fo = o.optJSONArray("folders");
+            for (int i = 0; fo != null && i < fo.length(); i++) {
+                JSONArray a = fo.getJSONArray(i);
+                Folder x = new Folder();
+                x.name = a.getString(0);
+                x.base = a.optString(1, "");
+                idx.folders.add(x);
+            }
+            JSONArray fi = o.optJSONArray("files");
+            for (int i = 0; fi != null && i < fi.length(); i++) {
+                JSONArray a = fi.getJSONArray(i);
+                Entry e = new Entry();
+                e.folder = a.getString(0);
+                e.rel = a.getString(1);
+                e.size = a.optLong(2);
+                idx.files.add(e);
+            }
+            index = idx;
+            return idx;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void saveIndex(Context c, Index idx) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("at", idx.at);
+            JSONArray fo = new JSONArray();
+            for (Folder f : idx.folders) fo.put(new JSONArray().put(f.name).put(f.base));
+            o.put("folders", fo);
+            JSONArray fi = new JSONArray();
+            for (Entry e : idx.files) fi.put(new JSONArray().put(e.folder).put(e.rel).put(e.size));
+            o.put("files", fi);
+            File f = new File(c.getFilesDir(), INDEX_FILE);
+            File tmp = new File(c.getFilesDir(), INDEX_FILE + ".tmp");
+            FileOutputStream out = new FileOutputStream(tmp);
+            try {
+                out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+            } finally {
+                out.close();
+            }
+            if (!tmp.renameTo(f)) {
+                f.delete();
+                tmp.renameTo(f);
+            }
+        } catch (Exception ignored) {
+        }
+        index = idx;
+    }
+
+    /** "Last updated today, 3:12 PM · 4,812 files", or empty when there is no list yet. */
+    static String summary(Context c) {
+        Index idx = index(c);
+        if (idx == null) return "";
+        java.text.DateFormat df = android.text.format.DateUtils.isToday(idx.at)
+                ? java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT);
+        String when = (android.text.format.DateUtils.isToday(idx.at) ? "today, " : "") + df.format(new java.util.Date(idx.at));
+        return "Last updated " + when + " · " + String.format(Locale.getDefault(), "%,d", idx.files.size()) + " files";
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Talking to the PC
+
+    static final class Conn implements Closeable {
+        SMBClient client;
+        Connection conn;
+        Session session;
+        DiskShare share;
+        String root = ""; // a folder inside the share, with \ between folders, or empty
+
+        String path(String rel) {
+            String r = rel.replace('/', '\\');
+            if (root.isEmpty()) return r;
+            return r.isEmpty() ? root : root + "\\" + r;
+        }
+
+        @Override
+        public void close() {
+            try {
+                if (share != null) share.close();
+            } catch (Exception ignored) {
+            }
+            try {
+                if (session != null) session.close();
+            } catch (Exception ignored) {
+            }
+            try {
+                if (conn != null) conn.close();
+            } catch (Exception ignored) {
+            }
+            try {
+                if (client != null) client.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    static Conn open(Context c) throws Exception {
+        return open(Prefs.get(c, K_HOST, ""), Prefs.get(c, K_SHARE, ""), Prefs.get(c, K_USER, ""),
+                PcSecret.unlock(Prefs.get(c, K_PASS, "")));
+    }
+
+    static Conn open(String host, String shareField, String user, String pass) throws Exception {
+        String sf = cleanShare(shareField);
+        if (host.trim().isEmpty() || sf.isEmpty()) throw new IllegalArgumentException("missing");
+        String shareName = sf;
+        String root = "";
+        int slash = sf.indexOf('/');
+        if (slash > 0) {
+            shareName = sf.substring(0, slash);
+            root = sf.substring(slash + 1).replace('/', '\\');
+        }
+        String domain = "";
+        String name = user.trim();
+        int bs = name.indexOf('\\');
+        if (bs > 0) {
+            domain = name.substring(0, bs);
+            name = name.substring(bs + 1);
+        }
+        SmbConfig cfg = SmbConfig.builder()
+                .withTimeout(20, TimeUnit.SECONDS)
+                .withSoTimeout(30, TimeUnit.SECONDS)
+                .build();
+        Conn c = new Conn();
+        try {
+            c.client = new SMBClient(cfg);
+            c.conn = c.client.connect(host.trim());
+            c.session = c.conn.authenticate(new AuthenticationContext(name, pass.toCharArray(), domain));
+            Share s = c.session.connectShare(shareName);
+            if (!(s instanceof DiskShare)) throw new IllegalStateException("not a folder");
+            c.share = (DiskShare) s;
+            c.root = root;
+            if (!root.isEmpty() && !c.share.folderExists(root)) throw new IllegalStateException("STATUS_OBJECT_NAME_NOT_FOUND");
+            return c;
+        } catch (Exception e) {
+            c.close();
+            throw e;
+        }
+    }
+
+    /** A message a person can act on, for anything that went wrong reaching the PC. */
+    static String explain(Throwable e) {
+        StringBuilder all = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause()) all.append(t.getClass().getSimpleName()).append(' ').append(t.getMessage()).append(' ');
+        String s = all.toString();
+        if (s.contains("missing")) return "Fill in the PC address and the shared folder.";
+        if (s.contains("LOGON_FAILURE") || s.contains("WRONG_PASSWORD")) return "Wrong username or password.";
+        if (s.contains("ACCOUNT_RESTRICTION")) return "That Windows account has no password. Shared folders need an account with a password.";
+        if (s.contains("BAD_NETWORK_NAME")) return "That PC has no shared folder by that name.";
+        if (s.contains("OBJECT_NAME_NOT_FOUND") || s.contains("OBJECT_PATH_NOT_FOUND")) return "That folder isn't inside the shared folder.";
+        if (s.contains("ACCESS_DENIED")) return "That account isn't allowed to read the shared folder.";
+        if (s.contains("not a folder")) return "That share isn't a folder.";
+        if (s.contains("UnknownHost")) return "PC not found. Use its IP address (for example 192.168.1.20).";
+        if (s.contains("Timeout") || s.contains("ConnectException") || s.contains("NoRouteToHost") || s.contains("refused"))
+            return "PC not found at that address. Is it on, awake and on the same Wi-Fi, with file sharing on?";
+        return "Couldn't reach the PC (" + e.getClass().getSimpleName() + ").";
+    }
+
+    /** Quick check that something answers on the PC's file sharing port (about a second at most). */
+    static boolean reachable(Context c) {
+        String host = Prefs.get(c, K_HOST, "");
+        if (host.isEmpty()) return false;
+        Socket s = new Socket();
+        try {
+            s.connect(new InetSocketAddress(host, 445), 1500);
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            try {
+                s.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static boolean isDir(FileIdBothDirectoryInformation f) {
+        return (f.getFileAttributes() & FileAttributes.FILE_ATTRIBUTE_DIRECTORY.getValue()) != 0;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Reading the PC's folders
+
+    /** Reads every system folder on the PC and saves the list. Throws when the PC can't be reached. */
+    static Index scan(Context ctx) throws Exception {
+        synchronized (SCAN_LOCK) {
+            Conn c = open(ctx);
+            try {
+                SystemMap map = Shared.systems();
+                Index idx = new Index();
+                for (FileIdBothDirectoryInformation f : c.share.list(c.path(""))) {
+                    String n = f.getFileName();
+                    if (n.equals(".") || n.equals("..") || n.startsWith(".") || n.startsWith("$") || !isDir(f)) continue;
+                    Folder fo = new Folder();
+                    fo.name = n;
+                    fo.base = baseFor(ctx, map, n);
+                    idx.folders.add(fo);
+                    if (!fo.base.isEmpty()) list(c, n, "", 0, idx.files);
+                }
+                idx.at = System.currentTimeMillis();
+                saveIndex(ctx, idx);
+                return idx;
+            } finally {
+                c.close();
+            }
+        }
+    }
+
+    private static void list(Conn c, String folder, String sub, int depth, List<Entry> out) {
+        List<FileIdBothDirectoryInformation> items;
+        try {
+            items = c.share.list(c.path(sub.isEmpty() ? folder : folder + "/" + sub));
+        } catch (Exception e) {
+            return;
+        }
+        Set<String> names = new HashSet<String>();
+        Set<String> m3us = new HashSet<String>();
+        for (FileIdBothDirectoryInformation f : items) {
+            String n = f.getFileName();
+            names.add(n.toLowerCase(Locale.ROOT));
+            if (n.toLowerCase(Locale.ROOT).endsWith(".m3u")) m3us.add(RomIndex.discGame(n.substring(0, n.length() - 4)).toLowerCase(Locale.ROOT));
+        }
+        for (FileIdBothDirectoryInformation f : items) {
+            String n = f.getFileName();
+            if (n.equals(".") || n.equals("..") || n.startsWith(".")) continue;
+            String rel = sub.isEmpty() ? n : sub + "/" + n;
+            if (isDir(f)) {
+                if (depth < 2 && !RomIndex.SKIP_DIRS.contains(n.toLowerCase(Locale.ROOT))) list(c, folder, rel, depth + 1, out);
+                continue;
+            }
+            int dot = n.lastIndexOf('.');
+            String ext = dot > 0 ? n.substring(dot + 1).toLowerCase(Locale.ROOT) : "";
+            String base = dot > 0 ? n.substring(0, dot) : n;
+            if (RomIndex.SKIP_EXT.contains(ext) || ext.startsWith("state")) continue;
+            if (ext.equals("bin") && names.contains((base + ".cue").toLowerCase(Locale.ROOT))) continue;
+            if (ext.equals("raw") && names.contains((base + ".gdi").toLowerCase(Locale.ROOT))) continue;
+            int disc = ext.equals("m3u") ? 0 : RomIndex.discNo(base);
+            if (disc > 0 && m3us.contains(RomIndex.discGame(base).toLowerCase(Locale.ROOT))) continue; // the playlist stands for its discs
+            if (disc > 1) continue; // without a playlist, disc 1 stands for the game and the others come with it
+            Entry e = new Entry();
+            e.folder = folder;
+            e.rel = rel;
+            e.size = f.getEndOfFile();
+            out.add(e);
+        }
+    }
+
+    /** Refreshes the list in the background when it is more than a day old and the PC answers. */
+    static void refreshIfOld(final Context ctx) {
+        final Context app = ctx.getApplicationContext();
+        BG.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (!setUp(app)) return;
+                Index idx = index(app);
+                if (idx != null && System.currentTimeMillis() - idx.at < REFRESH_EVERY_MS) return;
+                if (!reachable(app)) return;
+                try {
+                    scan(app);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Finding a game
+
+    /** The matches from the last lookups, by the id the page was given. */
+    private static final Map<String, Entry> OFFERED = new java.util.concurrent.ConcurrentHashMap<String, Entry>();
+    private static final Map<String, File> OFFERED_DEST = new java.util.concurrent.ConcurrentHashMap<String, File>();
+    private static int offerSeq;
+
+    /**
+     * Looks for a game on the PC: {state: "off"|"none"|"found"|"nofolder", reachable, matches:[{id, name, size,
+     * sizeText, enough}], dest, free, folders:[names]} (folders: the PC folders not matched to any system, for
+     * "nofolder").
+     */
+    static JSONObject find(Context ctx, String title, String console) {
+        JSONObject out = new JSONObject();
+        try {
+            if (!setUp(ctx)) return out.put("state", "off");
+            SystemMap map = Shared.systems();
+            if (map == null) return out.put("state", "none");
+            List<SystemMap.Sys> systems = map.forConsole(console);
+            Set<String> bases = new LinkedHashSet<String>();
+            for (SystemMap.Sys s : systems) bases.add(map.baseOf(s.folder));
+            if (bases.isEmpty()) return out.put("state", "none");
+
+            Index idx = index(ctx);
+            boolean reach = false;
+            boolean checked = false;
+            if (idx == null) {
+                reach = reachable(ctx);
+                checked = true;
+                if (!reach) return out.put("state", "none");
+                idx = scan(ctx);
+            }
+            List<Pick> found = match(ctx, map, idx, bases, title);
+            if (found.isEmpty() && System.currentTimeMillis() - lastLiveCheck > LIVE_RECHECK_MS) {
+                // the list may be out of date (a game added on the PC since): read the folders again, if the PC is on
+                if (!checked) {
+                    reach = reachable(ctx);
+                    checked = true;
+                }
+                if (reach) {
+                    lastLiveCheck = System.currentTimeMillis();
+                    try {
+                        idx = scan(ctx);
+                        found = match(ctx, map, idx, bases, title);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            if (found.isEmpty()) {
+                boolean hasFolder = false;
+                JSONArray loose = new JSONArray();
+                for (Folder f : idx.folders) {
+                    if (bases.contains(f.base)) hasFolder = true;
+                    else if (f.base.isEmpty() && !folderMap(ctx).has(f.name)) loose.put(f.name);
+                }
+                if (!hasFolder && loose.length() > 0) {
+                    out.put("state", "nofolder");
+                    out.put("folders", loose);
+                    out.put("base", bases.iterator().next());
+                    return out;
+                }
+                return out.put("state", "none");
+            }
+            if (!checked) reach = reachable(ctx);
+
+            String base = found.get(0).base;
+            File dest = destDir(map, systems, base);
+            long free = dest == null ? -1 : freeBytes(dest);
+            JSONArray arr = new JSONArray();
+            for (Pick p : found) {
+                String id;
+                synchronized (PcRoms.class) {
+                    id = "pc" + (++offerSeq);
+                }
+                OFFERED.put(id, p.entry);
+                File d = destDir(map, systems, p.base);
+                if (d != null) OFFERED_DEST.put(id, d);
+                long need = p.entry.size;
+                JSONObject m = new JSONObject();
+                m.put("id", id);
+                m.put("name", fileName(p.entry.rel));
+                m.put("size", need);
+                m.put("sizeText", bytes(need));
+                m.put("enough", free < 0 || need + 50L * 1024 * 1024 < free);
+                arr.put(m);
+            }
+            out.put("state", "found");
+            out.put("reachable", reach);
+            out.put("matches", arr);
+            out.put("dest", dest == null ? "" : shortPath(dest));
+            out.put("free", free < 0 ? "" : bytes(free) + " free " + where(dest));
+            return out;
+        } catch (Exception e) {
+            try {
+                return out.put("state", "none");
+            } catch (Exception ignored) {
+                return out;
+            }
+        }
+    }
+
+    private static final class Pick {
+        Entry entry;
+        String base;
+    }
+
+    private static List<Pick> match(Context ctx, SystemMap map, Index idx, Set<String> bases, String title) {
+        Map<String, String> folderBase = new HashMap<String, String>();
+        for (Folder f : idx.folders) folderBase.put(f.name, f.base);
+        List<RomIndex.Rom> cands = new ArrayList<RomIndex.Rom>();
+        Map<RomIndex.Rom, Pick> back = new HashMap<RomIndex.Rom, Pick>();
+        for (Entry e : idx.files) {
+            String b = folderBase.get(e.folder);
+            if (b == null || !bases.contains(b)) continue;
+            SystemMap.Sys sys = map.byFolder(b);
+            if (sys == null) continue;
+            String file = fileName(e.rel);
+            int dot = file.lastIndexOf('.');
+            String name = dot > 0 ? file.substring(0, dot) : file;
+            int rdot = e.rel.lastIndexOf('.');
+            String rel = rdot > 0 ? e.rel.substring(0, rdot) : e.rel;
+            RomIndex.Rom r = new RomIndex.Rom(sys, new File("/pc-share/" + e.folder + "/" + e.rel), name, rel);
+            Pick p = new Pick();
+            p.entry = e;
+            p.base = b;
+            cands.add(r);
+            back.put(r, p);
+        }
+        List<Pick> out = new ArrayList<Pick>();
+        for (RomIndex.Rom r : Matcher.matches(cands, title)) out.add(back.get(r));
+        return out;
+    }
+
+    /** The folder on this device the game goes in: the system's own folder, made if it isn't there yet. */
+    private static File destDir(SystemMap map, List<SystemMap.Sys> systems, String base) {
+        for (SystemMap.Sys s : systems) {
+            if (map.baseOf(s.folder).equals(base) && s.present()) return s.dir();
+        }
+        SystemMap.Sys s = map.byFolder(base);
+        if (s != null && !s.dirs.isEmpty()) return s.dir();
+        if (Config.ROMS_ROOT == null || Config.ROMS_ROOT.isEmpty()) return null;
+        return new File(Config.ROMS_ROOT, base);
+    }
+
+    private static long freeBytes(File dir) {
+        File d = dir;
+        while (d != null && !d.isDirectory()) d = d.getParentFile();
+        if (d == null) return -1;
+        try {
+            return new StatFs(d.getPath()).getAvailableBytes();
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private static String where(File dir) {
+        String internal = Environment.getExternalStorageDirectory().getPath();
+        return dir.getPath().startsWith(internal) ? "on internal storage" : "on SD card";
+    }
+
+    private static String shortPath(File dir) {
+        File p = dir.getParentFile();
+        return (p == null ? "" : p.getName() + "/") + dir.getName();
+    }
+
+    private static String fileName(String rel) {
+        int s = rel.lastIndexOf('/');
+        return s >= 0 ? rel.substring(s + 1) : rel;
+    }
+
+    static String bytes(long b) {
+        if (b >= 1024L * 1024 * 1024) return String.format(Locale.getDefault(), "%.1f GB", b / (1024.0 * 1024 * 1024));
+        if (b >= 1024L * 1024) return String.format(Locale.getDefault(), "%.1f MB", b / (1024.0 * 1024));
+        return String.format(Locale.getDefault(), "%d KB", Math.max(1, b / 1024));
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Copying
+
+    private static final class Job {
+        volatile boolean running;
+        volatile boolean cancel;
+        volatile long done;
+        volatile long total;
+        volatile long started;
+        volatile String error = "";
+        volatile String path = "";
+        String name = "";
+    }
+
+    private static volatile Job job;
+
+    /** Starts copying one of the offered matches. False when a copy is already running or the id is unknown. */
+    static synchronized boolean startCopy(final Context ctx, String id) {
+        if (job != null && job.running) return false;
+        final Entry e = OFFERED.get(id);
+        final File dest = OFFERED_DEST.get(id);
+        if (e == null || dest == null) return false;
+        final Job j = new Job();
+        j.running = true;
+        j.started = System.currentTimeMillis();
+        j.name = fileName(e.rel);
+        job = j;
+        final Context app = ctx.getApplicationContext();
+        COPY.execute(new Runnable() {
+            @Override
+            public void run() {
+                List<File> temps = new ArrayList<File>();
+                Conn c = null;
+                try {
+                    c = open(app);
+                    // the game's own file first, then any files it needs (a .cue's tracks, a playlist's discs)
+                    Map<String, String> files = new LinkedHashMap<String, String>();
+                    String dir = e.rel.contains("/") ? e.rel.substring(0, e.rel.lastIndexOf('/')) : "";
+                    String main = fileName(e.rel);
+                    files.put(e.rel, main);
+                    for (String extra : companions(c, e, dir)) {
+                        String from = dir.isEmpty() ? extra : dir + "/" + extra;
+                        files.put(from, extra);
+                    }
+                    long total = 0;
+                    Map<String, Long> sizes = new HashMap<String, Long>();
+                    for (String from : files.keySet()) {
+                        long sz = c.share.getFileInformation(c.path(e.folder + "/" + from)).getStandardInformation().getEndOfFile();
+                        sizes.put(from, sz);
+                        total += sz;
+                    }
+                    j.total = total;
+                    boolean made = !dest.isDirectory();
+                    if (made && !dest.mkdirs()) throw new IllegalStateException("nodest");
+                    long free = freeBytes(dest);
+                    if (free >= 0 && total + 50L * 1024 * 1024 > free) throw new IllegalStateException("nospace");
+
+                    byte[] buf = new byte[1024 * 1024];
+                    for (Map.Entry<String, String> f : files.entrySet()) {
+                        File target = new File(dest, f.getValue());
+                        if (target.isFile() && target.length() == sizes.get(f.getKey())) {
+                            j.done += target.length(); // already there (a shared track file, say)
+                            continue;
+                        }
+                        File parent = target.getParentFile();
+                        if (parent != null && !parent.isDirectory()) parent.mkdirs();
+                        // written under a hidden name, so a half-copied game never shows up in the app
+                        File tmp = new File(parent, ".gltpc-" + target.getName());
+                        temps.add(tmp);
+                        com.hierynomus.smbj.share.File rf = c.share.openFile(c.path(e.folder + "/" + f.getKey()),
+                                EnumSet.of(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL,
+                                SMB2CreateDisposition.FILE_OPEN, null);
+                        InputStream in = rf.getInputStream();
+                        OutputStream out = new FileOutputStream(tmp);
+                        try {
+                            int n;
+                            while ((n = in.read(buf)) > 0) {
+                                if (j.cancel) throw new InterruptedException("cancelled");
+                                out.write(buf, 0, n);
+                                j.done += n;
+                            }
+                        } finally {
+                            try {
+                                out.close();
+                            } catch (Exception ignored) {
+                            }
+                            try {
+                                in.close();
+                            } catch (Exception ignored) {
+                            }
+                            try {
+                                rf.close();
+                            } catch (Exception ignored) {
+                            }
+                        }
+                        if (target.exists()) target.delete();
+                        if (!tmp.renameTo(target)) throw new IllegalStateException("rename");
+                        temps.remove(tmp);
+                    }
+                    j.path = new File(dest, main).getPath();
+                    // a system folder that is new on this device has to be read in again before its games can start
+                    if (made) Shared.reload(app);
+                    else Shared.rescan();
+                } catch (InterruptedException ie) {
+                    j.error = "cancelled";
+                } catch (Exception ex) {
+                    String s = String.valueOf(ex.getMessage());
+                    if (s.contains("nospace")) j.error = "Not enough free space " + where(dest) + ".";
+                    else if (s.contains("nodest")) j.error = "Couldn't make the folder " + shortPath(dest) + " on this device.";
+                    else j.error = "Copy stopped: " + explain(ex);
+                } finally {
+                    for (File t : temps) t.delete();
+                    if (c != null) c.close();
+                    j.running = false;
+                }
+            }
+        });
+        return true;
+    }
+
+    /** Files a game needs besides its own, as paths next to it: a .cue's tracks, a .gdi's tracks, a playlist's discs. */
+    private static List<String> companions(Conn c, Entry e, String dir) {
+        List<String> out = new ArrayList<String>();
+        String main = fileName(e.rel);
+        String lower = main.toLowerCase(Locale.ROOT);
+        try {
+            if (lower.endsWith(".cue") || lower.endsWith(".gdi") || lower.endsWith(".m3u")) {
+                String text = readSmall(c, e.folder + "/" + e.rel);
+                for (String line : text.split("\\r?\\n")) {
+                    String l = line.trim();
+                    if (l.isEmpty() || l.startsWith("#")) continue;
+                    String name = null;
+                    if (lower.endsWith(".cue")) {
+                        if (!l.toUpperCase(Locale.ROOT).startsWith("FILE ")) continue;
+                        int a = l.indexOf('"');
+                        int b = a >= 0 ? l.indexOf('"', a + 1) : -1;
+                        if (a >= 0 && b > a) name = l.substring(a + 1, b);
+                        else {
+                            String[] p = l.split("\\s+");
+                            if (p.length >= 2) name = p[1];
+                        }
+                    } else if (lower.endsWith(".gdi")) {
+                        int a = l.indexOf('"');
+                        int b = a >= 0 ? l.indexOf('"', a + 1) : -1;
+                        if (a >= 0 && b > a) name = l.substring(a + 1, b);
+                        else {
+                            String[] p = l.split("\\s+");
+                            if (p.length >= 5) name = p[4];
+                        }
+                    } else {
+                        name = l;
+                    }
+                    if (name == null || name.isEmpty() || name.contains("..") || name.startsWith("/") || name.contains(":")) continue;
+                    name = name.replace('\\', '/');
+                    if (!out.contains(name)) out.add(name);
+                    // a playlist's disc that is itself a .cue or .gdi brings its own tracks too
+                    String nl = name.toLowerCase(Locale.ROOT);
+                    if (lower.endsWith(".m3u") && (nl.endsWith(".cue") || nl.endsWith(".gdi"))) {
+                        Entry sub = new Entry();
+                        sub.folder = e.folder;
+                        sub.rel = dir.isEmpty() ? name : dir + "/" + name;
+                        String subDir = name.contains("/") ? name.substring(0, name.lastIndexOf('/')) : "";
+                        for (String t : companions(c, sub, "")) {
+                            String p = subDir.isEmpty() ? t : subDir + "/" + t;
+                            if (!out.contains(p)) out.add(p);
+                        }
+                    }
+                }
+            } else {
+                // disc 1 of a game with no playlist: its other discs sit next to it
+                int dot = main.lastIndexOf('.');
+                String base = dot > 0 ? main.substring(0, dot) : main;
+                if (RomIndex.discNo(base) == 1) {
+                    String game = RomIndex.discGame(base).toLowerCase(Locale.ROOT);
+                    String ext = dot > 0 ? main.substring(dot).toLowerCase(Locale.ROOT) : "";
+                    for (FileIdBothDirectoryInformation f : c.share.list(c.path(dir.isEmpty() ? e.folder : e.folder + "/" + dir))) {
+                        String n = f.getFileName();
+                        if (isDir(f) || n.equals(main)) continue;
+                        int d2 = n.lastIndexOf('.');
+                        String b2 = d2 > 0 ? n.substring(0, d2) : n;
+                        String e2 = d2 > 0 ? n.substring(d2).toLowerCase(Locale.ROOT) : "";
+                        if (!e2.equals(ext) || RomIndex.discNo(b2) < 2) continue;
+                        if (RomIndex.discGame(b2).toLowerCase(Locale.ROOT).equals(game)) out.add(n);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    private static String readSmall(Conn c, String rel) throws Exception {
+        com.hierynomus.smbj.share.File rf = c.share.openFile(c.path(rel), EnumSet.of(AccessMask.GENERIC_READ), null,
+                SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null);
+        try {
+            InputStream in = rf.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0 && out.size() < 256 * 1024) out.write(buf, 0, n);
+            in.close();
+            return out.toString("UTF-8");
+        } finally {
+            rf.close();
+        }
+    }
+
+    /** How the copy is going: {running, done, total, percent, speed, left, error, path, name}. */
+    static JSONObject status() {
+        JSONObject o = new JSONObject();
+        Job j = job;
+        try {
+            if (j == null) return o.put("running", false);
+            o.put("running", j.running);
+            o.put("name", j.name);
+            o.put("error", j.error);
+            o.put("path", j.path);
+            long secs = Math.max(1, (System.currentTimeMillis() - j.started) / 1000);
+            long speed = j.done / secs;
+            o.put("percent", j.total > 0 ? (int) (j.done * 100 / j.total) : 0);
+            o.put("progress", bytes(j.done) + " / " + (j.total > 0 ? bytes(j.total) : "?"));
+            o.put("speed", speed > 0 ? bytes(speed) + "/s" : "");
+            long left = speed > 0 && j.total > j.done ? (j.total - j.done) / speed : -1;
+            o.put("left", left < 0 ? "" : left < 60 ? "about " + Math.max(1, left) + " s left" : "about " + ((left + 30) / 60) + " min left");
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
+    static void cancel() {
+        Job j = job;
+        if (j != null) j.cancel = true;
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            char[] buf = new char[8192];
+            int n;
+            while ((n = r.read(buf)) > 0) sb.append(buf, 0, n);
+            return sb.toString();
+        } finally {
+            in.close();
+        }
+    }
+}

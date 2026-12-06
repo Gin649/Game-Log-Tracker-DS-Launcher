@@ -419,6 +419,8 @@ public class SetupActivity extends Activity {
     // steps
     private void render() {
         emuGen++;
+        pcKeepTyped(); // what was typed in the PC fields survives the page being drawn again
+        etPcHost = null;
         content.removeAllViews();
         etUser = null;
         etKey = null;
@@ -699,6 +701,222 @@ public class SetupActivity extends Activity {
 
         String summary = folderSummary();
         if (!summary.isEmpty()) text(summary, 13, MUTED);
+
+        pcSection();
+    }
+
+    // PC shared folder (Get from PC, see PcRoms)
+
+    private String pcHost, pcShare, pcUser;
+    private String pcStatus = "";
+    private int pcStatusColor;
+    private boolean pcBusy;
+    private EditText etPcHost, etPcShare, etPcUser, etPcPass;
+
+    private void pcKeepTyped() {
+        if (etPcHost == null) return;
+        pcHost = etPcHost.getText().toString();
+        pcShare = etPcShare.getText().toString();
+        pcUser = etPcUser.getText().toString();
+    }
+
+    private void pcSection() {
+        if (pcHost == null) {
+            pcHost = Prefs.get(this, PcRoms.K_HOST, "");
+            pcShare = Prefs.get(this, PcRoms.K_SHARE, "");
+            pcUser = Prefs.get(this, PcRoms.K_USER, "");
+        }
+        final boolean on = PcRoms.setUp(this);
+        text("PC shared folder (optional)", 17, TEXT);
+        text("Copy games from a shared folder on your PC, Mac or NAS over Wi-Fi. When a game isn't on this device and your "
+                + "PC has it, its profile offers Get from PC. First share your ROMs folder on the PC (read access is "
+                + "enough). Use the PC's IP address, and the account you sign in to the PC with: on Windows, your "
+                + "Microsoft account email and password, not the PIN. Both need to be on the same Wi-Fi.", 13, MUTED);
+        etPcHost = field("PC address, like 192.168.1.20", pcHost, false);
+        etPcShare = field("Shared folder name, like ROMs", pcShare, false);
+        etPcUser = field("Username", pcUser, false);
+        etPcPass = field(on ? "Password (saved, type to change it)" : "Password", "", false);
+        etPcPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        if (!pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
+        else if (on) {
+            String sum = PcRoms.summary(this);
+            text(sum.isEmpty() ? "Saved. The list of games on your PC hasn't been read yet." : "Connected. " + sum, 14, TEAL);
+        }
+
+        action(pcBusy ? "Connecting\u2026" : "Test connection and save", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!pcBusy) pcTest();
+            }
+        });
+        if (!on) return;
+
+        PcRoms.Index idx = PcRoms.index(this);
+        if (idx != null && !idx.folders.isEmpty()) {
+            StringBuilder matched = new StringBuilder();
+            List<String> loose = new ArrayList<String>();
+            for (PcRoms.Folder f : idx.folders) {
+                if (f.base.isEmpty()) {
+                    if (!PcRoms.folderMap(this).has(f.name)) loose.add(f.name);
+                    continue;
+                }
+                if (matched.length() > 0) matched.append("\n");
+                matched.append(f.name).append("  \u2192  ").append(systemLabel(f.base));
+            }
+            if (matched.length() > 0) {
+                text("System folders found on your PC", 15, TEXT);
+                text(matched.toString(), 13, MUTED);
+            }
+            if (!loose.isEmpty()) {
+                text("Folders not matched to a system", 15, GOLD);
+                text("Pick the system each one holds, or leave it if it isn't a system folder.", 13, MUTED);
+                for (final String name : loose) {
+                    action("Pick system for \u201c" + name + "\u201d", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            pcPickSystem(name);
+                        }
+                    });
+                }
+            }
+        }
+        action(pcBusy ? "Reading your PC\u2026" : "Refresh PC list", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!pcBusy) pcRefresh();
+            }
+        });
+        action("Remove PC", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pcKeepTyped();
+                PcRoms.forget(SetupActivity.this);
+                pcHost = "";
+                pcShare = "";
+                pcUser = "";
+                pcStatus = "";
+                render();
+            }
+        });
+    }
+
+    private void pcTest() {
+        pcKeepTyped();
+        final String host = pcHost.trim();
+        final String share = pcShare.trim();
+        final String user = pcUser.trim();
+        String typed = etPcPass.getText().toString();
+        final boolean newPass = !typed.isEmpty();
+        final String pass = newPass ? typed : PcSecret.unlock(Prefs.get(this, PcRoms.K_PASS, ""));
+        if (host.isEmpty() || share.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+            pcStatus = "Fill in the PC address, shared folder, username and password.";
+            pcStatusColor = GOLD;
+            render();
+            return;
+        }
+        pcBusy = true;
+        pcStatus = "Connecting to your PC\u2026";
+        pcStatusColor = MUTED;
+        render();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg;
+                int color;
+                try {
+                    PcRoms.open(host, share, user, pass).close();
+                    PcRoms.save(SetupActivity.this, host, share, user, pass);
+                    PcRoms.Index idx = PcRoms.scan(SetupActivity.this);
+                    int systems = 0;
+                    for (PcRoms.Folder f : idx.folders) if (!f.base.isEmpty()) systems++;
+                    msg = "Connected \u00b7 " + systems + " system folder" + (systems == 1 ? "" : "s") + " \u00b7 "
+                            + String.format(java.util.Locale.getDefault(), "%,d", idx.files.size()) + " files";
+                    color = TEAL;
+                } catch (Exception e) {
+                    msg = PcRoms.explain(e);
+                    color = GOLD;
+                }
+                final String m = msg;
+                final int col = color;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        pcBusy = false;
+                        pcStatus = m;
+                        pcStatusColor = col;
+                        if (!isFinishing() && !isDestroyed()) render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pcRefresh() {
+        pcKeepTyped();
+        pcBusy = true;
+        pcStatus = "Reading your PC\u2026";
+        pcStatusColor = MUTED;
+        render();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg = "";
+                int color = TEAL;
+                try {
+                    PcRoms.scan(SetupActivity.this);
+                } catch (Exception e) {
+                    msg = PcRoms.explain(e);
+                    color = GOLD;
+                }
+                final String m = msg;
+                final int col = color;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        pcBusy = false;
+                        pcStatus = m;
+                        pcStatusColor = col;
+                        if (!isFinishing() && !isDestroyed()) render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pcPickSystem(final String folder) {
+        pcKeepTyped();
+        SystemMap m = systemsForWizard();
+        final List<String> values = new ArrayList<String>();
+        List<String> labels = new ArrayList<String>();
+        values.add("");
+        labels.add("Not a system folder");
+        List<SystemMap.Sys> sorted = new ArrayList<SystemMap.Sys>();
+        for (SystemMap.Sys s : m.all) {
+            if (s.base.isEmpty()) sorted.add(s);
+        }
+        java.util.Collections.sort(sorted, new java.util.Comparator<SystemMap.Sys>() {
+            @Override
+            public int compare(SystemMap.Sys a, SystemMap.Sys b) {
+                return systemLabel(a.folder).compareToIgnoreCase(systemLabel(b.folder));
+            }
+        });
+        for (SystemMap.Sys s : sorted) {
+            values.add(s.folder);
+            labels.add(systemLabel(s.folder));
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("What does \u201c" + folder + "\u201d hold?")
+                .setItems(labels.toArray(new String[0]), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        PcRoms.setFolder(SetupActivity.this, folder, values.get(which));
+                        if (values.get(which).isEmpty()) render();
+                        else pcRefresh(); // read the folder's games now
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     // ROM folders

@@ -52,6 +52,8 @@ final class Backup {
     /** Settings a backup leaves out: logins and keys, and ones that only make sense for this install. */
     private static final Set<String> NOT_SAVED = new HashSet<String>(Arrays.asList(
             "raKey", "sgdbKey", "credsRev", "wizardDraft", LAST_AUTO,
+            // the PC password is locked to this device and means nothing anywhere else
+            PcRoms.K_PASS,
             // cloud sync belongs to this device's own Google sign-in
             CloudSync.PREF_ON, CloudSync.PREF_EMAIL, CloudSync.PREF_STATE));
     /**

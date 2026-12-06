@@ -512,9 +512,14 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     const playable = () => {
       btn.disabled = false;
       btn.classList.remove('no-rom');
+      btn.style.display = '';
       btn.innerHTML = '<span class="arrow">\u25b6</span> Play on this device';
       if(emuBtn0) emuBtn0.style.display = '';
+      card.querySelectorAll('.pc-get').forEach(el => el.remove()); // found after all: Get from PC isn't needed
     };
+
+    // Get from PC: only when a PC shared folder is set up in Launcher settings, and only when the PC has the game.
+    thorPcOffer(card, info, btn, playable);
 
     // Not found under the game's own name: look for a file whose hash RetroAchievements knows for this game (a ROM
     // hack's patched file is named after the patch, or the file was renamed). Found once, the path is remembered.
@@ -568,6 +573,156 @@ function thorSetEmu(info, value, msg){
 }
 
 // A small list popup: rows of [label, action], plus Cancel.
+// ---------------------------------------------------------------------------------------------------------------
+// Get from PC (PcRoms.java): a game that isn't on this device can be copied from the PC's shared folder over Wi-Fi.
+// The app keeps a list of the file names on the PC, so the button only shows up when the PC has the game.
+function thorPcAsk(info){
+  return new Promise(resolve => {
+    if(typeof thorBridge.pcFindAsync !== 'function'){ resolve({ state: 'off' }); return; }
+    const rid = 'pc' + (++descSeq);
+    const timer = setTimeout(() => { descWaiting.delete(rid); resolve({ state: 'none' }); }, 60000);
+    descWaiting.set(rid, t => { clearTimeout(timer); try{ resolve(JSON.parse(t) || { state: 'none' }); }catch(e){ resolve({ state: 'none' }); } });
+    try{ thorBridge.pcFindAsync(rid, JSON.stringify(info)); }
+    catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve({ state: 'none' }); }
+  });
+}
+
+function thorPcOffer(card, info, btn, playable){
+  let setUp = false;
+  try{ setUp = typeof thorBridge.pcSetUp === 'function' && thorBridge.pcSetUp(); }catch(e){}
+  if(!setUp) return;
+  const row = btn.closest('.play-row');
+  if(!row) return;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pcIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>';
+
+  const line = (html, cls) => {
+    let el = card.querySelector('.pc-line');
+    if(!el){
+      el = document.createElement('div');
+      el.className = 'pc-get pc-line';
+      row.insertAdjacentElement('afterend', el);
+    }
+    el.className = 'pc-get pc-line' + (cls ? ' ' + cls : '');
+    el.innerHTML = html;
+    return el;
+  };
+  const clearLine = () => { const el = card.querySelector('.pc-line'); if(el) el.remove(); };
+  const getBtn = () => card.querySelector('.pc-get-btn');
+
+  const showButton = (res) => {
+    let b = getBtn();
+    if(!b){
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pc-get pc-get-btn';
+      b.innerHTML = pcIcon + '<span>Get from PC</span>';
+      btn.insertAdjacentElement('afterend', b);
+    }
+    b.onclick = () => choose(res);
+  };
+
+  const choose = (res) => {
+    const m = res.matches || [];
+    if(!m.length) return;
+    const where = (res.free ? res.free : '') + (res.dest ? (res.free ? '. ' : '') + 'It goes to ' + res.dest + '.' : '');
+    if(m.length === 1){
+      const g = m[0];
+      if(!g.enough){ thorChoice('Not enough space', g.name + ' needs ' + g.sizeText + '. ' + where, []); return; }
+      thorChoice('Found on your PC', g.name + ' · ' + g.sizeText + '. ' + where, [['Copy to Thor', () => copy(g)]]);
+      return;
+    }
+    thorChoice(m.length + ' copies on your PC', 'Pick which one to copy. ' + where,
+      m.map((g, i) => [(i === 0 ? 'Best match: ' : '') + g.name + ' · ' + g.sizeText + (g.enough ? '' : ' (not enough space)'),
+        () => { if(g.enough) copy(g); else thorChoice('Not enough space', g.name + ' needs ' + g.sizeText + '. ' + where, []); }]));
+  };
+
+  const progress = () => {
+    btn.style.display = 'none';
+    const b = getBtn(); if(b) b.style.display = 'none';
+    clearLine();
+    let p = card.querySelector('.pc-progress');
+    if(!p){
+      p = document.createElement('div');
+      p.className = 'pc-get pc-progress';
+      p.innerHTML = '<div class="pc-progress-main"><div class="pc-progress-top"><span class="pc-progress-label">Copying from PC…</span><span class="pc-progress-pct"></span></div>' +
+        '<div class="pc-progress-bar"><div></div></div><div class="pc-progress-sub"></div></div>' +
+        '<button type="button" class="pc-progress-cancel">Cancel</button>';
+      row.insertBefore(p, btn);
+      p.querySelector('.pc-progress-cancel').addEventListener('click', () => { try{ thorBridge.pcCopyCancel(); }catch(e){} });
+    }
+    return p;
+  };
+
+  const restore = () => {
+    const p = card.querySelector('.pc-progress'); if(p) p.remove();
+    btn.style.display = '';
+    const b = getBtn(); if(b) b.style.display = '';
+  };
+
+  const watch = () => {
+    const p = progress();
+    const tick = () => {
+      if(!card.isConnected) return; // the copy carries on; the profile picks it up when opened again
+      let st = {};
+      try{ st = JSON.parse(thorBridge.pcCopyStatus()) || {}; }catch(e){}
+      p.querySelector('.pc-progress-pct').textContent = (st.percent || 0) + '%';
+      p.querySelector('.pc-progress-bar div').style.width = (st.percent || 0) + '%';
+      p.querySelector('.pc-progress-sub').textContent = [st.progress, st.speed, st.left].filter(Boolean).join(' · ');
+      if(st.running){ setTimeout(tick, 500); return; }
+      if(st.path){
+        const done = card.querySelector('.pc-progress'); if(done) done.remove();
+        const b = getBtn(); if(b) b.remove();
+        info.file = st.path; // used by Play from here on
+        playable();
+        line('Copied from your PC. Ready to play.', 'ok');
+        // the copied file gets the same RetroAchievements check as any ROM on the device
+        const msgEl = card.querySelector('#modal-play-msg');
+        if(msgEl && typeof thorRomCheck === 'function') thorRomCheck(card, info.gameId, info, msgEl);
+        return;
+      }
+      restore();
+      if(st.error === 'cancelled') line('Copy cancelled.');
+      else line(esc(st.error || 'The copy stopped.'), 'error');
+    };
+    tick();
+  };
+
+  const copy = (g) => {
+    let ok = false;
+    try{ ok = thorBridge.pcCopy(g.id); }catch(e){}
+    if(!ok){ line('Another game is still copying. Try again when it’s done.', 'error'); return; }
+    watch();
+  };
+
+  const lookup = () => {
+    thorPcAsk(info).then(res => {
+      if(!card.isConnected || btn.classList.contains('no-rom') === false) return; // closed, or the ROM turned up
+      // a copy of this game still running from earlier: show its progress again
+      let st = {};
+      try{ st = JSON.parse(thorBridge.pcCopyStatus()) || {}; }catch(e){}
+      if(st.running && (res.matches || []).some(g => g.name === st.name)){ watch(); return; }
+
+      if(res.state === 'found' && res.reachable){ clearLine(); showButton(res); return; }
+      if(res.state === 'found'){
+        const el = line('On your PC, but the PC can’t be reached right now. Is it on? <button type="button" class="pc-line-btn">Try again</button>', 'muted');
+        el.querySelector('.pc-line-btn').addEventListener('click', () => { line('Checking your PC…', 'muted'); lookup(); });
+        return;
+      }
+      if(res.state === 'nofolder' && (res.folders || []).length){
+        const el = line('Couldn’t tell which folder on your PC holds ' + esc(info.console || 'this system') + ' games. <button type="button" class="pc-line-btn">Choose folder</button>', 'muted');
+        el.querySelector('.pc-line-btn').addEventListener('click', () => {
+          thorChoice('Which folder on your PC?', 'Pick the folder that holds your ' + (info.console || '') + ' games. It’s remembered for next time.',
+            res.folders.map(f => [f, () => { try{ thorBridge.pcSetFolder(f, res.base || ''); }catch(e){} line('Checking your PC…', 'muted'); lookup(); }]));
+        });
+        return;
+      }
+      clearLine();
+    });
+  };
+  lookup();
+}
+
 function thorChoice(title, sub, rows){
   const old = document.getElementById('thor-choice'); if(old) old.remove();
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

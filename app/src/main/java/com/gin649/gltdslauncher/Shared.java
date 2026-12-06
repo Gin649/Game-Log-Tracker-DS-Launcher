@@ -25,6 +25,7 @@ final class Shared {
         PatchedRoms.load(appCtx); // before the first match, so a patched copy is never taken for the original
         systems = SystemMap.load(ctx.getApplicationContext());
         rescan();
+        PcRoms.refreshIfOld(appCtx); // does nothing unless a PC is set up
     }
 
     /** Re-read the system lists and rescan the ROM folders after the setup wizard changes something. */
