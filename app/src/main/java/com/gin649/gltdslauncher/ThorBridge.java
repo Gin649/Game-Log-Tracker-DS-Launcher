@@ -918,13 +918,28 @@ final class ThorBridge {
         act.runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                // The top screen (and the setup window) run in tasks of their own. Ending only this one and stopping
+                // the app left the top screen's task behind, and Android started the app again to bring it back.
+                // So every task the app has is closed first, then the app stops.
+                try {
+                    android.app.ActivityManager am = (android.app.ActivityManager) act.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+                    if (am != null) {
+                        for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {
+                            try {
+                                t.finishAndRemoveTask();
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
                 act.finishAndRemoveTask();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         android.os.Process.killProcess(android.os.Process.myPid());
                     }
-                }, 300);
+                }, 500);
             }
         });
     }
