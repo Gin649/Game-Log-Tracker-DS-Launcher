@@ -197,6 +197,12 @@
   "finalburnneo",
   "mame"
  ],
+ "neogeo": [
+  "neogeo",
+  "snkneogeo",
+  "neogeoaes",
+  "neogeomvs"
+ ],
  "msx": [
   "microsoftmsx",
   "msx",

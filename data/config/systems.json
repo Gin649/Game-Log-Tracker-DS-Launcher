@@ -399,6 +399,17 @@
   ]
  },
  {
+  "folder": "neogeo",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "fbneo",
+  "cores": [
+   "mame2003_plus",
+   "mame"
+  ]
+ },
+ {
   "folder": "msx",
   "ra": [
    "MSX"
