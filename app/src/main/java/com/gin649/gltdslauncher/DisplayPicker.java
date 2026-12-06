@@ -68,6 +68,30 @@ final class DisplayPicker {
         return new int[]{first.getDisplayId(), second.getDisplayId()};
     }
 
+    /** Another of the device's own screens than this one, or null with one screen. */
+    static Display otherBuiltIn(Context c, int mine) {
+        List<Display> real = builtIn(c);
+        if (real == null) return null;
+        for (Display d : real) {
+            if (d.getDisplayId() != mine) return d;
+        }
+        return null;
+    }
+
+    /** The two screens as they are built, {top, bottom} with the larger one on top, whatever was chosen. Null with one screen. */
+    @SuppressWarnings("deprecation")
+    static int[] physicalPair(Context c) {
+        List<Display> real = builtIn(c);
+        if (real == null || real.size() < 2) return null;
+        Display first = real.get(0), second = real.get(1);
+        Point p = new Point();
+        first.getRealSize(p);
+        long a = (long) p.x * p.y;
+        second.getRealSize(p);
+        long b = (long) p.x * p.y;
+        return b > a ? new int[]{second.getDisplayId(), first.getDisplayId()} : new int[]{first.getDisplayId(), second.getDisplayId()};
+    }
+
     /** The device's own screens: HDMI, cast and overlay displays are left out. Null when the displays can't be asked for. */
     private static List<Display> builtIn(Context c) {
         DisplayManager dm = (DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
