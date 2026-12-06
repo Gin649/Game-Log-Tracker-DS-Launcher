@@ -692,7 +692,7 @@ final class PcRoms {
         final Job j = new Job();
         j.running = true;
         j.started = System.currentTimeMillis();
-        j.name = fileName(e.rel);
+        j.name = displayName(e);
         job = j;
         final Context app = ctx.getApplicationContext();
         COPY.execute(new Runnable() {
