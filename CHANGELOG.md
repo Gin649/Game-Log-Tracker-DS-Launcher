@@ -5,6 +5,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ## v1.3.7
 
 ### Added
+- Save Manager now also backs up RetroArch's auto save state (the state RetroArch saves when a game closes and loads when it starts), alongside the in-game save: automatically when a game closes, with Back up, and on Google Drive with cloud sync on. Share, Import and Go back to old save include it too. Other save states are never touched.
 - Save Manager now works with PPSSPP (PSP) and with ARMSX2, ARMSX2 Nightly and NetherSX2 (PS2). Choose PPSSPP's memory stick folder, or the PS2 emulator's memcards folder. PS2 saves need folder memory cards, which keep each game's saves apart (set in the emulator's memory card settings). Games are recognised by the ID inside the game file, so ISO, BIN/CUE, CSO, CHD and PBP files all work.
 - The ROM check under Play now covers PlayStation, PS2 and PSP discs (ISO, BIN/CUE, CSO and CHD), not just cartridge and arcade games. Finding a renamed or patched copy of a game by its file works for these discs too.
 - Neo Geo games in a `neogeo` ROM folder are now found, with their short arcade names (like neobombe.zip) matched to the game's title.
