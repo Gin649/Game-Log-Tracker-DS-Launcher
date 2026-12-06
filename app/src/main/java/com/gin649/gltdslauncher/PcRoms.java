@@ -64,6 +64,7 @@ final class PcRoms {
     static final String K_MAP = "pcFolderMap";
 
     private static final String INDEX_FILE = "pc_index.json";
+    private static final int INDEX_VERSION = 2;
     private static final long REFRESH_EVERY_MS = 24L * 60 * 60 * 1000;
     private static final long LIVE_RECHECK_MS = 2L * 60 * 1000;
 
@@ -181,7 +182,8 @@ final class PcRoms {
         try {
             JSONObject o = new JSONObject(readAll(new FileInputStream(f)));
             Index idx = new Index();
-            idx.at = o.optLong("at");
+            // a list made by an older build (one that listed playlists) is read again from the PC
+            idx.at = o.optInt("v") < INDEX_VERSION ? 0 : o.optLong("at");
             JSONArray fo = o.optJSONArray("folders");
             for (int i = 0; fo != null && i < fo.length(); i++) {
                 JSONArray a = fo.getJSONArray(i);
@@ -209,6 +211,7 @@ final class PcRoms {
     private static void saveIndex(Context c, Index idx) {
         try {
             JSONObject o = new JSONObject();
+            o.put("v", INDEX_VERSION);
             o.put("at", idx.at);
             JSONArray fo = new JSONArray();
             for (Folder f : idx.folders) fo.put(new JSONArray().put(f.name).put(f.base));
@@ -410,12 +413,7 @@ final class PcRoms {
             return;
         }
         Set<String> names = new HashSet<String>();
-        Set<String> m3us = new HashSet<String>();
-        for (FileIdBothDirectoryInformation f : items) {
-            String n = f.getFileName();
-            names.add(n.toLowerCase(Locale.ROOT));
-            if (n.toLowerCase(Locale.ROOT).endsWith(".m3u")) m3us.add(RomIndex.discGame(n.substring(0, n.length() - 4)).toLowerCase(Locale.ROOT));
-        }
+        for (FileIdBothDirectoryInformation f : items) names.add(f.getFileName().toLowerCase(Locale.ROOT));
         for (FileIdBothDirectoryInformation f : items) {
             String n = f.getFileName();
             if (n.equals(".") || n.equals("..") || n.startsWith(".")) continue;
@@ -430,9 +428,10 @@ final class PcRoms {
             if (RomIndex.SKIP_EXT.contains(ext) || ext.startsWith("state")) continue;
             if (ext.equals("bin") && names.contains((base + ".cue").toLowerCase(Locale.ROOT))) continue;
             if (ext.equals("raw") && names.contains((base + ".gdi").toLowerCase(Locale.ROOT))) continue;
-            int disc = ext.equals("m3u") ? 0 : RomIndex.discNo(base);
-            if (disc > 0 && m3us.contains(RomIndex.discGame(base).toLowerCase(Locale.ROOT))) continue; // the playlist stands for its discs
-            if (disc > 1) continue; // without a playlist, disc 1 stands for the game and the others come with it
+            // Playlists are left on the PC: the app makes its own on the device when a multi-disc game is played.
+            if (ext.equals("m3u")) continue;
+            // disc 1 stands for the game, and the other discs come with it
+            if (RomIndex.discNo(base) > 1) continue;
             Entry e = new Entry();
             e.folder = folder;
             e.rel = rel;
@@ -486,11 +485,11 @@ final class PcRoms {
             Index idx = index(ctx);
             boolean reach = false;
             boolean checked = false;
-            if (idx == null) {
+            if (idx == null || idx.at == 0) {
                 reach = reachable(ctx);
                 checked = true;
-                if (!reach) return out.put("state", "none");
-                idx = scan(ctx);
+                if (!reach && idx == null) return out.put("state", "none");
+                if (reach) idx = scan(ctx);
             }
             List<Pick> found = match(ctx, map, idx, bases, title);
             if (found.isEmpty() && System.currentTimeMillis() - lastLiveCheck > LIVE_RECHECK_MS) {
@@ -756,71 +755,61 @@ final class PcRoms {
         return true;
     }
 
-    /** Files a game needs besides its own, as paths next to it: a .cue's tracks, a .gdi's tracks, a playlist's discs. */
+    /**
+     * Files a game needs besides its own, as paths next to it: a .cue's or .gdi's track files, and for disc 1 of a
+     * multi-disc game the other discs (with their own track files).
+     */
     private static List<String> companions(Conn c, Entry e, String dir) {
         List<String> out = new ArrayList<String>();
         String main = fileName(e.rel);
-        String lower = main.toLowerCase(Locale.ROOT);
+        for (String t : tracks(c, e.folder, e.rel)) if (!out.contains(t)) out.add(t);
         try {
-            if (lower.endsWith(".cue") || lower.endsWith(".gdi") || lower.endsWith(".m3u")) {
-                String text = readSmall(c, e.folder + "/" + e.rel);
-                for (String line : text.split("\\r?\\n")) {
-                    String l = line.trim();
-                    if (l.isEmpty() || l.startsWith("#")) continue;
-                    String name = null;
-                    if (lower.endsWith(".cue")) {
-                        if (!l.toUpperCase(Locale.ROOT).startsWith("FILE ")) continue;
-                        int a = l.indexOf('"');
-                        int b = a >= 0 ? l.indexOf('"', a + 1) : -1;
-                        if (a >= 0 && b > a) name = l.substring(a + 1, b);
-                        else {
-                            String[] p = l.split("\\s+");
-                            if (p.length >= 2) name = p[1];
-                        }
-                    } else if (lower.endsWith(".gdi")) {
-                        int a = l.indexOf('"');
-                        int b = a >= 0 ? l.indexOf('"', a + 1) : -1;
-                        if (a >= 0 && b > a) name = l.substring(a + 1, b);
-                        else {
-                            String[] p = l.split("\\s+");
-                            if (p.length >= 5) name = p[4];
-                        }
-                    } else {
-                        name = l;
-                    }
-                    if (name == null || name.isEmpty() || name.contains("..") || name.startsWith("/") || name.contains(":")) continue;
-                    name = name.replace('\\', '/');
-                    if (!out.contains(name)) out.add(name);
-                    // a playlist's disc that is itself a .cue or .gdi brings its own tracks too
-                    String nl = name.toLowerCase(Locale.ROOT);
-                    if (lower.endsWith(".m3u") && (nl.endsWith(".cue") || nl.endsWith(".gdi"))) {
-                        Entry sub = new Entry();
-                        sub.folder = e.folder;
-                        sub.rel = dir.isEmpty() ? name : dir + "/" + name;
-                        String subDir = name.contains("/") ? name.substring(0, name.lastIndexOf('/')) : "";
-                        for (String t : companions(c, sub, "")) {
-                            String p = subDir.isEmpty() ? t : subDir + "/" + t;
-                            if (!out.contains(p)) out.add(p);
-                        }
-                    }
+            int dot = main.lastIndexOf('.');
+            String base = dot > 0 ? main.substring(0, dot) : main;
+            if (RomIndex.discNo(base) == 1) {
+                String game = RomIndex.discGame(base).toLowerCase(Locale.ROOT);
+                String ext = dot > 0 ? main.substring(dot).toLowerCase(Locale.ROOT) : "";
+                for (FileIdBothDirectoryInformation f : c.share.list(c.path(dir.isEmpty() ? e.folder : e.folder + "/" + dir))) {
+                    String n = f.getFileName();
+                    if (isDir(f) || n.equals(main)) continue;
+                    int d2 = n.lastIndexOf('.');
+                    String b2 = d2 > 0 ? n.substring(0, d2) : n;
+                    String e2 = d2 > 0 ? n.substring(d2).toLowerCase(Locale.ROOT) : "";
+                    if (!e2.equals(ext) || RomIndex.discNo(b2) < 2) continue;
+                    if (!RomIndex.discGame(b2).toLowerCase(Locale.ROOT).equals(game)) continue;
+                    if (!out.contains(n)) out.add(n);
+                    for (String t : tracks(c, e.folder, dir.isEmpty() ? n : dir + "/" + n)) if (!out.contains(t)) out.add(t);
                 }
-            } else {
-                // disc 1 of a game with no playlist: its other discs sit next to it
-                int dot = main.lastIndexOf('.');
-                String base = dot > 0 ? main.substring(0, dot) : main;
-                if (RomIndex.discNo(base) == 1) {
-                    String game = RomIndex.discGame(base).toLowerCase(Locale.ROOT);
-                    String ext = dot > 0 ? main.substring(dot).toLowerCase(Locale.ROOT) : "";
-                    for (FileIdBothDirectoryInformation f : c.share.list(c.path(dir.isEmpty() ? e.folder : e.folder + "/" + dir))) {
-                        String n = f.getFileName();
-                        if (isDir(f) || n.equals(main)) continue;
-                        int d2 = n.lastIndexOf('.');
-                        String b2 = d2 > 0 ? n.substring(0, d2) : n;
-                        String e2 = d2 > 0 ? n.substring(d2).toLowerCase(Locale.ROOT) : "";
-                        if (!e2.equals(ext) || RomIndex.discNo(b2) < 2) continue;
-                        if (RomIndex.discGame(b2).toLowerCase(Locale.ROOT).equals(game)) out.add(n);
-                    }
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    /** The track files a .cue or .gdi lists, as paths next to it. Empty for any other file. */
+    private static List<String> tracks(Conn c, String folder, String rel) {
+        List<String> out = new ArrayList<String>();
+        String lower = rel.toLowerCase(Locale.ROOT);
+        boolean cue = lower.endsWith(".cue");
+        if (!cue && !lower.endsWith(".gdi")) return out;
+        try {
+            String text = readSmall(c, folder + "/" + rel);
+            for (String line : text.split("\\r?\\n")) {
+                String l = line.trim();
+                if (l.isEmpty()) continue;
+                if (cue && !l.toUpperCase(Locale.ROOT).startsWith("FILE ")) continue;
+                String name = null;
+                int q1 = l.indexOf('"');
+                int q2 = q1 >= 0 ? l.indexOf('"', q1 + 1) : -1;
+                if (q1 >= 0 && q2 > q1) name = l.substring(q1 + 1, q2);
+                else {
+                    String[] p = l.split("\\s+");
+                    if (cue && p.length >= 2) name = p[1];
+                    if (!cue && p.length >= 5) name = p[4];
                 }
+                if (name == null || name.isEmpty() || name.contains("..") || name.startsWith("/") || name.contains(":")) continue;
+                name = name.replace('\\', '/');
+                if (!out.contains(name)) out.add(name);
             }
         } catch (Exception ignored) {
         }
