@@ -22,8 +22,10 @@ import java.util.zip.ZipFile;
  * FDS, the 512 byte SNES and PC Engine headers, Lynx and 7800 headers), with N64 ROMs put in big-endian order first.
  * A .zip holding one ROM is read from inside the zip.</li>
  * </ul>
- * Anything else (discs, DS, .smd files) gives "", and the profile then says nothing about that ROM rather than risk
- * a wrong warning. Answers are kept for as long as the file is unchanged.
+ * <li>PlayStation, PlayStation 2 and PSP discs: worked out from inside the disc image by DiscId (boot program for
+ * PS1 and PS2, PARAM.SFO and EBOOT.BIN for PSP).</li>
+ * Anything else (other discs, DS, .smd files) gives "", and the profile then says nothing about that ROM rather than
+ * risk a wrong warning. Answers are kept for as long as the file is unchanged.
  */
 final class RaHash {
 
@@ -39,6 +41,12 @@ final class RaHash {
     private static final long MAX_SIZE = 64L * 1024 * 1024;
 
     private static final Map<String, String> CACHE = Collections.synchronizedMap(new HashMap<String, String>());
+
+    /** The system folder name to hash a ROM by: the built-in system a folder named your own way stands for ("PS1" is psx). */
+    static String folderOf(RomIndex.Rom rom) {
+        if (rom == null || rom.sys == null) return "";
+        return rom.sys.base.isEmpty() ? rom.sys.folder : rom.sys.base;
+    }
 
     static String of(File f, String folder) {
         if (f == null || !f.isFile()) return "";
@@ -56,6 +64,8 @@ final class RaHash {
     }
 
     private static String compute(File f, String folder) throws Exception {
+        // PlayStation, PS2 and PSP discs: read from inside the image (see DiscId), and remembered between runs
+        if (!DiscId.systemOf(folder).isEmpty()) return DiscInfo.raHash(f, folder);
         String name = f.getName();
         String lower = name.toLowerCase(Locale.ROOT);
         if (ArcadeNames.applies(folder)) {

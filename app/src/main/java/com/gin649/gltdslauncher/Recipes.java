@@ -62,7 +62,7 @@ final class Recipes {
         if (cache != null) return cache;
         List<Recipe> out = new ArrayList<Recipe>();
         try {
-            merge(out, read(ctx.getAssets().open("emulators.json")));
+            merge(out, read(RemoteConfig.open(ctx, "emulators.json")));
         } catch (Exception ignored) {
         }
         if (!Config.USER_DIR.isEmpty()) {
@@ -81,6 +81,11 @@ final class Recipes {
         }
         cache = out;
         return out;
+    }
+
+    /** Throws when the text isn't an emulators.json the app can read. */
+    static void check(String json) throws Exception {
+        merge(new ArrayList<Recipe>(), json);
     }
 
     static synchronized void reset() {

@@ -176,6 +176,8 @@ public class MainActivity extends Activity {
         if (Prefs.setupDone(this)) {
             startTracker();
             UpdateChecker.check(this);
+            RemoteConfig.refreshInBackground(this); // newer emulator and system setups, once a day
+            RaCatalog.refreshInBackground(this); // RetroAchievements' supported-ROM lists, once a day
         } else {
             splashHint.setText("Setting up...");
             openSetup();
@@ -662,7 +664,11 @@ public class MainActivity extends Activity {
         hadStorage = granted;
 
         UpdateChecker.resumePendingInstall(this);
-        if (webView != null) UpdateChecker.check(this); // once a day at most; the first look is made at start-up
+        if (webView != null) {
+            UpdateChecker.check(this); // once a day at most; the first look is made at start-up
+            RemoteConfig.refreshInBackground(this);
+            RaCatalog.refreshInBackground(this);
+        }
         if (SetupActivity.running && splash != null && splash.getVisibility() == View.VISIBLE) {
             bringSetupToFront();
             return;

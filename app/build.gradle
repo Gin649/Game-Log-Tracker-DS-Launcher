@@ -70,6 +70,14 @@ android {
         }
     }
 
+    // The emulator and system setups live in data/config so the app can also download fixes to them from the repo
+    // (see RemoteConfig). The copy built into the APK comes from the same folder.
+    sourceSets {
+        main {
+            assets.srcDirs += ['../data/config']
+        }
+    }
+
     // chdman and dolphin-tool ship as libchdman.so / libdolphintool.so in jniLibs and are run as programs,
     // so they must be extracted to the app's native library folder instead of staying inside the APK.
     packagingOptions {

@@ -25,7 +25,7 @@ final class RaCores {
     private static JSONObject map(Context ctx) {
         if (map != null) return map;
         try {
-            InputStream in = ctx.getAssets().open("cores.json");
+            InputStream in = RemoteConfig.open(ctx, "cores.json");
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;

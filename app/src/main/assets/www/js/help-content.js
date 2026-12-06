@@ -273,7 +273,7 @@ window.HELP_GUIDE = {
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
       </ul>` },
     { h: 'ROM check', html: `
-      <p>For cartridge and arcade games, a note appears under Play when your ROM isn't a version RetroAchievements
+      <p>For cartridge and arcade games, and PlayStation, PS2 and PSP discs, a note appears under Play when your ROM isn't a version RetroAchievements
       supports, which means achievements won't unlock. It lists the versions that are supported, or which of your
       other copies to pick instead (hold Play to choose it). When RetroAchievements has a patch for the game, a
       button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>` },
@@ -356,8 +356,8 @@ window.HELP_GUIDE = {
       The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>` },
     { h: 'Save Manager', html: `
       <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
-      game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b> and
-      <b>Azahar</b>. For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
+      game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b>,
+      <b>Azahar</b>, <b>PPSSPP</b> and <b>ARMSX2</b> (and ARMSX2 Nightly and NetherSX2). For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
       close a game with Auto Save State on, and loads when the game starts). Other save states are left alone.</p>
       <ul>
         <li><b>Back up</b> keeps a copy in GameLogTracker/Backup saves on the device, and in Google Drive when cloud sync
@@ -374,8 +374,11 @@ window.HELP_GUIDE = {
       </ul>
       <p>WatermelonDS and melonDS keep saves next to the game unless you chose a folder. For Joey64, choose the save
       folder you picked in Joey64. For Azahar, choose its user folder (the one with an <b>sdmc</b> folder in it);
-      Save Manager reads each game's title ID from decrypted .3ds, .cci, .cxi and .cia files. Close the game before
-      managing its saves.</p>
+      Save Manager reads each game's title ID from decrypted .3ds, .cci, .cxi and .cia files. For PPSSPP, choose its
+      memory stick folder (the one with PSP/SAVEDATA in it). For ARMSX2, choose its memcards folder: Save Manager
+      needs <b>folder memory cards</b>, which keep each game's saves apart (set it in ARMSX2's memory card settings).
+      PSP and PS2 games are recognised by the ID inside the game file, so ISO, BIN/CUE, CSO, CHD and PBP files all
+      work. Close the game before managing its saves.</p>
       <div class="hp-note">Emulators that keep saves in their own private app folder (Dolphin, DuckStation, Eden and
       others) can't be reached by other apps. Use the emulator's own export instead.</div>
       <div class="hp-note">RetroArch doesn't load save states in hardcore mode, so the auto save state is only used in

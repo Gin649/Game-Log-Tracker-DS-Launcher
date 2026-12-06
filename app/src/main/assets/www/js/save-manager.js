@@ -1,10 +1,12 @@
 // Save Manager: the last section of a game's profile, inside the Android app only. It shows the game's in-game save
-// for RetroArch, WatermelonDS, melonDS, Joey64 and Azahar, plus RetroArch's auto save state (no other save states), and
+// for RetroArch, WatermelonDS, melonDS, Joey64, Azahar, PPSSPP and ARMSX2 (and the PS2 emulators like it, with folder
+// memory cards), plus RetroArch's auto save state (no other save states), and
 // lets you back them up (one copy on this device in GameLogTracker/Backup saves and one on Google Drive when cloud sync
 // is on), share the save, import (the save and auto state come in together, and what was there is kept first) and go
 // back to the old save. The work is done by the app (SaveManager.java); nothing
 // loads until the section is opened, and nothing can be changed while a game is running.
 const SM_DISCORD = 'https://discord.gg/Ebe4EVKQFR';
+const SM_PS2 = ['armsx2', 'armsx2_nightly', 'nethersx2'];
 
 function saveManagerHtml(){
   if(typeof thorBridge === 'undefined' || !thorBridge || typeof thorBridge.savesInfo !== 'function') return '';
@@ -59,6 +61,10 @@ function smHtml(s, importOpen){
   if(s.needFolder){
     return where + `<div class="sm-note">${s.emu === 'azahar'
       ? 'Where is Azahar\'s user folder? Choose the folder you picked when you first set up Azahar (it has an sdmc folder in it).'
+      : s.emu === 'ppsspp'
+      ? 'Where is PPSSPP\'s memory stick folder? Choose the folder set in PPSSPP\'s settings (it has a PSP folder with SAVEDATA in it).'
+      : SM_PS2.includes(s.emu)
+      ? `Where are ${e(s.emuLabel)}'s memory cards? Choose its memcards folder. Save Manager works with folder memory cards (set in ${e(s.emuLabel)}'s memory card settings).`
       : `Where does ${e(s.emuLabel)} keep its saves? Choose the folder you picked in ${e(s.emuLabel)}'s settings.`}</div>
       <button class="sm-act sm-wide" data-sm="folder">Choose folder</button>`;
   }
@@ -121,7 +127,8 @@ function smHtml(s, importOpen){
   }
   h += `<div class="sm-warn">Unlocking achievements with someone else's save goes against RetroAchievements rules.</div>`;
   if(s.pickable){
-    h += `<div class="sm-folder">${s.folder ? (s.emu === 'azahar' ? 'Azahar folder: ' : 'Save folder: ') + e(s.folder) : (['watermelonds', 'melonds'].includes(s.emu) ? 'Saves next to the game' : '')}
+    const label = s.emu === 'azahar' ? 'Azahar folder: ' : s.emu === 'ppsspp' ? 'PPSSPP folder: ' : SM_PS2.includes(s.emu) ? 'Memory card folder: ' : 'Save folder: ';
+    h += `<div class="sm-folder">${s.folder ? label + e(s.folder) : (['watermelonds', 'melonds'].includes(s.emu) ? 'Saves next to the game' : '')}
       <button class="sm-link" data-sm="folder">${s.folder ? 'Change' : 'Choose a save folder'}</button></div>`;
   }
   return h;

@@ -3,7 +3,7 @@
 # new commit (one cheap `git ls-remote`) and stops there when it hasn't. When it has, only new or
 # changed archives are read (the cache lives on the data branch). The data branch is replaced by a
 # single commit each time, so nothing builds up in history, and `main` is never touched. The game art
-# index (launchbox/) lives on the same branch and is carried over.
+# index (launchbox/) and the emulator setups (config/) live on the same branch and are carried over.
 name: Romhack index
 
 on:
@@ -66,9 +66,11 @@ jobs:
       - name: Publish to the data branch
         if: steps.check.outputs.skip != 'true'
         run: |
-          # the game art index shares this branch; carry it over
+          # the game art index and the emulator setups share this branch; carry them over
           if git fetch --depth 1 origin data 2>/dev/null; then
-            git archive FETCH_HEAD launchbox 2>/dev/null | tar -x -C out || true
+            for keep in launchbox config; do
+              git archive FETCH_HEAD "$keep" 2>/dev/null | tar -x -C out || true
+            done
           fi
           cd out
           git init -q

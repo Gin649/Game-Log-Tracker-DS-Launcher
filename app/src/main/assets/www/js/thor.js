@@ -317,38 +317,66 @@ async function thorRaHashes(gameId){
   }catch(e){ return null; }
 }
 
+// The hashes of the ROMs RetroAchievements supports for a game from the device's own copy of the list (RaCatalog.java),
+// or null when the game isn't in it. Answers at once, with no call to RetroAchievements.
+function thorLocalHashes(gameId){
+  try{
+    if(typeof thorBridge.raCatalogHashes !== 'function') return null;
+    const t = thorBridge.raCatalogHashes(String(gameId));
+    const list = t ? JSON.parse(t) : null;
+    return Array.isArray(list) && list.length ? list.map(h => String(h).toLowerCase()) : null;
+  }catch(e){ return null; }
+}
+
 // The path of a file in the console's ROM folders whose hash is one RetroAchievements lists for this game, or ''.
-// Cartridge and arcade games only (the ones RaHash can work out). Runs in the background on the device.
+// Cartridge, arcade and PlayStation, PS2 and PSP disc games (the ones RaHash can work out). Runs in the background
+// on the device.
 async function thorFindByHash(gameId, consoleName){
   const id = Number(gameId);
   if(!(id > 0) || typeof thorBridge.findRomByHashAsync !== 'function') return '';
-  const known = await thorRaHashes(id);
-  if(!known || !known.length) return '';
+  let md5s = thorLocalHashes(id);
+  if(!md5s){
+    const known = await thorRaHashes(id);
+    if(!known || !known.length) return '';
+    md5s = known.map(k => k.md5);
+  }
   return new Promise(resolve => {
     const rid = 'fh' + (++descSeq);
     const timer = setTimeout(() => { descWaiting.delete(rid); resolve(''); }, 120000);
     descWaiting.set(rid, t => { clearTimeout(timer); try{ resolve(JSON.parse(t).path || ''); }catch(e){ resolve(''); } });
-    try{ thorBridge.findRomByHashAsync(rid, JSON.stringify({ console: consoleName || '', md5s: known.map(k => k.md5) })); }
+    try{ thorBridge.findRomByHashAsync(rid, JSON.stringify({ console: consoleName || '', md5s: md5s })); }
     catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve(''); }
   });
 }
 
 // Under Play: a line when the ROM Play would start isn't one RetroAchievements supports, so achievements wouldn't
-// unlock. Cartridge and arcade games only (see RaHash.java); the check runs in the background and says nothing when
-// the ROM is supported or can't be checked.
+// unlock. Cartridge and arcade games, and PlayStation, PS2 and PSP discs (see RaHash.java and DiscId.java); the check
+// runs in the background and says nothing when the ROM is supported or can't be checked.
 async function thorRomCheck(card, gameId, info, msg){
   const id = Number(gameId);
   if(!(id > 0) || typeof thorBridge.romCheckAsync !== 'function') return;
-  const known = await thorRaHashes(id);
-  if(!known || !known.length || !card.isConnected) return;
+  // The device's copy of the list answers the usual case (a supported ROM) without asking RetroAchievements. It can
+  // be a day old, so a ROM it doesn't list is checked against RetroAchievements before anything is said.
+  const local = thorLocalHashes(id);
+  let known = null;
+  if(!local){
+    known = await thorRaHashes(id);
+    if(!known || !known.length || !card.isConnected) return;
+  }
   const res = await new Promise(resolve => {
     const rid = 'rc' + (++descSeq);
-    const timer = setTimeout(() => { descWaiting.delete(rid); resolve(null); }, 30000);
+    // a disc in a CHD is read through chdman the first time, which can take a little while
+    const timer = setTimeout(() => { descWaiting.delete(rid); resolve(null); }, 90000);
     descWaiting.set(rid, t => { clearTimeout(timer); try{ resolve(JSON.parse(t)); }catch(e){ resolve(null); } });
     try{ thorBridge.romCheckAsync(rid, JSON.stringify(info)); }
     catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve(null); }
   });
   if(!res || !res.hash || !card.isConnected || card.dataset.gameId !== String(gameId)) return;
+  if(local && local.includes(res.hash)) return;
+  if(!known){
+    known = await thorRaHashes(id);
+    if(!known || !known.length || !card.isConnected || card.dataset.gameId !== String(gameId)) return;
+  }
   const ok = new Set(known.map(k => k.md5));
   if(ok.has(res.hash)) return;
   const good = (res.copies || []).find(c => c.hash && ok.has(c.hash));

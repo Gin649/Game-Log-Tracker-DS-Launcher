@@ -1401,6 +1401,33 @@ final class ThorBridge {
     }
 
     /**
+     * RetroAchievements' list of games with achievements for a console (as GetGameList with f=1 and h=1 gives it),
+     * from the copy on the device, or "" when it isn't here yet (it is then fetched for next time). See RaCatalog.
+     */
+    @JavascriptInterface
+    public String raCatalogList(int consoleId) {
+        String s = RaCatalog.list(act, consoleId);
+        return s == null ? "" : s;
+    }
+
+    /**
+     * The hashes of every ROM RetroAchievements supports for a game, as a JSON list, from the copy on the device;
+     * "" when the game isn't in it (ask RetroAchievements then).
+     */
+    @JavascriptInterface
+    public String raCatalogHashes(String gameId) {
+        try {
+            String[] h = RaCatalog.hashes(act, Integer.parseInt(gameId.trim()));
+            if (h == null) return "";
+            JSONArray a = new JSONArray();
+            for (String x : h) a.put(x);
+            return a.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /**
      * For the note under Play: RetroAchievements' fingerprint (hash) of the ROM Play would start, and of its other
      * copies, worked out in the background. The answer comes back to window.thorDescription(reqId, json) as
      * {"hash":"..","copies":[{"name":"..","hash":".."}]}; a hash is "" when it can't be worked out here (discs, DS),
@@ -1417,13 +1444,13 @@ final class ThorBridge {
                     RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
                     RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
                     if (rom != null) {
-                        out.put("hash", RaHash.of(rom.file, rom.sys == null ? "" : rom.sys.folder));
+                        out.put("hash", RaHash.of(rom.file, RaHash.folderOf(rom)));
                         org.json.JSONArray copies = new org.json.JSONArray();
                         java.util.List<RomIndex.Rom> list = Shared.index().copiesOf(rom);
                         for (RomIndex.Rom c : list) {
                             if (c.file.equals(rom.file)) continue;
                             copies.put(new JSONObject().put("name", c.file.getName())
-                                    .put("hash", RaHash.of(c.file, c.sys == null ? "" : c.sys.folder)));
+                                    .put("hash", RaHash.of(c.file, RaHash.folderOf(c))));
                         }
                         out.put("copies", copies);
                     }
@@ -1463,7 +1490,7 @@ final class ThorBridge {
                             }
                         });
                         for (RomIndex.Rom r : roms) {
-                            String h = RaHash.of(r.file, r.sys == null ? "" : r.sys.folder);
+                            String h = RaHash.of(r.file, RaHash.folderOf(r));
                             if (!h.isEmpty() && md5s.contains(h)) { found = r.file.getPath(); break; }
                         }
                     }

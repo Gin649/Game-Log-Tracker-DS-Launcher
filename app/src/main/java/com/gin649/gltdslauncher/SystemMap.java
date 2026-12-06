@@ -74,11 +74,11 @@ final class SystemMap {
     static SystemMap load(Context ctx) {
         SystemMap m = new SystemMap();
         try {
-            m.merge(readAll(ctx.getAssets().open("systems.json")));
+            m.merge(readAll(RemoteConfig.open(ctx, "systems.json")));
         } catch (Exception ignored) {
         }
         try {
-            m.aliases = new JSONObject(readAll(ctx.getAssets().open("folder_aliases.json")));
+            m.aliases = new JSONObject(readAll(RemoteConfig.open(ctx, "folder_aliases.json")));
         } catch (Exception ignored) {
         }
         try { // before the imports, so your own systems.json can refine what was found
@@ -249,6 +249,11 @@ final class SystemMap {
         s.folder = folder;
         all.add(s);
         return s;
+    }
+
+    /** Throws when the text isn't a systems.json the app can read. */
+    static void check(String json) throws JSONException {
+        new SystemMap().merge(json);
     }
 
     private void merge(String json) throws JSONException {

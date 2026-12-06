@@ -372,6 +372,15 @@ async function getGameHashListForConsole(consoleId){
 }
 
 async function loadGameHashListForConsole(consoleId){
+  // the device's own copy of the list (RaCatalog.java), refreshed daily, when it has this console
+  try{
+    const local = (typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.raCatalogList === 'function')
+      ? thorBridge.raCatalogList(Number(consoleId)) : '';
+    if(local){
+      const list = JSON.parse(local);
+      if(Array.isArray(list)) return list.map(g => ({ ID: g.ID ?? g.id, Title: g.Title ?? g.title, ImageIcon: g.ImageIcon, NumAchievements: g.NumAchievements, Hashes: g.Hashes || [] }));
+    }
+  }catch(e){}
   const cacheKey = `ra-gamelist-h:${consoleId}`;
   try{
     const r = await window.storage.get(cacheKey, false);

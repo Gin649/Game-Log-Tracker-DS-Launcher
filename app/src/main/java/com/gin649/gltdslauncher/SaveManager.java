@@ -27,12 +27,14 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Save Manager: a game's in-game save for the emulators whose saves another app can reach: RetroArch, WatermelonDS,
- * melonDS, Joey64 and Azahar. For RetroArch it also looks after the auto save state (Little Nemo.state.auto, the state
- * RetroArch writes when a game closes and loads when it starts); other save states are never touched. It backs them up
+ * melonDS, Joey64, Azahar, PPSSPP, and ARMSX2 (and the PS2 emulators like it) with folder memory cards. For
+ * RetroArch it also looks after the auto save state (Little Nemo.state.auto, the state RetroArch writes when a game
+ * closes and loads when it starts); other save states are never touched. It backs them up
  * (one copy per game, in GameLogTracker/Backup saves and on Google Drive when cloud sync is on), shares the save,
  * imports (keeping what was there as "before import" first) and puts that old save back.
  *
- * A save is one file (RetroArch .srm, a DS .sav) or several (an N64 game's files in Joey64), which travel as one .zip. Nothing is touched while a game is running.
+ * A save is one file (RetroArch .srm, a DS .sav) or several (an N64 game's files in Joey64, a PSP or PS2 game's save
+ * folders), which travel as one .zip. Nothing is touched while a game is running.
  */
 final class SaveManager {
 
@@ -41,7 +43,7 @@ final class SaveManager {
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     /** Emulators a folder has to be picked for (Android doesn't tell other apps where they keep their saves). */
-    private static final String[] PICKED = {"watermelonds", "melonds", "joey64", "azahar"};
+    private static final String[] PICKED = {"watermelonds", "melonds", "joey64", "azahar", "ppsspp", "armsx2", "armsx2_nightly", "nethersx2"};
     private static final String[] N64_EXT = {"eep", "sra", "fla", "mpk", "srm", "sav", "eeprom", "sram", "flash"};
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     static final String BEFORE_IMPORT = " (before import)";
@@ -134,6 +136,14 @@ final class SaveManager {
                     break;
                 case "azahar":
                     find3ds(w, rom);
+                    break;
+                case "ppsspp":
+                    findPsp(w, rom);
+                    break;
+                case "armsx2":
+                case "armsx2_nightly":
+                case "nethersx2":
+                    findPs2(w, rom);
                     break;
                 default:
                     break;
@@ -333,6 +343,102 @@ final class SaveManager {
         w.unpackTo = data;
         w.multi = true;
         if (data.isDirectory()) walk(data, 0, 8, w.files);
+    }
+
+    /**
+     * PPSSPP (PSP): a game's saves are folders in PSP/SAVEDATA named after the game's ID with something added
+     * (ULUS10041DATA00, ULUS10041SAVE01). The ID is read from the game file itself (DiscId), and every matching folder
+     * travels together in one zip.
+     */
+    private static void findPsp(Where w, RomIndex.Rom rom) {
+        File root = new File(w.folder);
+        if (!root.isDirectory()) {
+            w.problem = "The PPSSPP folder isn't there any more. Choose it again.";
+            return;
+        }
+        File saves = null;
+        for (File f : new File[] {new File(root, "PSP/SAVEDATA"), new File(root, "SAVEDATA"), root}) {
+            if (f.getName().equals("SAVEDATA") && f.isDirectory()) {
+                saves = f;
+                break;
+            }
+        }
+        if (saves == null) {
+            w.problem = "That isn't PPSSPP's folder (there's no PSP/SAVEDATA in it). Choose the folder set as PPSSPP's memory stick folder.";
+            return;
+        }
+        String id = DiscInfo.gameId(rom.file, RaHash.folderOf(rom));
+        if (id.isEmpty()) {
+            w.problem = "Couldn't read this game's ID from its file. Save Manager works with PSP games kept as ISO, CSO, CHD or PBP files.";
+            return;
+        }
+        w.base = saves;
+        w.unpackTo = saves;
+        w.multi = true;
+        File[] dirs = saves.listFiles();
+        if (dirs == null) return;
+        for (File d : dirs) {
+            if (d.isDirectory() && d.getName().toUpperCase(Locale.ROOT).startsWith(id)) walk(d, 0, 3, w.files);
+        }
+    }
+
+    /**
+     * ARMSX2 and the other PS2 emulators built on PCSX2: with folder memory cards, each save is a folder inside the
+     * card's folder, named with the game's ID (BASLUS-20062GTA3). The ID comes from the disc (DiscId). File memory
+     * cards (one .ps2 file holding every game's saves) can't be split by game, so those are only explained.
+     */
+    private static void findPs2(Where w, RomIndex.Rom rom) {
+        File root = new File(w.folder);
+        if (!root.isDirectory()) {
+            w.problem = "The memory card folder isn't there any more. Choose it again.";
+            return;
+        }
+        List<File> cards = new ArrayList<File>();
+        boolean fileCards = false;
+        if (new File(root, "_pcsx2_superblock").isFile()) {
+            cards.add(root);
+        } else {
+            for (File dir : new File[] {root, new File(root, "memcards")}) {
+                File[] list = dir.listFiles();
+                if (list == null) continue;
+                for (File f : list) {
+                    if (!f.getName().toLowerCase(Locale.ROOT).endsWith(".ps2")) continue;
+                    if (f.isDirectory() && new File(f, "_pcsx2_superblock").isFile()) cards.add(f);
+                    else if (f.isFile()) fileCards = true;
+                }
+            }
+        }
+        if (cards.isEmpty()) {
+            w.problem = fileCards
+                    ? "These memory cards are file cards, which keep every game's saves in one file. Save Manager needs folder memory cards: in " + w.emuLabel + "'s memory card settings, convert the card to a folder card, then choose its folder here."
+                    : "That isn't a memory card folder. Choose " + w.emuLabel + "'s memcards folder, with folder memory cards in it.";
+            return;
+        }
+        String id = DiscInfo.gameId(rom.file, RaHash.folderOf(rom)).replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
+        if (id.isEmpty()) {
+            w.problem = "Couldn't read this game's ID from its file. Save Manager works with PS2 games kept as ISO, BIN/CUE, CSO or CHD files.";
+            return;
+        }
+        // one card: paths in the zip start inside it; several: they start with the card's folder name
+        File base = cards.size() == 1 ? cards.get(0) : cards.get(0).getParentFile();
+        for (File c : cards) {
+            if (!base.equals(c.getParentFile()) && !base.equals(c)) {
+                base = root; // cards found in two different folders
+                break;
+            }
+        }
+        w.base = base;
+        w.unpackTo = base;
+        w.multi = true;
+        for (File card : cards) {
+            File[] saves = card.listFiles();
+            if (saves == null) continue;
+            for (File d : saves) {
+                if (!d.isDirectory()) continue;
+                String n = d.getName().replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
+                if (n.contains(id)) walk(d, 0, 3, w.files);
+            }
+        }
     }
 
     /** A 3DS game's title ID (0 when it can't be read): from a .3ds/.cci (NCSD), .cxi (NCCH) or .cia file. */
