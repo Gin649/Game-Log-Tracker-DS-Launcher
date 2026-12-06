@@ -80,7 +80,7 @@ final class PcRoms {
     }
 
     static void save(Context c, String host, String share, String user, String pass) {
-        Prefs.put(c, K_HOST, host.trim());
+        Prefs.put(c, K_HOST, cleanHost(host));
         Prefs.put(c, K_SHARE, cleanShare(share));
         Prefs.put(c, K_USER, user.trim());
         if (pass != null && !pass.isEmpty()) Prefs.put(c, K_PASS, PcSecret.lock(pass));
@@ -95,6 +95,19 @@ final class PcRoms {
         Prefs.remove(c, K_MAP);
         index = null;
         new File(c.getFilesDir(), INDEX_FILE).delete();
+    }
+
+    /**
+     * Just the PC's address, whatever was typed around it: "\\\\192.168.1.20\\ROMs", "smb://192.168.1.20/" and
+     * "192.168.1.20" all give 192.168.1.20.
+     */
+    static String cleanHost(String s) {
+        String t = s == null ? "" : s.trim().replace('\\', '/');
+        if (t.toLowerCase(Locale.ROOT).startsWith("smb:")) t = t.substring(4);
+        while (t.startsWith("/")) t = t.substring(1);
+        int slash = t.indexOf('/');
+        if (slash >= 0) t = t.substring(0, slash);
+        return t.trim();
     }
 
     private static String cleanShare(String s) {
@@ -275,7 +288,8 @@ final class PcRoms {
 
     static Conn open(String host, String shareField, String user, String pass) throws Exception {
         String sf = cleanShare(shareField);
-        if (host.trim().isEmpty() || sf.isEmpty()) throw new IllegalArgumentException("missing");
+        host = cleanHost(host);
+        if (host.isEmpty() || sf.isEmpty()) throw new IllegalArgumentException("missing");
         String shareName = sf;
         String root = "";
         int slash = sf.indexOf('/');
@@ -297,7 +311,7 @@ final class PcRoms {
         Conn c = new Conn();
         try {
             c.client = new SMBClient(cfg);
-            c.conn = c.client.connect(host.trim());
+            c.conn = c.client.connect(host);
             c.session = c.conn.authenticate(new AuthenticationContext(name, pass.toCharArray(), domain));
             Share s = c.session.connectShare(shareName);
             if (!(s instanceof DiskShare)) throw new IllegalStateException("not a folder");
@@ -313,6 +327,15 @@ final class PcRoms {
 
     /** A message a person can act on, for anything that went wrong reaching the PC. */
     static String explain(Throwable e) {
+        Throwable root = e;
+        while (root.getCause() != null && root.getCause() != root) root = root.getCause();
+        String detail = "\n(" + root.getClass().getSimpleName() + (root.getMessage() == null ? "" : ": " + root.getMessage()) + ")";
+        if (detail.length() > 160) detail = detail.substring(0, 157) + "\u2026)";
+        String r = reason(e);
+        return r.startsWith("Fill in") ? r : r + detail;
+    }
+
+    private static String reason(Throwable e) {
         StringBuilder all = new StringBuilder();
         for (Throwable t = e; t != null; t = t.getCause()) all.append(t.getClass().getSimpleName()).append(' ').append(t.getMessage()).append(' ');
         String s = all.toString();
@@ -331,7 +354,7 @@ final class PcRoms {
 
     /** Quick check that something answers on the PC's file sharing port (about a second at most). */
     static boolean reachable(Context c) {
-        String host = Prefs.get(c, K_HOST, "");
+        String host = cleanHost(Prefs.get(c, K_HOST, ""));
         if (host.isEmpty()) return false;
         Socket s = new Socket();
         try {
