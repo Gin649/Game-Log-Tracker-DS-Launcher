@@ -43,10 +43,22 @@ final class RemoteConfig {
         return new File(ctx.getFilesDir(), "config");
     }
 
-    /** The file to read: the downloaded copy when there is a good one, otherwise the one built into the app. */
+    /** When this version of the app was installed or updated (0 if it can't be told). */
+    private static long installed(Context ctx) {
+        try {
+            return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /**
+     * The file to read: the downloaded copy when there is a good one, otherwise the one built into the app. A copy
+     * downloaded before the app was last updated is left out, since the update carries setups at least that new.
+     */
     static InputStream open(Context ctx, String name) throws Exception {
         File f = new File(dir(ctx), name);
-        if (f.isFile() && f.length() > 0 && formatOk(ctx)) {
+        if (f.isFile() && f.length() > 0 && formatOk(ctx) && f.lastModified() > installed(ctx)) {
             try {
                 return new FileInputStream(f);
             } catch (Exception ignored) {
@@ -63,7 +75,9 @@ final class RemoteConfig {
     static void refreshInBackground(final Context ctx) {
         final Context app = ctx.getApplicationContext();
         final SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (System.currentTimeMillis() - p.getLong("checked", 0) < DAY) return;
+        long checked = p.getLong("checked", 0);
+        // after an update the old downloads no longer count (see open), so look again straight away
+        if (System.currentTimeMillis() - checked < DAY && checked > installed(app)) return;
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -93,7 +107,8 @@ final class RemoteConfig {
         for (String name : FILES) {
             File have = new File(d, name);
             // without a saved copy the "not changed" answer would leave us with nothing, so ask for the whole file
-            String body = fetch(BASE + name, have.isFile() ? p.getString("etag:" + name, null) : null, p, name);
+            boolean current = have.isFile() && have.lastModified() > installed(ctx);
+            String body = fetch(BASE + name, current ? p.getString("etag:" + name, null) : null, p, name);
             if (body == null) continue;
             if (!looksRight(ctx, name, body)) continue;
             File tmp = new File(d, name + ".tmp");
