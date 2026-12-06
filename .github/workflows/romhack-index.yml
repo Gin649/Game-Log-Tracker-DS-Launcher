@@ -1,5 +1,5 @@
 # Keeps the romhack index current (tools/build_rapatches.py) and publishes it to this repo's `data`
-# branch, which the app reads from raw.githubusercontent.com. Hourly it asks whether RAPatches has a
+# branch, which the app reads from raw.githubusercontent.com. Every 12 hours it asks whether RAPatches has a
 # new commit (one cheap `git ls-remote`) and stops there when it hasn't. When it has, only new or
 # changed archives are read (the cache lives on the data branch). The data branch is replaced by a
 # single commit each time, so nothing builds up in history, and `main` is never touched. The game art
@@ -8,7 +8,7 @@ name: Romhack index
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 */12 * * *"
   workflow_dispatch:
     inputs:
       full:
