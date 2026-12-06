@@ -226,10 +226,10 @@
    "Nintendo 64"
   ],
   "core": "mupen64plus_next",
-  "standalone": "mupen64plusae",
+  "standalone": "joey64",
   "standalones": [
-   "mupen64plusae",
-   "joey64"
+   "joey64",
+   "mupen64plusae"
   ],
   "cores": [
    "parallel_n64"
