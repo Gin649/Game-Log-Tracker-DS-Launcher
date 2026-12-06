@@ -1136,18 +1136,24 @@ final class ThorBridge {
         o.put("problem", w.problem);
         o.put("running", ArtWatch.gameRunning());
         o.put("multi", w.multi);
-        o.put("canImport", w.supported && !w.needFolder && w.problem.isEmpty() && (w.multi || w.newTarget != null || !w.files.isEmpty()));
+        o.put("canImport", w.supported && !w.needFolder && w.problem.isEmpty()
+                && (w.multi || w.newTarget != null || !w.files.isEmpty() || w.stateTarget != null));
+        o.put("hasState", w.hasState);
         if (!w.files.isEmpty()) {
             o.put("save", new JSONObject().put("name", SaveManager.fileName(w))
                     .put("size", SaveManager.size(w.files)).put("modified", SaveManager.newest(w.files))
                     .put("files", w.files.size()));
         }
-        File local = SaveManager.localBackup(act, rom);
-        if (local != null) o.put("backup", new JSONObject().put("modified", local.lastModified()).put("name", local.getName()));
-        File prev = SaveManager.previousBackup(act, rom);
-        if (prev != null) o.put("previous", new JSONObject().put("modified", prev.lastModified()));
-        File old = SaveManager.oldSave(act, rom);
-        if (old != null) o.put("old", new JSONObject().put("modified", old.lastModified()));
+        if (w.state != null) {
+            o.put("state", new JSONObject().put("size", w.state.length()).put("modified", w.state.lastModified()));
+        }
+        // each backup line shows the newer of the save's and the auto state's copies
+        JSONObject local = latest(SaveManager.localBackup(act, rom), SaveManager.stateBackup(act, rom));
+        if (local != null) o.put("backup", local);
+        JSONObject prev = latest(SaveManager.previousBackup(act, rom), SaveManager.statePrevious(act, rom));
+        if (prev != null) o.put("previous", prev);
+        JSONObject old = latest(SaveManager.oldSave(act, rom), SaveManager.stateOld(act, rom));
+        if (old != null) o.put("old", old);
         o.put("auto", SaveManager.autoOn(act));
         long autoAt = SaveManager.autoAt(act, rom);
         if (autoAt > 0) o.put("autoAt", autoAt);
@@ -1158,19 +1164,32 @@ final class ThorBridge {
                 if (token == null) {
                     o.put("driveSignIn", true);
                 } else {
-                    JSONObject f = CloudSync.saveFind(token, SaveManager.driveName(gameId, rom));
-                    if (f.has("id")) {
+                    JSONObject best = null;
+                    String[] names = w.hasState
+                            ? new String[] {SaveManager.driveName(gameId, rom), SaveManager.stateDriveName(gameId, rom)}
+                            : new String[] {SaveManager.driveName(gameId, rom)};
+                    for (String n : names) {
+                        JSONObject f = CloudSync.saveFind(token, n);
+                        if (!f.has("id")) continue;
                         JSONObject p = f.optJSONObject("appProperties");
                         long saved = p == null ? 0 : Long.parseLong(p.optString("saved", "0"));
-                        o.put("drive", new JSONObject().put("modified", saved)
-                                .put("device", p == null ? "" : p.optString("device")).put("name", p == null ? "" : p.optString("file")));
+                        if (best != null && best.optLong("modified") >= saved) continue;
+                        best = new JSONObject().put("modified", saved)
+                                .put("device", p == null ? "" : p.optString("device")).put("name", p == null ? "" : p.optString("file"));
                     }
+                    if (best != null) o.put("drive", best);
                 }
             } catch (Exception e) {
                 o.put("driveError", true);
             }
         }
         return o;
+    }
+
+    /** {modified} for the newer of two backup files (either can be null), or null when there's neither. */
+    private static JSONObject latest(File a, File b) throws Exception {
+        File f = a == null ? b : (b == null || a.lastModified() >= b.lastModified() ? a : b);
+        return f == null ? null : new JSONObject().put("modified", f.lastModified()).put("name", f.getName());
     }
 
     @JavascriptInterface
@@ -1182,13 +1201,14 @@ final class ThorBridge {
     @JavascriptInterface
     public void savesBackup(String reqId, String json, final boolean force) {
         saveJob(reqId, json, true, (rom, w, gameId) -> {
-            if (w.files.isEmpty()) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no in-game save to back up yet.");
-            long saved = SaveManager.newest(w.files);
+            if (w.files.isEmpty() && w.state == null) {
+                return saveState(rom, w, gameId).put("ok", false).put("message", "There's no in-game save to back up yet.");
+            }
             File local = SaveManager.localBackup(act, rom);
-            if (!force && local != null && local.lastModified() > saved) {
+            if (!force && !w.files.isEmpty() && local != null && local.lastModified() > SaveManager.newest(w.files)) {
                 return saveState(rom, w, gameId).put("ok", false).put("confirmOlder", true).put("backupDate", local.lastModified());
             }
-            String msg = SaveManager.backup(act, w, gameId);
+            String msg = SaveManager.backup(act, w, gameId, false);
             return saveState(rom, w, gameId).put("message", msg);
         });
     }
@@ -1209,52 +1229,61 @@ final class ThorBridge {
     @JavascriptInterface
     public void savesImport(String reqId, String json, final String source, final String name, final String base64) {
         saveJob(reqId, json, true, (rom, w, gameId) -> {
-            byte[] data;
-            String fileName;
+            // the save and the auto save state come in together; either can be missing
+            byte[] save = null, state = null;
+            String saveName = "";
             if ("device".equals(source) || "previous".equals(source)) {
-                File local = "previous".equals(source) ? SaveManager.previousBackup(act, rom) : SaveManager.localBackup(act, rom);
-                if (local == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup on this device.");
-                data = SaveManager.readAll(local);
-                fileName = local.getName();
+                boolean prev = "previous".equals(source);
+                File s = prev ? SaveManager.previousBackup(act, rom) : SaveManager.localBackup(act, rom);
+                File st = !w.hasState ? null : (prev ? SaveManager.statePrevious(act, rom) : SaveManager.stateBackup(act, rom));
+                if (s == null && st == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup on this device.");
+                if (s != null) {
+                    save = SaveManager.readAll(s);
+                    saveName = s.getName();
+                }
+                if (st != null) state = SaveManager.readAll(st);
             } else if ("drive".equals(source)) {
                 String token = CloudSync.saveToken(act);
                 if (token == null) return saveState(rom, w, gameId).put("ok", false).put("message", "Sign in to Google again in Cloud sync.");
                 JSONObject f = CloudSync.saveFind(token, SaveManager.driveName(gameId, rom));
-                if (!f.has("id")) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup of this game on Google Drive.");
-                data = CloudSync.saveDownload(token, f.getString("id"));
-                JSONObject p = f.optJSONObject("appProperties");
-                fileName = p == null ? "" : p.optString("file");
+                JSONObject fs = w.hasState ? CloudSync.saveFind(token, SaveManager.stateDriveName(gameId, rom)) : new JSONObject();
+                if (!f.has("id") && !fs.has("id")) {
+                    return saveState(rom, w, gameId).put("ok", false).put("message", "There's no backup of this game on Google Drive.");
+                }
+                if (f.has("id")) {
+                    save = CloudSync.saveDownload(token, f.getString("id"));
+                    JSONObject p = f.optJSONObject("appProperties");
+                    saveName = p == null ? "" : p.optString("file");
+                }
+                if (fs.has("id")) state = CloudSync.saveDownload(token, fs.getString("id"));
             } else {
-                data = SaveManager.unb64(base64);
-                fileName = name == null ? "" : name;
+                byte[] data = SaveManager.unb64(base64);
+                String n = name == null ? "" : name;
+                if (w.hasState && SaveManager.isStateName(n)) {
+                    state = data;
+                } else {
+                    save = data;
+                    saveName = n;
+                }
             }
-            if (data.length == 0) return saveState(rom, w, gameId).put("ok", false).put("message", "That save is empty.");
-            SaveManager.put(act, w, fileName, data, true);
-            SaveManager.Where now = SaveManager.locate(act, rom);
-            boolean kept = SaveManager.oldSave(act, rom) != null && !w.files.isEmpty();
-            return saveState(rom, now, gameId).put("message", kept
-                    ? "Save imported. Your old save is kept: Go back to old save puts it back."
-                    : "Save imported.");
+            if (save != null && save.length == 0) save = null;
+            if (state != null && state.length == 0) state = null;
+            if (save == null && state == null) return saveState(rom, w, gameId).put("ok", false).put("message", "That save is empty.");
+            boolean hadSomething = !w.files.isEmpty() || w.state != null;
+            SaveManager.importPair(act, w, saveName, save, state);
+            String what = save != null && state != null ? "Save and auto save state imported."
+                    : (save != null ? "Save imported." : "Auto save state imported.");
+            return saveState(rom, SaveManager.locate(act, rom), gameId).put("message", hadSomething
+                    ? what + " Your old save is kept: Go back to old save puts it back."
+                    : what);
         });
     }
 
-    /** Puts back the save from before the last import; the save it replaces becomes the old save, so it can be undone. */
+    /** Puts back the save (and auto state) from before the last import; what it replaces becomes the old save, so it can be undone. */
     @JavascriptInterface
     public void savesGoBack(String reqId, String json) {
         saveJob(reqId, json, true, (rom, w, gameId) -> {
-            File old = SaveManager.oldSave(act, rom);
-            if (old == null) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no old save to go back to.");
-            byte[] oldData = SaveManager.readAll(old);
-            String oldName = old.getName();
-            byte[] current = w.files.isEmpty() ? null : SaveManager.pack(w);
-            String currentName = w.files.isEmpty() ? null : SaveManager.fileName(w);
-            SaveManager.put(act, w, oldName, oldData, false);
-            if (current != null) {
-                File swapped = SaveManager.writeBackup(act, rom, rom.name + SaveManager.BEFORE_IMPORT, currentName, current);
-                swapped.setLastModified(System.currentTimeMillis());
-            } else {
-                old.delete();
-            }
+            if (!SaveManager.goBack(act, w)) return saveState(rom, w, gameId).put("ok", false).put("message", "There's no old save to go back to.");
             return saveState(rom, SaveManager.locate(act, rom), gameId).put("message", "Your old save is back.");
         });
     }

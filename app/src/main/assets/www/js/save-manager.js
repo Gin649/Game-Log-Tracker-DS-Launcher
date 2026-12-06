@@ -1,7 +1,8 @@
 // Save Manager: the last section of a game's profile, inside the Android app only. It shows the game's in-game save
-// (never save states) for RetroArch, WatermelonDS, melonDS, Joey64 and Azahar, and lets you back it up (one copy on this
-// device in GameLogTracker/Backup saves and one on Google Drive when cloud sync is on), share it, import one (the save
-// that was there is kept first) and go back to the old save. The work is done by the app (SaveManager.java); nothing
+// for RetroArch, WatermelonDS, melonDS, Joey64 and Azahar, plus RetroArch's auto save state (no other save states), and
+// lets you back them up (one copy on this device in GameLogTracker/Backup saves and one on Google Drive when cloud sync
+// is on), share the save, import (the save and auto state come in together, and what was there is kept first) and go
+// back to the old save. The work is done by the app (SaveManager.java); nothing
 // loads until the section is opened, and nothing can be changed while a game is running.
 const SM_DISCORD = 'https://discord.gg/Ebe4EVKQFR';
 
@@ -61,32 +62,41 @@ function smHtml(s, importOpen){
       : `Where does ${e(s.emuLabel)} keep its saves? Choose the folder you picked in ${e(s.emuLabel)}'s settings.`}</div>
       <button class="sm-act sm-wide" data-sm="folder">Choose folder</button>`;
   }
+  const what = s.hasState ? 'save and auto save state' : 'save';
   let h = where + `<div class="sm-intro">${s.auto
-    ? 'Your save is backed up each time you close the game. To use a save from another device or a friend, press Import.'
-    : 'Press Back up to keep a copy of your save. To use a save from another device or a friend, press Import.'}</div>`;
+    ? `Your ${what} ${s.hasState ? 'are' : 'is'} backed up each time you close the game. To use a save from another device or a friend, press Import.`
+    : `Press Back up to keep a copy of your ${what}. To use a save from another device or a friend, press Import.`}</div>`;
   if(s.problem) h += `<div class="sm-note">${e(s.problem)}</div>`;
   if(s.save){
     h += `<div class="sm-row"><span class="sm-ico" aria-hidden="true">▣</span><div class="sm-name">In-game save
       <small>${smSize(s.save.size)}${s.save.files > 1 ? ' · ' + s.save.files + ' files' : ''} · ${smDate(s.save.modified)}</small></div></div>`;
+  }
+  if(s.state){
+    h += `<div class="sm-row"><span class="sm-ico" aria-hidden="true">◷</span><div class="sm-name">Auto save state
+      <small>${smSize(s.state.size)} · ${smDate(s.state.modified)}</small></div></div>`;
+  }
+  if(s.save || s.state){
+    // found something, so no "no save" note
   }else if(!s.problem && !s.folder && !['watermelonds', 'melonds'].includes(s.emu)){
     // no save folder chosen yet: the save is most likely somewhere the app hasn't been told about
     h += `<div class="sm-note">No save found. If you've already saved in game, choose ${e(s.emuLabel)}'s save folder below. You only need to do this once.</div>`;
   }else if(!s.problem){
     h += `<div class="sm-note">No in-game save yet. Saves from games that use a battery appear here once you've saved in game.</div>`;
   }
-  if(s.backup || s.drive || s.cloud || (s.auto && s.save)){
+  if(s.backup || s.drive || s.cloud || (s.auto && (s.save || s.state))){
     h += `<div class="sm-box"><div class="sm-k">Backups</div>
       <div class="sm-line"><span>This device</span><b>${s.backup ? smDate(s.backup.modified) : 'None yet'}</b></div>
       ${s.cloud ? `<div class="sm-line"><span>Google Drive</span><b>${s.drive ? smDate(s.drive.modified) + (s.drive.device ? ' · ' + e(s.drive.device) : '')
         : (s.driveSignIn ? 'Sign in again in Cloud sync' : (s.driveError ? 'Couldn\'t check' : 'None yet'))}</b></div>` : ''}
-      ${s.auto ? `<div class="sm-auto">${s.autoAt ? 'Backed up automatically: ' + smDate(s.autoAt) : 'Backed up automatically each time you close the game, when the save changed'}</div>` : ''}
+      ${s.auto ? `<div class="sm-auto">${s.autoAt ? 'Backed up automatically: ' + smDate(s.autoAt) : `Backed up automatically each time you close the game, when the ${what} changed`}</div>` : ''}
     </div>`;
   }
   if(s.running){
     h += `<div class="sm-note sm-gold">Please close the game to manage your saves.</div>`;
   }else{
     h += `<div class="sm-grid">
-      ${s.save ? '<button class="sm-act" data-sm="backup">Back up</button><button class="sm-act" data-sm="share">Share</button>' : ''}
+      ${s.save || s.state ? '<button class="sm-act" data-sm="backup">Back up</button>' : ''}
+      ${s.save ? '<button class="sm-act" data-sm="share">Share</button>' : ''}
       ${s.canImport ? '<button class="sm-act" data-sm="import">Import</button>' : ''}
       ${s.old ? '<button class="sm-act sm-undo" data-sm="goback">Go back to old save</button>' : ''}
     </div>`;
@@ -94,14 +104,16 @@ function smHtml(s, importOpen){
     if(importOpen && s.canImport){
       const newest = [s.drive && ['drive', s.drive.modified], s.backup && ['device', s.backup.modified]].filter(Boolean).sort((a, b) => b[1] - a[1])[0];
       h += `<div class="sm-import"><div class="sm-title">Import a save</div>
-        <div class="sm-small">Your current save is kept first, so you can go back to it.</div>
+        <div class="sm-small">${s.hasState
+          ? 'The save and auto save state come in together. What you have now is kept first, so you can go back to it.'
+          : 'Your current save is kept first, so you can go back to it.'}</div>
         ${s.drive ? `<button class="sm-row sm-pick" data-sm="from-drive"><div class="sm-name">From Google Drive
           <small>${smDate(s.drive.modified)}${s.drive.device ? ' · from ' + e(s.drive.device) : ''}</small></div>${newest && newest[0] === 'drive' ? '<span class="sm-new">NEWEST</span>' : '<span class="sm-chev">›</span>'}</button>` : ''}
         ${s.backup ? `<button class="sm-row sm-pick" data-sm="from-device"><div class="sm-name">From this device
           <small>${smDate(s.backup.modified)}</small></div>${newest && newest[0] === 'device' && s.drive ? '<span class="sm-new">NEWEST</span>' : '<span class="sm-chev">›</span>'}</button>` : ''}
         ${s.previous ? `<button class="sm-row sm-pick" data-sm="from-previous"><div class="sm-name">Previous backup
           <small>${smDate(s.previous.modified)} · the backup before the latest one</small></div><span class="sm-chev">›</span></button>` : ''}
-        <button class="sm-row sm-pick" data-sm="from-file"><div class="sm-name">From a shared file<small>A save a friend sent you</small></div><span class="sm-chev">›</span></button>
+        <button class="sm-row sm-pick" data-sm="from-file"><div class="sm-name">From a shared file<small>${s.hasState ? 'A save or auto save state (.state.auto) a friend sent you' : 'A save a friend sent you'}</small></div><span class="sm-chev">›</span></button>
         <div class="sm-end"><button class="btn-ghost" data-sm="cancel">Cancel</button></div>
         <input type="file" class="sm-file" style="display:none">
       </div>`;
@@ -198,7 +210,10 @@ function setupSaveManager(card, game){
       };
       input.click();
     }else if(what === 'goback'){
-      thorChoice('Go back to old save?', 'Your save from before the last import goes back in place. The save there now becomes the old save.', [
+      const st = state && state.hasState;
+      thorChoice('Go back to old save?', st
+        ? 'Your save and auto save state from before the last import go back in place. The ones there now become the old save.'
+        : 'Your save from before the last import goes back in place. The save there now becomes the old save.', [
         ['Go back', () => act('savesGoBack', [])],
       ]);
     }

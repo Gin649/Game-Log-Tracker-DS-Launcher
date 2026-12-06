@@ -356,16 +356,20 @@ window.HELP_GUIDE = {
       The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>` },
     { h: 'Save Manager', html: `
       <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
-      game's own menu, never save states). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>,
-      <b>Joey64</b> and <b>Azahar</b>.</p>
+      game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b> and
+      <b>Azahar</b>. For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
+      close a game with Auto Save State on, and loads when the game starts). Other save states are left alone.</p>
       <ul>
         <li><b>Back up</b> keeps a copy in GameLogTracker/Backup saves on the device, and in Google Drive when cloud sync
         is on. There's one backup per game; the one before it is kept as the <b>previous backup</b>.</li>
         <li><b>Share</b> sends the save to a friend through any app (Discord, email…).</li>
         <li><b>Import</b> puts a save into the emulator: from Google Drive (the newest is marked), this device, the
-        previous backup, or a file someone shared with you. The save that was there is kept first.</li>
+        previous backup, or a file someone shared with you. The save that was there is kept first. For RetroArch the
+        save and auto save state come in together, or just the auto state if the backup has no save. A save brought
+        in without an auto state moves the current auto state aside too, so the game starts from the imported save.</li>
         <li><b>Go back to old save</b> undoes the last import.</li>
-        <li><b>Automatic backups:</b> each time you close a game, its save is backed up if it changed. It's on by
+        <li><b>Automatic backups:</b> each time you close a game, its save (and RetroArch's auto save state) is
+        backed up if it changed. It's on by
         default and can be turned off in Launcher Settings.</li>
       </ul>
       <p>WatermelonDS and melonDS keep saves next to the game unless you chose a folder. For Joey64, choose the save
@@ -374,6 +378,8 @@ window.HELP_GUIDE = {
       managing its saves.</p>
       <div class="hp-note">Emulators that keep saves in their own private app folder (Dolphin, DuckStation, Eden and
       others) can't be reached by other apps. Use the emulator's own export instead.</div>
+      <div class="hp-note">RetroArch doesn't load save states in hardcore mode, so the auto save state is only used in
+      softcore.</div>
       <div class="hp-note">Unlocking achievements with someone else's save goes against RetroAchievements rules.</div>` },
     { h: 'Games that are not on RetroAchievements', html: `
       <p>Games added from IGDB have a simpler profile. Tick <b>Now Playing</b> to move one to the Library, and

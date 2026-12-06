@@ -26,10 +26,11 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Save Manager: a game's in-game save (never save states) for the emulators whose saves another app can reach:
- * RetroArch, WatermelonDS, melonDS and Joey64. It backs the save up (one copy per game, in
- * GameLogTracker/Backup saves and on Google Drive when cloud sync is on), shares it, imports one (keeping the save
- * that was there as "before import" first) and puts that old save back.
+ * Save Manager: a game's in-game save for the emulators whose saves another app can reach: RetroArch, WatermelonDS,
+ * melonDS, Joey64 and Azahar. For RetroArch it also looks after the auto save state (Little Nemo.state.auto, the state
+ * RetroArch writes when a game closes and loads when it starts); other save states are never touched. It backs them up
+ * (one copy per game, in GameLogTracker/Backup saves and on Google Drive when cloud sync is on), shares the save,
+ * imports (keeping what was there as "before import" first) and puts that old save back.
  *
  * A save is one file (RetroArch .srm, a DS .sav) or several (an N64 game's files in Joey64), which travel as one .zip. Nothing is touched while a game is running.
  */
@@ -46,6 +47,9 @@ final class SaveManager {
     static final String BEFORE_IMPORT = " (before import)";
     /** The backup before the latest one, so a save that went bad in game can't wipe out the last good copy. */
     static final String PREVIOUS = " (previous backup)";
+    /** Added to a game's name for its auto save state backups: Little Nemo (auto state).auto. */
+    static final String STATE = " (auto state)";
+    static final String STATE_EXT = ".state.auto";
 
     /** Everything about one game's save, worked out fresh each time. */
     static final class Where {
@@ -67,6 +71,12 @@ final class SaveManager {
         File newTarget;
         /** Where an imported zip is unpacked. */
         File unpackTo;
+        /** True when this emulator has an auto save state Save Manager looks after (RetroArch). */
+        boolean hasState;
+        /** The auto save state, or null when there isn't one. */
+        File state;
+        /** Where an imported auto save state goes (null when that can't be worked out). */
+        File stateTarget;
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -113,6 +123,7 @@ final class SaveManager {
             switch (w.emu) {
                 case "retroarch":
                     findSingle(w, rom, ".srm", raDirs(act, rom), true);
+                    findState(act, w, rom);
                     break;
                 case "watermelonds":
                 case "melonds":
@@ -161,6 +172,23 @@ final class SaveManager {
      */
     private static void findSingle(Where w, RomIndex.Rom rom, String ext, List<File> dirs, boolean subfolders) {
         String name = rom.name + ext;
+        File best = findNewest(name, dirs, subfolders);
+        if (best != null) {
+            w.files.add(best);
+            w.base = best.getParentFile();
+        }
+        // an import with no save yet: next to where this emulator puts saves, when that's known for sure
+        if (isDs(w.emu)) {
+            File d = !w.folder.isEmpty() ? new File(w.folder) : rom.file.getParentFile();
+            w.newTarget = new File(d, name);
+        } else if (!w.folder.isEmpty()) {
+            w.newTarget = new File(w.folder, name);
+        }
+        if (best != null) w.newTarget = best;
+    }
+
+    /** The newest file with this name in the folders (and, with subfolders, up to two folders down). */
+    private static File findNewest(String name, List<File> dirs, boolean subfolders) {
         File best = null;
         for (File d : dirs) {
             if (!d.isDirectory()) continue;
@@ -177,18 +205,66 @@ final class SaveManager {
                 for (File s2 : subs2) if (s2.isDirectory()) best = newer(best, new File(s2, name));
             }
         }
-        if (best != null) {
-            w.files.add(best);
-            w.base = best.getParentFile();
+        return best;
+    }
+
+    /**
+     * RetroArch's auto save state: Little Nemo.state.auto in its states folder (next to the saves folder, or the one
+     * picked), a core folder below it, or next to the game.
+     */
+    private static void findState(Context c, Where w, RomIndex.Rom rom) {
+        w.hasState = true;
+        String name = rom.name + STATE_EXT;
+        List<File> dirs = new ArrayList<File>();
+        String picked = pickedFolder(c, "retroarch");
+        if (!picked.isEmpty()) {
+            File p = new File(picked);
+            if (p.getParentFile() != null) dirs.add(new File(p.getParentFile(), "states"));
+            dirs.add(p); // some people keep states and saves in one folder
         }
-        // an import with no save yet: next to where this emulator puts saves, when that's known for sure
-        if (isDs(w.emu)) {
-            File d = !w.folder.isEmpty() ? new File(w.folder) : rom.file.getParentFile();
-            w.newTarget = new File(d, name);
-        } else if (!w.folder.isEmpty()) {
-            w.newTarget = new File(w.folder, name);
+        File defStates = new File("/storage/emulated/0/RetroArch/states");
+        dirs.add(defStates);
+        if (rom.file.getParentFile() != null) dirs.add(rom.file.getParentFile()); // "states in the content folder"
+        w.state = findNewest(name, dirs, true);
+        if (w.state != null) {
+            w.stateTarget = w.state;
+            return;
         }
-        if (best != null) w.newTarget = best;
+        // No auto state yet. Where it went last time (remembered when one was set aside on import) comes first.
+        String last = Prefs.get(c, stateKey(rom), "");
+        if (!last.isEmpty()) {
+            w.stateTarget = new File(last);
+            return;
+        }
+        // Otherwise mirror where the save is: saves/mGBA/x.srm -> states/mGBA/x.state.auto, a save next to the game
+        // means states are next to it too.
+        if (!w.files.isEmpty()) {
+            File dir = w.files.get(0).getParentFile();
+            if (dir != null && dir.equals(rom.file.getParentFile())) {
+                w.stateTarget = new File(dir, name);
+                return;
+            }
+            if (dir != null && "saves".equals(dir.getName()) && dir.getParentFile() != null) {
+                File st = new File(dir.getParentFile(), "states");
+                if (st.isDirectory()) {
+                    w.stateTarget = new File(st, name);
+                    return;
+                }
+            }
+            File up = dir == null ? null : dir.getParentFile();
+            if (up != null && "saves".equals(up.getName()) && up.getParentFile() != null) {
+                File st = new File(up.getParentFile(), "states");
+                if (st.isDirectory()) {
+                    w.stateTarget = new File(new File(st, dir.getName()), name);
+                    return;
+                }
+            }
+        }
+        if (defStates.isDirectory()) w.stateTarget = new File(defStates, name);
+    }
+
+    private static String stateKey(RomIndex.Rom rom) {
+        return "saves.statePath." + rom.sys.folder + "/" + rom.rel;
     }
 
     private static File newer(File best, File f) {
@@ -380,6 +456,29 @@ final class SaveManager {
         return named(backupDir(c, rom), rom.name + BEFORE_IMPORT);
     }
 
+    /** The auto save state's backup on the device, the one before it, and the one from before the last import. */
+    static File stateBackup(Context c, RomIndex.Rom rom) {
+        return named(backupDir(c, rom), rom.name + STATE);
+    }
+
+    static File statePrevious(Context c, RomIndex.Rom rom) {
+        return named(backupDir(c, rom), rom.name + STATE + PREVIOUS);
+    }
+
+    static File stateOld(Context c, RomIndex.Rom rom) {
+        return named(backupDir(c, rom), rom.name + STATE + BEFORE_IMPORT);
+    }
+
+    static String stateName(RomIndex.Rom rom) {
+        return rom.name + STATE_EXT;
+    }
+
+    /** A file name that is an auto save state (Little Nemo.state.auto, or a backup like Little Nemo (auto state).auto). */
+    static boolean isStateName(String n) {
+        String l = n == null ? "" : n.toLowerCase(Locale.ROOT);
+        return l.endsWith(STATE_EXT) || l.endsWith(".auto");
+    }
+
     private static File named(File dir, String stem) {
         File[] list = dir.listFiles();
         if (list == null) return null;
@@ -406,36 +505,61 @@ final class SaveManager {
     }
 
     /**
-     * Backs the save up: replaces the game's one backup on this device and, when cloud sync is on, on Google Drive.
-     * Returns what happened, in words for the person.
+     * Backs the save and the auto save state up: replaces the game's backups on this device and, when cloud sync is on,
+     * on Google Drive. With onlyChanged, each is backed up only when it's newer than its backup. Returns what happened,
+     * in words for the person (null when there was nothing new).
      */
-    static String backup(Context c, Where w, long gameId) throws Exception {
-        long saved = newest(w.files);
-        byte[] data = pack(w);
-        String name = fileName(w);
-        // the backup being replaced becomes the previous backup (unless it's the very same save)
-        File last = localBackup(c, w.rom);
+    static String backup(Context c, Where w, long gameId, boolean onlyChanged) throws Exception {
+        boolean doSave = !w.files.isEmpty();
+        if (doSave && onlyChanged) {
+            File local = localBackup(c, w.rom);
+            doSave = local == null || newest(w.files) > local.lastModified();
+        }
+        boolean doState = w.state != null;
+        if (doState && onlyChanged) {
+            File local = stateBackup(c, w.rom);
+            doState = local == null || w.state.lastModified() > local.lastModified();
+        }
+        if (!doSave && !doState) return null;
+        String token = CloudSync.saveToken(c);
+        String driveError = null;
+        if (doSave) {
+            driveError = store(c, w.rom, w.rom.name, fileName(w), pack(w), newest(w.files), token, driveName(gameId, w.rom), w.emu);
+        }
+        if (doState) {
+            String e = store(c, w.rom, w.rom.name + STATE, stateName(w.rom), readAll(w.state), w.state.lastModified(),
+                    token, stateDriveName(gameId, w.rom), w.emu);
+            if (driveError == null) driveError = e;
+        }
+        if (token == null) return "Backed up on this device.";
+        if (driveError == null) return "Backed up on this device and Google Drive.";
+        return "Backed up on this device. Google Drive didn't take it: " + driveError;
+    }
+
+    /** One backup (the save, or the auto state): the device copy, then Drive. Returns Drive's error, or null. */
+    private static String store(Context c, RomIndex.Rom rom, String stem, String name, byte[] data, long saved,
+                                String token, String driveName, String emu) throws Exception {
+        // the backup being replaced becomes the previous backup (unless it's the very same file)
+        File last = named(backupDir(c, rom), stem);
         if (last != null) {
             byte[] lastData = readAll(last);
             if (!java.util.Arrays.equals(lastData, data)) {
-                File prev = writeBackup(c, w.rom, w.rom.name + PREVIOUS, last.getName(), lastData);
+                File prev = writeBackup(c, rom, stem + PREVIOUS, last.getName(), lastData);
                 prev.setLastModified(last.lastModified());
             }
         }
-        File out = writeBackup(c, w.rom, w.rom.name, name, data);
-        out.setLastModified(saved); // the backup carries the save's own date, to tell later if a save is newer or older
-        String token = CloudSync.saveToken(c);
-        if (token == null) return "Backed up on this device.";
+        File out = writeBackup(c, rom, stem, name, data);
+        out.setLastModified(saved); // the backup carries the file's own date, to tell later if it is newer or older
+        if (token == null) return null;
         try {
-            String driveName = driveName(gameId, w.rom);
             org.json.JSONObject f = CloudSync.saveFind(token, driveName);
             String file = name.length() > 100 ? name.substring(name.length() - 100) : name;
             org.json.JSONObject props = new org.json.JSONObject().put("file", file).put("saved", String.valueOf(saved))
-                    .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim()).put("emu", w.emu);
+                    .put("device", (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim()).put("emu", emu);
             CloudSync.saveUpload(token, f.optString("id", ""), driveName, data, props);
-            return "Backed up on this device and Google Drive.";
+            return null;
         } catch (Exception e) {
-            return "Backed up on this device. Google Drive didn't take it: " + e.getMessage();
+            return e.getMessage() == null ? "unknown error" : e.getMessage();
         }
     }
 
@@ -494,10 +618,9 @@ final class SaveManager {
                     Thread.sleep(closed ? 500 : 3000);
                     if (!filesAccess()) return;
                     Where w = locate(c, rom);
-                    if (!w.supported || w.needFolder || w.files.isEmpty()) return;
-                    File local = localBackup(c, rom);
-                    if (local != null && newest(w.files) <= local.lastModified()) return; // nothing new since the last backup
-                    backup(c, w, gameId);
+                    if (!w.supported || w.needFolder) return;
+                    // only what changed since the last backup (the save, the auto state, or both)
+                    if (backup(c, w, gameId, true) == null) return;
                     Prefs.put(c, autoKey(rom), String.valueOf(System.currentTimeMillis()));
                 } catch (Exception ignored) {
                     // an automatic backup that can't be made is tried again after the next game
@@ -509,6 +632,11 @@ final class SaveManager {
     /** The Drive name for this game's backup: by RetroAchievements game, so another device finds it whatever the ROM is called. */
     static String driveName(long gameId, RomIndex.Rom rom) {
         return gameId > 0 ? "save-ra" + gameId : "save-" + rom.sys.folder + "-" + squash(stripTags(rom.name));
+    }
+
+    /** The auto save state's Drive name: the save's with -state on the end, so it never takes the save's place. */
+    static String stateDriveName(long gameId, RomIndex.Rom rom) {
+        return driveName(gameId, rom) + "-state";
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -552,6 +680,95 @@ final class SaveManager {
                 }
             }
         }
+    }
+
+    /** Writes an auto save state where RetroArch loads it. */
+    static void putState(Where w, byte[] data) throws Exception {
+        File target = w.stateTarget;
+        if (target == null) {
+            throw new Exception("Couldn't find RetroArch's states folder. Turn on Auto Save State in RetroArch, play and close the game once, then import.");
+        }
+        File dir = target.getParentFile();
+        if (dir != null && !dir.isDirectory()) dir.mkdirs();
+        writeAll(target, data);
+    }
+
+    /**
+     * Imports a save, an auto save state, or both (either can be null). What was there is kept first as the
+     * "before import" copies, so Go back to old save undoes it. A save brought in without a state still moves the
+     * current auto state aside, or RetroArch would start the game from that state and the imported save would seem
+     * not to have worked.
+     */
+    static void importPair(Context c, Where w, String saveName, byte[] save, byte[] state) throws Exception {
+        RomIndex.Rom rom = w.rom;
+        if (save == null && state == null) throw new Exception("That backup is empty.");
+        if (save != null) {
+            // checked before anything is moved, so a save that doesn't fit leaves everything as it was
+            boolean zipped = saveName.toLowerCase(Locale.ROOT).endsWith(".zip") || looksZip(save);
+            if (w.multi != zipped) throw new Exception("This save is from a different emulator and can't be used with " + w.emuLabel + ".");
+            if (!w.multi && w.newTarget == null) throw new Exception("Start the game in " + w.emuLabel + " and save once in game, then import.");
+        }
+        if (state != null && w.stateTarget == null) {
+            throw new Exception("Couldn't find RetroArch's states folder. Turn on Auto Save State in RetroArch, play and close the game once, then import.");
+        }
+        // the old copies always match this import: a stale one from an earlier import must not come back
+        if (save != null) {
+            if (w.files.isEmpty()) deleteNamed(c, rom, rom.name + BEFORE_IMPORT);
+            put(c, w, saveName, save, true);
+        } else {
+            deleteNamed(c, rom, rom.name + BEFORE_IMPORT);
+        }
+        if (!w.hasState) return;
+        if (w.state != null) {
+            writeBackup(c, rom, rom.name + STATE + BEFORE_IMPORT, stateName(rom), readAll(w.state));
+            Prefs.put(c, stateKey(rom), w.state.getAbsolutePath());
+            if (state == null) w.state.delete();
+        } else {
+            deleteNamed(c, rom, rom.name + STATE + BEFORE_IMPORT);
+        }
+        if (state != null) putState(w, state);
+    }
+
+    /** Puts back the save and auto state from before the last import; what they replace become the old ones. */
+    static boolean goBack(Context c, Where w) throws Exception {
+        RomIndex.Rom rom = w.rom;
+        File old = oldSave(c, rom);
+        File oldState = stateOld(c, rom);
+        if (old == null && oldState == null) return false;
+        if (old != null) {
+            byte[] oldData = readAll(old);
+            String oldName = old.getName();
+            byte[] current = w.files.isEmpty() ? null : pack(w);
+            String currentName = w.files.isEmpty() ? null : fileName(w);
+            put(c, w, oldName, oldData, false);
+            if (current != null) {
+                File swapped = writeBackup(c, rom, rom.name + BEFORE_IMPORT, currentName, current);
+                swapped.setLastModified(System.currentTimeMillis());
+            } else {
+                old.delete();
+            }
+        }
+        if (oldState != null) {
+            byte[] oldData = readAll(oldState);
+            byte[] current = w.state == null ? null : readAll(w.state);
+            putState(w, oldData);
+            if (current != null) {
+                File swapped = writeBackup(c, rom, rom.name + STATE + BEFORE_IMPORT, stateName(rom), current);
+                swapped.setLastModified(System.currentTimeMillis());
+            } else {
+                oldState.delete();
+            }
+        } else if (w.state != null && old != null) {
+            // there was no auto state before the import, so the one there now (brought in, or written since by
+            // RetroArch) would start the game from it instead of the old save: take it away
+            w.state.delete();
+        }
+        return true;
+    }
+
+    private static void deleteNamed(Context c, RomIndex.Rom rom, String stem) {
+        File f = named(backupDir(c, rom), stem);
+        if (f != null) f.delete();
     }
 
     private static boolean looksZip(byte[] d) {
