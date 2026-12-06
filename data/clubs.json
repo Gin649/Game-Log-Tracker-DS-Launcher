@@ -68,12 +68,12 @@
       "games": [
         {
           "event_name": "Game of the Week",
-          "label": "GotW #245",
-          "title": "RoboCop",
-          "console_short": "Arcade",
-          "retroachievements_id": 12366,
-          "starts": "2026-11-29T01:00:00Z",
-          "ends": "2026-12-06T01:00:00Z"
+          "label": "GotW #246",
+          "title": "Panzer Dragoon II Zwei",
+          "console_short": "SAT",
+          "retroachievements_id": 14505,
+          "starts": "2026-12-06T01:00:00Z",
+          "ends": "2026-12-13T01:00:00Z"
         },
         {
           "event_name": "Game of the Month",
