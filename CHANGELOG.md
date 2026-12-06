@@ -2,18 +2,24 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.3.7 (coming soon)
+## v1.3.7
 
 ### Added
+- Save Manager now works with PPSSPP (PSP) and with ARMSX2, ARMSX2 Nightly and NetherSX2 (PS2). Choose PPSSPP's memory stick folder, or the PS2 emulator's memcards folder. PS2 saves need folder memory cards, which keep each game's saves apart (set in the emulator's memory card settings). Games are recognised by the ID inside the game file, so ISO, BIN/CUE, CSO, CHD and PBP files all work.
+- The ROM check under Play now covers PlayStation, PS2 and PSP discs (ISO, BIN/CUE, CSO and CHD), not just cartridge and arcade games. Finding a renamed or patched copy of a game by its file works for these discs too.
+- Neo Geo games in a `neogeo` ROM folder are now found, with their short arcade names (like neobombe.zip) matched to the game's title.
 - Manuals for many more games. When Games Database has no manual, ScreenScraper is checked too, which adds systems like the Game Boy Advance. ScreenScraper is searched by your ROM's file name, which finds games whose names it spells differently. Look for Alternative Manual also lists ScreenScraper's copies of the manual for other regions.
 - Manuals ES-DE has already scraped open straight from your ES-DE media, with no download and no second copy.
 - Games Database manuals for Wii, Wii U, WonderSwan and WonderSwan Color, Neo Geo AES, DOS, Acorn Archimedes, BBC Micro and Electron, Casio Loopy, Commodore CDTV and Plus/4, Interton VC 4000 and Magnavox Odyssey.
 
 ### Changed
+- New emulators, and fixes for emulators that stop starting, now reach you without an app update. Once a day the app checks for updated emulator and console setups and uses them the next time it opens.
+- The ROM check under Play is quicker and works offline. The app keeps RetroAchievements' list of supported ROMs on your device, refreshed daily, instead of asking RetroAchievements for each game.
 - Help now shows the latest guide: a little after the app opens it fetches the newest version of the guide from the web and keeps it, so guide updates reach you without an app update. Without internet, the guide built into the app is used.
 - If a manual found on Games Database won't download, ScreenScraper's copy is tried before showing an error.
 
 ### Fixed
+- Close App now closes the top screen as well. Before, the app kept running in the background and the top screen stayed open.
 - A box art you chose from one device's own files (like ES-DE media on the Thor) no longer shows a broken picture on another device after a backup or cloud sync. That device shows its usual cover instead, and your choice is kept for the device it came from.
 - Manuals that kept saying "Could not get the manual right now" download again. One failed answer from Games Database was being reused for a whole day; now it tries again each time, and big manuals have longer to download.
 

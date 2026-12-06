@@ -44,6 +44,8 @@ window.HELP_GUIDE = {
       <p>Add the folder that holds one folder per system, like <code>gba</code>, <code>snes</code> and
       <code>psx</code>. Folders named in full, like "Game Boy Advance" or "PS1", are recognised too. You can also add a
       folder that holds only one console's games and pick that console for it.</p>
+      <p>Arcade games go in <code>arcade</code> and Neo Geo games in <code>neogeo</code>. Their short arcade file
+      names, like <code>neobombe.zip</code>, are turned into the game's title, so they're found without renaming.</p>
       <p>You can add more than one ROM folder (internal storage and an SD card, for example). When a game is in more
       than one folder, Play uses the first folder in the list. Use <b>Make preferred</b> to move a folder to the top.</p>
       <div class="hp-tip">Hold the Play button in a game's profile to pick another copy of the game.</div>` },
@@ -276,7 +278,10 @@ window.HELP_GUIDE = {
       <p>For cartridge and arcade games, and PlayStation, PS2 and PSP discs, a note appears under Play when your ROM isn't a version RetroAchievements
       supports, which means achievements won't unlock. It lists the versions that are supported, or which of your
       other copies to pick instead (hold Play to choose it). When RetroAchievements has a patch for the game, a
-      button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>` },
+      button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>
+      <p>The app keeps RetroAchievements' list of supported ROMs on your device and refreshes it once a day, so the
+      check is quick and works without internet. For PlayStation, PS2 and PSP, ISO, BIN/CUE, CSO and CHD files are
+      all checked. The first time a CHD is checked takes a few seconds; after that it's remembered.</p>` },
     { h: 'Set in Development and revised sets', html: `
       <p>A game with no achievements yet shows a <b>Set in Development</b> badge when someone on RetroAchievements is
       making a set for it. Tap it to see who's making it, when they started and how long their claim runs.</p>
@@ -468,7 +473,9 @@ window.HELP_GUIDE = {
       NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
       XenDroid · aPS3e · Flycast · GBA DS</p>
       <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
-      emulators and RetroArch cores that are installed.</p>` },
+      emulators and RetroArch cores that are installed.</p>
+      <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
+      for one that stopped starting, reaches you without an app update. It's used the next time the app opens.</p>` },
     { h: 'One emulator for one game', html: `
       <p>Press the controller button next to Play in a game's profile and pick an emulator. Only that game uses it.
       Choose <b>Default</b> to go back to the system's setting.</p>` },

@@ -237,6 +237,8 @@ window.HELP_GUIDE = {
       <p>Add the folder that holds one folder per system, like <code>gba</code>, <code>snes</code> and
       <code>psx</code>. Folders named in full, like "Game Boy Advance" or "PS1", are recognised too. You can also add a
       folder that holds only one console's games and pick that console for it.</p>
+      <p>Arcade games go in <code>arcade</code> and Neo Geo games in <code>neogeo</code>. Their short arcade file
+      names, like <code>neobombe.zip</code>, are turned into the game's title, so they're found without renaming.</p>
       <p>You can add more than one ROM folder (internal storage and an SD card, for example). When a game is in more
       than one folder, Play uses the first folder in the list. Use <b>Make preferred</b> to move a folder to the top.</p>
       <div class="hp-tip">Hold the Play button in a game's profile to pick another copy of the game.</div>` },
@@ -466,10 +468,13 @@ window.HELP_GUIDE = {
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
       </ul>` },
     { h: 'ROM check', html: `
-      <p>For cartridge and arcade games, a note appears under Play when your ROM isn't a version RetroAchievements
+      <p>For cartridge and arcade games, and PlayStation, PS2 and PSP discs, a note appears under Play when your ROM isn't a version RetroAchievements
       supports, which means achievements won't unlock. It lists the versions that are supported, or which of your
       other copies to pick instead (hold Play to choose it). When RetroAchievements has a patch for the game, a
-      button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>` },
+      button takes you to <b>ROM Hacks</b> to fix your copy. Nothing shows when your ROM is fine.</p>
+      <p>The app keeps RetroAchievements' list of supported ROMs on your device and refreshes it once a day, so the
+      check is quick and works without internet. For PlayStation, PS2 and PSP, ISO, BIN/CUE, CSO and CHD files are
+      all checked. The first time a CHD is checked takes a few seconds; after that it's remembered.</p>` },
     { h: 'Set in Development and revised sets', html: `
       <p>A game with no achievements yet shows a <b>Set in Development</b> badge when someone on RetroAchievements is
       making a set for it. Tap it to see who's making it, when they started and how long their claim runs.</p>
@@ -549,8 +554,8 @@ window.HELP_GUIDE = {
       The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>` },
     { h: 'Save Manager', html: `
       <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
-      game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b> and
-      <b>Azahar</b>. For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
+      game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b>,
+      <b>Azahar</b>, <b>PPSSPP</b> and <b>ARMSX2</b> (and ARMSX2 Nightly and NetherSX2). For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
       close a game with Auto Save State on, and loads when the game starts). Other save states are left alone.</p>
       <ul>
         <li><b>Back up</b> keeps a copy in GameLogTracker/Backup saves on the device, and in Google Drive when cloud sync
@@ -567,8 +572,11 @@ window.HELP_GUIDE = {
       </ul>
       <p>WatermelonDS and melonDS keep saves next to the game unless you chose a folder. For Joey64, choose the save
       folder you picked in Joey64. For Azahar, choose its user folder (the one with an <b>sdmc</b> folder in it);
-      Save Manager reads each game's title ID from decrypted .3ds, .cci, .cxi and .cia files. Close the game before
-      managing its saves.</p>
+      Save Manager reads each game's title ID from decrypted .3ds, .cci, .cxi and .cia files. For PPSSPP, choose its
+      memory stick folder (the one with PSP/SAVEDATA in it). For ARMSX2, choose its memcards folder: Save Manager
+      needs <b>folder memory cards</b>, which keep each game's saves apart (set it in ARMSX2's memory card settings).
+      PSP and PS2 games are recognised by the ID inside the game file, so ISO, BIN/CUE, CSO, CHD and PBP files all
+      work. Close the game before managing its saves.</p>
       <div class="hp-note">Emulators that keep saves in their own private app folder (Dolphin, DuckStation, Eden and
       others) can't be reached by other apps. Use the emulator's own export instead.</div>
       <div class="hp-note">RetroArch doesn't load save states in hardcore mode, so the auto save state is only used in
@@ -658,7 +666,9 @@ window.HELP_GUIDE = {
       NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
       XenDroid · aPS3e · Flycast · GBA DS</p>
       <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
-      emulators and RetroArch cores that are installed.</p>` },
+      emulators and RetroArch cores that are installed.</p>
+      <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
+      for one that stopped starting, reaches you without an app update. It's used the next time the app opens.</p>` },
     { h: 'One emulator for one game', html: `
       <p>Press the controller button next to Play in a game's profile and pick an emulator. Only that game uses it.
       Choose <b>Default</b> to go back to the system's setting.</p>` },
@@ -1055,18 +1065,18 @@ window.HELP_GUIDE = {
   // The guide inside the app is the one it was released with. The online user guide is updated whenever the guide
   // changes, and publishes its words as help-guide.json too: the app fetches that a little after it opens, keeps the
   // last copy it got, and shows it from then on (the built-in guide is used until then, and whenever there's no
-  // copy). Only words and pictures are taken from it: anything that could run is removed, and it must have the
+  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (openHelp).
+  // Only words and pictures are taken from it: anything that could run is removed, and it must have the
   // guide's shape or it's ignored.
   const SITE = 'https://gin649.github.io/Game-Log-Tracker-DS-Launcher/';
   const LATEST_KEY = 'help-guide-latest';
 
   function cleanHtml(html){
     return String(html)
-      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[\s\S]*?(<\s*\/\s*\1\s*>|$)/gi, '')
+      .replace(/<\s*(script|iframe|object|style)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
       .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)\b[^>]*>/gi, '')
       .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|data|vbscript):/gi, '$1=$2#blocked:')
-      .replace(/(src\s*=\s*["'])help\/img\//gi, '$1' + SITE + 'help/img/'); // pictures added after this release
+      .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|data|vbscript):/gi, '$1=$2#blocked:');
   }
   function fromWeb(g){
     const str = v => typeof v === 'string';
@@ -1117,6 +1127,11 @@ window.HELP_GUIDE = {
         scroller: () => backdrop,
       });
       view.book.querySelector('.hp-close').addEventListener('click', closeHelp);
+      // Pictures come from the app. One added to the guide after this release isn't in the app yet: load it from the
+      // website instead (the next release builds it in).
+      view.book.querySelectorAll('img[src^="help/img/"]').forEach(img => img.addEventListener('error', () => {
+        img.src = SITE + img.getAttribute('src');
+      }, { once: true }));
     }
     backdrop.classList.add('open');
     if(typeof closeDropdownMenu === 'function') closeDropdownMenu();
