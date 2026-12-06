@@ -64,7 +64,7 @@ final class PcRoms {
     static final String K_MAP = "pcFolderMap";
 
     private static final String INDEX_FILE = "pc_index.json";
-    private static final int INDEX_VERSION = 2;
+    private static final int INDEX_VERSION = 3;
     private static final long REFRESH_EVERY_MS = 24L * 60 * 60 * 1000;
     private static final long LIVE_RECHECK_MS = 2L * 60 * 1000;
 
@@ -163,7 +163,8 @@ final class PcRoms {
     static final class Entry {
         String folder;  // the system folder on the PC it is in
         String rel;     // its path inside that folder, with / between folders
-        long size;
+        long size;      // for disc 1 of a multi-disc game: all its discs together
+        int discs = 1;
     }
 
     static final class Index {
@@ -199,6 +200,7 @@ final class PcRoms {
                 e.folder = a.getString(0);
                 e.rel = a.getString(1);
                 e.size = a.optLong(2);
+                e.discs = Math.max(1, a.optInt(3, 1));
                 idx.files.add(e);
             }
             index = idx;
@@ -217,7 +219,7 @@ final class PcRoms {
             for (Folder f : idx.folders) fo.put(new JSONArray().put(f.name).put(f.base));
             o.put("folders", fo);
             JSONArray fi = new JSONArray();
-            for (Entry e : idx.files) fi.put(new JSONArray().put(e.folder).put(e.rel).put(e.size));
+            for (Entry e : idx.files) fi.put(new JSONArray().put(e.folder).put(e.rel).put(e.size).put(e.discs));
             o.put("files", fi);
             File f = new File(c.getFilesDir(), INDEX_FILE);
             File tmp = new File(c.getFilesDir(), INDEX_FILE + ".tmp");
@@ -413,7 +415,21 @@ final class PcRoms {
             return;
         }
         Set<String> names = new HashSet<String>();
-        for (FileIdBothDirectoryInformation f : items) names.add(f.getFileName().toLowerCase(Locale.ROOT));
+        // every disc of each multi-disc game here, by game name and file type: how many, and their size together
+        Map<String, long[]> discSets = new HashMap<String, long[]>();
+        for (FileIdBothDirectoryInformation f : items) {
+            String n = f.getFileName();
+            names.add(n.toLowerCase(Locale.ROOT));
+            int d = n.lastIndexOf('.');
+            if (d <= 0 || isDir(f)) continue;
+            String b = n.substring(0, d);
+            if (RomIndex.discNo(b) < 1) continue;
+            String key = RomIndex.discGame(b).toLowerCase(Locale.ROOT) + n.substring(d).toLowerCase(Locale.ROOT);
+            long[] v = discSets.get(key);
+            if (v == null) discSets.put(key, v = new long[2]);
+            v[0]++;
+            v[1] += f.getEndOfFile();
+        }
         for (FileIdBothDirectoryInformation f : items) {
             String n = f.getFileName();
             if (n.equals(".") || n.equals("..") || n.startsWith(".")) continue;
@@ -436,6 +452,13 @@ final class PcRoms {
             e.folder = folder;
             e.rel = rel;
             e.size = f.getEndOfFile();
+            if (RomIndex.discNo(base) == 1) {
+                long[] v = discSets.get(RomIndex.discGame(base).toLowerCase(Locale.ROOT) + "." + ext);
+                if (v != null && v[0] > 1) {
+                    e.discs = (int) v[0];
+                    e.size = v[1]; // the .bin tracks of .cue discs aren't counted here; the copy checks space again
+                }
+            }
             out.add(e);
         }
     }
@@ -539,7 +562,7 @@ final class PcRoms {
                 long need = p.entry.size;
                 JSONObject m = new JSONObject();
                 m.put("id", id);
-                m.put("name", fileName(p.entry.rel));
+                m.put("name", displayName(p.entry));
                 m.put("size", need);
                 m.put("sizeText", bytes(need));
                 m.put("enough", free < 0 || need + 50L * 1024 * 1024 < free);
@@ -622,6 +645,15 @@ final class PcRoms {
     private static String shortPath(File dir) {
         File p = dir.getParentFile();
         return (p == null ? "" : p.getName() + "/") + dir.getName();
+    }
+
+    /** The file name, or for a multi-disc game its name with the number of discs: "Resident Evil (USA) (2 discs)". */
+    private static String displayName(Entry e) {
+        String n = fileName(e.rel);
+        if (e.discs < 2) return n;
+        int dot = n.lastIndexOf('.');
+        String base = dot > 0 ? n.substring(0, dot) : n;
+        return RomIndex.discGame(base) + " (" + e.discs + " discs)";
     }
 
     private static String fileName(String rel) {
