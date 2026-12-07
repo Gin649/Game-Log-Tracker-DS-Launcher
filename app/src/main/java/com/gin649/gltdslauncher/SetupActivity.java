@@ -971,7 +971,7 @@ public class SetupActivity extends Activity {
         boolean can = CloudSync.available(this);
         boolean on = CloudSync.isOn(this);
         String email = Prefs.get(this, CloudSync.PREF_EMAIL, "");
-        String st = !can ? "Not available" : on ? (email.isEmpty() ? "On" : email) : "Not signed in";
+        String st = !can ? "Not available" : on ? "Signed In" : "Not signed in";
         openSection("drive", "Google Drive Sync", st, on ? TEAL : MUTED, HELP_DRIVE, null, false);
         if (!can) {
             text("Google sign-in isn't available on this device.", 13, MUTED);
@@ -987,7 +987,7 @@ public class SetupActivity extends Activity {
         endSection();
 
         boolean home = HomeApp.isHome(this);
-        openSection("home", "Home App", home ? "Game Log Tracker" : "Not set", home ? TEAL : MUTED, HELP_HOME, TIP_SAFE, false);
+        openSection("home", "Home App", home ? "Set" : "Not set", home ? TEAL : MUTED, HELP_HOME, TIP_SAFE, false);
         if (home) action("Change home app", v -> HomeApp.openHomeSettings(this));
         else action("Set as home app", v -> HomeApp.ask(this, REQ_HOME));
         endSection();
@@ -1000,13 +1000,13 @@ public class SetupActivity extends Activity {
 
     private void stepAccounts() {
         boolean ra = !raUser.isEmpty() && !raKey.isEmpty();
-        openSection("ra", "RetroAchievements", ra ? raUser : "Not set", ra ? TEAL : GOLD, HELP_RA, null, true);
+        openSection("ra", "RetroAchievements", ra ? "RA Set" : "Not set", ra ? TEAL : GOLD, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
         etKey = field("Web API key", raKey, false);
         link("Find your RetroAchievements key here \u2197", "https://retroachievements.org/settings");
         endSection();
 
-        openSection("sgdb", "SteamGridDB (Optional)", sgdbKey.isEmpty() ? "Not set" : "Key set", sgdbKey.isEmpty() ? MUTED : TEAL, HELP_SGDB, null, false);
+        openSection("sgdb", "SteamGridDB (Optional)", sgdbKey.isEmpty() ? "Not set" : "Key Set", sgdbKey.isEmpty() ? MUTED : TEAL, HELP_SGDB, null, false);
         etSgdb = field("SteamGridDB API key", sgdbKey, false);
         link("Find your SteamGridDB key here \u2197", "https://www.steamgriddb.com/profile/preferences/api");
         endSection();
@@ -2078,25 +2078,20 @@ public class SetupActivity extends Activity {
     private static final String HELP_FINISH = "Press B on a page to go back and change it. Press R (Finish) to start the tracker.";
 
     private void stepFinish() {
+        // each page says "All set" in green, or what still needs doing in gold
         boolean files = hasFileAccess(), usage = ArtWatch.hasUsageAccess(this);
-        String welcome = !files ? "File Access needed" : !usage ? "Usage Access needed" : CloudSync.isOn(this) ? "All set" : "Google Drive Sync off";
-        summary(0, "Welcome", welcome, files && usage ? (CloudSync.isOn(this) ? TEAL : MUTED) : GOLD);
-        summary(1, "Accounts", raUser.isEmpty() ? "RetroAchievements not set" : "RetroAchievements: " + raUser, raUser.isEmpty() ? GOLD : TEAL);
-        StringBuilder f = new StringBuilder(romFolders.isEmpty() ? "No ROM folder" : romFolders.size() + (romFolders.size() == 1 ? " ROM folder" : " ROM folders"));
-        if (frontend.equals("esde")) f.append(" \u00b7 ES-DE");
-        if (PcRoms.setUp(this)) f.append(" \u00b7 PC");
-        summary(2, "Folders", f.toString(), romFolders.isEmpty() ? GOLD : TEAL);
-        summary(3, "Emulators", emuChoice.isEmpty() ? "Recommended emulators" : emuChoice.size() + " systems set", TEAL);
-        String zoom = ZOOM_LABELS[0];
-        for (int i = 0; i < ZOOM_VALUES.length; i++) if (ZOOM_VALUES[i] == cssWidth) zoom = ZOOM_LABELS[i];
-        String screens = !DisplayPicker.hasTwoScreens(this) ? "" : singleScreen ? "One screen (" + singleWhich + ") \u00b7 " : "Two screens \u00b7 ";
-        summary(4, "Screens", screens + zoom.replace(" (fits the most)", ""), TEAL);
+        summary(0, "Welcome", !files ? "File Access needed" : !usage ? "Usage Access needed" : null);
+        summary(1, "Accounts", raUser.isEmpty() || raKey.isEmpty() ? "RetroAchievements not set" : null);
+        summary(2, "Folders", romFolders.isEmpty() ? "No ROM folder"
+                : frontend.equals("esde") && esRoot.isEmpty() ? "ES-DE folder not chosen" : null);
+        summary(3, "Emulators", null);
+        summary(4, "Screens", null);
         if (info != null) info.showInfo("You're All Set", HELP_FINISH, null);
     }
 
     /** A row on the last page: a page's name and how it stands. Picking it goes back to that page. */
-    private void summary(final int page, String name, String state, int color) {
-        Sec s = card("sum" + page, name, state, color, HELP_FINISH, null);
+    private void summary(final int page, String name, String needs) {
+        Sec s = card("sum" + page, name, needs == null ? "All Set" : needs, needs == null ? TEAL : GOLD, HELP_FINISH, null);
         s.header.setOnClickListener(v -> {
             collect();
             step = page;
