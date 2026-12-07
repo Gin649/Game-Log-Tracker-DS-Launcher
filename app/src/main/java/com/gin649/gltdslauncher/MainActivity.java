@@ -675,6 +675,15 @@ public class MainActivity extends Activity {
         super.onResume();
         if (relaunching) return;
         releaseControllerIfIdle();
+        // Back over another app (Discord, say) while a game runs: Android makes the tracker the app that takes the keys,
+        // but the game lock leaves it no window that can. A button press then waits 5 seconds and Android reports the
+        // app as not responding. So the tracker takes the controller until the game screen is touched (see below).
+        if (ArtWatch.gameRunning()) {
+            try {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            } catch (Exception ignored) {
+            }
+        }
         if (webView != null) {
             webView.onResume();
             webView.evaluateJavascript("window.thorResumed&&window.thorResumed()", null);
@@ -703,6 +712,18 @@ public class MainActivity extends Activity {
             if (closed) return; // the screen is being rebuilt with the new settings
         }
         if (Prefs.setupDone(this)) ensureArtScreen();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // The game was touched and took the controller back: lock it to the game again.
+        if (!hasFocus && ArtWatch.gameRunning() && !isFinishing() && !isDestroyed()) {
+            try {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @Override
