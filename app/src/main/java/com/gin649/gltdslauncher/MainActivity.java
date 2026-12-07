@@ -215,6 +215,17 @@ public class MainActivity extends Activity {
         splash.setVisibility(View.VISIBLE);
         splashHint.setText("Setup is open");
 
+        // A setup task left over from before (Android can keep it after the app was closed) would reopen on the
+        // screen it was first opened on. Setup isn't running, so any such task is stale: remove it first.
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {
+                android.content.ComponentName base = t.getTaskInfo().baseActivity;
+                if (base != null && base.getClassName().equals(SetupActivity.class.getName())) t.finishAndRemoveTask();
+            }
+        } catch (Exception ignored) {
+        }
+
         Intent i = new Intent(this, SetupActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int id = DisplayPicker.trackerDisplayId(this);

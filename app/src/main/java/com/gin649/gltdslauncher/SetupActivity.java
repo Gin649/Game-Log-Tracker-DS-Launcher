@@ -208,7 +208,8 @@ public class SetupActivity extends Activity {
         singleWhich = DisplayPicker.singleWhich(this);
         restoreDraft();
 
-        trackerScreen = get("trackerScreen", "1".equals(get("trackerOnTop", "0")) ? "top" : "auto");
+        trackerScreen = get("trackerScreen", "1".equals(get("trackerOnTop", "0")) ? "top" : "bottom");
+        if (!"top".equals(trackerScreen)) trackerScreen = "bottom"; // "auto" from the first test build meant the bottom screen
         restoreTrackerDraft();
         boolean twoScreens = DisplayPicker.hasTwoScreens(this);
 
@@ -2039,15 +2040,14 @@ public class SetupActivity extends Activity {
             + "show the tracker and the game art together on one screen, then pick that screen with Use Screen.";
     private static final String HELP_USE = "With One Screen Only on, the tracker and the game art use this screen. Games "
             + "open on the other one.";
-    private static final String HELP_TRACKER = "The screen the tracker is on while you browse. Automatic (the default) keeps "
-            + "it on the bottom screen. Top Screen puts the tracker on top and the fan art, cartridge and header on the "
-            + "bottom; when a game starts, the screens swap back so the game plays on the game screen.";
-    private static final String HELP_GAME = "The screen that shows game art and runs your games. Automatic (the default) "
-            + "picks the larger screen.";
+    private static final String HELP_TRACKER = "The screen the tracker is on while you browse. Bottom Screen is the default. "
+            + "Top Screen puts the tracker on top and the fan art, cartridge and header on the bottom; when a game starts, "
+            + "the screens swap back so the game plays on the game screen.";
+    private static final String HELP_GAME = "The screen that shows game art and runs your games. Top Screen is the default.";
     private static final String HELP_SIZE = "Compact shows the most on screen. Pick a larger size if text is too small. You "
             + "can also change the text size in Display Options in the tracker's menu, along with the theme, tile view, "
             + "console bar and other display settings.";
-    private static final List<String> SCREEN_CHOICES = java.util.Arrays.asList("Automatic", "Top Screen", "Bottom Screen");
+    private static final List<String> SCREEN_CHOICES = java.util.Arrays.asList("Top Screen", "Bottom Screen");
 
     private void stepScreens() {
         if (DisplayPicker.hasTwoScreens(this)) {
@@ -2057,13 +2057,13 @@ public class SetupActivity extends Activity {
                 selectRow("use", "Use Screen", java.util.Arrays.asList("Top Screen", "Bottom Screen"), "top".equals(singleWhich) ? 0 : 1,
                         HELP_USE, null, i -> singleWhich = i == 0 ? "top" : "bottom");
             } else {
-                int tsel = "top".equals(trackerScreen) ? 1 : "bottom".equals(trackerScreen) ? 2 : 0;
-                selectRow("tracker", "Tracker Screen", SCREEN_CHOICES, tsel, HELP_TRACKER, null,
-                        i -> trackerScreen = i == 1 ? "top" : i == 2 ? "bottom" : "auto");
+                selectRow("tracker", "Tracker Screen", SCREEN_CHOICES, "top".equals(trackerScreen) ? 0 : 1, HELP_TRACKER, null,
+                        i -> trackerScreen = i == 0 ? "top" : "bottom");
+                // the game screen is the top one unless the bottom one was picked (-1 means the larger, top, screen)
                 final int[] phys = DisplayPicker.physicalPair(this);
-                int gsel = topDisplay < 0 || phys == null ? 0 : topDisplay == phys[1] ? 2 : 1;
+                int gsel = phys != null && topDisplay == phys[1] ? 1 : 0;
                 selectRow("game", "Game Screen", SCREEN_CHOICES, gsel, HELP_GAME, null,
-                        i -> topDisplay = i == 0 || phys == null ? -1 : (i == 1 ? phys[0] : phys[1]));
+                        i -> topDisplay = i == 0 || phys == null ? -1 : phys[1]);
             }
         }
         int zsel = 1;

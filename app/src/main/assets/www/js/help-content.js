@@ -546,7 +546,7 @@ window.HELP_GUIDE = {
     { h: 'Screens and display size', html: `
       <p>On <b>Your Screens</b>: <b>One Screen Only</b> (off by default) puts the tracker and game art on one screen,
       picked with <b>Use Screen</b>. Otherwise <b>Tracker Screen</b> and <b>Game Screen</b> choose where each goes
-      (Automatic by default). With the tracker on the top screen, the fan art, cartridge and header go on the bottom
+      (the tracker on the bottom screen and games on the top screen by default). With the tracker on the top screen, the fan art, cartridge and header go on the bottom
       one while you browse, and the screens swap back while a game plays. <b>Display Size</b> sets how much fits;
       Compact fits the most.</p>` },
     { h: 'Updates', html: `
