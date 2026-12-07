@@ -7,7 +7,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Added
 - Get from PC: copy a game that isn't on your device straight from a shared folder on your PC, Mac or NAS over Wi-Fi. Set up the PC once in Launcher Settings (PC Shared Folder), and a game's profile shows Get from PC whenever your PC has that game. Copies show their progress, speed and time left in place of Play, and free space is checked first. Multi-disc games bring all their discs, .cue games their track files, and zipped games are copied as they are.
 - Launcher Settings has a new look. Each page is a short list of settings that each show how they stand (All Set, Needs access, Not set) and open when picked. On two-screen devices the settings are on the top screen and the bottom screen explains whichever setting is highlighted, with typing done on the bottom screen. On one-screen devices, ? opens the explanation in place. L and R change pages.
-- Google Drive Sync can be signed into from Launcher Settings, as well as from the Data window.
+- Launcher Settings opens on a Welcome page, then Your Data: File Access, Usage Access, Back Up Saves Automatically, Google Drive Sync and Home App. Google Drive Sync can be signed into, switched to another account or turned off there, as well as in the Data window.
 - Tracker Screen and Game Screen in Launcher Settings choose which screen the tracker and the games go on (tracker on the bottom and games on top by default). One Screen Only replaces them with Use Screen.
 
 ### Changed

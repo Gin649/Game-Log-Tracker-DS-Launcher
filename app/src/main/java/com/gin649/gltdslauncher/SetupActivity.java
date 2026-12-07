@@ -111,9 +111,9 @@ public class SetupActivity extends Activity {
     private static final String[] ZOOM_LABELS = {"Compact (fits the most)", "Normal", "Large", "Extra large"};
     private static final int[] ZOOM_VALUES = {900, 720, 560, 440};
     private static final String[] RA_PACKAGES = {"com.retroarch.aarch64", "com.retroarch", "com.retroarch.ra32"};
-    private static final String[] STEP_TITLES = {"Welcome", "Your Accounts", "Your Folders", "Your Emulators", "Your Screens", "Ready to Go"};
-    private static final String[] STEP_NAMES = {"Welcome", "Accounts", "Folders", "Emulators", "Screens", "Finish"};
-    private static final int LAST_STEP = 5;
+    private static final String[] STEP_TITLES = {"Welcome", "Your Data", "Your Accounts", "Your Folders", "Your Emulators", "Your Screens", "Ready to Go"};
+    private static final String[] STEP_NAMES = {"Welcome", "Data", "Accounts", "Folders", "Emulators", "Screens", "Finish"};
+    private static final int LAST_STEP = 6;
     private static final long DRAFT_MAX_AGE_MS = 24L * 60 * 60 * 1000;
 
     /** Where the helpers below add their views: the page's list, or the body of the section being built. */
@@ -399,7 +399,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (step == 0 || step == LAST_STEP) {
+        if (step == 1 || step == LAST_STEP) { // back from Android's settings (file or usage access): show it
             collect();
             render();
         }
@@ -871,8 +871,12 @@ public class SetupActivity extends Activity {
                         return;
                     }
                 }
-                if (first != null) first.requestFocus();
-                else if (info != null) info.showInfo(STEP_TITLES[step], "", null);
+                if (first != null) {
+                    first.requestFocus();
+                } else {
+                    nextBtn.requestFocus(); // a page with no settings (Welcome): B goes on
+                    if (info != null) info.showInfo(STEP_TITLES[step], step == 0 ? HELP_WELCOME : "", null);
+                }
             }
         });
     }
@@ -963,15 +967,18 @@ public class SetupActivity extends Activity {
                 stepWelcome();
                 break;
             case 1:
-                stepAccounts();
+                stepData();
                 break;
             case 2:
-                stepFolders();
+                stepAccounts();
                 break;
             case 3:
-                stepEmulators();
+                stepFolders();
                 break;
             case 4:
+                stepEmulators();
+                break;
+            case 5:
                 stepScreens();
                 break;
             default:
@@ -1049,15 +1056,26 @@ public class SetupActivity extends Activity {
     private static final String HELP_DRIVE = "Keeps the launcher the same on every device signed in to the same Google "
             + "account, and backs up your tracker data there. It is also needed to back up your game saves to the cloud and "
             + "import them on your other devices from Save Manager. Everything is kept in a hidden app folder in your own "
-            + "Google Drive that only this app can see. The same setting is in the Data window, so you can change it from "
-            + "either place.";
+            + "Google Drive that only this app can see. You can switch account or turn it off here or in the Data window.";
     private static final String HELP_HOME = "Makes the launcher open when you press Home or start the device. You can "
             + "switch back any time.";
     private static final String TIP_SAFE = "Safe mode: if the launcher ever has trouble, hold Start and Select for three "
             + "seconds to open safe mode, where you can switch the home app back. It also opens by itself after three "
             + "crashes in a row.";
 
+    private static final String HELP_WELCOME = "Set up the launcher, or check how it is set up: your data, accounts, "
+            + "folders, emulators and screens, one page each. Each setting shows how it stands, and picking it opens or "
+            + "changes it. You can come back here at any time from the menu.";
+
     private void stepWelcome() {
+        TextView hi = text("Welcome to Game Log Tracker", 24, GOLD);
+        hi.setTypeface(hi.getTypeface(), android.graphics.Typeface.BOLD);
+        hi.setPadding(0, dp(12), 0, dp(8));
+        text("Take a minute to set up or review the launcher settings.", 16, TEXT);
+        text("Press R or Next to start.", 14, MUTED);
+    }
+
+    private void stepData() {
         boolean files = hasFileAccess();
         openSection("files", "File Access", files ? "Allowed" : "Not allowed", files ? TEAL : GOLD, HELP_FILE, null, !files);
         if (files) text("File access is allowed.", 13, MUTED);
@@ -1081,7 +1099,22 @@ public class SetupActivity extends Activity {
         if (!can) {
             text("Google sign-in isn't available on this device.", 13, MUTED);
         } else if (on) {
-            text("Signed in" + (email.isEmpty() ? "" : " as " + email) + ". Turn it off or change it in the Data window.", 13, MUTED);
+            text("Signed in" + (email.isEmpty() ? "" : " as " + email) + ".", 13, MUTED);
+            action("Use another Google account", v -> {
+                collect();
+                CloudSync.signOut(this, "setup", false);
+                listRoot.postDelayed(() -> CloudSync.signIn(this, "setup"), 1500);
+            });
+            action("Turn off Google Drive Sync", v -> new android.app.AlertDialog.Builder(this)
+                    .setTitle("Turn off Google Drive Sync?")
+                    .setMessage("This device stops syncing and backing up to Google Drive. Your copy on Google Drive is kept, "
+                            + "and your data on this device isn't touched.")
+                    .setPositiveButton("Turn off", (d, w) -> {
+                        CloudSync.signOut(this, "setup", false);
+                        listRoot.postDelayed(this::redrawIfWelcome, 1500);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show());
         } else {
             text("Needed to sync the launcher and to back up and import saves across your devices.", 13, MUTED);
             action("Sign in with Google", v -> {
@@ -1654,7 +1687,7 @@ public class SetupActivity extends Activity {
     }
 
     private void redrawIfWelcome() {
-        if (!isFinishing() && !isDestroyed() && step == 0) {
+        if (!isFinishing() && !isDestroyed() && step == 1) {
             collect();
             render();
         }
@@ -1777,7 +1810,7 @@ public class SetupActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (isFinishing() || isDestroyed() || gen != emuGen || step != 3) return;
+                        if (isFinishing() || isDestroyed() || gen != emuGen || step != 4) return;
                         content = listRoot;
                         listRoot.removeAllViews();
                         emuSpinners.clear();
@@ -2186,12 +2219,12 @@ public class SetupActivity extends Activity {
     private void stepFinish() {
         // each page says "All set" in green, or what still needs doing in gold
         boolean files = hasFileAccess(), usage = ArtWatch.hasUsageAccess(this);
-        summary(0, "Welcome", !files ? "File Access needed" : !usage ? "Usage Access needed" : null);
-        summary(1, "Accounts", raUser.isEmpty() || raKey.isEmpty() ? "RetroAchievements not set" : null);
-        summary(2, "Folders", romFolders.isEmpty() ? "No ROM folder"
+        summary(1, "Your Data", !files ? "File Access needed" : !usage ? "Usage Access needed" : null);
+        summary(2, "Accounts", raUser.isEmpty() || raKey.isEmpty() ? "RetroAchievements not set" : null);
+        summary(3, "Folders", romFolders.isEmpty() ? "No ROM folder"
                 : frontend.equals("esde") && esRoot.isEmpty() ? "ES-DE folder not chosen" : null);
-        summary(3, "Emulators", null);
-        summary(4, "Screens", null);
+        summary(4, "Emulators", null);
+        summary(5, "Screens", null);
         if (info != null) info.showInfo("You're All Set", HELP_FINISH, null);
     }
 
@@ -2259,7 +2292,7 @@ public class SetupActivity extends Activity {
             Toast.makeText(this, "Save or cancel the launch command first.", Toast.LENGTH_LONG).show();
             return;
         }
-        if (step == 2) {
+        if (step == 3) {
             if (romFolders.isEmpty()) {
                 Toast.makeText(this, "Add your ROMs folder first.", Toast.LENGTH_LONG).show();
                 return;
