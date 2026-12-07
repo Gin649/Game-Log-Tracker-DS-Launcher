@@ -225,6 +225,25 @@ let consoleOrder = [];       // ConsoleNames in the order you chose
 let consoleNames = {};       // ConsoleName -> the name shown on its tab
 let consolePrefsState = 0;   // 0 not loaded, 1 loading, 2 loaded
 
+// The console a game sits under on the console bar. PC games arrive under several names (IGDB's "PC (Microsoft
+// Windows)", a ROM folder's "PC" or "Windows", RA's and IGDB's "DOS"), so they all share one PC console there. The
+// game keeps its own name for everything else (Play, its art, RetroAchievements).
+const PC_NAMES = new Set(['pc', 'windows', 'microsoftwindows', 'pcmicrosoftwindows', 'pcwindows', 'win',
+  'dos', 'msdos', 'pcdos', 'pcmsdos']);
+function barConsole(name){
+  const key = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return PC_NAMES.has(key) ? 'PC' : name;
+}
+// A place in your order made before the PC consoles were joined: PC takes the place of the first of them.
+function joinPcInOrder(){
+  const i = consoleOrder.findIndex(n => barConsole(n) === 'PC');
+  if(i === -1 || consoleOrder.filter(n => barConsole(n) === 'PC').join() === 'PC') return false;
+  const out = [];
+  consoleOrder.forEach((n, k) => { if(k === i) out.push('PC'); else if(barConsole(n) !== 'PC') out.push(n); });
+  consoleOrder = out;
+  return true;
+}
+
 async function loadConsolePrefs(){
   if(consolePrefsState) return;
   consolePrefsState = 1;
@@ -235,6 +254,7 @@ async function loadConsolePrefs(){
     if(n && n.value) consoleNames = JSON.parse(n.value) || {};
   }catch(e){}
   consolePrefsState = 2;
+  if(joinPcInOrder()) saveConsolePrefs();
   try{ renderSystemChips(); }catch(e){}
 }
 function saveConsolePrefs(){
@@ -279,8 +299,9 @@ function arrangeConsoleList(){
   const counts = {}, inLib = new Set(), inBacklog = new Set();
   libraryData.forEach(g => {
     if(!g.ConsoleName) return;
-    counts[g.ConsoleName] = (counts[g.ConsoleName] || 0) + 1;
-    (isBacklogGame(g) ? inBacklog : inLib).add(g.ConsoleName);
+    const sys = barConsole(g.ConsoleName);
+    counts[sys] = (counts[sys] || 0) + 1;
+    (isBacklogGame(g) ? inBacklog : inLib).add(sys);
   });
   const where = sys => inLib.has(sys) && inBacklog.has(sys) ? '' : inLib.has(sys) ? 'Library only' : 'Backlog only';
   return { systems: orderedSystems(counts), where };
@@ -472,7 +493,7 @@ function renderSystemChips(){
     : activeTab === 'backlog'
     ? libraryData.filter(isBacklogGame)
     : libraryData.filter(g => !isBacklogGame(g) && !(activeTab === 'library' && libraryHideDone && isGameAwarded(g)));
-  source.forEach(g => { counts[g.ConsoleName] = (counts[g.ConsoleName] || 0) + 1; });
+  source.forEach(g => { const sys = barConsole(g.ConsoleName); counts[sys] = (counts[sys] || 0) + 1; });
   const yearTab = activeTab === 'year'; // Beaten stays in order of games beaten, with your tab names
   const systems = yearTab ? Object.keys(counts).sort((a, b) => counts[b] - counts[a]) : orderedSystems(counts);
   const label = consoleLabel; // your tab names are used here too
@@ -720,7 +741,7 @@ function renderLibrary(){
     !isSubsetGame(g) &&
     !(libraryHideDone && isGameAwarded(g)) &&
     foldText(g.Title).includes(searchVal) &&
-    (systemFilter === 'All' || g.ConsoleName === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
   );
 
   const { key, dir } = librarySort;
@@ -1005,7 +1026,7 @@ function renderBacklog(){
   let rows = libraryData.filter(g =>
     isBacklogGame(g) &&
     foldText(g.Title).includes(searchVal) &&
-    (systemFilter === 'All' || g.ConsoleName === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
   );
   fillBacklogPoints(rows);
   const byTitle = (a, b) => sortableTitle(a.Title).localeCompare(sortableTitle(b.Title));
@@ -1082,12 +1103,12 @@ function renderByYear(){
   const el = $('#year-wrap');
   const raBeaten = libraryData.filter(g => {
     if(g.customConsole || !g.HighestAwardKind || !g.HighestAwardDate) return false;
-    if(systemFilter !== 'All' && g.ConsoleName !== systemFilter) return false;
+    if(systemFilter !== 'All' && barConsole(g.ConsoleName) !== systemFilter) return false;
     return awardCountsInMode(g.HighestAwardKind);
   });
   const manualBeaten = libraryData.filter(g =>
     g.customConsole && g.manualBeaten && g.manualBeatenDate &&
-    (systemFilter === 'All' || g.ConsoleName === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
   );
   const done = [...raBeaten, ...manualBeaten];
   if(done.length === 0){
