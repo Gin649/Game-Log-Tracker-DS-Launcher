@@ -206,8 +206,9 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Opens the setup wizard full screen. With two screens the settings go on the screen without the keyboard and
-     * the explanations (and the typing) on the one with it. With one screen it is the tracker's screen.
+     * Opens the setup wizard full screen. With two screens the settings go on the top screen and the explanations
+     * (and the typing, since the keyboard works on the bottom screen) on the bottom one. With one screen it is the
+     * tracker's screen.
      */
     void openSetup() {
         if (SetupActivity.running) return;
@@ -218,8 +219,9 @@ public class MainActivity extends Activity {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int id = DisplayPicker.trackerDisplayId(this);
         if (DisplayPicker.hasTwoScreens(this)) {
-            android.view.Display other = DisplayPicker.otherBuiltIn(this, android.view.Display.DEFAULT_DISPLAY);
-            if (other != null) id = other.getDisplayId();
+            // the settings go on the top (larger) screen; the explanations and the typing on the bottom one
+            int[] screens = DisplayPicker.physicalPair(this);
+            if (screens != null) id = screens[0];
         }
         try {
             if (id >= 0) {

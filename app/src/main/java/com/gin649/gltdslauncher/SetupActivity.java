@@ -296,7 +296,9 @@ public class SetupActivity extends Activity {
                     info = new SetupInfo(this, other, BG, GOLD, TEAL, TEXT, MUTED, PANEL);
                     info.show();
                 } catch (Exception e) {
-                    info = null; // the other screen couldn't be used: help opens in place, as on one screen
+                    // the other screen couldn't be used: help opens in place, as on one screen
+                    android.util.Log.w("GLT", "Setup info screen not shown on display " + other.getDisplayId(), e);
+                    info = null;
                 }
             }
         }
@@ -479,9 +481,11 @@ public class SetupActivity extends Activity {
         return e;
     }
 
-    /** True on a two-screen device whose other screen, the one the keyboard shows on, has the explanations. */
+    /** True when the explanations are on the bottom screen, the one the keyboard works on: typing happens there. */
     private boolean typeOnOtherScreen() {
-        return info != null && info.getDisplay() != null && info.getDisplay().getDisplayId() == Display.DEFAULT_DISPLAY;
+        if (info == null || info.getDisplay() == null) return false;
+        int[] screens = DisplayPicker.physicalPair(this);
+        return screens != null && info.getDisplay().getDisplayId() == screens[1];
     }
 
     private void typeInto(String what, final EditText e) {
