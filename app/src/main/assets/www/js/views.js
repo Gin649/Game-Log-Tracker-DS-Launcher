@@ -273,8 +273,23 @@ function applyConsoleOrder(arrangement){
 // straight away, in the same order Library and Backlog share.
 const GRIP_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
 const PENCIL_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
-function openArrangeConsoles(systems, startSys){
-  if(document.getElementById('arrange-consoles') || !systems.length) return;
+// Every console in the Library or the Backlog, in the shared order: one list, so arranging it once puts both tabs
+// (and any console that is only in one of them so far) in the same order.
+function arrangeConsoleList(){
+  const counts = {}, inLib = new Set(), inBacklog = new Set();
+  libraryData.forEach(g => {
+    if(!g.ConsoleName) return;
+    counts[g.ConsoleName] = (counts[g.ConsoleName] || 0) + 1;
+    (isBacklogGame(g) ? inBacklog : inLib).add(g.ConsoleName);
+  });
+  const where = sys => inLib.has(sys) && inBacklog.has(sys) ? '' : inLib.has(sys) ? 'Library only' : 'Backlog only';
+  return { systems: orderedSystems(counts), where };
+}
+
+function openArrangeConsoles(startSys){
+  if(document.getElementById('arrange-consoles')) return;
+  const { systems, where } = arrangeConsoleList();
+  if(!systems.length) return;
   const attr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const pop = document.createElement('div');
   pop.id = 'arrange-consoles';
@@ -284,7 +299,7 @@ function openArrangeConsoles(systems, startSys){
     <div class="arrange-list" id="arrange-list">${systems.map(sys => `
       <div class="arrange-row" role="button" tabindex="0" data-sys="${attr(sys)}">
         <span class="arrange-grip">${GRIP_SVG}</span>
-        <span class="arrange-name">${attr(consoleLabel(sys))}</span>
+        <span class="arrange-name">${attr(consoleLabel(sys))}${where(sys) ? `<small class="arrange-where">${where(sys)}</small>` : ''}</span>
         <button class="arrange-rename" aria-label="Rename ${attr(consoleLabel(sys))}">${PENCIL_SVG}</button>
       </div>`).join('')}
     </div>
@@ -297,14 +312,14 @@ function openArrangeConsoles(systems, startSys){
   const padOn = () => document.body.classList.contains('pad-mode');
   let carried = null; // the row picked up with the controller
 
-  const close = () => { drop(); pop.remove(); renderSystemChips(); };
+  const close = () => { drop(); save(); pop.remove(); }; // saving here fixes the order of consoles never moved too
   pop.querySelector('#arrange-done').addEventListener('click', close);
 
   const rename = (row) => {
     const sys = row.getAttribute('data-sys');
     renameConsoleTab(sys, () => {
       const name = consoleLabel(sys);
-      row.querySelector('.arrange-name').textContent = name;
+      row.querySelector('.arrange-name').firstChild.textContent = name;
       row.querySelector('.arrange-rename').setAttribute('aria-label', 'Rename ' + name);
       if(padOn() && window.GLTPad) window.GLTPad.focus(row);
     });
@@ -572,7 +587,7 @@ function wireBlades(chipRow){
     const chip = e.target.closest ? e.target.closest('.chip[data-sys]') : null;
     const b = chipRow._blades;
     if(!chip || !b || b.yearTab || chip.getAttribute('data-sys') === 'All') return;
-    openArrangeConsoles(b.chips.slice(1), chip.getAttribute('data-sys'));
+    openArrangeConsoles(chip.getAttribute('data-sys'));
   }, true);
   const STEP = 34; // how far a finger moves to turn the ring by one console
   let drag = null;
@@ -607,7 +622,7 @@ function wireBlades(chipRow){
       const d = drag;
       d.timer = setTimeout(() => {
         if(drag !== d || d.moved) return;
-        d.held = true; openArrangeConsoles(b.chips.slice(1), chip.getAttribute('data-sys'));
+        d.held = true; openArrangeConsoles(chip.getAttribute('data-sys'));
       }, 600);
     }
   });

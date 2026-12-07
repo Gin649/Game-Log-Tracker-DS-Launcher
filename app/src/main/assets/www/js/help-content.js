@@ -242,11 +242,13 @@ window.HELP_GUIDE = {
     { h: 'The console bar', html: `
       <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. It can show
       console <b>Logos</b> or <b>Names</b> (Display Options, Console bar).</p>
-      <p>Hold a console to open <b>Arrange Consoles</b>, a full-screen list of the consoles on that tab. Drag one up
+      <p>Hold a console to open <b>Arrange Consoles</b>, one full-screen list of every console in your Library and
+      Backlog (a console that is only in one of them says so). Drag one up
       or down to move it (the dotted handle on the left picks it up straight away) and tap the pencil to rename it.
       With a controller, <b>B</b> picks the highlighted console up and puts it down, <b>Up</b> and <b>Down</b> move
-      it and <b>Y</b> renames it. Each move is saved straight away, and your order is shared by the Library and
-      Backlog. The Beaten tab keeps its consoles in order of games beaten.</p>` },
+      it and <b>Y</b> renames it. Each move is saved straight away and the same order is used on both tabs, so a
+      console keeps its place when its first game is added to the other tab. The Beaten tab keeps its consoles in
+      order of games beaten.</p>` },
     { h: 'The top screen', html: `
       <figure class="hp-shot"><img src="help/img/top-screen.webp" alt="The top screen with fan art and the floating cartridge" loading="lazy"><figcaption>The top screen with fan art and the floating cartridge</figcaption></figure>
       <p>While you browse, the top screen shows the open game's <b>fan art</b>. Tap it to load every fan art picture

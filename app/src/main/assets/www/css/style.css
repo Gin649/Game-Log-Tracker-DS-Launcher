@@ -1731,6 +1731,7 @@ body.pad-mode .sm-link.pad-focus{outline:2px solid var(--gold);outline-offset:3p
 .arrange-row{position:relative;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 6px 0 4px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:1.05rem;color:var(--text);user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s;}
 .arrange-grip{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);touch-action:none;cursor:grab;}
 .arrange-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.arrange-where{margin-left:8px;font-size:0.75rem;color:var(--muted);}
 .arrange-rename{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--muted);padding:0;}
 .arrange-row.dragging,.arrange-row.carried{z-index:2;background:var(--panel-2);border-color:var(--teal);box-shadow:0 6px 18px rgba(0,0,0,.45);}
 .arrange-row.dragging{transition:none;}
