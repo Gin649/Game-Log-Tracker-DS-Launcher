@@ -611,8 +611,48 @@ final class PcRoms {
             back.put(r, p);
         }
         List<Pick> out = new ArrayList<Pick>();
-        for (RomIndex.Rom r : Matcher.matches(cands, title)) out.add(back.get(r));
+        for (RomIndex.Rom r : Matcher.matches(cands, titleVariants(title))) out.add(back.get(r));
         return out;
+    }
+
+    private static final String[] NUMBER_WORDS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+            "nine", "ten", "eleven", "twelve"};
+
+    /**
+     * Other ways the PC's file may name the game, added to the title (as "a|b|c") for matching. RetroAchievements
+     * names "999: Nine Hours, Nine Persons, Nine Doors" while the file is "Nine Hours, Nine Persons, Nine Doors (USA)",
+     * so the part after a colon counts on its own when it is long enough, and number words and digits count as the
+     * same ("Nine" and "9").
+     */
+    static String titleVariants(String title) {
+        if (title == null) return "";
+        java.util.LinkedHashSet<String> all = new java.util.LinkedHashSet<String>();
+        for (String t : title.split("\\|")) {
+            String n = t.trim();
+            if (n.isEmpty()) continue;
+            all.add(n);
+            int colon = n.indexOf(':');
+            if (colon > 0) {
+                String after = n.substring(colon + 1).trim();
+                if (after.length() >= 10 && after.contains(" ")) all.add(after);
+            }
+        }
+        java.util.List<String> base = new java.util.ArrayList<String>(all);
+        for (String n : base) {
+            String words = n, digits = n;
+            for (int i = 0; i < NUMBER_WORDS.length; i++) {
+                digits = digits.replaceAll("(?i)\\b" + NUMBER_WORDS[i] + "\\b", String.valueOf(i));
+                if (i > 0) words = words.replaceAll("(?<![\\d.])\\b" + i + "\\b(?![\\d.])", NUMBER_WORDS[i]);
+            }
+            all.add(digits);
+            all.add(words);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String n : all) {
+            if (sb.length() > 0) sb.append('|');
+            sb.append(n);
+        }
+        return sb.toString();
     }
 
     /** The folder on this device the game goes in: the system's own folder, made if it isn't there yet. */
