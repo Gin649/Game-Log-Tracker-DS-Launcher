@@ -717,6 +717,111 @@ public class SetupActivity extends Activity {
         content.addView(b, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
+    /** A system's name without its folder code: "Game Boy", not "Game Boy (gb)". */
+    private String systemName(SystemMap.Sys sys) {
+        String name = sys.ra.isEmpty() ? sys.folder : sys.ra.get(0);
+        return sys.hack ? name + " hacks" : name;
+    }
+
+    private static final Map<String, String> CORE_NAMES = new HashMap<String, String>();
+    static {
+        String[][] n = {{"gambatte", "Gambatte"}, {"mgba", "mGBA"}, {"vba_next", "VBA Next"}, {"gpsp", "gpSP"},
+                {"mesen", "Mesen"}, {"nestopia", "Nestopia"}, {"fceumm", "FCEUmm"}, {"snes9x", "Snes9x"},
+                {"bsnes", "bsnes"}, {"genesis_plus_gx", "Genesis Plus GX"}, {"picodrive", "PicoDrive"},
+                {"swanstation", "SwanStation"}, {"pcsx_rearmed", "PCSX ReARMed"}, {"beetle_psx_hw", "Beetle PSX HW"},
+                {"mupen64plus_next", "Mupen64Plus-Next"}, {"parallel_n64", "ParaLLEl N64"}, {"mednafen_pce_fast", "Beetle PCE Fast"},
+                {"mednafen_pce", "Beetle PCE"}, {"mednafen_supergrafx", "Beetle SuperGrafx"}, {"mednafen_saturn", "Beetle Saturn"},
+                {"yabasanshiro", "YabaSanshiro"}, {"flycast", "Flycast"}, {"melonds", "melonDS"}, {"desmume", "DeSmuME"},
+                {"ppsspp", "PPSSPP"}, {"dolphin", "Dolphin"}, {"citra", "Citra"}, {"fbneo", "FinalBurn Neo"},
+                {"mame2003_plus", "MAME 2003-Plus"}, {"mame", "MAME"}, {"stella", "Stella"}, {"prosystem", "ProSystem"},
+                {"handy", "Handy"}, {"mednafen_lynx", "Beetle Lynx"}, {"mednafen_ngp", "Beetle NeoPop"},
+                {"mednafen_wswan", "Beetle Cygne"}, {"mednafen_vb", "Beetle VB"}, {"opera", "Opera"},
+                {"virtualjaguar", "Virtual Jaguar"}, {"dosbox_pure", "DOSBox Pure"}, {"scummvm", "ScummVM"},
+                {"bluemsx", "blueMSX"}, {"fmsx", "fMSX"}, {"o2em", "O2EM"}, {"vecx", "vecx"}, {"freechaf", "FreeChaF"},
+                {"pokemini", "PokeMini"}, {"sameboy", "SameBoy"}, {"gearboy", "Gearboy"}, {"gearsystem", "Gearsystem"},
+                {"smsplus", "SMS Plus GX"}, {"puae", "PUAE"}, {"vice_x64", "VICE x64"}, {"atari800", "Atari800"}};
+        for (String[] e : n) CORE_NAMES.put(e[0], e[1]);
+    }
+
+    /** "RetroArch: genesis_plus_gx" reads as "RetroArch 64-bit · Genesis Plus GX"; "Standalone: Joey64" as "Joey64". */
+    private String prettyEmu(String item) {
+        if (item.startsWith("Standalone: ")) return item.substring(12);
+        if (item.startsWith("Your command: ")) return "Your command \u00b7 " + item.substring(14);
+        if (item.startsWith("RetroArch: ")) {
+            String core = item.substring(11);
+            String name = CORE_NAMES.get(core);
+            if (name == null) {
+                StringBuilder b = new StringBuilder();
+                for (String w : core.split("_")) {
+                    if (w.isEmpty()) continue;
+                    if (b.length() > 0) b.append(' ');
+                    b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+                }
+                name = b.toString();
+            }
+            String ra = "com.retroarch.ra32".equals(raPackage) ? "RetroArch 32-bit"
+                    : raFound.size() > 1 || "com.retroarch.aarch64".equals(raPackage) ? "RetroArch 64-bit" : "RetroArch";
+            return ra + " \u00b7 " + name;
+        }
+        return item;
+    }
+
+    /** One system: its name, and its emulator in green. Picking it opens the list of emulators for it. */
+    private void emuRow(final SystemMap.Sys sys, final List<String> labels, final List<String> values, int selected, final int recommended) {
+        final int[] sel = {selected};
+        final LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(44));
+        row.setPadding(dp(10), dp(4), dp(8), dp(4));
+        row.setFocusable(true);
+        row.setClickable(true);
+        row.setBackground(focusable());
+        final String name = systemName(sys);
+        TextView n = new TextView(this);
+        n.setText(name);
+        n.setTextSize(14);
+        n.setTextColor(TEXT);
+        n.setSingleLine(true);
+        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(n, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView v = new TextView(this);
+        v.setText(labels.get(sel[0]));
+        v.setTextSize(13);
+        v.setTextColor(TEAL);
+        v.setSingleLine(true);
+        v.setPadding(dp(8), 0, dp(8), 0);
+        row.addView(v);
+        TextView chev = new TextView(this);
+        chev.setText("\u203a");
+        chev.setTextSize(18);
+        chev.setTextColor(MUTED);
+        row.addView(chev);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View x) {
+                String[] shown = new String[labels.size()];
+                for (int i = 0; i < shown.length; i++) shown[i] = labels.get(i) + (i == recommended ? "   (Recommended)" : "");
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle(name)
+                        .setSingleChoiceItems(shown, sel[0], new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                d.dismiss();
+                                sel[0] = which;
+                                v.setText(labels.get(which));
+                                emuChoice.put(sys.folder, values.get(which)); // only a system you change is saved
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(2), 0, dp(2));
+        content.addView(row, lp);
+    }
+
     /** A name with a choice list next to it, the list as wide as the row allows. */
     private Spinner labeledSpinner(String label, List<String> items, int selected) {
         LinearLayout row = new LinearLayout(this);
@@ -1797,20 +1902,21 @@ public class SetupActivity extends Activity {
                     }
                 }
             }
-            if (sel < 0) {
-                // nothing picked yet: the first emulator that isn't opt-in, so an opt-in one is never the default
-                sel = 0;
-                for (int i = 0; i < values.size(); i++) {
-                    String v = values.get(i);
-                    Recipes.Recipe r = v.startsWith("standalone:") ? Recipes.byId(this, v.substring(11)) : null;
-                    if (r == null || !r.optIn) {
-                        sel = i;
-                        break;
-                    }
+            // the recommended one: the first emulator that isn't opt-in, so an opt-in one is never the default
+            int recommended = 0;
+            for (int i = 0; i < values.size(); i++) {
+                String v = values.get(i);
+                Recipes.Recipe r = v.startsWith("standalone:") ? Recipes.byId(this, v.substring(11)) : null;
+                if (r == null || !r.optIn) {
+                    recommended = i;
+                    break;
                 }
             }
+            if (sel < 0) sel = recommended;
             emuValues.put(sys.folder, values);
-            emuSpinners.put(sys.folder, labeledSpinner(systemLabel(sys.folder), items, sel));
+            List<String> pretty = new ArrayList<String>();
+            for (String it : items) pretty.add(prettyEmu(it));
+            emuRow(sys, pretty, values, sel, recommended);
         }
         if (!any) {
             text("No systems with an installed emulator were found yet. Add your ROM folders on the previous page and "

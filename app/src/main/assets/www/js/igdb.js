@@ -27,7 +27,19 @@ function igdbNameVariants(title){
   const owner = IGDB_OWNER_PREFIXES.find(p => clean.toLowerCase().startsWith(p.toLowerCase() + ' '));
   if(owner) out.push(clean.slice(owner.length).trim());
   else out.push("Disney's " + clean);
+  const sub = titleSubtitle(clean);
+  if(sub) out.push(sub);
   return out;
+}
+
+// The part after a colon when it is long enough to name the game on its own (three words or more), else ''.
+// RetroAchievements has "999: Nine Hours, Nine Persons, Nine Doors" where review sites and files have
+// "Nine Hours, Nine Persons, Nine Doors".
+function titleSubtitle(title){
+  const parts = String(title || '').split(/\s*[:\u2013\u2014]\s*|\s+-\s+/);
+  if(parts.length < 2) return '';
+  const sub = parts.slice(1).join(' ').trim();
+  return sub.split(/\s+/).filter(Boolean).length >= 3 ? sub : '';
 }
 
 // A score with fewer votes than this is left out, so a handful of people can't swing it.
@@ -51,7 +63,7 @@ async function igdbRatingSources(title, consoleName){
 
 // ScreenScraper's rating (the Worker turns it into a score out of 100). Inside the launcher the app asks and remembers it with the rest of the game's
 // ScreenScraper entry; in the browser the Worker is asked.
-async function screenscraperRatingSources(title, consoleName){
+async function screenscraperRatingSources(title, consoleName, triedSub){
   if(!consoleName) return [];
   const clean = cleanTitle(title);
   let note = null;
@@ -64,16 +76,22 @@ async function screenscraperRatingSources(title, consoleName){
     const j = await res.json();
     note = j && j.found ? Number(j.rating) : null;
   }
-  if(!(note > 0 && note <= 100)) return [];
+  if(!(note > 0 && note <= 100)){
+    const sub = triedSub ? '' : titleSubtitle(clean);
+    return sub ? screenscraperRatingSources(sub, consoleName, true) : [];
+  }
   return [{ label: 'ScreenScraper', score: Math.round(note), votes: null }];
 }
 
 // LaunchBox's community stars (out of 5), from the index the app keeps on the device. Only inside the launcher.
-async function launchboxRatingSources(title, consoleName){
+async function launchboxRatingSources(title, consoleName, triedSub){
   if(typeof thorBridge === 'undefined' || !thorBridge || !thorBridge.describeAsync || !consoleName) return [];
   const raw = await nativeDescribe('lb-rate', cleanTitle(title), consoleName);
   const [stars, votes] = String(raw || '').split('|').map(Number);
-  if(!(stars > 0 && stars <= 5)) return [];
+  if(!(stars > 0 && stars <= 5)){
+    const sub = triedSub ? '' : titleSubtitle(cleanTitle(title));
+    return sub ? launchboxRatingSources(sub, consoleName, true) : [];
+  }
   return [{ label: 'LaunchBox', score: Math.round(stars * 20), votes: votes >= 0 ? votes : null }];
 }
 
