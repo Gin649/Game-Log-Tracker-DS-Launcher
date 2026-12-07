@@ -20,6 +20,8 @@ final class SystemMap {
         String folder;
         String core = "";
         boolean hack;
+        /** The name shown for the system when its RetroAchievements console name isn't right (NAOMI is "Arcade" on RA). */
+        String name = "";
         /** "disc" for a system whose games come on a disc; empty for cartridges and cards. */
         String media = "";
         String standalone = "";   // the first standalone emulator for this system (id from emulators.json), or empty
@@ -219,6 +221,8 @@ final class SystemMap {
                 n.folder = name;
                 n.core = src.core;
                 n.hack = src.hack;
+                n.media = src.media;
+                n.name = src.name;
                 n.standalone = src.standalone;
                 n.standalones.addAll(src.standalones);
                 n.cores.addAll(src.cores);
@@ -264,6 +268,7 @@ final class SystemMap {
             if (o.has("core")) s.core = o.getString("core");
             if (o.has("hack")) s.hack = o.getBoolean("hack");
             if (o.has("media")) s.media = o.optString("media", "");
+            if (o.has("name")) s.name = o.optString("name", "");
             if (o.has("standalone")) {
                 s.standalone = o.optString("standalone", "");
                 s.standalones.remove(s.standalone);

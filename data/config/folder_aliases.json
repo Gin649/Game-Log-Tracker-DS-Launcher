@@ -318,5 +318,17 @@
   "ps3",
   "playstation3",
   "sonyplaystation3"
+ ],
+ "naomi": [
+  "naomi",
+  "seganaomi"
+ ],
+ "naomi2": [
+  "naomi2",
+  "seganaomi2"
+ ],
+ "atomiswave": [
+  "atomiswave",
+  "sammyatomiswave"
  ]
 }

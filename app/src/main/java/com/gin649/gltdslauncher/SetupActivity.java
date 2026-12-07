@@ -721,7 +721,7 @@ public class SetupActivity extends Activity {
     private String systemName(SystemMap.Sys sys) {
         // folders that share a RetroAchievements console (Neo Geo and the arcade folder are both "Arcade") get
         // their own names, so no system shows twice
-        String own = FOLDER_NAMES.get(sys.base.isEmpty() ? sys.folder : sys.base);
+        String own = !sys.name.isEmpty() ? sys.name : FOLDER_NAMES.get(sys.base.isEmpty() ? sys.folder : sys.base);
         String name = own != null ? own : sys.ra.isEmpty() ? sys.folder : sys.ra.get(0);
         return sys.hack ? name + " hacks" : name;
     }

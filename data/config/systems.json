@@ -440,6 +440,33 @@
   "media": "disc"
  },
  {
+  "folder": "naomi",
+  "name": "NAOMI",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
+  "folder": "naomi2",
+  "name": "NAOMI 2",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
+  "folder": "atomiswave",
+  "name": "Atomiswave",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
   "folder": "psp",
   "ra": [
    "PlayStation Portable"

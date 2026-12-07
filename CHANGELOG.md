@@ -13,6 +13,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Changed
 - Arranging consoles has a new full-screen list. Hold a console on the console bar to open Arrange Consoles, then drag a console up or down by its handle (or hold it for a moment first) and tap the pencil to rename it. With a controller, hold B on a console to open it, press B to pick a console up, move it with Up and Down, press B again to put it down, and Y renames it. This replaces the small row of tabs that was hard to drag.
 - Choose Default Emulator per System shows one tidy row per system, with the emulator's full name (like "RetroArch 64-bit · Genesis Plus GX"). Pick a row to choose from that system's emulators, with the recommended one marked.
+- NAOMI, NAOMI 2 and Atomiswave games are found in their own folders (naomi, naomi2, atomiswave) and play on Flycast, standalone or as the RetroArch core. Flycast needs the boards' BIOS files (naomi.zip, naomi2.zip, awbios.zip) in its data folder.
 - Joey64 is now the default N64 emulator, with Mupen64Plus AE as the second choice.
 - Tracker on top screen has moved from Display Options to Tracker Screen in Launcher Settings.
 - Closing the emulator after a game is now automatic wherever the console allows it, so the setting is gone.

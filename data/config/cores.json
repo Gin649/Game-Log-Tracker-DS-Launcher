@@ -333,7 +333,10 @@
  ],
  "flycast": [
   "dreamcast",
-  "arcade"
+  "arcade",
+  "naomi",
+  "naomi2",
+  "atomiswave"
  ],
  "ppsspp": [
   "psp"
