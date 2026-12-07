@@ -779,7 +779,7 @@ public class SetupActivity extends Activity {
     }
 
     /** One system: its name, and its emulator in green. Picking it opens the list of emulators for it. */
-    private void emuRow(final SystemMap.Sys sys, final List<String> labels, final List<String> values, int selected, final int recommended) {
+    private void emuRow(final List<SystemMap.Sys> group, final String name, final List<String> labels, final List<String> values, int selected, final int recommended) {
         final int[] sel = {selected};
         final LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -789,7 +789,6 @@ public class SetupActivity extends Activity {
         row.setFocusable(true);
         row.setClickable(true);
         row.setBackground(focusable());
-        final String name = systemName(sys);
         TextView n = new TextView(this);
         n.setText(name);
         n.setTextSize(14);
@@ -822,7 +821,12 @@ public class SetupActivity extends Activity {
                                 d.dismiss();
                                 sel[0] = which;
                                 v.setText(labels.get(which));
-                                emuChoice.put(sys.folder, values.get(which)); // only a system you change is saved
+                                // only a system you change is saved; every folder of it gets the pick, where it has it
+                                String value = values.get(which);
+                                for (SystemMap.Sys g : group) {
+                                    List<String> own = emuValues.get(g.folder);
+                                    if (own != null && own.contains(value)) emuChoice.put(g.folder, value);
+                                }
                             }
                         })
                         .setNegativeButton("Cancel", null)
@@ -1920,6 +1924,10 @@ public class SetupActivity extends Activity {
         boolean haveRa = !found.isEmpty();
         emuValues.clear();
         boolean any = false;
+        // One row per system, in alphabetical order. Folders of the same system (several arcade folders, say) share
+        // a row, and the emulator picked there is used for all of them.
+        java.util.TreeMap<String, List<SystemMap.Sys>> groups = new java.util.TreeMap<String, List<SystemMap.Sys>>(String.CASE_INSENSITIVE_ORDER);
+        Map<String, Object[]> rowData = new HashMap<String, Object[]>();
         for (SystemMap.Sys sys : d.systems) {
             List<String> items = new ArrayList<String>();
             List<String> values = new ArrayList<String>();
@@ -1936,7 +1944,6 @@ public class SetupActivity extends Activity {
             if (items.isEmpty()) continue;
 
             any = true;
-            systemsShown++;
             String cur = emuChoice.containsKey(sys.folder) ? emuChoice.get(sys.folder) : get("emu." + sys.folder, "");
             int sel = values.indexOf(cur);
             if (sel < 0 && cur.equals("retroarch")) { // an older install saved just "retroarch": the system's own core
@@ -1961,7 +1968,19 @@ public class SetupActivity extends Activity {
             emuValues.put(sys.folder, values);
             List<String> pretty = new ArrayList<String>();
             for (String it : items) pretty.add(prettyEmu(it));
-            emuRow(sys, pretty, values, sel, recommended);
+            String rowName = systemName(sys);
+            if (!groups.containsKey(rowName)) {
+                groups.put(rowName, new ArrayList<SystemMap.Sys>());
+                rowData.put(rowName, new Object[]{pretty, values, sel, recommended});
+            }
+            groups.get(rowName).add(sys);
+        }
+        for (Map.Entry<String, List<SystemMap.Sys>> g : groups.entrySet()) {
+            Object[] r = rowData.get(g.getKey());
+            @SuppressWarnings("unchecked") List<String> pretty = (List<String>) r[0];
+            @SuppressWarnings("unchecked") List<String> values = (List<String>) r[1];
+            emuRow(g.getValue(), g.getKey(), pretty, values, (Integer) r[2], (Integer) r[3]);
+            systemsShown++;
         }
         if (!any) {
             text("No systems with an installed emulator were found yet. Add your ROM folders on the previous page and "
