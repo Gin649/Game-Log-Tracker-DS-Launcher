@@ -2,6 +2,25 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.3.8 (coming soon)
+
+### Added
+- Get from PC: copy a game that isn't on your device straight from a shared folder on your PC, Mac or NAS over Wi-Fi. Set up the PC once in Launcher Settings (PC Shared Folder), and a game's profile shows Get from PC whenever your PC has that game. Copies show their progress, speed and time left in place of Play, and free space is checked first. Multi-disc games bring all their discs, .cue games their track files, and zipped games are copied as they are.
+- Launcher Settings has a new look. Each page is a short list of settings that each show how they stand (All Set, Needs access, Not set) and open when picked. On two-screen devices the settings are on the top screen and the bottom screen explains whichever setting is highlighted, with typing done on the bottom screen. On one-screen devices, ? opens the explanation in place. L and R change pages.
+- Google Drive Sync can be signed into from Launcher Settings, as well as from the Data window.
+- Tracker Screen and Game Screen in Launcher Settings choose which screen the tracker and the games go on (tracker on the bottom and games on top by default). One Screen Only replaces them with Use Screen.
+
+### Changed
+- Choose Default Emulator per System shows one tidy row per system, with the emulator's full name (like "RetroArch 64-bit · Genesis Plus GX"). Pick a row to choose from that system's emulators, with the recommended one marked.
+- Joey64 is now the default N64 emulator, with Mupen64Plus AE as the second choice.
+- Tracker on top screen has moved from Display Options to Tracker Screen in Launcher Settings.
+- Closing the emulator after a game is now automatic wherever the console allows it, so the setting is gone.
+- Review scores are found for more games whose names have a part before a colon, like 999: Nine Hours, Nine Persons, Nine Doors.
+
+### Fixed
+- "Game Log Tracker isn't responding" when coming back to the tracker from another app (like Discord) while a game was running.
+- After closing Launcher Settings, the top screen could keep showing the game that was on show before.
+
 ## v1.3.7
 
 ### Added
