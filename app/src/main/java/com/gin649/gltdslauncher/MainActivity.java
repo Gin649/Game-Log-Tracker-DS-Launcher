@@ -664,6 +664,9 @@ public class MainActivity extends Activity {
         root.addView(webView, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         splash.setVisibility(View.GONE);
+        // The page starts with no game open, so the top screen starts on the logo too. Without this, the game on show
+        // before the app was recreated (after Launcher settings, say) would stay there.
+        Shared.showLogo();
         webView.loadUrl(Config.START_URL);
     }
 
