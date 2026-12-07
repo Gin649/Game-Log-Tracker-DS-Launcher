@@ -205,15 +205,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Opens the setup wizard full screen on the bottom screen, where the keyboard works. */
+    /**
+     * Opens the setup wizard full screen. With two screens the settings go on the top screen and the explanations
+     * (and the typing, since the keyboard works on the bottom screen) on the bottom one. With one screen it is the
+     * tracker's screen.
+     */
     void openSetup() {
         if (SetupActivity.running) return;
         splash.setVisibility(View.VISIBLE);
         splashHint.setText("Setup is open");
 
+        // A setup task left over from before (Android can keep it after the app was closed) would reopen on the
+        // screen it was first opened on. Setup isn't running, so any such task is stale: remove it first.
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {
+                android.content.ComponentName base = t.getTaskInfo().baseActivity;
+                if (base != null && base.getClassName().equals(SetupActivity.class.getName())) t.finishAndRemoveTask();
+            }
+        } catch (Exception ignored) {
+        }
+
         Intent i = new Intent(this, SetupActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         int id = DisplayPicker.trackerDisplayId(this);
+        if (DisplayPicker.hasTwoScreens(this)) {
+            // the settings go on the top (larger) screen; the explanations and the typing on the bottom one
+            int[] screens = DisplayPicker.physicalPair(this);
+            if (screens != null) id = screens[0];
+        }
         try {
             if (id >= 0) {
                 ActivityOptions options = ActivityOptions.makeBasic();
@@ -644,6 +664,9 @@ public class MainActivity extends Activity {
         root.addView(webView, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         splash.setVisibility(View.GONE);
+        // The page starts with no game open, so the top screen starts on the logo too. Without this, the game on show
+        // before the app was recreated (after Launcher settings, say) would stay there.
+        Shared.showLogo();
         webView.loadUrl(Config.START_URL);
     }
 
@@ -652,6 +675,15 @@ public class MainActivity extends Activity {
         super.onResume();
         if (relaunching) return;
         releaseControllerIfIdle();
+        // Back over another app (Discord, say) while a game runs: Android makes the tracker the app that takes the keys,
+        // but the game lock leaves it no window that can. A button press then waits 5 seconds and Android reports the
+        // app as not responding. So the tracker takes the controller until the game screen is touched (see below).
+        if (ArtWatch.gameRunning()) {
+            try {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            } catch (Exception ignored) {
+            }
+        }
         if (webView != null) {
             webView.onResume();
             webView.evaluateJavascript("window.thorResumed&&window.thorResumed()", null);
@@ -680,6 +712,18 @@ public class MainActivity extends Activity {
             if (closed) return; // the screen is being rebuilt with the new settings
         }
         if (Prefs.setupDone(this)) ensureArtScreen();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // The game was touched and took the controller back: lock it to the game again.
+        if (!hasFocus && ArtWatch.gameRunning() && !isFinishing() && !isDestroyed()) {
+            try {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @Override

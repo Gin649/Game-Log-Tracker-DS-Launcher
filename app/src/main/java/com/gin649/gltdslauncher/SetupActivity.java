@@ -111,12 +111,29 @@ public class SetupActivity extends Activity {
     private static final String[] ZOOM_LABELS = {"Compact (fits the most)", "Normal", "Large", "Extra large"};
     private static final int[] ZOOM_VALUES = {900, 720, 560, 440};
     private static final String[] RA_PACKAGES = {"com.retroarch.aarch64", "com.retroarch", "com.retroarch.ra32"};
-    private static final String[] STEP_TITLES = {"Welcome", "Your accounts", "Your folders", "Your Emulators", "Your screens", "Finish"};
+    private static final String[] STEP_TITLES = {"Welcome", "Your Accounts", "Your Folders", "Your Emulators", "Your Screens", "Ready to Go"};
+    private static final String[] STEP_NAMES = {"Welcome", "Accounts", "Folders", "Emulators", "Screens", "Finish"};
     private static final int LAST_STEP = 5;
     private static final long DRAFT_MAX_AGE_MS = 24L * 60 * 60 * 1000;
 
+    /** Where the helpers below add their views: the page's list, or the body of the section being built. */
     private LinearLayout content;
+    /** The page's list of sections. */
+    private LinearLayout listRoot;
     private TextView titleView;
+    private TextView stepCount;
+    private LinearLayout progress;
+    /** The steps down the side, on a device with one screen. */
+    private LinearLayout rail;
+    /** On a two-screen device: the explanations and the typing, on the other screen. */
+    private SetupInfo info;
+    /** The section the controller was last on, so it is still highlighted after the page is drawn again. */
+    private String focusKey = "";
+    private final java.util.Set<String> openKeys = new java.util.HashSet<String>();
+    private final java.util.Set<String> closedKeys = new java.util.HashSet<String>();
+    private final java.util.Set<String> helpOpen = new java.util.HashSet<String>();
+    /** Tracker Screen: "auto", "top" or "bottom". Top is what Display Options called "Tracker on top screen". */
+    private String trackerScreen = "auto";
     private Button backBtn;
     private Button nextBtn;
     private int step;
@@ -151,6 +168,8 @@ public class SetupActivity extends Activity {
     private boolean singleScreen;
     private String singleWhich = "bottom";
     private final Map<String, Spinner> emuSpinners = new LinkedHashMap<String, Spinner>();
+    /** The RetroArch packages behind the "RetroArch to use" list. */
+    private List<String> raFound = new ArrayList<String>();
     private final List<Integer> displayIds = new ArrayList<Integer>();
 
     @Override
@@ -189,22 +208,53 @@ public class SetupActivity extends Activity {
         singleWhich = DisplayPicker.singleWhich(this);
         restoreDraft();
 
+        trackerScreen = get("trackerScreen", "1".equals(get("trackerOnTop", "0")) ? "top" : "bottom");
+        if (!"top".equals(trackerScreen)) trackerScreen = "bottom"; // "auto" from the first test build meant the bottom screen
+        restoreTrackerDraft();
+        boolean twoScreens = DisplayPicker.hasTwoScreens(this);
+
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.HORIZONTAL);
+        outer.setBackgroundColor(BG);
+        if (!twoScreens) {
+            // one screen: the steps go down the side
+            rail = new LinearLayout(this);
+            rail.setOrientation(LinearLayout.VERTICAL);
+            rail.setPadding(dp(12), dp(16), dp(12), dp(16));
+            rail.setBackgroundColor(PANEL);
+            outer.addView(rail, new LinearLayout.LayoutParams(dp(160), LinearLayout.LayoutParams.MATCH_PARENT));
+        }
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
-        int pad = dp(16);
-        root.setPadding(pad, pad, pad, pad);
+        int pad = dp(14);
+        root.setPadding(pad, dp(10), pad, dp(10));
+        outer.addView(root, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
 
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
         titleView = new TextView(this);
-        titleView.setTextColor(GOLD);
-        titleView.setTextSize(22);
+        titleView.setTextColor(TEXT);
+        titleView.setTextSize(20);
         titleView.setTypeface(titleView.getTypeface(), android.graphics.Typeface.BOLD);
-        root.addView(titleView);
+        head.addView(titleView, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        progress = new LinearLayout(this);
+        progress.setOrientation(LinearLayout.HORIZONTAL);
+        head.addView(progress, new LinearLayout.LayoutParams(dp(130), dp(5)));
+        stepCount = new TextView(this);
+        stepCount.setTextColor(MUTED);
+        stepCount.setTextSize(13);
+        stepCount.setPadding(dp(10), 0, 0, 0);
+        head.addView(stepCount);
+        root.addView(head);
 
         ScrollView scroll = new ScrollView(this);
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(content);
+        listRoot = new LinearLayout(this);
+        listRoot.setOrientation(LinearLayout.VERTICAL);
+        listRoot.setPadding(0, dp(8), 0, dp(8));
+        scroll.addView(listRoot);
+        content = listRoot;
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -212,10 +262,14 @@ public class SetupActivity extends Activity {
         footer.setOrientation(LinearLayout.HORIZONTAL);
         backBtn = paint(new Button(this));
         backBtn.setAllCaps(false);
-        nextBtn = paint(new Button(this));
+        nextBtn = new Button(this);
         nextBtn.setAllCaps(false);
-        footer.addView(backBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        footer.addView(nextBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        nextBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        nextBtn.setTextColor(BG);
+        nextBtn.setTypeface(nextBtn.getTypeface(), android.graphics.Typeface.BOLD);
+        footer.addView(backBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        footer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        footer.addView(nextBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(footer);
 
         backBtn.setOnClickListener(new View.OnClickListener() {
@@ -231,7 +285,24 @@ public class SetupActivity extends Activity {
             }
         });
 
-        setContentView(root);
+        setContentView(outer);
+
+        // the explanation follows the controller
+        outer.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> onFocusMoved(newFocus));
+
+        if (twoScreens) {
+            Display other = DisplayPicker.otherBuiltIn(this, DisplayPicker.displayOf(this));
+            if (other != null) {
+                try {
+                    info = new SetupInfo(this, other, BG, GOLD, TEAL, TEXT, MUTED, PANEL);
+                    info.show();
+                } catch (Exception e) {
+                    // the other screen couldn't be used: help opens in place, as on one screen
+                    android.util.Log.w("GLT", "Setup info screen not shown on display " + other.getDisplayId(), e);
+                    info = null;
+                }
+            }
+        }
 
         if (frontend.equals("esde") && esRoot.isEmpty()) esRoot = guessEsRoot();
         render();
@@ -260,6 +331,7 @@ public class SetupActivity extends Activity {
             d.put("topDisplay", topDisplay);
             d.put("singleScreen", singleScreen);
             d.put("singleWhich", singleWhich);
+            d.put("trackerScreen", trackerScreen);
             JSONObject emu = new JSONObject();
             for (Map.Entry<String, String> e : emuChoice.entrySet()) emu.put(e.getKey(), e.getValue());
             d.put("emu", emu);
@@ -307,6 +379,14 @@ public class SetupActivity extends Activity {
         }
     }
 
+    private void restoreTrackerDraft() {
+        try {
+            String raw = get("wizardDraft", "");
+            if (!raw.isEmpty()) trackerScreen = new JSONObject(raw).optString("trackerScreen", trackerScreen);
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override
     protected void onPause() {
         if (!closing) {
@@ -327,6 +407,13 @@ public class SetupActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (info != null) {
+            try {
+                info.dismiss();
+            } catch (Exception ignored) {
+            }
+            info = null;
+        }
         running = false;
         tellClosed();
         super.onDestroy();
@@ -361,8 +448,8 @@ public class SetupActivity extends Activity {
         return t;
     }
 
-    private EditText field(String hint, String value, boolean multiline) {
-        EditText e = new EditText(this);
+    private EditText field(final String hint, String value, boolean multiline) {
+        final EditText e = new EditText(this);
         e.setHint(hint);
         e.setText(value);
         e.setTextColor(TEXT);
@@ -371,8 +458,438 @@ public class SetupActivity extends Activity {
         e.setTextSize(15);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        if (typeOnOtherScreen()) {
+            // the keyboard only works on the other screen: the field is typed into there
+            e.setShowSoftInputOnFocus(false);
+            e.setFocusableInTouchMode(false);
+            e.setCursorVisible(false);
+            e.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    typeInto(hint, e);
+                }
+            });
+            e.setOnKeyListener(new View.OnKeyListener() {
+                @Override
+                public boolean onKey(View v, int code, KeyEvent ev) {
+                    if (!isConfirm(code)) return false;
+                    if (ev.getAction() == KeyEvent.ACTION_UP) typeInto(hint, e);
+                    return true;
+                }
+            });
+        }
         content.addView(e);
         return e;
+    }
+
+    /** True when the explanations are on the bottom screen, the one the keyboard works on: typing happens there. */
+    private boolean typeOnOtherScreen() {
+        if (info == null || info.getDisplay() == null) return false;
+        int[] screens = DisplayPicker.physicalPair(this);
+        return screens != null && info.getDisplay().getDisplayId() == screens[1];
+    }
+
+    private void typeInto(String what, final EditText e) {
+        if (info == null) return;
+        boolean password = (e.getInputType() & InputType.TYPE_MASK_VARIATION) == InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        info.edit(what, e.getText().toString(), password, new SetupInfo.Typed() {
+            @Override
+            public void text(String typed) {
+                e.setText(typed);
+                e.requestFocus();
+            }
+        });
+    }
+
+    private static boolean isConfirm(int code) {
+        return code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A;
+    }
+
+    // Sections: each setting is a card with its name, how it stands, a ? and, for some, a part that opens.
+
+    private static final class Sec {
+        String key;
+        String title;
+        String help;
+        String tip;
+        LinearLayout header;
+        LinearLayout body;
+        TextView status;
+        TextView chevron;
+        TextView helpView;
+    }
+
+    private android.graphics.drawable.GradientDrawable rounded(int fill, int stroke, int strokeDp) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(4));
+        if (strokeDp > 0) g.setStroke(dp(strokeDp), stroke);
+        return g;
+    }
+
+    /** The controller's highlight: a gold outline on whatever has focus. */
+    private android.graphics.drawable.Drawable focusable() {
+        android.graphics.drawable.StateListDrawable d = new android.graphics.drawable.StateListDrawable();
+        d.addState(new int[]{android.R.attr.state_focused}, rounded(0x22FFFFFF, GOLD, 2));
+        d.addState(new int[]{android.R.attr.state_pressed}, rounded(0x22FFFFFF, 0, 0));
+        d.addState(new int[]{}, rounded(0x00000000, 0, 0));
+        return d;
+    }
+
+    /** A card in the page's list. onClick runs when its name row is picked; null leaves that to the caller. */
+    private Sec card(final String key, String title, String status, int statusColor, String help, String tip) {
+        final Sec s = new Sec();
+        s.key = key;
+        s.title = title;
+        s.help = help;
+        s.tip = tip;
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(rounded(PANEL, (MUTED & 0x00FFFFFF) | 0x40000000, 1));
+        c.setTag(s);
+
+        s.header = new LinearLayout(this);
+        s.header.setOrientation(LinearLayout.HORIZONTAL);
+        s.header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        s.header.setMinimumHeight(dp(48));
+        s.header.setPadding(dp(12), dp(4), dp(8), dp(4));
+        s.header.setFocusable(true);
+        s.header.setClickable(true);
+        s.header.setBackground(focusable());
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(15);
+        t.setTextColor(TEXT);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        s.header.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        s.status = new TextView(this);
+        s.status.setText(status);
+        s.status.setTextSize(13);
+        s.status.setTextColor(statusColor);
+        s.status.setPadding(dp(8), 0, dp(8), 0);
+        s.header.addView(s.status);
+        if (help != null && !help.isEmpty()) {
+            TextView q = new TextView(this);
+            q.setText("?");
+            q.setTextSize(13);
+            q.setTextColor(MUTED);
+            q.setGravity(android.view.Gravity.CENTER);
+            android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+            ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            ring.setStroke(dp(1), MUTED);
+            q.setBackground(ring);
+            q.setClickable(true);
+            q.setContentDescription("What is " + title + "?");
+            q.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (info != null) {
+                        s.header.requestFocus(); // the explanation is on the other screen
+                        return;
+                    }
+                    boolean show = s.helpView.getVisibility() != View.VISIBLE;
+                    s.helpView.setVisibility(show ? View.VISIBLE : View.GONE);
+                    if (show) helpOpen.add(key);
+                    else helpOpen.remove(key);
+                }
+            });
+            s.header.addView(q, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        }
+        c.addView(s.header);
+
+        // one screen: the explanation opens here, under the name
+        s.helpView = new TextView(this);
+        String full = help == null ? "" : help;
+        if (tip != null && !tip.isEmpty()) full += "\n\n" + tip;
+        s.helpView.setText(full);
+        s.helpView.setTextSize(13);
+        s.helpView.setTextColor(MUTED);
+        s.helpView.setPadding(dp(12), dp(8), dp(12), dp(8));
+        s.helpView.setBackground(rounded(BG, 0, 0));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hl.setMargins(dp(10), 0, dp(10), dp(8));
+        s.helpView.setVisibility(info == null && helpOpen.contains(key) ? View.VISIBLE : View.GONE);
+        c.addView(s.helpView, hl);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dp(6));
+        listRoot.addView(c, lp);
+        return s;
+    }
+
+    /** A card that opens to show more. Its views are added by the caller until endSection(). */
+    private Sec openSection(final String key, String title, String status, int statusColor, String help, String tip, boolean openAtFirst) {
+        final Sec s = card(key, title, status, statusColor, help, tip);
+        s.chevron = new TextView(this);
+        s.chevron.setTextColor(MUTED);
+        s.chevron.setTextSize(14);
+        s.chevron.setPadding(dp(8), 0, dp(4), 0);
+        s.header.addView(s.chevron, s.header.getChildCount() - (help != null && !help.isEmpty() ? 1 : 0));
+        s.body = new LinearLayout(this);
+        s.body.setOrientation(LinearLayout.VERTICAL);
+        s.body.setPadding(dp(12), 0, dp(12), dp(10));
+        ((LinearLayout) s.header.getParent()).addView(s.body);
+        boolean open = openKeys.contains(key) || (openAtFirst && !closedKeys.contains(key));
+        showBody(s, open);
+        s.header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean show = s.body.getVisibility() != View.VISIBLE;
+                showBody(s, show);
+                if (show) {
+                    openKeys.add(key);
+                    closedKeys.remove(key);
+                } else {
+                    openKeys.remove(key);
+                    closedKeys.add(key);
+                }
+            }
+        });
+        content = s.body;
+        return s;
+    }
+
+    private void showBody(Sec s, boolean open) {
+        s.body.setVisibility(open ? View.VISIBLE : View.GONE);
+        s.chevron.setText(open ? "\u25b4" : "\u25be");
+    }
+
+    private void endSection() {
+        content = listRoot;
+    }
+
+    /** A setting that is on or off: picking it switches it. */
+    private void toggleRow(String key, String title, boolean on, String help, String tip, final Runnable flip) {
+        Sec s = card(key, title, on ? "On" : "Off", on ? TEAL : MUTED, help, tip);
+        s.header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                collect();
+                flip.run();
+                render();
+            }
+        });
+    }
+
+    interface Picked {
+        void at(int i);
+    }
+
+    /** A setting with a few choices: picking it opens the list. */
+    private void selectRow(String key, final String title, final List<String> choices, final int selected, String help, String tip, final Picked picked) {
+        Sec s = card(key, title, selected >= 0 && selected < choices.size() ? choices.get(selected) + "  \u25be" : "", TEXT, help, tip);
+        s.header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                collect();
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle(title)
+                        .setSingleChoiceItems(choices.toArray(new String[0]), selected, new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                d.dismiss();
+                                picked.at(which);
+                                render();
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+        });
+    }
+
+    /** A link-like button that opens a web page. */
+    private void link(String label, final String url) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextColor(GOLD);
+        b.setBackground(focusable());
+        b.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                collect();
+                openUrl(url);
+            }
+        });
+        content.addView(b, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    /** A system's name without its folder code: "Game Boy", not "Game Boy (gb)". */
+    private String systemName(SystemMap.Sys sys) {
+        String name = sys.ra.isEmpty() ? sys.folder : sys.ra.get(0);
+        return sys.hack ? name + " hacks" : name;
+    }
+
+    private static final Map<String, String> CORE_NAMES = new HashMap<String, String>();
+    static {
+        String[][] n = {{"gambatte", "Gambatte"}, {"mgba", "mGBA"}, {"vba_next", "VBA Next"}, {"gpsp", "gpSP"},
+                {"mesen", "Mesen"}, {"nestopia", "Nestopia"}, {"fceumm", "FCEUmm"}, {"snes9x", "Snes9x"},
+                {"bsnes", "bsnes"}, {"genesis_plus_gx", "Genesis Plus GX"}, {"picodrive", "PicoDrive"},
+                {"swanstation", "SwanStation"}, {"pcsx_rearmed", "PCSX ReARMed"}, {"beetle_psx_hw", "Beetle PSX HW"},
+                {"mupen64plus_next", "Mupen64Plus-Next"}, {"parallel_n64", "ParaLLEl N64"}, {"mednafen_pce_fast", "Beetle PCE Fast"},
+                {"mednafen_pce", "Beetle PCE"}, {"mednafen_supergrafx", "Beetle SuperGrafx"}, {"mednafen_saturn", "Beetle Saturn"},
+                {"yabasanshiro", "YabaSanshiro"}, {"flycast", "Flycast"}, {"melonds", "melonDS"}, {"desmume", "DeSmuME"},
+                {"ppsspp", "PPSSPP"}, {"dolphin", "Dolphin"}, {"citra", "Citra"}, {"fbneo", "FinalBurn Neo"},
+                {"mame2003_plus", "MAME 2003-Plus"}, {"mame", "MAME"}, {"stella", "Stella"}, {"prosystem", "ProSystem"},
+                {"handy", "Handy"}, {"mednafen_lynx", "Beetle Lynx"}, {"mednafen_ngp", "Beetle NeoPop"},
+                {"mednafen_wswan", "Beetle Cygne"}, {"mednafen_vb", "Beetle VB"}, {"opera", "Opera"},
+                {"virtualjaguar", "Virtual Jaguar"}, {"dosbox_pure", "DOSBox Pure"}, {"scummvm", "ScummVM"},
+                {"bluemsx", "blueMSX"}, {"fmsx", "fMSX"}, {"o2em", "O2EM"}, {"vecx", "vecx"}, {"freechaf", "FreeChaF"},
+                {"pokemini", "PokeMini"}, {"sameboy", "SameBoy"}, {"gearboy", "Gearboy"}, {"gearsystem", "Gearsystem"},
+                {"smsplus", "SMS Plus GX"}, {"puae", "PUAE"}, {"vice_x64", "VICE x64"}, {"atari800", "Atari800"}};
+        for (String[] e : n) CORE_NAMES.put(e[0], e[1]);
+    }
+
+    /** "RetroArch: genesis_plus_gx" reads as "RetroArch 64-bit · Genesis Plus GX"; "Standalone: Joey64" as "Joey64". */
+    private String prettyEmu(String item) {
+        if (item.startsWith("Standalone: ")) return item.substring(12);
+        if (item.startsWith("Your command: ")) return "Your command \u00b7 " + item.substring(14);
+        if (item.startsWith("RetroArch: ")) {
+            String core = item.substring(11);
+            String name = CORE_NAMES.get(core);
+            if (name == null) {
+                StringBuilder b = new StringBuilder();
+                for (String w : core.split("_")) {
+                    if (w.isEmpty()) continue;
+                    if (b.length() > 0) b.append(' ');
+                    b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+                }
+                name = b.toString();
+            }
+            String ra = "com.retroarch.ra32".equals(raPackage) ? "RetroArch 32-bit"
+                    : raFound.size() > 1 || "com.retroarch.aarch64".equals(raPackage) ? "RetroArch 64-bit" : "RetroArch";
+            return ra + " \u00b7 " + name;
+        }
+        return item;
+    }
+
+    /** One system: its name, and its emulator in green. Picking it opens the list of emulators for it. */
+    private void emuRow(final SystemMap.Sys sys, final List<String> labels, final List<String> values, int selected, final int recommended) {
+        final int[] sel = {selected};
+        final LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(44));
+        row.setPadding(dp(10), dp(4), dp(8), dp(4));
+        row.setFocusable(true);
+        row.setClickable(true);
+        row.setBackground(focusable());
+        final String name = systemName(sys);
+        TextView n = new TextView(this);
+        n.setText(name);
+        n.setTextSize(14);
+        n.setTextColor(TEXT);
+        n.setSingleLine(true);
+        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(n, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView v = new TextView(this);
+        v.setText(labels.get(sel[0]));
+        v.setTextSize(13);
+        v.setTextColor(TEAL);
+        v.setSingleLine(true);
+        v.setPadding(dp(8), 0, dp(8), 0);
+        row.addView(v);
+        TextView chev = new TextView(this);
+        chev.setText("\u203a");
+        chev.setTextSize(18);
+        chev.setTextColor(MUTED);
+        row.addView(chev);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View x) {
+                String[] shown = new String[labels.size()];
+                for (int i = 0; i < shown.length; i++) shown[i] = labels.get(i) + (i == recommended ? "   (Recommended)" : "");
+                new android.app.AlertDialog.Builder(SetupActivity.this)
+                        .setTitle(name)
+                        .setSingleChoiceItems(shown, sel[0], new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                d.dismiss();
+                                sel[0] = which;
+                                v.setText(labels.get(which));
+                                emuChoice.put(sys.folder, values.get(which)); // only a system you change is saved
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, dp(2), 0, dp(2));
+        content.addView(row, lp);
+    }
+
+    /** A name with a choice list next to it, the list as wide as the row allows. */
+    private Spinner labeledSpinner(String label, List<String> items, int selected) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(14);
+        t.setTextColor(TEXT);
+        row.addView(t, new LinearLayout.LayoutParams(dp(130), LinearLayout.LayoutParams.WRAP_CONTENT));
+        Spinner sp = new Spinner(this);
+        ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items);
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(a);
+        if (selected >= 0 && selected < items.size()) sp.setSelection(selected);
+        row.addView(sp, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        content.addView(row);
+        return sp;
+    }
+
+    /** The section the controller is on: its explanation goes on the other screen. */
+    private void onFocusMoved(View v) {
+        for (View at = v; at != null; at = at.getParent() instanceof View ? (View) at.getParent() : null) {
+            Object tag = at.getTag();
+            if (tag instanceof Sec) {
+                Sec s = (Sec) tag;
+                focusKey = s.key;
+                if (info != null) info.showInfo(s.title, s.help, s.tip);
+                return;
+            }
+        }
+    }
+
+    /** After the page is drawn: the highlight goes back to the section it was on, else the first one. */
+    private void restoreFocus() {
+        listRoot.post(new Runnable() {
+            @Override
+            public void run() {
+                View first = null;
+                for (int i = 0; i < listRoot.getChildCount(); i++) {
+                    View c = listRoot.getChildAt(i);
+                    if (!(c.getTag() instanceof Sec)) continue;
+                    Sec s = (Sec) c.getTag();
+                    if (first == null) first = s.header;
+                    if (s.key.equals(focusKey)) {
+                        s.header.requestFocus();
+                        return;
+                    }
+                }
+                if (first != null) first.requestFocus();
+                else if (info != null) info.showInfo(STEP_TITLES[step], "", null);
+            }
+        });
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_L1) {
+                goBack();
+                return true;
+            }
+            if (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_R1) {
+                goNext();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     private Button action(String label, View.OnClickListener l) {
@@ -419,7 +936,10 @@ public class SetupActivity extends Activity {
     // steps
     private void render() {
         emuGen++;
-        content.removeAllViews();
+        pcKeepTyped(); // what was typed in the PC fields survives the page being drawn again
+        etPcHost = null;
+        content = listRoot;
+        listRoot.removeAllViews();
         etUser = null;
         etKey = null;
         etSgdb = null;
@@ -432,9 +952,11 @@ public class SetupActivity extends Activity {
         folderSpinners.clear();
         folderValues.clear();
 
-        titleView.setText((step + 1) + " of " + (LAST_STEP + 1) + "   " + STEP_TITLES[step]);
-        backBtn.setText(step == 0 ? "Finish later" : "Back");
-        nextBtn.setText(step == LAST_STEP ? "Finish" : "Next");
+        titleView.setText(STEP_TITLES[step]);
+        stepCount.setText((step + 1) + " of " + (LAST_STEP + 1));
+        backBtn.setText(step == 0 ? "L   Finish later" : "L   Back");
+        nextBtn.setText(step == LAST_STEP ? "FINISH   R" : "NEXT   R");
+        drawProgress();
 
         switch (step) {
             case 0:
@@ -456,182 +978,143 @@ public class SetupActivity extends Activity {
                 stepFinish();
                 break;
         }
+        restoreFocus();
+    }
+
+    /** The progress bar, the steps down the side (one screen) and the steps on the other screen (two screens). */
+    private void drawProgress() {
+        progress.removeAllViews();
+        for (int i = 0; i <= LAST_STEP; i++) {
+            View seg = new View(this);
+            seg.setBackground(rounded(i <= step ? GOLD : PANEL, 0, 0));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+            lp.setMargins(dp(2), 0, dp(2), 0);
+            progress.addView(seg, lp);
+        }
+        if (info != null) info.showSteps(STEP_NAMES, step);
+        if (rail == null) return;
+        rail.removeAllViews();
+        TextView head = new TextView(this);
+        head.setText("LAUNCHER SETTINGS");
+        head.setTextSize(11);
+        head.setTextColor(GOLD);
+        head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
+        head.setPadding(0, 0, 0, dp(10));
+        rail.addView(head);
+        for (int i = 0; i <= LAST_STEP; i++) {
+            TextView t = new TextView(this);
+            t.setText((i < step ? "\u2713  " : (i + 1) + "  ") + STEP_NAMES[i]);
+            t.setTextSize(13);
+            t.setTextColor(i == step ? TEXT : (i < step ? TEAL : MUTED));
+            if (i == step) {
+                t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+                t.setBackground(rounded(BG, 0, 0));
+            }
+            t.setPadding(dp(8), dp(7), dp(8), dp(7));
+            rail.addView(t);
+        }
     }
 
     private boolean hasFileAccess() {
         return Environment.isExternalStorageManager();
     }
 
-    private void fileAccessRow() {
-        if (hasFileAccess()) {
-            text("File access: allowed", 15, TEAL);
-        } else {
-            text("File access: not allowed yet", 15, GOLD);
-            action("Allow file access", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (Exception e) {
-                        startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-                    }
-                }
-            });
+    private void allowFileAccess() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
         }
     }
 
-    /** Lets the app notice a game closing, so the top screen comes back to the tracker (see ArtWatch). */
-    private void usageAccessRow() {
-        if (DisplayPicker.topDisplayId(this) < 0) return; // one screen: nothing to bring back
-        if (ArtWatch.hasUsageAccess(this)) {
-            text("Back to tracker after a game: on", 15, TEAL);
-        } else {
-            text("Back to tracker after a game: needs usage access", 15, GOLD);
-            text("Allow usage access so the top screen returns to the tracker when a game closes. "
-                    + "It is only used to see whether the emulator is still open.", 13, MUTED);
-            action("Allow usage access", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (Exception e) {
-                        try {
-                            startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-                        } catch (Exception ignored) {
-                        }
-                    }
-                }
-            });
+    private void allowUsageAccess() {
+        try {
+            startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+            } catch (Exception ignored) {
+            }
         }
     }
 
-    /** Lets the launcher be the device's home app, so the Home button and starting the device open it. */
-    private void homeAppRow() {
-        if (HomeApp.isHome(this)) {
-            text("Home app: Game Log Tracker", 15, TEAL);
-            action("Change home app", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    HomeApp.openHomeSettings(SetupActivity.this);
-                }
-            });
-        } else {
-            text("Home app: not set", 15, MUTED);
-            text("Make the launcher your home app so the Home button and starting the device open it. "
-                    + "You can switch back any time.", 13, MUTED);
-            action("Set as home app", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    HomeApp.ask(SetupActivity.this, REQ_HOME);
-                }
-            });
-        }
-    }
+    private static final String HELP_FILE = "Lets the app find your games and their artwork in your ROM and ES-DE folders.";
+    private static final String HELP_USAGE = "Lets the app see when a game closes. With it, the tracker comes back after a game, "
+            + "the emulator is closed so the next game starts fresh (on consoles that allow it, like AYN's), and saves are "
+            + "backed up as soon as you stop playing. It is only used to see whether the emulator is still open.";
+    private static final String HELP_SAVES = "Each time you close a game, its in-game save is backed up if it changed "
+            + "(RetroArch, WatermelonDS, melonDS, Joey64, Azahar). It goes in GameLogTracker/Backup saves on this device, "
+            + "and also to Google Drive when Google Drive Sync is on. Needs usage access.";
+    private static final String HELP_DRIVE = "Keeps the launcher the same on every device signed in to the same Google "
+            + "account, and backs up your tracker data there. It is also needed to back up your game saves to the cloud and "
+            + "import them on your other devices from Save Manager. Everything is kept in a hidden app folder in your own "
+            + "Google Drive that only this app can see. The same setting is in the Data window, so you can change it from "
+            + "either place.";
+    private static final String HELP_HOME = "Makes the launcher open when you press Home or start the device. You can "
+            + "switch back any time.";
+    private static final String TIP_SAFE = "Safe mode: if the launcher ever has trouble, hold Start and Select for three "
+            + "seconds to open safe mode, where you can switch the home app back. It also opens by itself after three "
+            + "crashes in a row.";
 
     private void stepWelcome() {
-        text("Let's set up Game Log Tracker on this device.", 17, TEXT);
-        text("It takes a minute. Everything can be changed later from the tracker's menu, under Launcher settings.", 14, MUTED);
-        text("First, the app needs access to your files so it can find your games and their artwork.", 14, MUTED);
-        fileAccessRow();
-        usageAccessRow();
-        homeAppRow();
-        autoBackupRow();
-        closeEmuRow();
-        safeModeRow();
-    }
+        boolean files = hasFileAccess();
+        openSection("files", "File Access", files ? "Allowed" : "Not allowed", files ? TEAL : GOLD, HELP_FILE, null, !files);
+        if (files) text("File access is allowed.", 13, MUTED);
+        else action("Allow file access", v -> allowFileAccess());
+        endSection();
 
-    /** Closing the emulator when its game ends, on consoles that allow it (AYN's). */
-    private void closeEmuRow() {
-        int st = EmuCloser.state();
-        if (st == EmuCloser.UNKNOWN) {
-            EmuCloser.check(new Runnable() {
-                @Override
-                public void run() {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (!isFinishing() && !isDestroyed() && step == 0) render();
-                        }
-                    });
-                }
+        boolean usage = ArtWatch.hasUsageAccess(this);
+        openSection("usage", "Usage Access", usage ? "Allowed" : "Needs access", usage ? TEAL : GOLD, HELP_USAGE, null, !usage);
+        if (usage) text("Usage access is allowed.", 13, MUTED);
+        else action("Allow usage access", v -> allowUsageAccess());
+        endSection();
+
+        final boolean saves = SaveManager.autoOn(this);
+        toggleRow("saves", "Back Up Saves Automatically", saves, HELP_SAVES, null, () -> SaveManager.setAutoOn(this, !saves));
+
+        boolean can = CloudSync.available(this);
+        boolean on = CloudSync.isOn(this);
+        String email = Prefs.get(this, CloudSync.PREF_EMAIL, "");
+        String st = !can ? "Not available" : on ? "Signed In" : "Not signed in";
+        openSection("drive", "Google Drive Sync", st, on ? TEAL : MUTED, HELP_DRIVE, null, false);
+        if (!can) {
+            text("Google sign-in isn't available on this device.", 13, MUTED);
+        } else if (on) {
+            text("Signed in" + (email.isEmpty() ? "" : " as " + email) + ". Turn it off or change it in the Data window.", 13, MUTED);
+        } else {
+            text("Needed to sync the launcher and to back up and import saves across your devices.", 13, MUTED);
+            action("Sign in with Google", v -> {
+                collect();
+                CloudSync.signIn(this, "setup");
             });
-            return;
         }
-        if (st != EmuCloser.READY) {
-            text("Close emulators after a game: not available", 15, MUTED);
-            text("This console doesn't let one app close another, so emulators stay open and paused in the background "
-                    + "until the next game.", 13, MUTED);
-            return;
-        }
-        final boolean on = EmuCloser.on(this);
-        text("Close emulators after a game: " + (on ? "on" : "off"), 15, on ? TEAL : MUTED);
-        text("When you leave a game for the launcher or the home screen, the emulator is closed instead of staying paused "
-                + "in the background, so the next game starts fresh and the save is finished before it's backed up. "
-                + "Progress that isn't saved in the game (or in a save state) is lost when it closes. Switching to another "
-                + "app doesn't close it. Uses a service from AYN; needs usage access.", 13, MUTED);
-        action(on ? "Turn off" : "Turn on", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                EmuCloser.setOn(SetupActivity.this, !on);
-                render();
-            }
-        });
+        endSection();
+
+        boolean home = HomeApp.isHome(this);
+        openSection("home", "Home App", home ? "Set" : "Not set", home ? TEAL : MUTED, HELP_HOME, TIP_SAFE, false);
+        if (home) action("Change home app", v -> HomeApp.openHomeSettings(this));
+        else action("Set as home app", v -> HomeApp.ask(this, REQ_HOME));
+        endSection();
     }
 
-    /** Where safe mode is, for when the launcher itself has trouble. */
-    private void safeModeRow() {
-        text("Safe mode", 15, TEXT);
-        text("If the launcher ever has trouble, hold Start and Select for three seconds to open safe mode. It also opens "
-                + "by itself if the app closes unexpectedly three times in a row.", 13, MUTED);
-        action("Open safe mode", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                SafeModeActivity.open(SetupActivity.this);
-            }
-        });
-    }
-
-    /** Save Manager's automatic backups: each time a game closes, its save is backed up if it changed. */
-    private void autoBackupRow() {
-        final boolean on = SaveManager.autoOn(this);
-        text("Back up saves automatically: " + (on ? "on" : "off"), 15, on ? TEAL : MUTED);
-        text("Each time you close a game, its in-game save is backed up if it changed (RetroArch, WatermelonDS, "
-                + "melonDS and Joey64). It goes in GameLogTracker/Backup saves, and on Google Drive with cloud sync on. "
-                + "Needs usage access, like Back to tracker after a game.", 13, MUTED);
-        action(on ? "Turn off" : "Turn on", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                SaveManager.setAutoOn(SetupActivity.this, !on);
-                render();
-            }
-        });
-    }
+    private static final String HELP_RA = "Your username and Web API key. The key is on your RetroAchievements settings "
+            + "page. You can also skip this and connect inside the tracker.";
+    private static final String HELP_SGDB = "Fan art for games your frontend has none for. Needs your own free API key "
+            + "from steamgriddb.com (Profile, Preferences, API). Leave it blank to use LaunchBox art.";
 
     private void stepAccounts() {
-        text("RetroAchievements", 17, TEXT);
-        text("Your username and Web API key. The key is on your RetroAchievements settings page. "
-                + "You can also skip this and connect inside the tracker.", 13, MUTED);
+        boolean ra = !raUser.isEmpty() && !raKey.isEmpty();
+        openSection("ra", "RetroAchievements", ra ? "RA Set" : "Not set", ra ? TEAL : GOLD, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
         etKey = field("Web API key", raKey, false);
-        action("Open RetroAchievements settings", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openUrl("https://retroachievements.org/settings");
-            }
-        });
-        text("SteamGridDB (optional)", 17, TEXT);
-        text("Fan art for games that have none in your frontend. It needs your own free API key (steamgriddb.com, your "
-                + "profile, Preferences, API), not a developer account. It looks games up by title only, so retro coverage "
-                + "is uneven. Leave blank to skip it; the free LaunchBox art is used instead.", 13, MUTED);
+        link("Find your RetroAchievements key here \u2197", "https://retroachievements.org/settings");
+        endSection();
+
+        openSection("sgdb", "SteamGridDB (Optional)", sgdbKey.isEmpty() ? "Not set" : "Key Set", sgdbKey.isEmpty() ? MUTED : TEAL, HELP_SGDB, null, false);
         etSgdb = field("SteamGridDB API key", sgdbKey, false);
-        action("Open SteamGridDB", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openUrl("https://www.steamgriddb.com/profile/preferences/api");
-            }
-        });
+        link("Find your SteamGridDB key here \u2197", "https://www.steamgriddb.com/profile/preferences/api");
+        endSection();
     }
 
     private void frontendButton(String label, final String id) {
@@ -650,55 +1133,288 @@ public class SetupActivity extends Activity {
         if (on) b.setTextColor(TEAL);
     }
 
+    private static final String HELP_ROMS = "Add the folder with one folder per system (gba, snes, psx). Names like "
+            + "\"Game Boy Advance\" or \"PS1\" work too. You can also add a folder that holds one console's games, and more "
+            + "than one ROMs folder. If the same game is found in two places, the first ROM folder added is used. Hold Play "
+            + "in a game's profile for the other copies.";
+    private static final String HELP_ESDE = "If you use ES-DE, the app brings in its game art for the top screen, its "
+            + "descriptions and your own custom systems. Choose the ES-DE folder, the one that holds downloaded_media. "
+            + "Pick No if you don't use ES-DE.";
+    private static final String HELP_DATA = "Where the app keeps your tracker data (login, backlog, notes, guides) and "
+            + "the art it fetches. The default folder survives uninstalling the app and switching between builds. Change it "
+            + "only if you want it somewhere else.";
+
     private void stepFolders() {
-        text("Which frontend do you use?", 17, TEXT);
-        text("This decides which folders to ask for. Pick None / something else for any other frontend, or no frontend at all.", 13, MUTED);
-        frontendButton("ES-DE", "esde");
-        frontendButton("None / something else", "none");
-
+        openSection("roms", "ROM Folders", romFolders.isEmpty() ? "Not chosen" : romFolders.size() + (romFolders.size() == 1 ? " folder" : " folders"),
+                romFolders.isEmpty() ? GOLD : TEAL, HELP_ROMS, null, romFolders.isEmpty());
         romFolderList();
+        endSection();
 
-        boolean mediaFound = false;
-        if (frontend.equals("esde")) {
-            text("ES-DE folder", 17, TEXT);
-            text("The ES-DE data folder, the one that contains downloaded_media. It gives the top screen your game art "
-                    + "and brings in your own custom systems.", 13, MUTED);
-            text(esRoot.isEmpty() ? "Not chosen" : esRoot, 14, esRoot.isEmpty() ? MUTED : TEAL);
-            action("Choose ES-DE folder", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    pickFolder(REQ_ES);
-                }
+        boolean es = frontend.equals("esde");
+        openSection("esde", "Import Data from ES-DE (Optional)", es ? "Yes" : "No", es ? TEAL : MUTED, HELP_ESDE, null, false);
+        if (es) {
+            text(esRoot.isEmpty() ? "ES-DE folder not chosen yet" : esRoot, 14, esRoot.isEmpty() ? GOLD : TEAL);
+            String summary = folderSummary();
+            if (!summary.isEmpty()) text(summary, 12, MUTED);
+            action("Choose ES-DE folder", v -> pickFolder(REQ_ES));
+            action("No, don't import from ES-DE", v -> {
+                collect();
+                frontend = "none";
+                render();
             });
-            mediaFound = !esRoot.isEmpty() && new File(esRoot, "downloaded_media").isDirectory();
+        } else {
+            action("Yes, import from ES-DE", v -> {
+                collect();
+                frontend = "esde";
+                if (esRoot.isEmpty()) esRoot = guessEsRoot();
+                openKeys.add("esde");
+                render();
+            });
         }
+        endSection();
 
-        text("App data folder", 17, TEXT);
-        text("Where the app keeps its own files: your tracker data (login, backlog, notes, guides) and the art it fetches. "
-                + "A folder in shared storage survives uninstalling the app and switching between builds. It needs file access.", 13, MUTED);
         String shownData = effectiveDataRoot();
         boolean privateFallback = shownData.isEmpty();
-        text(privateFallback ? "App's private folder (allow file access to use a shared folder)" : shownData, 14,
-                privateFallback ? GOLD : TEAL);
-        action("Choose data folder", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pickFolder(REQ_DATA);
-            }
-        });
+        openSection("data", "Default App Data Folder", dataRoot.isEmpty() ? (privateFallback ? "App's own" : "Default") : "Custom",
+                privateFallback ? GOLD : TEAL, HELP_DATA, null, false);
+        text(privateFallback ? "The app's private folder (allow file access to use the default folder)" : shownData, 13,
+                privateFallback ? GOLD : MUTED);
+        action("Choose folder", v -> pickFolder(REQ_DATA));
         if (!dataRoot.isEmpty()) {
-            action("Use the default folder (" + DataStore.DEFAULT_FOLDER + ")", new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    collect();
-                    dataRoot = "";
-                    render();
-                }
+            action("Use the default folder (" + DataStore.DEFAULT_FOLDER + ")", v -> {
+                collect();
+                dataRoot = "";
+                render();
             });
         }
+        endSection();
 
-        String summary = folderSummary();
-        if (!summary.isEmpty()) text(summary, 13, MUTED);
+        pcSection();
+    }
+
+    // PC shared folder (Get from PC, see PcRoms)
+
+    private String pcHost, pcShare, pcUser;
+    private String pcStatus = "";
+    private int pcStatusColor;
+    private boolean pcBusy;
+    private EditText etPcHost, etPcShare, etPcUser, etPcPass;
+
+    private void pcKeepTyped() {
+        if (etPcHost == null) return;
+        pcHost = etPcHost.getText().toString();
+        pcShare = etPcShare.getText().toString();
+        pcUser = etPcUser.getText().toString();
+    }
+
+    private void pcSection() {
+        if (pcHost == null) {
+            pcHost = Prefs.get(this, PcRoms.K_HOST, "");
+            pcShare = Prefs.get(this, PcRoms.K_SHARE, "");
+            pcUser = Prefs.get(this, PcRoms.K_USER, "");
+        }
+        final boolean on = PcRoms.setUp(this);
+        int systemsOnPc = 0;
+        PcRoms.Index known = on ? PcRoms.index(this) : null;
+        if (known != null) for (PcRoms.Folder f : known.folders) if (!f.base.isEmpty()) systemsOnPc++;
+        openSection("pc", "PC Shared Folder (Optional)", !on ? "Not set" : systemsOnPc > 0 ? systemsOnPc + " systems" : "Connected",
+                on ? TEAL : MUTED, HELP_PC, null, false);
+        pcFields(on);
+        endSection();
+    }
+
+    private static final String HELP_PC = "Copy games from a shared folder on your PC, Mac or NAS over Wi-Fi. When a game "
+            + "isn't on this device and your PC has it, its profile offers Get from PC. Share your ROMs folder on the PC "
+            + "first (read access is enough). Use the PC's IP address, like 10.0.0.15 or 192.168.1.20, and the account you "
+            + "sign in to the PC with (on Windows, your Microsoft account email and password, not the PIN). Both need to be "
+            + "on the same Wi-Fi.";
+
+    private void pcFields(final boolean on) {
+        etPcHost = field("PC address, like 192.168.1.20", pcHost, false);
+        etPcShare = field("Shared folder name, like ROMs", pcShare, false);
+        etPcUser = field("Username", pcUser, false);
+        etPcPass = field(on ? "Password (saved, type to change it)" : "Password", "", false);
+        etPcPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        if (!pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
+        else if (on) {
+            String sum = PcRoms.summary(this);
+            text(sum.isEmpty() ? "Saved. The list of games on your PC hasn't been read yet." : "Connected. " + sum, 14, TEAL);
+        }
+
+        action(pcBusy ? "Connecting\u2026" : "Test connection and save", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!pcBusy) pcTest();
+            }
+        });
+        if (!on) return;
+
+        PcRoms.Index idx = PcRoms.index(this);
+        if (idx != null && !idx.folders.isEmpty()) {
+            StringBuilder matched = new StringBuilder();
+            List<String> loose = new ArrayList<String>();
+            for (PcRoms.Folder f : idx.folders) {
+                if (f.base.isEmpty()) {
+                    if (!PcRoms.folderMap(this).has(f.name)) loose.add(f.name);
+                    continue;
+                }
+                if (matched.length() > 0) matched.append("\n");
+                matched.append(f.name).append("  \u2192  ").append(systemLabel(f.base));
+            }
+            if (matched.length() > 0) {
+                text("System folders found on your PC", 15, TEXT);
+                text(matched.toString(), 13, MUTED);
+            }
+            if (!loose.isEmpty()) {
+                text("Folders not matched to a system", 15, GOLD);
+                text("Pick the system each one holds, or leave it if it isn't a system folder.", 13, MUTED);
+                for (final String name : loose) {
+                    action("Pick system for \u201c" + name + "\u201d", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            pcPickSystem(name);
+                        }
+                    });
+                }
+            }
+        }
+        action(pcBusy ? "Reading your PC\u2026" : "Refresh PC list", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!pcBusy) pcRefresh();
+            }
+        });
+        action("Remove PC", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pcKeepTyped();
+                PcRoms.forget(SetupActivity.this);
+                pcHost = "";
+                pcShare = "";
+                pcUser = "";
+                pcStatus = "";
+                render();
+            }
+        });
+    }
+
+    private void pcTest() {
+        pcKeepTyped();
+        final String host = pcHost.trim();
+        final String share = pcShare.trim();
+        final String user = pcUser.trim();
+        String typed = etPcPass.getText().toString();
+        final boolean newPass = !typed.isEmpty();
+        final String pass = newPass ? typed : PcSecret.unlock(Prefs.get(this, PcRoms.K_PASS, ""));
+        if (host.isEmpty() || share.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+            pcStatus = "Fill in the PC address, shared folder, username and password.";
+            pcStatusColor = GOLD;
+            render();
+            return;
+        }
+        pcBusy = true;
+        pcStatus = "Connecting to your PC\u2026";
+        pcStatusColor = MUTED;
+        render();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg;
+                int color;
+                try {
+                    PcRoms.open(host, share, user, pass).close();
+                    PcRoms.save(SetupActivity.this, host, share, user, pass);
+                    PcRoms.Index idx = PcRoms.scan(SetupActivity.this);
+                    int systems = 0;
+                    for (PcRoms.Folder f : idx.folders) if (!f.base.isEmpty()) systems++;
+                    msg = "Connected \u00b7 " + systems + " system folder" + (systems == 1 ? "" : "s") + " \u00b7 "
+                            + String.format(java.util.Locale.getDefault(), "%,d", idx.files.size()) + " files";
+                    color = TEAL;
+                } catch (Exception e) {
+                    msg = PcRoms.explain(e);
+                    color = GOLD;
+                }
+                final String m = msg;
+                final int col = color;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        pcBusy = false;
+                        pcStatus = m;
+                        pcStatusColor = col;
+                        if (!isFinishing() && !isDestroyed()) render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pcRefresh() {
+        pcKeepTyped();
+        pcBusy = true;
+        pcStatus = "Reading your PC\u2026";
+        pcStatusColor = MUTED;
+        render();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg = "";
+                int color = TEAL;
+                try {
+                    PcRoms.scan(SetupActivity.this);
+                } catch (Exception e) {
+                    msg = PcRoms.explain(e);
+                    color = GOLD;
+                }
+                final String m = msg;
+                final int col = color;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        pcBusy = false;
+                        pcStatus = m;
+                        pcStatusColor = col;
+                        if (!isFinishing() && !isDestroyed()) render();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pcPickSystem(final String folder) {
+        pcKeepTyped();
+        SystemMap m = systemsForWizard();
+        final List<String> values = new ArrayList<String>();
+        List<String> labels = new ArrayList<String>();
+        values.add("");
+        labels.add("Not a system folder");
+        List<SystemMap.Sys> sorted = new ArrayList<SystemMap.Sys>();
+        for (SystemMap.Sys s : m.all) {
+            if (s.base.isEmpty()) sorted.add(s);
+        }
+        java.util.Collections.sort(sorted, new java.util.Comparator<SystemMap.Sys>() {
+            @Override
+            public int compare(SystemMap.Sys a, SystemMap.Sys b) {
+                return systemLabel(a.folder).compareToIgnoreCase(systemLabel(b.folder));
+            }
+        });
+        for (SystemMap.Sys s : sorted) {
+            values.add(s.folder);
+            labels.add(systemLabel(s.folder));
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("What does \u201c" + folder + "\u201d hold?")
+                .setItems(labels.toArray(new String[0]), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        PcRoms.setFolder(SetupActivity.this, folder, values.get(which));
+                        if (values.get(which).isEmpty()) render();
+                        else pcRefresh(); // read the folder's games now
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     // ROM folders
@@ -741,13 +1457,6 @@ public class SetupActivity extends Activity {
     }
 
     private void romFolderList() {
-        text("ROM folders", 17, TEXT);
-        text("Add the folder that holds one folder per system, like gba, snes and psx. Folders named in full, like "
-                + "\"Game Boy Advance\" or \"PS1\", are recognised too. You can also add a folder that holds just one "
-                + "console's games, like a PS2 folder on internal storage, and more than one ROMs folder.", 13, MUTED);
-        if (romFolders.size() > 1) {
-            text("When a game is in more than one folder, Play uses the first folder in this list. Hold Play to pick another copy.", 13, MUTED);
-        }
         if (romFolders.isEmpty()) text("Not chosen yet", 14, GOLD);
 
         SystemMap m = systemsForWizard();
@@ -773,7 +1482,7 @@ public class SetupActivity extends Activity {
         for (int i = 0; i < romFolders.size(); i++) {
             final int at = i;
             final Config.RomFolder f = romFolders.get(i);
-            text((i + 1) + ". " + f.path + (i == 0 && romFolders.size() > 1 ? "   (preferred)" : ""), 14, TEAL);
+            text((i + 1) + ". " + f.path + (i == 0 && romFolders.size() > 1 ? "   (used first)" : ""), 14, TEAL);
 
             File dir = new File(f.path);
             String what;
@@ -833,21 +1542,6 @@ public class SetupActivity extends Activity {
 
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            if (i > 0) {
-                Button up = paint(new Button(this));
-                up.setText("Make preferred");
-                up.setAllCaps(false);
-                up.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        collect();
-                        Config.RomFolder moved = romFolders.remove(at);
-                        romFolders.add(0, moved);
-                        render();
-                    }
-                });
-                row.addView(up);
-            }
             Button remove = paint(new Button(this));
             remove.setText("Remove");
             remove.setAllCaps(false);
@@ -914,6 +1608,13 @@ public class SetupActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == CloudSync.REQ_SIGN_IN) {
+            CloudSync.onSignInResult(this, resultCode, data);
+            // the account is saved in the background: show it when it is
+            listRoot.postDelayed(this::redrawIfWelcome, 1500);
+            listRoot.postDelayed(this::redrawIfWelcome, 4000);
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
         if (requestCode != REQ_ROMS && requestCode != REQ_ES && requestCode != REQ_DATA) return;
 
@@ -950,6 +1651,13 @@ public class SetupActivity extends Activity {
             esRoot = path;
         }
         render();
+    }
+
+    private void redrawIfWelcome() {
+        if (!isFinishing() && !isDestroyed() && step == 0) {
+            collect();
+            render();
+        }
     }
 
     /** Applies the folder choices so the next steps can look at your real systems. */
@@ -1070,10 +1778,12 @@ public class SetupActivity extends Activity {
                     @Override
                     public void run() {
                         if (isFinishing() || isDestroyed() || gen != emuGen || step != 3) return;
-                        content.removeAllViews();
+                        content = listRoot;
+                        listRoot.removeAllViews();
                         emuSpinners.clear();
                         spRa = null;
                         buildEmulators(d);
+                        restoreFocus();
                     }
                 });
             }
@@ -1102,7 +1812,7 @@ public class SetupActivity extends Activity {
             return;
         }
         List<String> found = d.found;
-        text("Emulators", 17, TEXT);
+        Sec installed = openSection("installed", "Installed Emulators", "", TEAL, HELP_INSTALLED, null, false);
         final LinearLayout installedBox = new LinearLayout(this);
         installedBox.setOrientation(LinearLayout.VERTICAL);
         final LinearLayout notInstalled = new LinearLayout(this);
@@ -1122,9 +1832,15 @@ public class SetupActivity extends Activity {
             installedBox.addView(t);
             // which RetroArch to use, when there is more than one (64-bit, 32-bit)
             int sel = Math.max(0, found.indexOf(raPackage));
-            spRa = spinner(found, sel);
-            content.removeView(spRa);
-            installedBox.addView(spRa);
+            raFound = new ArrayList<String>(found);
+            List<String> raLabels = new ArrayList<String>();
+            for (String pkg : found) {
+                raLabels.add(pkg.equals("com.retroarch.aarch64") ? "RetroArch 64-bit" : pkg.equals("com.retroarch.ra32") ? "RetroArch 32-bit" : "RetroArch (" + pkg + ")");
+            }
+            spRa = labeledSpinner("RetroArch to use", raLabels, sel);
+            View raRow = (View) spRa.getParent();
+            content.removeView(raRow);
+            installedBox.addView(raRow);
         }
         for (Recipes.Recipe r : d.recipes) {
             String pkg = d.pkgs.get(r.id);
@@ -1149,6 +1865,10 @@ public class SetupActivity extends Activity {
         if (missing > 0) {
             addDropdown("Not installed (" + missing + ")", notInstalled, false);
         }
+        installed.status.setText(have + " found");
+        endSection();
+        Sec per = openSection("emus", "Choose Default Emulator per System", "", TEAL, HELP_PER_SYSTEM, null, true);
+        int systemsShown = 0;
 
         // One choice per system folder you have: every standalone emulator that is installed and can play it,
         // then the RetroArch cores for it.
@@ -1170,12 +1890,8 @@ public class SetupActivity extends Activity {
             }
             if (items.isEmpty()) continue;
 
-            if (!any) {
-                text("Which emulator for each system?", 17, TEXT);
-                text("Only the systems you have ROMs for are listed, each with its installed emulators and the RetroArch cores for it.", 13, MUTED);
-                any = true;
-            }
-            text(sys.folder, 14, GOLD);
+            any = true;
+            systemsShown++;
             String cur = emuChoice.containsKey(sys.folder) ? emuChoice.get(sys.folder) : get("emu." + sys.folder, "");
             int sel = values.indexOf(cur);
             if (sel < 0 && cur.equals("retroarch")) { // an older install saved just "retroarch": the system's own core
@@ -1186,25 +1902,28 @@ public class SetupActivity extends Activity {
                     }
                 }
             }
-            if (sel < 0) {
-                // nothing picked yet: the first emulator that isn't opt-in, so an opt-in one is never the default
-                sel = 0;
-                for (int i = 0; i < values.size(); i++) {
-                    String v = values.get(i);
-                    Recipes.Recipe r = v.startsWith("standalone:") ? Recipes.byId(this, v.substring(11)) : null;
-                    if (r == null || !r.optIn) {
-                        sel = i;
-                        break;
-                    }
+            // the recommended one: the first emulator that isn't opt-in, so an opt-in one is never the default
+            int recommended = 0;
+            for (int i = 0; i < values.size(); i++) {
+                String v = values.get(i);
+                Recipes.Recipe r = v.startsWith("standalone:") ? Recipes.byId(this, v.substring(11)) : null;
+                if (r == null || !r.optIn) {
+                    recommended = i;
+                    break;
                 }
             }
+            if (sel < 0) sel = recommended;
             emuValues.put(sys.folder, values);
-            emuSpinners.put(sys.folder, spinner(items, sel));
+            List<String> pretty = new ArrayList<String>();
+            for (String it : items) pretty.add(prettyEmu(it));
+            emuRow(sys, pretty, values, sel, recommended);
         }
         if (!any) {
-            text("No system folders with an installed emulator were found yet. Choose your ROMs folder in the previous step "
-                    + "and install the emulators you use.", 13, MUTED);
+            text("No systems with an installed emulator were found yet. Add your ROM folders on the previous page and "
+                    + "install the emulators you use.", 13, MUTED);
         }
+        per.status.setText(systemsShown + (systemsShown == 1 ? " system" : " systems"));
+        endSection();
         customCommandList();
     }
     // your own launch commands (see CustomLaunch)
@@ -1217,12 +1936,18 @@ public class SetupActivity extends Activity {
     private final List<String> custSysValues = new ArrayList<String>();
     private final List<String> custAppValues = new ArrayList<String>();
 
+    private static final String HELP_INSTALLED = "The emulators found on this device, and which RetroArch to use when "
+            + "both the 32-bit and 64-bit versions are installed. Install an emulator and come back here to use it.";
+    private static final String HELP_PER_SYSTEM = "Each system starts with the recommended emulator already picked. Change any "
+            + "you like: installed standalone emulators and RetroArch cores are offered. Only systems you have ROMs for are "
+            + "listed. A single game can still use another emulator from its own profile.";
+    private static final String HELP_CUSTOM = "For an emulator this app doesn't know, or to start a console a different way. "
+            + "Commands use ES-DE's format, so you can copy one from ES-DE's es_find_rules.xml or es_systems.xml. Once added, "
+            + "the command is picked for its console, and you can switch back at any time.";
+
     private void customCommandList() {
-        text("Your own launch commands", 17, TEXT);
-        text("For an emulator this app doesn't know, or to start a console a different way. Commands use ES-DE's format, so "
-                + "you can copy one from ES-DE's es_find_rules.xml or es_systems.xml. Once added, the command is picked for "
-                + "its console above, and you can switch back there at any time.", 13, MUTED);
         List<CustomLaunch.Command> list = CustomLaunch.all(this);
+        openSection("custom", "Custom Launch Commands (Advanced)", list.isEmpty() ? "None" : String.valueOf(list.size()), MUTED, HELP_CUSTOM, null, false);
         for (final CustomLaunch.Command c : list) {
             StringBuilder sb = new StringBuilder(c.label.isEmpty() ? c.pkg : c.label);
             if (!c.systems.isEmpty()) sb.append("  (").append(android.text.TextUtils.join(", ", c.systems)).append(")");
@@ -1244,6 +1969,7 @@ public class SetupActivity extends Activity {
                 render();
             }
         });
+        endSection();
     }
 
     private void customCommandForm(EmuData d) {
@@ -1416,76 +2142,67 @@ public class SetupActivity extends Activity {
     }
 
 
-    private void stepScreens() {
-        if (!DisplayPicker.hasTwoScreens(this)) {
-            text("You are using a single-screen device, so the app shows the tracker and game art on this one screen. "
-                    + "Nothing to set up for screens.", 14, MUTED);
-        }
-        if (DisplayPicker.hasTwoScreens(this)) {
-            text("One screen only", 17, TEXT);
-            text("This device has two screens. Tick this to use the app on just one of them, with the tracker and the game art "
-                    + "together, like on a single-screen device.", 13, MUTED);
-            cbSingle = new CheckBox(this);
-            cbSingle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
-            cbSingle.setText("Use one screen only");
-            cbSingle.setTextColor(TEXT);
-            cbSingle.setTextSize(14);
-            cbSingle.setChecked(singleScreen);
-            content.addView(cbSingle);
-            List<String> which = new ArrayList<String>();
-            which.add("Top screen");
-            which.add("Bottom screen");
-            spSingle = spinner(which, "top".equals(singleWhich) ? 0 : 1);
-        }
-        if (DisplayPicker.hasTwoScreens(this)) {
-            text("Top screen", 17, TEXT);
-            text("The screen that shows game art and runs your games. Automatic picks the screen this app is not on.", 13, MUTED);
-            List<String> items = new ArrayList<String>();
-            items.add("Automatic");
-            displayIds.clear();
-            DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-            for (Display d : dm.getDisplays()) {
-                displayIds.add(d.getDisplayId());
-                items.add("Display " + d.getDisplayId() + ": " + d.getName());
-            }
-            int sel = 0;
-            if (topDisplay >= 0 && displayIds.contains(topDisplay)) sel = displayIds.indexOf(topDisplay) + 1;
-            spDisplay = spinner(items, sel);
-        }
+    private static final String HELP_ONE = "Off by default, so the tracker and the games each get a screen. Turn it on to "
+            + "show the tracker and the game art together on one screen, then pick that screen with Use Screen.";
+    private static final String HELP_USE = "With One Screen Only on, the tracker and the game art use this screen. Games "
+            + "open on the other one.";
+    private static final String HELP_TRACKER = "The screen the tracker is on while you browse. Bottom Screen is the default. "
+            + "Top Screen puts the tracker on top and the fan art, cartridge and header on the bottom; when a game starts, "
+            + "the screens swap back so the game plays on the game screen.";
+    private static final String HELP_GAME = "The screen that shows game art and runs your games. Top Screen is the default.";
+    private static final String HELP_SIZE = "Compact shows the most on screen. Pick a larger size if text is too small. You "
+            + "can also change the text size in Display Options in the tracker's menu, along with the theme, tile view, "
+            + "console bar and other display settings.";
+    private static final List<String> SCREEN_CHOICES = java.util.Arrays.asList("Top Screen", "Bottom Screen");
 
-        text("Display size", 17, TEXT);
-        text("Compact shows the most on screen. Pick a larger size if text is too small.", 13, MUTED);
-        List<String> zooms = new ArrayList<String>();
+    private void stepScreens() {
+        if (DisplayPicker.hasTwoScreens(this)) {
+            final boolean one = singleScreen;
+            toggleRow("one", "One Screen Only", one, HELP_ONE, null, () -> singleScreen = !one);
+            if (singleScreen) {
+                selectRow("use", "Use Screen", java.util.Arrays.asList("Top Screen", "Bottom Screen"), "top".equals(singleWhich) ? 0 : 1,
+                        HELP_USE, null, i -> singleWhich = i == 0 ? "top" : "bottom");
+            } else {
+                selectRow("tracker", "Tracker Screen", SCREEN_CHOICES, "top".equals(trackerScreen) ? 0 : 1, HELP_TRACKER, null,
+                        i -> trackerScreen = i == 0 ? "top" : "bottom");
+                // the game screen is the top one unless the bottom one was picked (-1 means the larger, top, screen)
+                final int[] phys = DisplayPicker.physicalPair(this);
+                int gsel = phys != null && topDisplay == phys[1] ? 1 : 0;
+                selectRow("game", "Game Screen", SCREEN_CHOICES, gsel, HELP_GAME, null,
+                        i -> topDisplay = i == 0 || phys == null ? -1 : phys[1]);
+            }
+        }
         int zsel = 1;
+        List<String> zooms = new ArrayList<String>();
         for (int i = 0; i < ZOOM_LABELS.length; i++) {
             zooms.add(ZOOM_LABELS[i]);
             if (ZOOM_VALUES[i] == cssWidth) zsel = i;
         }
-        spZoom = spinner(zooms, zsel);
+        selectRow("size", "Display Size", zooms, zsel, HELP_SIZE, null, i -> cssWidth = ZOOM_VALUES[i]);
     }
 
+    private static final String HELP_FINISH = "Press B on a page to go back and change it. Press R (Finish) to start the tracker.";
+
     private void stepFinish() {
-        text("Almost done.", 17, TEXT);
-        fileAccessRow();
-        StringBuilder sb = new StringBuilder();
-        sb.append("RetroAchievements: ").append(raUser.isEmpty() ? "not set" : raUser).append("\n");
-        sb.append("SteamGridDB: ").append(sgdbKey.isEmpty() ? "not set" : "key set").append("\n");
-        sb.append("Free LaunchBox art: ").append(launchBoxArt ? "on" : "off").append("\n");
-        if (romFolders.isEmpty()) sb.append("ROMs: not chosen\n");
-        for (int i = 0; i < romFolders.size(); i++) {
-            Config.RomFolder f = romFolders.get(i);
-            sb.append(romFolders.size() == 1 ? "ROMs: " : "ROMs " + (i + 1) + ": ").append(f.path);
-            if (!f.allSystems()) sb.append(" (").append(systemLabel(f.system)).append(")");
-            sb.append("\n");
-        }
-        sb.append("Frontend: ").append(frontend.equals("esde") ? "ES-DE" : "none / other").append("\n");
-        if (frontend.equals("esde")) sb.append("ES-DE: ").append(esRoot.isEmpty() ? "none" : esRoot).append("\n");
-        sb.append("App data: ").append(effectiveDataRoot().isEmpty() ? "the app's private folder" : effectiveDataRoot()).append("\n");
-        sb.append("Existing art: ").append(useEsdeMedia ? "used as it is" : "not used").append("\n");
-        sb.append("RetroArch: ").append(raPackage.isEmpty() ? "default" : raPackage).append("\n");
-        sb.append("Screens: ").append(singleScreen ? "one screen only (" + singleWhich + ")" : (topDisplay < 0 ? "two screens, automatic" : "two screens, top is display " + topDisplay));
-        text(sb.toString(), 13, MUTED);
-        text("Tap Finish to start the tracker.", 14, MUTED);
+        // each page says "All set" in green, or what still needs doing in gold
+        boolean files = hasFileAccess(), usage = ArtWatch.hasUsageAccess(this);
+        summary(0, "Welcome", !files ? "File Access needed" : !usage ? "Usage Access needed" : null);
+        summary(1, "Accounts", raUser.isEmpty() || raKey.isEmpty() ? "RetroAchievements not set" : null);
+        summary(2, "Folders", romFolders.isEmpty() ? "No ROM folder"
+                : frontend.equals("esde") && esRoot.isEmpty() ? "ES-DE folder not chosen" : null);
+        summary(3, "Emulators", null);
+        summary(4, "Screens", null);
+        if (info != null) info.showInfo("You're All Set", HELP_FINISH, null);
+    }
+
+    /** A row on the last page: a page's name and how it stands. Picking it goes back to that page. */
+    private void summary(final int page, String name, String needs) {
+        Sec s = card("sum" + page, name, needs == null ? "All Set" : needs, needs == null ? TEAL : GOLD, HELP_FINISH, null);
+        s.header.setOnClickListener(v -> {
+            collect();
+            step = page;
+            render();
+        });
     }
 
     // navigation
@@ -1493,7 +2210,10 @@ public class SetupActivity extends Activity {
         if (etUser != null) raUser = etUser.getText().toString().trim();
         if (etKey != null) raKey = etKey.getText().toString().trim();
         if (etSgdb != null) sgdbKey = etSgdb.getText().toString().trim();
-        if (spRa != null && spRa.getSelectedItem() != null) raPackage = (String) spRa.getSelectedItem();
+        if (spRa != null) {
+            int p = spRa.getSelectedItemPosition();
+            if (p >= 0 && p < raFound.size()) raPackage = raFound.get(p);
+        }
         for (Map.Entry<String, Spinner> e : emuSpinners.entrySet()) {
             List<String> values = emuValues.get(e.getKey());
             int p = e.getValue().getSelectedItemPosition();
@@ -1585,6 +2305,9 @@ public class SetupActivity extends Activity {
         Prefs.putInt(this, "cssWidth", cssWidth);
         DisplayPicker.save(this, topDisplay);
         DisplayPicker.saveSingle(this, singleScreen, singleWhich);
+        put("trackerScreen", trackerScreen);
+        boolean trackerTop = "top".equals(trackerScreen) && !singleScreen;
+        if (trackerTop != "1".equals(get("trackerOnTop", "0"))) ScreenSwap.setWanted(this, trackerTop);
 
         for (Map.Entry<String, String> e : emuChoice.entrySet()) {
             put("emu." + e.getKey(), e.getValue());

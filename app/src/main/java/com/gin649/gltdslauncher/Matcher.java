@@ -172,6 +172,43 @@ final class Matcher {
         return bare.equals(name) ? null : norm(bare);
     }
 
+    /**
+     * Every candidate close enough to be this game, best first (used for the files on a PC, where the user picks one
+     * when there are several). Same scoring as best(), so a US copy comes before a European or Japanese one.
+     */
+    static List<RomIndex.Rom> matches(List<RomIndex.Rom> candidates, String title) {
+        List<String> names = new java.util.ArrayList<String>();
+        if (title != null) {
+            for (String part : title.split("\\|")) {
+                String n = norm(part);
+                if (!n.isEmpty() && !names.contains(n)) names.add(n);
+            }
+        }
+        boolean hack = wantsHack(title);
+        final Map<RomIndex.Rom, Integer> scores = new HashMap<RomIndex.Rom, Integer>();
+        List<RomIndex.Rom> out = new java.util.ArrayList<RomIndex.Rom>();
+        for (RomIndex.Rom r : candidates) {
+            int s = 0;
+            for (String n : names) s = Math.max(s, score(n, r.norm));
+            if (r.bareNorm != null) {
+                for (String n : names) s = Math.max(s, score(n, r.bareNorm));
+            }
+            if (s == 0) continue;
+            s += (r.sys.hack == hack) ? 15 : -15;
+            s += regionBonus(r.name);
+            if (s < 40) continue;
+            scores.put(r, s);
+            out.add(r);
+        }
+        java.util.Collections.sort(out, new java.util.Comparator<RomIndex.Rom>() {
+            @Override
+            public int compare(RomIndex.Rom a, RomIndex.Rom b) {
+                return scores.get(b) - scores.get(a);
+            }
+        });
+        return out;
+    }
+
     /** Best ROM for a title among candidates, or null when nothing is close enough. */
     static RomIndex.Rom best(List<RomIndex.Rom> candidates, String title) {
         // RetroAchievements sometimes lists two names in one title ("Resident Evil | Biohazard"); either can match

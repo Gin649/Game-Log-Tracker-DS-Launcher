@@ -1384,7 +1384,7 @@ body.pad-mode .pad-focus{
   scroll-margin:110px 20px;
 }
 /* On a gold button the gold highlight disappears, so a light ring sits outside it instead, with a gold glow */
-body.pad-mode .btn-primary.pad-focus,body.pad-mode #addgame-search-btn.btn-clear.pad-focus,body.pad-mode .ag-add-btn.pad-focus{
+body.pad-mode .btn-primary.pad-focus,body.pad-mode #addgame-search-btn.btn-clear.pad-focus,body.pad-mode .ag-add-btn.pad-focus,body.pad-mode .pc-get-btn.pad-focus{
   outline:3px solid var(--text);outline-offset:3px;box-shadow:0 0 0 8px rgba(var(--gold-rgb),0.45);transform:scale(1.02);}
 body.pad-mode .pad-focus.display-switch,
 body.pad-mode .pad-focus.chip{outline-offset:2px;}
@@ -1707,3 +1707,18 @@ body.pad-mode .sm-act.pad-focus{outline:3px solid var(--text);outline-offset:3px
 body.pad-mode .sm-act.sm-undo.pad-focus{outline-color:var(--teal);box-shadow:0 0 0 7px rgba(var(--teal-rgb),0.45),0 6px 14px rgba(0,0,0,0.5);}
 body.pad-mode .sm-row.pad-focus{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 7px rgba(var(--gold-rgb),0.3);}
 body.pad-mode .sm-link.pad-focus{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px;box-shadow:none;}
+
+/* Get from PC (game profile) */
+.pc-get-btn{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:0 14px; background:var(--gold); color:var(--on-gold); border:none; border-radius:var(--radius); font-family:var(--font-mono); font-weight:700; font-size:13px; text-transform:uppercase; cursor:pointer; box-shadow:var(--btn-shadow); }
+.pc-get-btn svg{ flex:0 0 auto; }
+.pc-line{ margin:8px 0 4px; padding:8px 10px; font-size:13px; color:var(--teal); border:1px solid var(--border); background:var(--panel-2, var(--panel)); border-radius:var(--radius); }
+.pc-line.muted{ color:var(--muted); }
+.pc-line.error{ color:var(--danger); }
+.pc-line-btn{ margin-left:6px; padding:4px 10px; background:none; border:1px solid var(--gold); color:var(--gold); border-radius:var(--radius); font-size:12px; font-weight:700; cursor:pointer; }
+.pc-progress{ flex:1; display:flex; gap:8px; align-items:stretch; }
+.pc-progress-main{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:8px 12px; border:1px solid var(--gold); background:var(--panel); border-radius:var(--radius); }
+.pc-progress-top{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--gold); }
+.pc-progress-bar{ height:5px; background:var(--bg); border-radius:3px; overflow:hidden; }
+.pc-progress-bar div{ width:0; height:100%; background:var(--gold); transition:width .4s; }
+.pc-progress-sub{ font-size:11px; color:var(--muted); }
+.pc-progress-cancel{ flex:0 0 auto; padding:0 14px; background:none; border:1px solid var(--danger); color:var(--danger); border-radius:var(--radius); font-weight:700; font-size:13px; cursor:pointer; }

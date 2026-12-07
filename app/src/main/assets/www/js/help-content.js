@@ -517,10 +517,6 @@ window.HELP_GUIDE = {
     { h: 'Switches', html: `
       <ul>
         <li><b>Clock and battery:</b> the time and a battery of hearts at the top of the screen.</li>
-        <li><b>Tracker on top screen</b> (two-screen devices): the tracker sits on the top screen and the fan art,
-        cartridge and header go on the bottom one while you browse. When a game starts, the screens swap back so the
-        game plays on top, and they swap again when it closes. Full-screen Game Details is shown at the same size as on
-        the bottom screen.</li>
         <li><b>Floating cartridge:</b> the game's cartridge or disc floats on the top screen while its profile is open.</li>
         <li><b>Start-up animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
       </ul>` },
@@ -529,24 +525,29 @@ window.HELP_GUIDE = {
   // ------------------------------------------------------------------------------------------------------------
   { id: 'settings', title: 'Launcher Settings', sections: [
     { h: 'Opening Launcher Settings', html: `
-      <p>Open the menu and choose <b>Launcher Settings</b>. It opens the setup wizard again with your current choices,
-      so you can change your accounts, folders, emulators and screens.</p>` },
-    { h: 'On the first page', html: `
+      <p>Open the menu and choose <b>Launcher Settings</b>. It has six pages: Welcome, Your Accounts, Your Folders, Your
+      Emulators, Your Screens and Ready to Go. Each setting shows how it stands; pick it to open or change it.</p>
+      <p>On a two-screen device the settings are on one screen and the other explains the highlighted setting. Typing
+      happens on the screen with the keyboard. On one screen, tap <b>?</b> next to a setting for its explanation.
+      <b>L</b> and <b>R</b> go to the previous and next page.</p>` },
+    { h: 'Welcome', html: `
       <ul>
-        <li><b>File access:</b> needed to find your games and artwork.</li>
-        <li><b>Back to tracker after a game:</b> needs usage access (see <a href="#hp-emulators">Emulators</a>).</li>
-        <li><b>Home app:</b> <b>Set as home app</b> makes the launcher open when you press Home or start the device.
-        <b>Change home app</b> switches back.</li>
-        <li><b>Back up saves automatically:</b> Save Manager backs up a game's save each time you close it (see
+        <li><b>File Access:</b> needed to find your games and artwork.</li>
+        <li><b>Usage Access:</b> lets the tracker come back after a game, closes the emulator so the next game starts
+        fresh (on consoles that allow it), and backs up saves when you stop playing (see <a href="#hp-emulators">Emulators</a>).</li>
+        <li><b>Back Up Saves Automatically:</b> Save Manager backs up a game's save each time you close it (see
         <a href="#hp-profile">Game Profiles</a>).</li>
-        <li><b>Close emulators after a game:</b> on AYN consoles only, off by default (see <a href="#hp-emulators">Emulators</a>).</li>
-        <li><b>Safe mode:</b> opens the safe mode screen.</li>
+        <li><b>Google Drive Sync:</b> sign in to keep your devices in step and to back up and import saves across them.
+        The same setting is in the Data window.</li>
+        <li><b>Home App:</b> makes the launcher open when you press Home or start the device.</li>
       </ul>
-      <div class="hp-note">While the launcher is your home app, <b>Close App</b> is hidden from the menu, since Android
-      would only open it again.</div>` },
+      <div class="hp-note">Safe mode is always ready: hold Start and Select for three seconds. While the launcher is your
+      home app, <b>Close App</b> is hidden from the menu, since Android would only open it again.</div>` },
     { h: 'Screens and display size', html: `
-      <p>Under <b>Your screens</b>: choose the top screen (Automatic picks the screen the app is not on), tick
-      <b>Use one screen only</b> to keep the tracker and game art on one screen, and pick a <b>Display size</b>.
+      <p>On <b>Your Screens</b>: <b>One Screen Only</b> (off by default) puts the tracker and game art on one screen,
+      picked with <b>Use Screen</b>. Otherwise <b>Tracker Screen</b> and <b>Game Screen</b> choose where each goes
+      (the tracker on the bottom screen and games on the top screen by default). With the tracker on the top screen, the fan art, cartridge and header go on the bottom
+      one while you browse, and the screens swap back while a game plays. <b>Display Size</b> sets how much fits;
       Compact fits the most.</p>` },
     { h: 'Updates', html: `
       <p>When a new version is released, the launcher offers to download and install it the next time it starts.</p>` },
@@ -561,7 +562,7 @@ window.HELP_GUIDE = {
       see.</p>
       <p>If both devices have changed, you're asked which copy to keep, and a safety backup is made first.</p>
       <div class="hp-note">Logins and API keys are never synced, and neither are settings that belong to one device,
-      such as Tracker on top screen.</div>` },
+      such as Tracker Screen.</div>` },
     { h: 'Saved guides and manuals', html: `
       <p>Guides you import and manuals you download stay on the device until you delete them. <b>Saved guides and
       manuals</b> lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove

@@ -84,6 +84,11 @@ android {
         jniLibs {
             useLegacyPackaging true
         }
+        // smbj's encryption library ships the same notice files twice
+        resources {
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF', 'META-INF/DEPENDENCIES', 'META-INF/LICENSE.md',
+                         'META-INF/NOTICE.md', 'META-INF/INDEX.LIST']
+        }
     }
 
     compileOptions {
@@ -104,4 +109,6 @@ dependencies {
     implementation 'org.apache.commons:commons-compress:1.21'
     implementation 'org.tukaani:xz:1.9'
     implementation 'com.github.junrar:junrar:7.5.5'
+    // Get from PC: reads a Windows (SMB) shared folder on the PC over Wi-Fi (PcRoms)
+    implementation 'com.hierynomus:smbj:0.13.0'
 }

@@ -1482,6 +1482,51 @@ final class ThorBridge {
      * through deliverDescription, with an empty path when nothing matches. The newest files are hashed first, since
      * a patched hack is usually the most recent file, and hashes are kept while the app runs (RaHash).
      */
+    // Get from PC (PcRoms): only offered once a PC shared folder is set up in Launcher settings.
+
+    @JavascriptInterface
+    public boolean pcSetUp() {
+        return PcRoms.setUp(act);
+    }
+
+    /** Looks for a game on the PC in the background; the answer comes back through thorDescription. */
+    @JavascriptInterface
+    public void pcFindAsync(final String reqId, final String json) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String r = "{\"state\":\"none\"}";
+                try {
+                    JSONObject o = new JSONObject(json);
+                    r = PcRoms.find(act, matchTitle(o), o.optString("console")).toString();
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, r);
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public boolean pcCopy(String id) {
+        return PcRoms.startCopy(act, id);
+    }
+
+    @JavascriptInterface
+    public String pcCopyStatus() {
+        return PcRoms.status().toString();
+    }
+
+    @JavascriptInterface
+    public void pcCopyCancel() {
+        PcRoms.cancel();
+    }
+
+    /** Remembers which system a PC folder holds, picked by hand in a game profile. */
+    @JavascriptInterface
+    public void pcSetFolder(String folder, String base) {
+        PcRoms.setFolder(act, folder, base);
+    }
+
     @JavascriptInterface
     public void findRomByHashAsync(final String reqId, final String json) {
         DESC_IO.execute(new Runnable() {

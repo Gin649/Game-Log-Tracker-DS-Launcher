@@ -66,6 +66,9 @@
 
   // The topmost full-screen layer, if any. Later modals sit above earlier ones.
   function topOverlay(){
+    // a small choice box (Which disc?, Get from PC, Open on which screen?) sits above everything else
+    const pops = document.querySelectorAll('.app-pop');
+    if(pops.length) return { type: 'pop', el: pops[pops.length - 1] };
     const zoom = $('#img-zoom-overlay');
     if(zoom.classList.contains('open')) return { type: 'zoom', el: zoom };
     const manual = document.querySelector('.manual-reader.open'); // the PDF manual viewer (manuals.js)
@@ -464,6 +467,11 @@
     // After a search, Back first clears it (the words and what was found), then works as usual
     if(!menuOpen() && clearSearch(top)) return true;
     if(top){
+      if(top.type === 'pop'){
+        const cancel = top.el.querySelector('.btn-ghost');
+        if(cancel) cancel.click(); else top.el.remove();
+        return true;
+      }
       if(top.type === 'zoom'){ $('#img-zoom-close').click(); return true; }
       if(top.type === 'manual'){
         const close = top.el.querySelector('[data-act="close"]');

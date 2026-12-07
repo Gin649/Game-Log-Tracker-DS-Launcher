@@ -34,10 +34,10 @@ final class RomIndex {
         }
     }
 
-    private static final Set<String> SKIP_EXT = new HashSet<String>(Arrays.asList(
+    static final Set<String> SKIP_EXT = new HashSet<String>(Arrays.asList(
             "txt", "xml", "jpg", "jpeg", "png", "gif", "srm", "sav", "bak", "db", "ini", "cfg",
             "nfo", "pdf", "log", "mp4", "mp3", "sub", "dat"));
-    private static final Set<String> SKIP_DIRS = new HashSet<String>(Arrays.asList(
+    static final Set<String> SKIP_DIRS = new HashSet<String>(Arrays.asList(
             "media", "images", "manuals", "saves", "states", "downloaded_media"));
 
     private volatile List<Rom> roms = new ArrayList<Rom>();

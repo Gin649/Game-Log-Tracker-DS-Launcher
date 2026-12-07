@@ -507,6 +507,13 @@ function sameGameTitle(a, b) {
   const fa = strip(wa), fb = strip(wb);
   if (/[:\u2013\u2014]|\s-\s/.test(String(a)) && ma && ma === fb) return true;
   if (/[:\u2013\u2014]|\s-\s/.test(String(b)) && mb && mb === fa) return true;
+  // the part after the colon, when it is long enough to name the game on its own, equals the other title or its own
+  // part after the colon: "999: Nine Hours, Nine Persons, Nine Doors" and "Nine Hours, Nine Persons, Nine Doors"
+  const sub = t => String(t || '').split(/\s*[:\u2013\u2014]\s*|\s+-\s+/).slice(1).join(' ');
+  const longSub = t => titleWords(sub(t)).length >= 3;
+  const sa = strip(titleWords(sub(a))), sb = strip(titleWords(sub(b)));
+  if (sa && longSub(a) && (sa === fb || sa === sb)) return true;
+  if (sb && longSub(b) && sb === fa) return true;
   return false;
 }
 
