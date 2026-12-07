@@ -719,8 +719,20 @@ public class SetupActivity extends Activity {
 
     /** A system's name without its folder code: "Game Boy", not "Game Boy (gb)". */
     private String systemName(SystemMap.Sys sys) {
-        String name = sys.ra.isEmpty() ? sys.folder : sys.ra.get(0);
+        // folders that share a RetroAchievements console (Neo Geo and the arcade folder are both "Arcade") get
+        // their own names, so no system shows twice
+        String own = FOLDER_NAMES.get(sys.base.isEmpty() ? sys.folder : sys.base);
+        String name = own != null ? own : sys.ra.isEmpty() ? sys.folder : sys.ra.get(0);
         return sys.hack ? name + " hacks" : name;
+    }
+
+    private static final Map<String, String> FOLDER_NAMES = new HashMap<String, String>();
+    static {
+        String[][] n = {{"arcade", "Arcade"}, {"neogeo", "Neo Geo"}, {"nes", "NES"}, {"famicom", "Famicom"},
+                {"snes", "SNES"}, {"sfc", "Super Famicom"}, {"genesis", "Genesis"}, {"megadrive", "Mega Drive"},
+                {"ngp", "Neo Geo Pocket"}, {"ngpc", "Neo Geo Pocket Color"}, {"wonderswan", "WonderSwan"},
+                {"wonderswancolor", "WonderSwan Color"}};
+        for (String[] e : n) FOLDER_NAMES.put(e[0], e[1]);
     }
 
     private static final Map<String, String> CORE_NAMES = new HashMap<String, String>();
