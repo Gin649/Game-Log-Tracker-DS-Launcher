@@ -20,6 +20,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Fixed
 - "Game Log Tracker isn't responding" when coming back to the tracker from another app (like Discord) while a game was running.
 - After closing Launcher Settings, the top screen could keep showing the game that was on show before.
+- While playing, a game's Beaten or Mastered badge now appears within a minute of earning it on Last Played, the Library and the profile. It could stay on In progress until the next unlock, since RetroAchievements gives out the award a few seconds after the achievement. The game is also checked once more after it closes. The live update now runs every 15 seconds for everything.
 
 ## v1.3.7
 

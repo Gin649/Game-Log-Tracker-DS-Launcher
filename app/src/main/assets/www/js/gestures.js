@@ -106,6 +106,27 @@
     liveBusy = true;
     try{ await liveCheckOnce(); }catch(e){ console.error('Live check failed:', e); }finally{ liveBusy = false; }
   };
+  // RetroAchievements gives out Beaten and Mastered a few seconds after the unlock that earns them, so the look right
+  // after an unlock can still say In progress. A game that just had an unlock is looked at again on the next few checks
+  // (one small request each) until its award shows up or the checks run out. A game already mastered is left alone.
+  const awardFollowUps = new Map(); // GameID -> checks left
+  const AWARD_FOLLOW_UPS = 4;
+  const alreadyMastered = gameId => {
+    const g = libraryData.find(x => x.GameID === gameId);
+    return !!g && (statsMode === 'hardcore' ? g.HighestAwardKind === 'mastered' : g.HighestAwardKind === 'completed');
+  };
+
+  // When the game closes the regular checks stop, so the last unlocks and any award still on its way are looked for
+  // here instead: once now, then every 15 seconds while an award is still expected.
+  window.liveCheckAfterGame = function(){
+    let runs = 0;
+    const next = async () => {
+      await window.liveCheck();
+      if(++runs <= AWARD_FOLLOW_UPS && awardFollowUps.size) setTimeout(next, 15000);
+    };
+    next();
+  };
+
   const unlockKey = a => a.AchievementID + ':' + a.Date + ':' + Number(a.HardcoreMode || 0);
   async function liveCheckOnce(){
     // Only the unlocks since the last check that got an answer, plus 2 minutes of overlap so none fall in a gap
@@ -122,30 +143,43 @@
     if(!window.shownUnlockKeys){ renderUnlocks(list); return; } // nothing shown yet to compare with: this is the starting point
     const before = new Set(window.shownUnlockKeys);
     const fresh = list.filter(a => !before.has(unlockKey(a)));
-    if(!fresh.length) return;
+    if(!fresh.length && !awardFollowUps.size) return;
 
-    // a short answer only has the new ones, so they go on top of what Recent unlocks already shows
-    const merged = minutes >= 4320 ? list
-      : fresh.concat(unlocksLast || []).sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
-    renderUnlocks(merged);
-    try{ achTracker.addUnlocks(fresh); }catch(e){}
-    const gameIds = [...new Set(fresh.map(a => Number(a.GameID)).filter(n => n > 0))];
-    for(const gameId of gameIds){
-      try{ await liveUpdateGame(gameId); }catch(e){ console.error('Live update failed for game', gameId, e); }
+    if(fresh.length){
+      // a short answer only has the new ones, so they go on top of what Recent unlocks already shows
+      const merged = minutes >= 4320 ? list
+        : fresh.concat(unlocksLast || []).sort((a, b) => String(b.Date).localeCompare(String(a.Date)));
+      renderUnlocks(merged);
+      try{ achTracker.addUnlocks(fresh); }catch(e){}
     }
-    try{
-      const points = await raFetch('API_GetUserPoints.php', {});
-      if(points){ userPoints = points; if(lastProfile) renderProfile(lastProfile); }
-    }catch(e){}
+    const freshIds = new Set(fresh.map(a => Number(a.GameID)).filter(n => n > 0));
+    const gameIds = [...new Set([...freshIds, ...awardFollowUps.keys()])];
+    let awardArrived = false;
+    for(const gameId of gameIds){
+      let awarded = false;
+      try{ awarded = await liveUpdateGame(gameId); }catch(e){ console.error('Live update failed for game', gameId, e); }
+      if(awarded) awardArrived = true;
+      const left = freshIds.has(gameId) ? AWARD_FOLLOW_UPS : (awardFollowUps.get(gameId) || 1) - 1;
+      if(left > 0 && !alreadyMastered(gameId)) awardFollowUps.set(gameId, left);
+      else awardFollowUps.delete(gameId);
+    }
+    if(!fresh.length && !awardArrived) return; // a follow-up that found nothing new: nothing to redraw
+    if(fresh.length){
+      try{
+        const points = await raFetch('API_GetUserPoints.php', {});
+        if(points){ userPoints = points; if(lastProfile) renderProfile(lastProfile); }
+      }catch(e){}
+    }
     try{ renderRecentGames(recentGamesData); }catch(e){}
     renderLibraryViews();
   }
 
   // Brings one game up to date after a new unlock: its numbers and award everywhere, and its profile if it is open.
+  // Returns true when its award (Beaten, Mastered) changed.
   async function liveUpdateGame(gameId){
     const idText = String(gameId);
     const fresh = await raFetch('API_GetGameInfoAndUserProgress.php', { g: gameId, a: 1 });
-    if(!fresh || fresh.NumAwardedToUser === undefined) return;
+    if(!fresh || fresh.NumAwardedToUser === undefined) return false;
     const maxPossible = Number(fresh.NumAchievements ?? 0);
     const numAwarded = Number(fresh.NumAwardedToUser ?? 0);
     const numAwardedHC = Number(fresh.NumAwardedToUserHardcore ?? 0);
@@ -174,13 +208,13 @@
     try{ await window.storage.delete(`ra-gameinfo:${gameId}`, false); }catch(e){}
 
     const card = $('#modal-card');
-    if(!profileOpen() || !card || card.dataset.gameId !== idText) return;
+    if(!profileOpen() || !card || card.dataset.gameId !== idText) return awardChanged;
     // Just beaten or mastered: the profile is drawn again so its badge says so, with the sections you had open.
     if(awardChanged){
       const openPanels = openProfilePanelIds();
       stopWalkthroughPlayers();
       await openGameModal(gameId, { restorePanels: openPanels });
-      return;
+      return true;
     }
     // Otherwise only the numbers and the two achievement lists change; the rest of the profile stays as it is.
     const hc = statsMode === 'hardcore';
@@ -210,6 +244,7 @@
     if(beatenWrap && list && beatenWrap.style.display !== 'none' && openBeatenAchievementsGameId != null){
       beatenWrap.innerHTML = renderBeatenAchievementsList(list, hc);
     }
+    return false;
   }
 
   // The profile scrolls itself (#modal-backdrop), so pulls there use its scrollTop.

@@ -37,11 +37,13 @@ const thorLaunched = new Set();
 // The game of the session running now, and its RetroAchievements playtime (in hours) when it started, so its
 // profile can add the time played since (thorLivePlaytime).
 let thorSession = null; // { id: '123', baseHours: number | null }
+let thorAfterGamePending = false; // a game started from here hasn't had its after-game check yet (thorAfterGame)
 function thorMarkLaunched(gameId){
   if(gameId) thorLaunched.add(Number(gameId));
   if(gameId){
     const known = typeof estHoursCache !== 'undefined' ? estHoursCache[gameId] || estHoursCache[Number(gameId)] : null;
     thorSession = { id: String(gameId), baseHours: known && known.real && known.hours != null ? Number(known.hours) : null };
+    thorAfterGamePending = true;
   }
 }
 
@@ -107,6 +109,9 @@ window.thorResumed = function(){
   document.querySelectorAll('.thor-play-msg').forEach(m => { m.style.display = 'none'; m.textContent = ''; });
   thorPromoteLaunched();
   thorRefreshPlayed();
+  let running = false;
+  try{ running = !!thorBridge && thorBridge.gameRunning(); }catch(e){}
+  if(!running) thorAfterGame();
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
@@ -127,23 +132,30 @@ if(thorBridge){
     if(document.hidden) return;
     let running = false;
     try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running){ thorRefreshPlayed(false); window.thorPatchLiveCard(); }
-    if(running) thorLivePlaytime(++playTicks % 6 === 0);
-    if(running && typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
+    if(running){
+      thorRefreshPlayed(false);
+      window.thorPatchLiveCard();
+      thorLivePlaytime(++playTicks % 4 === 0); // RA's own playtime about once a minute
+      if(typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
+      if(typeof window.liveCheck === 'function') window.liveCheck();
+    }
     if(!running && wasRunning){
       if(typeof nowPlaying !== 'undefined') nowPlaying.tick(true); // the game closed: "Last played" and Resume
       thorRefreshPlayed();
+      thorAfterGame();
       if(typeof window.cloudSyncSoon === 'function') window.cloudSyncSoon(3000); // the game's playtime goes to the cloud
     }
     wasRunning = running;
-  }, 10000);
-  // New unlocks are looked for every 15 seconds while a game runs (liveCheck in gestures.js).
-  setInterval(() => {
-    if(document.hidden) return;
-    let running = false;
-    try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running && typeof window.liveCheck === 'function') window.liveCheck();
   }, 15000);
+}
+
+// Once a game started from here has closed: a last look for unlocks and for a Beaten or Mastered award that
+// RetroAchievements gave out after the game's last check (two screens: the check above sees it close; one screen:
+// coming back to the app).
+function thorAfterGame(){
+  if(!thorAfterGamePending) return;
+  thorAfterGamePending = false;
+  if(typeof window.liveCheckAfterGame === 'function') window.liveCheckAfterGame();
 }
 
 // The playtime of the game playing now: it counts up from RA's real playtime when the game started, or from nothing
