@@ -1412,8 +1412,6 @@ html.top-panel #profile-hero{display:none;}
 .btn-play-thor.no-rom{ border-color:var(--border); color:var(--muted); opacity:0.8; cursor:default; }
 
 /* console tabs: reorder / rename mode */
-.chip-row.editing .chip-ok{ background:var(--teal); border-color:var(--teal); color:#10201f; font-weight:700; }
-.chip-row.editing .chip-all-off{ opacity:0.4; }
 .chip.edit{ display:inline-flex; align-items:center; padding:6px 12px; cursor:grab; user-select:none; -webkit-user-select:none; white-space:nowrap; border-color:var(--teal); color:var(--teal); background:rgba(var(--teal-rgb),0.15); }
 .chip.edit.lifted{ position:relative; z-index:5; box-shadow:0 4px 14px rgba(0,0,0,0.5); background:rgba(var(--teal-rgb),0.35); }
 
@@ -1722,3 +1720,23 @@ body.pad-mode .sm-link.pad-focus{outline:2px solid var(--gold);outline-offset:3p
 .pc-progress-bar div{ width:0; height:100%; background:var(--gold); transition:width .4s; }
 .pc-progress-sub{ font-size:11px; color:var(--muted); }
 .pc-progress-cancel{ flex:0 0 auto; padding:0 14px; background:none; border:1px solid var(--danger); color:var(--danger); border-radius:var(--radius); font-weight:700; font-size:13px; cursor:pointer; }
+
+/* Arrange Consoles: full-screen list for putting the console bar in order (views.js) */
+.app-pop.arrange-pop{padding:0;align-items:stretch;justify-content:stretch;background:var(--bg);}
+.arrange-card{width:100%;height:100%;display:flex;flex-direction:column;gap:10px;padding:12px 12px 8px;box-sizing:border-box;}
+.arrange-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.arrange-title{color:var(--gold);font-weight:700;font-size:1.1rem;}
+.arrange-done{width:auto;padding:8px 22px;margin:0;}
+.arrange-list{position:relative;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;touch-action:pan-y;}
+.arrange-row{position:relative;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 6px 0 4px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:1.05rem;color:var(--text);user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s;}
+.arrange-grip{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);touch-action:none;cursor:grab;}
+.arrange-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.arrange-rename{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--muted);padding:0;}
+.arrange-row.dragging,.arrange-row.carried{z-index:2;background:var(--panel-2);border-color:var(--teal);box-shadow:0 6px 18px rgba(0,0,0,.45);}
+.arrange-row.dragging{transition:none;}
+.arrange-row.dragging .arrange-grip,.arrange-row.carried .arrange-grip{color:var(--teal);}
+.arrange-legend{font-size:0.8rem;color:var(--muted);text-align:center;padding-top:6px;border-top:1px solid var(--border);}
+.arrange-legend b{color:var(--text);}
+.arrange-legend .arrange-pad{display:none;}
+body.pad-mode .arrange-legend .arrange-pad{display:inline;}
+body.pad-mode .arrange-legend .arrange-touch{display:none;}

@@ -288,7 +288,11 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk sh">Left</span> <span class="hk sh">Right</span> on the tab headings</td><td>Switch tab straight away</td></tr>
         <tr><td><span class="hk sh">Left</span> <span class="hk sh">Right</span> on the console bar</td><td>Change console straight away</td></tr>
         <tr><td><span class="hk">B</span> on a console</td><td>Pick it and jump to its first game</td></tr>
-        <tr><td><span class="hk">A</span> while reordering consoles</td><td>Finish reordering</td></tr>
+        <tr><td>Hold <span class="hk">B</span> on a console</td><td>Open Arrange Consoles</td></tr>
+        <tr><td><span class="hk">B</span> in Arrange Consoles</td><td>Pick up the highlighted console, or put it down</td></tr>
+        <tr><td><span class="hk sh">Up</span> <span class="hk sh">Down</span> with a console picked up</td><td>Move it</td></tr>
+        <tr><td><span class="hk">Y</span> in Arrange Consoles</td><td>Rename the highlighted console</td></tr>
+        <tr><td><span class="hk">A</span> in Arrange Consoles</td><td>Put the console down, or close when none is picked up</td></tr>
       </table>
       <p>Tabs and consoles wrap around: going past the last one brings you back to the first.</p>` },
     { h: 'Game Library and Backlog', html: `
@@ -368,8 +372,8 @@ window.HELP_GUIDE = {
         <tr><td>Pinch on achievement tiles</td><td>3 to 6 tiles in a row</td></tr>
         <tr><td colspan="2">A pinch never zooms the page itself. Guides have their own text size (L2/R2) and manuals
         their own zoom buttons.</td></tr>
-        <tr><td>Hold a console</td><td>Reorder the console bar: drag a console to move it, tap its name to rename it,
-        then tap OK</td></tr>
+        <tr><td>Hold a console</td><td>Open Arrange Consoles: drag a console up or down by its handle (or hold it for
+        a moment first), tap the pencil to rename it, then tap Done</td></tr>
         <tr><td>Hold a Beaten tile</td><td>Show the game's title</td></tr>
         <tr><td>Hold an app</td><td>Choose which screen the app opens on</td></tr>
         <tr><td>Tap the top screen's fan art</td><td>Load every fan art picture for the game, then swipe to browse them</td></tr>
@@ -431,7 +435,11 @@ window.HELP_GUIDE = {
     { h: 'The console bar', html: `
       <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. It can show
       console <b>Logos</b> or <b>Names</b> (Display Options, Console bar).</p>
-      <p>Hold a console to put the bar in your own order or rename a console. Your order is shared by all three tabs.</p>` },
+      <p>Hold a console to open <b>Arrange Consoles</b>, a full-screen list of the consoles on that tab. Drag one up
+      or down to move it (the dotted handle on the left picks it up straight away) and tap the pencil to rename it.
+      With a controller, <b>B</b> picks the highlighted console up and puts it down, <b>Up</b> and <b>Down</b> move
+      it and <b>Y</b> renames it. Each move is saved straight away, and your order is shared by the Library and
+      Backlog. The Beaten tab keeps its consoles in order of games beaten.</p>` },
     { h: 'The top screen', html: `
       <figure class="hp-shot"><img src="help/img/top-screen.webp" alt="The top screen with fan art and the floating cartridge" loading="lazy"><figcaption>The top screen with fan art and the floating cartridge</figcaption></figure>
       <p>While you browse, the top screen shows the open game's <b>fan art</b>. Tap it to load every fan art picture

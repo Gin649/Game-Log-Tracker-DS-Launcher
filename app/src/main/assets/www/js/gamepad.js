@@ -503,8 +503,6 @@
       if(top.el.id === 'modal-backdrop'){ closeGameModal(); return true; }
       return false;
     }
-    const chipOk = document.getElementById('chip-ok'); // reorder mode for the console tabs: Back finishes it
-    if(chipOk){ chipOk.click(); return true; }
     if(menuOpen()){ closeDropdownMenu(); return true; }
     return false;
   }
@@ -667,6 +665,7 @@
     if(!menuOpen() && guideKey(name)) return;
     if(!menuOpen() && window.HelpBook && window.HelpBook.key(name)) return; // Help's own keys (help.js)
     if(!menuOpen() && window.RomPick && window.RomPick.key(name)) return; // L1/R1 change console in the ROM picker
+    if(!menuOpen() && window.ArrangeConsoles && window.ArrangeConsoles.key(name, confirmKey)) return; // Arrange Consoles (views.js)
     if(zoomKey(name, confirmKey)) return;
     if(DIRS.includes(name)){
       if(!wasShowing) ensureFocus(); // first press just shows where the highlight is

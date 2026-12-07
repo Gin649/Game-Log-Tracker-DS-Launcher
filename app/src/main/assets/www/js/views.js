@@ -224,8 +224,6 @@ function renderUnlocks(list){
 let consoleOrder = [];       // ConsoleNames in the order you chose
 let consoleNames = {};       // ConsoleName -> the name shown on its tab
 let consolePrefsState = 0;   // 0 not loaded, 1 loading, 2 loaded
-let chipEdit = false;        // reorder/rename mode
-let chipEditTab = '';
 
 async function loadConsolePrefs(){
   if(consolePrefsState) return;
@@ -268,77 +266,159 @@ function applyConsoleOrder(arrangement){
   saveConsolePrefs();
 }
 
-// Drag a tab to a new place: hold it for a moment to pick it up (moving sooner scrolls the row), slide it, let go.
-// A quick tap renames it instead.
-let chipClickBlockedUntil = 0;
-function dropChipDragTouch(chipRow){
-  if(chipRow._dragTouchMove) chipRow.removeEventListener('touchmove', chipRow._dragTouchMove);
-  chipRow._dragTouchMove = null;
-}
-function wireChipDrag(chipRow, systems){
-  const chips = Array.from(chipRow.querySelectorAll('.chip.edit'));
-  let drag = null;
-  // This listener makes the browser check with the page before it scrolls the row, so there is only ever one
-  // and it is taken off again when reorder mode ends (see dropChipDragTouch).
-  dropChipDragTouch(chipRow);
-  chipRow._dragTouchMove = (e) => { if(drag && drag.lifted) e.preventDefault(); };
-  chipRow.addEventListener('touchmove', chipRow._dragTouchMove, { passive: false });
-  chips.forEach((chip, idx) => {
-    chip.addEventListener('pointerdown', (e) => {
-      if(drag) return;
-      drag = { chip, idx, x0: e.clientX, y0: e.clientY, s0: chipRow.scrollLeft, lifted: false, id: e.pointerId, x: e.clientX, timer: null, scroller: null };
-      drag.timer = setTimeout(() => {
-        if(!drag) return;
-        drag.lifted = true;
-        chip.classList.add('lifted');
-        try{ chip.setPointerCapture(drag.id); }catch(err){}
-        drag.scroller = setInterval(() => { // slide the row when the finger is near either edge
-          const r = chipRow.getBoundingClientRect();
-          if(drag.x < r.left + 48) chipRow.scrollLeft -= 8;
-          else if(drag.x > r.right - 48) chipRow.scrollLeft += 8;
-          place();
-        }, 16);
-      }, 250);
+// Arrange Consoles: holding a console on the console bar opens a full-screen list of this tab's consoles, one big row
+// each. Touch: drag a row up or down by its handle, or anywhere on it after a short hold (moving sooner scrolls the
+// list); the pencil renames. Controller: the confirm button picks the highlighted console up, up/down move it, confirm
+// or Back puts it down, the button labelled Y renames, and Back with nothing picked up closes. Every move is saved
+// straight away, in the same order Library and Backlog share.
+const GRIP_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg>';
+const PENCIL_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+function openArrangeConsoles(systems, startSys){
+  if(document.getElementById('arrange-consoles') || !systems.length) return;
+  const attr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const pop = document.createElement('div');
+  pop.id = 'arrange-consoles';
+  pop.className = 'app-pop arrange-pop';
+  pop.innerHTML = `<div class="arrange-card">
+    <div class="arrange-head"><span class="arrange-title">Arrange Consoles</span><button class="btn-primary arrange-done" id="arrange-done">Done</button></div>
+    <div class="arrange-list" id="arrange-list">${systems.map(sys => `
+      <div class="arrange-row" role="button" tabindex="0" data-sys="${attr(sys)}">
+        <span class="arrange-grip">${GRIP_SVG}</span>
+        <span class="arrange-name">${attr(consoleLabel(sys))}</span>
+        <button class="arrange-rename" aria-label="Rename ${attr(consoleLabel(sys))}">${PENCIL_SVG}</button>
+      </div>`).join('')}
+    </div>
+    <div class="arrange-legend"><span class="arrange-touch">Drag a console to move it. The pencil renames it.</span><span class="arrange-pad"><b>B</b> pick up / put down &nbsp; <b>&uarr;&darr;</b> move &nbsp; <b>Y</b> rename</span></div>
+  </div>`;
+  document.body.appendChild(pop);
+  const list = pop.querySelector('#arrange-list');
+  const rows = () => Array.from(list.querySelectorAll('.arrange-row'));
+  const save = () => { applyConsoleOrder(rows().map(r => r.getAttribute('data-sys'))); renderSystemChips(); };
+  const padOn = () => document.body.classList.contains('pad-mode');
+  let carried = null; // the row picked up with the controller
+
+  const close = () => { drop(); pop.remove(); renderSystemChips(); };
+  pop.querySelector('#arrange-done').addEventListener('click', close);
+
+  const rename = (row) => {
+    const sys = row.getAttribute('data-sys');
+    renameConsoleTab(sys, () => {
+      const name = consoleLabel(sys);
+      row.querySelector('.arrange-name').textContent = name;
+      row.querySelector('.arrange-rename').setAttribute('aria-label', 'Rename ' + name);
+      if(padOn() && window.GLTPad) window.GLTPad.focus(row);
     });
-    const place = () => {
-      if(!drag || !drag.lifted) return;
-      drag.chip.style.transform = `translateX(${(drag.x - drag.x0) + (chipRow.scrollLeft - drag.s0)}px)`;
-    };
-    chip.addEventListener('pointermove', (e) => {
-      if(!drag || drag.chip !== chip) return;
-      drag.x = e.clientX;
-      if(!drag.lifted){
-        if(Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 10){ clearTimeout(drag.timer); drag = null; }
-        return;
-      }
-      place();
+  };
+  const pickUp = (row) => { carried = row; row.classList.add('carried'); };
+  function drop(){
+    if(!carried) return;
+    carried.classList.remove('carried');
+    carried = null;
+    save();
+  }
+  const moveCarried = (dir) => {
+    const row = carried;
+    if(dir < 0 && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+    else if(dir > 0 && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+    row.scrollIntoView({ block: 'nearest' });
+    if(window.GLTPad) window.GLTPad.focus(row);
+  };
+
+  rows().forEach(row => {
+    // a tap does nothing (dragging moves it); the controller's confirm button picks it up or puts it down
+    row.addEventListener('click', (e) => {
+      if(e.target.closest('.arrange-rename') || !padOn()) return;
+      if(carried === row) drop(); else { drop(); pickUp(row); }
     });
-    const end = (e) => {
-      if(!drag || drag.chip !== chip) return;
-      clearTimeout(drag.timer); clearInterval(drag.scroller);
-      const d = drag; drag = null;
-      if(!d.lifted) return; // a tap: the click that follows renames it
-      chipClickBlockedUntil = Date.now() + 500; // letting go after a drag isn't a tap
-      // where the picked-up tab ended up, compared with the middle of each of the others
-      const shift = (d.x - d.x0) + (chipRow.scrollLeft - d.s0);
-      const mid = c => c.offsetLeft + c.offsetWidth / 2;
-      const target = mid(d.chip) + shift;
-      const rest = chips.filter(c => c !== d.chip);
-      let at = rest.filter(c => mid(c) < target).length;
-      const next = systems.slice();
-      const moved = next.splice(d.idx, 1)[0];
-      next.splice(at, 0, moved);
-      if(e.type === 'pointerup') applyConsoleOrder(next);
-      renderSystemChips();
-    };
-    chip.addEventListener('pointerup', end);
-    chip.addEventListener('pointercancel', end);
-    chip.addEventListener('contextmenu', (e) => e.preventDefault());
-    chip.addEventListener('click', () => { if(Date.now() >= chipClickBlockedUntil) renameConsoleTab(systems[idx]); }); // a tap, or the controller's confirm button
+    row.querySelector('.arrange-rename').addEventListener('click', (e) => { e.stopPropagation(); drop(); rename(row); });
   });
+
+  // Touch dragging. The handle picks the row up at once; the rest of the row after a short hold.
+  let drag = null;
+  list.addEventListener('touchmove', (e) => { if(drag && drag.lifted) e.preventDefault(); }, { passive: false });
+  const place = () => {
+    const row = drag.row;
+    const lr = list.getBoundingClientRect();
+    // swap with a neighbour once the finger passes its middle
+    let prev = row.previousElementSibling, next = row.nextElementSibling;
+    while(prev && drag.y < prev.getBoundingClientRect().top + prev.offsetHeight / 2){ list.insertBefore(row, prev); prev = row.previousElementSibling; }
+    while(next && drag.y > next.getBoundingClientRect().top + next.offsetHeight / 2){ list.insertBefore(next, row); next = row.nextElementSibling; }
+    const want = drag.y - lr.top + list.scrollTop - drag.grab;
+    row.style.transform = `translateY(${want - row.offsetTop}px)`;
+  };
+  const lift = () => {
+    drag.lifted = true;
+    drop();
+    drag.row.classList.add('dragging');
+    try{ drag.row.setPointerCapture(drag.id); }catch(err){}
+    drag.scroller = setInterval(() => { // the list slides when the finger is near its top or bottom
+      const r = list.getBoundingClientRect();
+      if(drag.y < r.top + 40) list.scrollTop -= 8;
+      else if(drag.y > r.bottom - 40) list.scrollTop += 8;
+      place();
+    }, 16);
+    place();
+  };
+  list.addEventListener('pointerdown', (e) => {
+    const row = e.target.closest('.arrange-row');
+    if(drag || !row || e.target.closest('.arrange-rename')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { row, id: e.pointerId, y: e.clientY, y0: e.clientY, grab: e.clientY - row.getBoundingClientRect().top, lifted: false, timer: null, scroller: null };
+    if(e.target.closest('.arrange-grip')){ e.preventDefault(); lift(); }
+    else drag.timer = setTimeout(() => { if(drag && !drag.lifted) lift(); }, 250);
+  });
+  list.addEventListener('pointermove', (e) => {
+    if(!drag || e.pointerId !== drag.id) return;
+    drag.y = e.clientY;
+    if(!drag.lifted){
+      if(Math.abs(e.clientY - drag.y0) > 10){ clearTimeout(drag.timer); drag = null; } // that was a scroll
+      return;
+    }
+    place();
+  });
+  const end = (e) => {
+    if(!drag || e.pointerId !== drag.id) return;
+    clearTimeout(drag.timer); clearInterval(drag.scroller);
+    const d = drag; drag = null;
+    if(!d.lifted) return;
+    d.row.classList.remove('dragging');
+    d.row.style.transform = '';
+    save();
+  };
+  list.addEventListener('pointerup', end);
+  list.addEventListener('pointercancel', end);
+  list.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Controller keys while the list is the topmost window (gamepad.js asks first). Returns true when used.
+  window.ArrangeConsoles = {
+    key(name, confirmKey){
+      const pops = document.querySelectorAll('.app-pop');
+      if(!pop.isConnected || pops[pops.length - 1] !== pop) return false;
+      const back = (name === 'a' || name === 'b') && name !== confirmKey;
+      if(carried){
+        if(name === 'up' || name === 'down'){ moveCarried(name === 'up' ? -1 : 1); return true; }
+        if(name === confirmKey || back){ const row = carried; drop(); if(window.GLTPad) window.GLTPad.focus(row); return true; }
+        return true; // nothing else while a console is picked up
+      }
+      if(back){ close(); return true; }
+      if(name === 'x'){ // labelled Y on the Thor
+        const f = window.GLTPad && window.GLTPad.focused();
+        const row = f && f.closest ? f.closest('.arrange-row') : null;
+        if(row && list.contains(row)) rename(row);
+        return true;
+      }
+      return false;
+    }
+  };
+
+  const first = rows().find(r => r.getAttribute('data-sys') === startSys) || rows()[0];
+  if(first){
+    first.scrollIntoView({ block: 'center' });
+    if(padOn() && window.GLTPad) window.GLTPad.focus(first);
+  }
 }
 
-function renameConsoleTab(sys){
+function renameConsoleTab(sys, after){
   const old = document.getElementById('chip-rename'); if(old) old.remove();
   const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pop = document.createElement('div');
@@ -353,7 +433,7 @@ function renameConsoleTab(sys){
     <button class="btn-ghost" id="chip-rename-cancel">Cancel</button>
   </div>`;
   document.body.appendChild(pop);
-  const done = () => { pop.remove(); renderSystemChips(); };
+  const done = () => { pop.remove(); renderSystemChips(); if(after) after(); };
   pop.querySelector('#chip-rename-save').addEventListener('click', () => {
     const v = pop.querySelector('#chip-rename-input').value.trim();
     if(v && v !== sys) consoleNames[sys] = v; else delete consoleNames[sys];
@@ -367,7 +447,6 @@ function renameConsoleTab(sys){
 function renderSystemChips(){
   const chipRow = $('#system-chips');
   if(!consolePrefsState) loadConsolePrefs();
-  if(chipEdit && chipEditTab !== activeTab) chipEdit = false;
   const counts = {};
   const source = activeTab === 'year'
     ? libraryData.filter(g => {
@@ -383,22 +462,9 @@ function renderSystemChips(){
   const systems = yearTab ? Object.keys(counts).sort((a, b) => counts[b] - counts[a]) : orderedSystems(counts);
   const label = consoleLabel; // your tab names are used here too
 
-  if(systems.length === 0){ chipRow.innerHTML = ''; chipRow.classList.remove('editing', 'blades', 'logos'); dropChipDragTouch(chipRow); return; }
+  if(systems.length === 0){ chipRow.innerHTML = ''; chipRow.classList.remove('blades', 'logos'); return; }
   const attr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-  if(chipEdit){
-    // Reorder / rename mode: drag a tab to move it, tap its name to rename it, OK finishes.
-    chipRow.classList.add('editing');
-    chipRow.classList.remove('blades', 'logos');
-    chipRow.innerHTML = `<button class="chip chip-ok" id="chip-ok">OK</button>
-      <span class="chip chip-all-off">All</span>` + systems.map(sys => `
-      <button class="chip edit" data-sys="${attr(sys)}">${consoleLabel(sys)}</button>`).join('');
-    chipRow.querySelector('#chip-ok').addEventListener('click', () => { chipEdit = false; renderSystemChips(); });
-    wireChipDrag(chipRow, systems.slice());
-    return;
-  }
-  chipRow.classList.remove('editing');
-  dropChipDragTouch(chipRow);
 
   // The consoles are a ring of blades. The one you are on sits in the middle with its whole name, the two on
   // each side show a short name, and the rest are thin slivers.
@@ -472,7 +538,8 @@ function drawBlades(chipRow, at){
     const logo = logos && d <= 2 ? consoleLogo(sys) : '';
     const count = logo && d === 0 && b.count(sys) ? `<span class="blade-count">(${b.count(sys)})</span>` : '';
     const inside = logo ? `<img src="${logo}" alt="" draggable="false">${count}` : d === 0 ? name : d <= 2 ? b.attr(bladeCode(sys)) : '';
-    return `<button class="chip ${cls}${sys === 'All' && d ? ' first' : ''}" data-sys="${b.attr(sys)}" aria-label="${name}">${inside}</button>`;
+    const hold = sys !== 'All' && !b.yearTab ? ' data-hold' : ''; // holding the controller's confirm button arranges them
+    return `<button class="chip ${cls}${sys === 'All' && d ? ' first' : ''}" data-sys="${b.attr(sys)}" aria-label="${name}"${hold}>${inside}</button>`;
   };
   let l = '', r = '';
   for(let off = -left; off < 0; off++) l += blade(off);
@@ -500,6 +567,13 @@ let bladeTouchAt = 0;
 function wireBlades(chipRow){
   if(chipRow._bladesWired) return;
   chipRow._bladesWired = true;
+  // the controller held its confirm button on a console (gamepad.js sends "padhold", which doesn't bubble)
+  chipRow.addEventListener('padhold', (e) => {
+    const chip = e.target.closest ? e.target.closest('.chip[data-sys]') : null;
+    const b = chipRow._blades;
+    if(!chip || !b || b.yearTab || chip.getAttribute('data-sys') === 'All') return;
+    openArrangeConsoles(b.chips.slice(1), chip.getAttribute('data-sys'));
+  }, true);
   const STEP = 34; // how far a finger moves to turn the ring by one console
   let drag = null;
   const finish = (e, cancelled) => {
@@ -533,7 +607,7 @@ function wireBlades(chipRow){
       const d = drag;
       d.timer = setTimeout(() => {
         if(drag !== d || d.moved) return;
-        d.held = true; chipEdit = true; chipEditTab = activeTab; renderSystemChips();
+        d.held = true; openArrangeConsoles(b.chips.slice(1), chip.getAttribute('data-sys'));
       }, 600);
     }
   });

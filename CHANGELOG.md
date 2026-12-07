@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.3.8 (coming soon)
+## v1.3.8
 
 ### Added
 - Get from PC: copy a game that isn't on your device straight from a shared folder on your PC, Mac or NAS over Wi-Fi. Set up the PC once in Launcher Settings (PC Shared Folder), and a game's profile shows Get from PC whenever your PC has that game. Copies show their progress, speed and time left in place of Play, and free space is checked first. Multi-disc games bring all their discs, .cue games their track files, and zipped games are copied as they are.
@@ -11,6 +11,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Tracker Screen and Game Screen in Launcher Settings choose which screen the tracker and the games go on (tracker on the bottom and games on top by default). One Screen Only replaces them with Use Screen.
 
 ### Changed
+- Arranging consoles has a new full-screen list. Hold a console on the console bar to open Arrange Consoles, then drag a console up or down by its handle (or hold it for a moment first) and tap the pencil to rename it. With a controller, hold B on a console to open it, press B to pick a console up, move it with Up and Down, press B again to put it down, and Y renames it. This replaces the small row of tabs that was hard to drag.
 - Choose Default Emulator per System shows one tidy row per system, with the emulator's full name (like "RetroArch 64-bit · Genesis Plus GX"). Pick a row to choose from that system's emulators, with the recommended one marked.
 - Joey64 is now the default N64 emulator, with Mupen64Plus AE as the second choice.
 - Tracker on top screen has moved from Display Options to Tracker Screen in Launcher Settings.
