@@ -678,7 +678,11 @@ public class MainActivity extends Activity {
         // Back over another app (Discord, say) while a game runs: Android makes the tracker the app that takes the keys,
         // but the game lock leaves it no window that can. A button press then waits 5 seconds and Android reports the
         // app as not responding. So the tracker takes the controller until the game screen is touched (see below).
-        if (ArtWatch.gameRunning()) {
+        // Only when the tracker was hidden behind that app: a tap on the tracker while a game runs also brings it back
+        // here, and then the controller has to stay with the game.
+        boolean backFromHidden = cameBackFromHidden;
+        cameBackFromHidden = false;
+        if (ArtWatch.gameRunning() && backFromHidden) {
             try {
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
             } catch (Exception ignored) {
@@ -724,6 +728,15 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    // Set when the tracker was out of sight (another app covered it) and is coming back, see onResume
+    private boolean cameBackFromHidden;
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        cameBackFromHidden = true;
     }
 
     @Override
