@@ -454,7 +454,12 @@ public class SetupActivity extends Activity {
         e.setText(value);
         e.setTextColor(TEXT);
         e.setHintTextColor(MUTED);
-        e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        // a box around each field, with a thick gold outline on the one the controller is on
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_focused}, rounded(0x33FFFFFF, GOLD, 3));
+        bg.addState(new int[]{}, rounded(0x14FFFFFF, (MUTED & 0x00FFFFFF) | 0x66000000, 1));
+        e.setBackground(bg);
+        e.setPadding(dp(12), dp(10), dp(12), dp(10));
         e.setTextSize(15);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -478,7 +483,9 @@ public class SetupActivity extends Activity {
                 }
             });
         }
-        content.addView(e);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        flp.setMargins(0, dp(4), 0, dp(4));
+        content.addView(e, flp);
         return e;
     }
 
