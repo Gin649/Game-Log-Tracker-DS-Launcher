@@ -41,6 +41,34 @@ final class SetupInfo extends Presentation {
     private TextView editLabel;
     private EditText input;
     private Typed pending;
+    private LinearLayout legend;
+    private Button doneBtn;
+
+    // The controller keyboard: a grid of keys under the box, worked with the D-pad, like the tracker's own.
+    private static final String[][] LETTERS = {
+            {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"},
+            {"q", "w", "e", "r", "t", "y", "u", "i", "o", "p"},
+            {"a", "s", "d", "f", "g", "h", "j", "k", "l", "'"},
+            {"z", "x", "c", "v", "b", "n", "m", "-", ".", "@"},
+    };
+    private static final String[][] SYMBOLS = {
+            {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"},
+            {"!", "?", "/", ":", ";", "_", "@", "#", "(", ")"},
+            {"+", "=", "*", "%", "$", "~", "\"", ",", "<", ">"},
+            {"[", "]", "{", "}", "|", "\\", "^", "`", "-", "."},
+    };
+    private static final String[] BOTTOM = {"{shift}", "{sym}", "{space}", "{del}", "{done}"};
+    private LinearLayout keyboard;
+    private TextView preview;
+    private TextView padHelp;
+    private TextView[][] keyViews;
+    private boolean padMode;       // typing with the controller (the grid) rather than Android's keyboard
+    private boolean caps, sym;
+    private int row = 1, col = 0;
+    private int caret;
+    private String typed = "";
+    private boolean masked;
+    private int swallowUp = -1;    // the button that closed the box: its release must not reopen it
 
     SetupInfo(Activity owner, Display display, int bg, int gold, int teal, int text, int muted, int panel) {
         super(owner, display);
@@ -130,21 +158,38 @@ final class SetupInfo extends Presentation {
             }
             return false;
         });
+        input.setOnClickListener(v -> askForAndroidKeyboard());
         editBox.addView(input);
+
+        // controller typing: what has been typed, with a caret, then the keys
+        preview = label("", 18, text, false);
+        preview.setPadding(dp(10), dp(8), dp(10), dp(8));
+        preview.setBackground(box(panel, gold));
+        preview.setSingleLine(true);
+        preview.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        editBox.addView(preview);
+        keyboard = new LinearLayout(getContext());
+        keyboard.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        klp.setMargins(0, dp(8), 0, dp(6));
+        editBox.addView(keyboard, klp);
+        padHelp = label("B type   A delete   X space   Y capitals   R2 symbols   L1 / R1 cursor   Start done", 11, muted, false);
+        editBox.addView(padHelp);
+
         LinearLayout buttons = new LinearLayout(getContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         Button cancel = button("Cancel", false);
         cancel.setOnClickListener(v -> finishEdit(false));
-        Button done = button("Done", true);
-        done.setOnClickListener(v -> finishEdit(true));
+        doneBtn = button("Done", true);
+        doneBtn.setOnClickListener(v -> finishEdit(true));
         buttons.addView(cancel, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        buttons.addView(done, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        buttons.addView(doneBtn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         editBox.addView(buttons);
         editBox.setVisibility(View.GONE);
         root.addView(editBox, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         // the buttons to use (the labels printed on the console)
-        LinearLayout legend = new LinearLayout(getContext());
+        legend = new LinearLayout(getContext());
         legend.setOrientation(LinearLayout.HORIZONTAL);
         legend.setGravity(Gravity.CENTER_VERTICAL);
         addKey(legend, "B", "Open / change");
@@ -154,6 +199,10 @@ final class SetupInfo extends Presentation {
 
         setContentView(root);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
+        // This screen never takes the controller away from the settings: a tap here leaves the buttons working the
+        // other screen. It only takes the focus while something is typed here by touch, for Android's keyboard.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
     }
 
     private Button button(String s, boolean primary) {
@@ -209,49 +258,318 @@ final class SetupInfo extends Presentation {
         if (hasTip) tip.setText(tipText);
     }
 
-    /** Asks for text on this screen, where the keyboard works. */
-    void edit(String what, String value, boolean password, Typed done) {
+    /**
+     * Asks for text on this screen, where the keyboard works. With the controller (byPad) the keys are a grid here
+     * worked with the D-pad; by touch Android's keyboard is asked for, with the grid as a stand-in if it doesn't come.
+     */
+    void edit(String what, String value, boolean password, boolean byPad, Typed done) {
         if (editBox == null) return;
         pending = done;
+        padMode = byPad;
+        masked = password;
         editLabel.setText(what);
+        typed = value == null ? "" : value;
+        caret = typed.length();
+        caps = false;
+        sym = false;
+        row = 1;
+        col = 0;
         input.setInputType(password
                 ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
                 : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setText(value == null ? "" : value);
+        input.setText(typed);
         input.setSelection(input.getText().length());
         infoBox.setVisibility(View.GONE);
+        legend.setVisibility(View.GONE);
         editBox.setVisibility(View.VISIBLE);
-        input.requestFocus();
-        input.postDelayed(() -> {
-            InputMethodManager imm = (InputMethodManager) getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-        }, 250);
+        if (byPad) {
+            hideAndroidKeyboard();
+            input.setVisibility(View.GONE);
+            showKeys(true);
+        } else {
+            input.setVisibility(View.VISIBLE);
+            preview.setVisibility(View.GONE);
+            keyboard.setVisibility(View.GONE);
+            padHelp.setVisibility(View.GONE);
+            editLabel.setText(what + "  (tap the box to type)");
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            askForAndroidKeyboard();
+        }
     }
 
     boolean editing() {
         return editBox != null && editBox.getVisibility() == View.VISIBLE;
     }
 
+    /** Closes the box without keeping what was typed, when the settings page changes under it. */
+    void cancelEdit() {
+        if (editing()) finishEdit(false);
+    }
+
+    /** Asked for outright (flag 0): Android ignores an "implicit" request that didn't come from a tap on this screen. */
+    private void askForAndroidKeyboard() {
+        input.setFocusableInTouchMode(true);
+        input.requestFocus();
+        final InputMethodManager imm = (InputMethodManager) getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (imm == null) return;
+        input.postDelayed(() -> {
+            if (!editing() || padMode) return;
+            imm.restartInput(input);
+            if (!imm.showSoftInput(input, 0)) {
+                input.postDelayed(() -> {
+                    if (editing() && !padMode) imm.showSoftInput(input, 0);
+                }, 250);
+            }
+        }, 120);
+    }
+
+    private void hideAndroidKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // this screen got the focus from a tap while typing by touch: now Android's keyboard can come up
+        if (hasFocus && editing() && !padMode) {
+            askForAndroidKeyboard();
+            // still no keyboard after a moment: show the grid so typing works anyway
+            input.postDelayed(() -> {
+                if (!editing() || padMode) return;
+                android.view.WindowInsets wi = input.getRootWindowInsets();
+                if (wi == null || !wi.isVisible(android.view.WindowInsets.Type.ime())) showKeys(true);
+            }, 900);
+        }
+    }
+
+    // The grid
+
+    /** Shows or hides the grid. By touch the grid types into the box itself; with the controller into the preview. */
+    private void showKeys(boolean show) {
+        if (show && !padMode) {
+            // switching to the grid from a touch start: carry on from what's in the box
+            typed = input.getText().toString();
+            caret = typed.length();
+            input.setVisibility(View.GONE);
+            padMode = true;
+            hideAndroidKeyboard();
+        }
+        keyboard.setVisibility(show ? View.VISIBLE : View.GONE);
+        preview.setVisibility(show ? View.VISIBLE : View.GONE);
+        padHelp.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            buildKeys();
+            drawPreview();
+        }
+    }
+
+    private String[][] rows() {
+        String[][] top = sym ? SYMBOLS : LETTERS;
+        String[][] all = new String[top.length + 1][];
+        System.arraycopy(top, 0, all, 0, top.length);
+        all[top.length] = BOTTOM;
+        return all;
+    }
+
+    private String labelOf(String k) {
+        switch (k) {
+            case "{shift}": return caps ? "abc" : "ABC";
+            case "{sym}": return sym ? "abc" : "#+=";
+            case "{space}": return "Space";
+            case "{del}": return "⌫";
+            case "{done}": return "Done";
+            default: return caps ? k.toUpperCase(java.util.Locale.ROOT) : k;
+        }
+    }
+
+    private void buildKeys() {
+        keyboard.removeAllViews();
+        String[][] rs = rows();
+        keyViews = new TextView[rs.length][];
+        for (int r = 0; r < rs.length; r++) {
+            LinearLayout line = new LinearLayout(getContext());
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            keyViews[r] = new TextView[rs[r].length];
+            for (int c = 0; c < rs[r].length; c++) {
+                final int rr = r, cc = c;
+                final String k = rs[r][c];
+                TextView t = label(labelOf(k), 15, text, k.startsWith("{"));
+                t.setGravity(Gravity.CENTER);
+                t.setClickable(true);
+                t.setOnClickListener(v -> {
+                    row = rr;
+                    col = cc;
+                    press();
+                });
+                float weight = k.equals("{space}") ? 3f : (k.startsWith("{") ? 1.5f : 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), weight);
+                lp.setMargins(dp(2), dp(2), dp(2), dp(2));
+                line.addView(t, lp);
+                keyViews[r][c] = t;
+            }
+            keyboard.addView(line);
+        }
+        if (row >= rs.length) row = rs.length - 1;
+        if (col >= rs[row].length) col = rs[row].length - 1;
+        drawHighlight();
+    }
+
+    private void drawHighlight() {
+        if (keyViews == null) return;
+        for (int r = 0; r < keyViews.length; r++) {
+            for (int c = 0; c < keyViews[r].length; c++) {
+                boolean on = r == row && c == col;
+                keyViews[r][c].setBackground(box(on ? 0x33FFFFFF : panel, on ? gold : 0));
+            }
+        }
+    }
+
+    private void drawPreview() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < typed.length(); i++) {
+            if (i == caret) b.append('|');
+            b.append(masked ? '•' : typed.charAt(i));
+        }
+        if (caret >= typed.length()) b.append('|');
+        preview.setText(b.toString());
+    }
+
+    private void type(String s) {
+        typed = typed.substring(0, caret) + s + typed.substring(caret);
+        caret += s.length();
+        drawPreview();
+    }
+
+    private void backspace() {
+        if (caret == 0) return;
+        typed = typed.substring(0, caret - 1) + typed.substring(caret);
+        caret--;
+        drawPreview();
+    }
+
+    /** Types the highlighted key, or does what it says. */
+    private void press() {
+        String k = rows()[row][col];
+        switch (k) {
+            case "{shift}": caps = !caps; buildKeys(); break;
+            case "{sym}": sym = !sym; buildKeys(); break;
+            case "{space}": type(" "); break;
+            case "{del}": backspace(); break;
+            case "{done}": finishEdit(true); break;
+            default: type(caps ? k.toUpperCase(java.util.Locale.ROOT) : k);
+        }
+    }
+
+    /** Up and down keep to about the same spot across rows of different lengths. */
+    private void moveRow(int step) {
+        String[][] rs = rows();
+        int next = (row + step + rs.length) % rs.length;
+        int from = rs[row].length, to = rs[next].length;
+        col = Math.min(to - 1, (int) ((col + 0.5f) * to / from));
+        row = next;
+        drawHighlight();
+    }
+
+    private void moveCol(int step) {
+        int n = rows()[row].length;
+        col = (col + step + n) % n;
+        drawHighlight();
+    }
+
+    /**
+     * The controller while typing with the grid. The settings screen hands its buttons here while the box is open.
+     * Thor labels: B (Android's A) types, A (Android's B) deletes, X (Android's Y) space, Y (Android's X) capitals.
+     */
+    boolean padKey(KeyEvent e) {
+        if (!editing()) return false;
+        if (!padMode) {
+            // typing by touch: the controller's back closes the box, anything else picks up the grid
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                int code = e.getKeyCode();
+                if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_B) {
+                    closeBy(code, false);
+                } else {
+                    showKeys(true);
+                }
+            }
+            return true;
+        }
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+        int code = e.getKeyCode();
+        switch (code) {
+            case KeyEvent.KEYCODE_DPAD_UP: moveRow(-1); break;
+            case KeyEvent.KEYCODE_DPAD_DOWN: moveRow(1); break;
+            case KeyEvent.KEYCODE_DPAD_LEFT: moveCol(-1); break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: moveCol(1); break;
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                if (rows()[row][col].equals("{done}")) closeBy(code, true);
+                else press();
+                break;
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_DEL:
+                if (e.getRepeatCount() > 0 && typed.isEmpty()) break;
+                if (typed.isEmpty() && e.getRepeatCount() == 0) closeBy(code, false);
+                else backspace();
+                break;
+            case KeyEvent.KEYCODE_BUTTON_Y: if (e.getRepeatCount() == 0) type(" "); break;
+            case KeyEvent.KEYCODE_BUTTON_X: if (e.getRepeatCount() == 0) { caps = !caps; buildKeys(); } break;
+            case KeyEvent.KEYCODE_BUTTON_R2: if (e.getRepeatCount() == 0) { sym = !sym; buildKeys(); } break;
+            case KeyEvent.KEYCODE_BUTTON_L1: if (caret > 0) { caret--; drawPreview(); } break;
+            case KeyEvent.KEYCODE_BUTTON_R1: if (caret < typed.length()) { caret++; drawPreview(); } break;
+            case KeyEvent.KEYCODE_BUTTON_START: if (e.getRepeatCount() == 0) closeBy(code, true); break;
+            default: break;
+        }
+        return true;
+    }
+
+    private void closeBy(int code, boolean keep) {
+        swallowUp = code;
+        finishEdit(keep);
+    }
+
+    /** True for the release of the button that just closed the box, so it doesn't open the field again. */
+    boolean swallowRelease(KeyEvent e) {
+        if (swallowUp < 0 || e.getKeyCode() != swallowUp) return false;
+        if (e.getAction() == KeyEvent.ACTION_UP) swallowUp = -1;
+        return true;
+    }
+
     private void finishEdit(boolean keep) {
         Typed p = pending;
         pending = null;
-        String value = input.getText().toString();
-        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
-        if (imm != null) imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+        String value = padMode ? typed : input.getText().toString();
+        hideAndroidKeyboard();
+        input.clearFocus();
         editBox.setVisibility(View.GONE);
         infoBox.setVisibility(View.VISIBLE);
+        legend.setVisibility(View.VISIBLE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         if (keep && p != null) p.text(value);
     }
 
     // While nothing is being typed, the controller belongs to the settings on the other screen, even after this
-    // screen was touched.
+    // screen was touched. While typing with the grid, it works the grid.
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (!editing()) return owner.dispatchKeyEvent(event);
+        if (!editing()) {
+            if (swallowRelease(event)) return true;
+            return owner.dispatchKeyEvent(event);
+        }
+        if (padMode || isPadButton(event.getKeyCode())) return padKey(event);
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
             finishEdit(false);
             return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    private static boolean isPadButton(int code) {
+        return KeyEvent.isGamepadButton(code) || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT;
     }
 }

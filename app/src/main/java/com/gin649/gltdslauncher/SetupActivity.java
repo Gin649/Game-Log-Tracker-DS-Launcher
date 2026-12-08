@@ -466,14 +466,14 @@ public class SetupActivity extends Activity {
             e.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    typeInto(hint, e);
+                    typeInto(hint, e, false);
                 }
             });
             e.setOnKeyListener(new View.OnKeyListener() {
                 @Override
                 public boolean onKey(View v, int code, KeyEvent ev) {
                     if (!isConfirm(code)) return false;
-                    if (ev.getAction() == KeyEvent.ACTION_UP) typeInto(hint, e);
+                    if (ev.getAction() == KeyEvent.ACTION_UP) typeInto(hint, e, true);
                     return true;
                 }
             });
@@ -489,10 +489,10 @@ public class SetupActivity extends Activity {
         return screens != null && info.getDisplay().getDisplayId() == screens[1];
     }
 
-    private void typeInto(String what, final EditText e) {
+    private void typeInto(String what, final EditText e, boolean byPad) {
         if (info == null) return;
         boolean password = (e.getInputType() & InputType.TYPE_MASK_VARIATION) == InputType.TYPE_TEXT_VARIATION_PASSWORD;
-        info.edit(what, e.getText().toString(), password, new SetupInfo.Typed() {
+        info.edit(what, e.getText().toString(), password, byPad, new SetupInfo.Typed() {
             @Override
             public void text(String typed) {
                 e.setText(typed);
@@ -899,6 +899,9 @@ public class SetupActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        // while text is typed on the other screen, the controller works its keyboard there
+        if (info != null && info.editing()) return info.padKey(e);
+        if (info != null && info.swallowRelease(e)) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             if (e.getKeyCode() == KeyEvent.KEYCODE_BUTTON_L1) {
                 goBack();
@@ -953,9 +956,14 @@ public class SetupActivity extends Activity {
         return "";
     }
 
+    private int drawnStep = -1;
+
     // steps
     private void render() {
         emuGen++;
+        // a new page: the typing box for the old page's field closes
+        if (info != null && step != drawnStep) info.cancelEdit();
+        drawnStep = step;
         pcKeepTyped(); // what was typed in the PC fields survives the page being drawn again
         etPcHost = null;
         content = listRoot;
