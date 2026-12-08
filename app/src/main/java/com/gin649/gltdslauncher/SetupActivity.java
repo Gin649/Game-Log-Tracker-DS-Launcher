@@ -743,7 +743,7 @@ public class SetupActivity extends Activity {
                 {"swanstation", "SwanStation"}, {"pcsx_rearmed", "PCSX ReARMed"}, {"beetle_psx_hw", "Beetle PSX HW"},
                 {"mupen64plus_next", "Mupen64Plus-Next"}, {"parallel_n64", "ParaLLEl N64"}, {"mednafen_pce_fast", "Beetle PCE Fast"},
                 {"mednafen_pce", "Beetle PCE"}, {"mednafen_supergrafx", "Beetle SuperGrafx"}, {"mednafen_saturn", "Beetle Saturn"},
-                {"yabasanshiro", "YabaSanshiro"}, {"flycast", "Flycast"}, {"melonds", "melonDS"}, {"desmume", "DeSmuME"},
+                {"yabasanshiro", "YabaSanshiro"}, {"kronos", "Kronos"}, {"flycast", "Flycast"}, {"melonds", "melonDS"}, {"desmume", "DeSmuME"},
                 {"ppsspp", "PPSSPP"}, {"dolphin", "Dolphin"}, {"citra", "Citra"}, {"fbneo", "FinalBurn Neo"},
                 {"mame2003_plus", "MAME 2003-Plus"}, {"mame", "MAME"}, {"stella", "Stella"}, {"prosystem", "ProSystem"},
                 {"handy", "Handy"}, {"mednafen_lynx", "Beetle Lynx"}, {"mednafen_ngp", "Beetle NeoPop"},

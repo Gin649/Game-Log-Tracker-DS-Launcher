@@ -481,8 +481,9 @@
    "Saturn",
    "Sega Saturn"
   ],
-  "core": "yabasanshiro",
+  "core": "mednafen_saturn",
   "cores": [
+   "yabasanshiro",
    "kronos"
   ],
   "media": "disc"
