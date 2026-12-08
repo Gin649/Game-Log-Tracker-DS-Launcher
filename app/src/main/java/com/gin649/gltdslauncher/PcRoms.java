@@ -66,7 +66,7 @@ final class PcRoms {
     private static final String INDEX_FILE = "pc_index.json";
     private static final int INDEX_VERSION = 3;
     private static final long REFRESH_EVERY_MS = 24L * 60 * 60 * 1000;
-    private static final long LIVE_RECHECK_MS = 2L * 60 * 1000;
+    private static final long LIVE_RECHECK_MS = 15L * 1000;
 
     private static final ExecutorService BG = Executors.newSingleThreadExecutor();
     private static final ExecutorService COPY = Executors.newSingleThreadExecutor();
@@ -132,7 +132,7 @@ final class PcRoms {
             JSONObject m = folderMap(c);
             m.put(folder, base == null ? "" : base);
             Prefs.put(c, K_MAP, m.toString());
-            lastLiveCheck = 0; // the folder's files haven't been read yet: the next lookup reads the PC again
+            LIVE_CHECKED.clear(); // the folder's files haven't been read yet: the next lookup reads the PC again
             Index idx = index(c);
             if (idx != null) {
                 for (Folder f : idx.folders) {
@@ -174,7 +174,8 @@ final class PcRoms {
     }
 
     private static volatile Index index;
-    private static volatile long lastLiveCheck;
+    // when each game (console and title) last had its system's folders read again because it wasn't found
+    private static final Map<String, Long> LIVE_CHECKED = new java.util.concurrent.ConcurrentHashMap<String, Long>();
 
     static synchronized Index index(Context c) {
         if (index != null) return index;
@@ -407,6 +408,33 @@ final class PcRoms {
         }
     }
 
+    /**
+     * Reads just the PC folders for these systems again and updates the saved list, for a game that wasn't found.
+     * A new system folder on the PC isn't in the list yet, so then the whole share is read instead.
+     */
+    static Index rescanFolders(Context ctx, Index idx, Set<String> bases) throws Exception {
+        if (idx == null) return scan(ctx);
+        boolean any = false;
+        for (Folder f : idx.folders) if (bases.contains(f.base)) any = true;
+        if (!any) return scan(ctx);
+        synchronized (SCAN_LOCK) {
+            Conn c = open(ctx);
+            try {
+                Index fresh = new Index();
+                fresh.at = idx.at;
+                fresh.folders.addAll(idx.folders);
+                Set<String> again = new HashSet<String>();
+                for (Folder f : idx.folders) if (bases.contains(f.base)) again.add(f.name);
+                for (Entry e : idx.files) if (!again.contains(e.folder)) fresh.files.add(e);
+                for (String name : again) list(c, name, "", 0, fresh.files);
+                saveIndex(ctx, fresh);
+                return fresh;
+            } finally {
+                c.close();
+            }
+        }
+    }
+
     private static void list(Conn c, String folder, String sub, int depth, List<Entry> out) {
         List<FileIdBothDirectoryInformation> items;
         try {
@@ -515,16 +543,19 @@ final class PcRoms {
                 if (reach) idx = scan(ctx);
             }
             List<Pick> found = match(ctx, map, idx, bases, title);
-            if (found.isEmpty() && System.currentTimeMillis() - lastLiveCheck > LIVE_RECHECK_MS) {
-                // the list may be out of date (a game added on the PC since): read the folders again, if the PC is on
+            String recheckKey = console + "\n" + title;
+            Long lastHere = LIVE_CHECKED.get(recheckKey);
+            if (found.isEmpty() && (lastHere == null || System.currentTimeMillis() - lastHere > LIVE_RECHECK_MS)) {
+                // the list may be out of date (a game added on the PC since): read this system's folders again, if
+                // the PC is on. Only this system's folders, so it's quick, and for each game on its own.
                 if (!checked) {
                     reach = reachable(ctx);
                     checked = true;
                 }
                 if (reach) {
-                    lastLiveCheck = System.currentTimeMillis();
+                    LIVE_CHECKED.put(recheckKey, System.currentTimeMillis());
                     try {
-                        idx = scan(ctx);
+                        idx = rescanFolders(ctx, idx, bases);
                         found = match(ctx, map, idx, bases, title);
                     } catch (Exception ignored) {
                     }
