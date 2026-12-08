@@ -1388,6 +1388,11 @@ body.pad-mode .btn-primary.pad-focus,body.pad-mode #addgame-search-btn.btn-clear
   outline:3px solid var(--text);outline-offset:3px;box-shadow:0 0 0 8px rgba(var(--gold-rgb),0.45);transform:scale(1.02);}
 body.pad-mode .pad-focus.display-switch,
 body.pad-mode .pad-focus.chip{outline-offset:2px;}
+/* Text boxes: a ring outside the box and a lighter fill, so the one the controller is on stands out */
+body.pad-mode input.pad-focus:not([type=checkbox]):not([type=radio]):not([type=range]),
+body.pad-mode textarea.pad-focus,body.pad-mode select.pad-focus{
+  outline:3px solid var(--gold);outline-offset:2px;border-color:var(--gold);
+  box-shadow:0 0 0 7px rgba(var(--gold-rgb),0.3);background-color:rgba(255,255,255,0.08);}
 .pad-help{margin:6px 14px 10px;font-size:0.6562rem;line-height:1.7;color:var(--muted);}
 
 
