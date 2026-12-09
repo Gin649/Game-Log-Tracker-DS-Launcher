@@ -72,6 +72,35 @@ async function portsForGame(title){
   return list.filter(p => (p.games || []).some(g => portTitleKey(g) === key));
 }
 
+// Ports belong to one system's version of a game: RetroAchievements keeps a separate set for each (Ocarina of Time on
+// N64 and on 3DS), so a port of the N64 game goes with the N64 entry, never the 3DS one. These match a ports.json
+// console id to the console names games are saved under (RA's names, and the names of games added by hand).
+const PORT_CONSOLE_RE = {
+  nes: /^(nes|famicom|nintendo entertainment system)\b/i, snes: /\bsnes\b|super nintendo|super famicom/i,
+  n64: /^(nintendo 64|n64)$/i, gb: /^game ?boy$/i, gbc: /game ?boy colou?r/i, gba: /game ?boy advance|^gba$/i,
+  ds: /^(nintendo )?ds$/i, nds: /^(nintendo )?ds$/i, '3ds': /3ds/i, gcn: /gamecube/i, gamecube: /gamecube/i,
+  wii: /^(nintendo )?wii$/i, wiiu: /wii ?u/i, switch: /^(nintendo )?switch$/i, switch2: /switch ?2/i,
+  ps1: /^(playstation|ps1|psx|psone)$/i, psx: /^(playstation|ps1|psx|psone)$/i, ps2: /playstation 2|^ps2$/i,
+  ps3: /playstation 3|^ps3$/i, ps4: /playstation 4|^ps4$/i, ps5: /playstation 5|^ps5$/i,
+  psp: /playstation portable|^psp$/i, psvita: /vita/i, xbox: /^xbox$/i, xbox360: /xbox ?360/i, xboxone: /xbox one/i,
+  xboxseries: /xbox series/i, genesis: /genesis|mega ?drive/i, megadrive: /genesis|mega ?drive/i, saturn: /saturn/i,
+  dreamcast: /dreamcast/i, sms: /master system/i, gg: /game gear/i, '32x': /32x/i, segacd: /sega cd|mega-?cd/i,
+  arcade: /arcade/i, pce: /pc engine|turbografx/i, amiga: /amiga/i, neogeopocketcolor: /neo ?geo pocket/i,
+  pc: /^(pc|windows|dos|ms-dos|linux|mac)\b(?! engine)|pc \(|windows/i, dos: /^(pc|windows|dos|ms-dos)\b(?! engine)|windows/i,
+  mobile: /android|mobile|^ios$/i,
+};
+// Does this port fit a game saved under this console name? A port whose system isn't known fits any.
+function portConsoleMatches(p, consoleName){
+  const known = (p.consoles || []).filter(c => PORT_CONSOLE_RE[c]);
+  if(!known.length || !consoleName) return true;
+  return known.some(c => PORT_CONSOLE_RE[c].test(String(consoleName).trim()));
+}
+// Your game a port goes with: same title and same system, from a list of entries.
+function portOwnedGame(p, games){
+  const keys = (p.games || []).map(portTitleKey).filter(k => k.length >= 3);
+  return (games || []).find(g => keys.includes(portTitleKey(g.Title)) && portConsoleMatches(p, g.ConsoleName)) || null;
+}
+
 // A port that needs more than this device has (CPU type, Android version, Vulkan) is not offered at all.
 let portDeviceInfo = null;
 function portRunsHere(p){
@@ -92,6 +121,9 @@ function thorWirePorts(card, title, consoleName){
   if(!host || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return;
   portsForGame(title).then(async ports => {
     ports = ports.filter(portRunsHere);
+    // this version's ports first; ports of the game on other systems come after, under "Port of the N64 version"
+    ports.forEach(q => { q._other = !portConsoleMatches(q, consoleName); });
+    ports.sort((a, b) => (a._other ? 1 : 0) - (b._other ? 1 : 0));
     // Installed ports always show. The others show only when they really have an Android build; that check runs
     // in the background and takes a moment.
     const isInstalled = q => {
@@ -127,12 +159,28 @@ function thorWirePorts(card, title, consoleName){
       toggle.classList.toggle('open', open);
     });
     if(ports.length > 1) body.innerHTML = '<div class="gd-port-multi">Multiple Android ports available</div>';
-    ports.forEach((p, i) => wirePort(card, body, p, ports.length > 1, i === 0, title, consoleName, i === ports.length - 1));
+    let lastHint = '';
+    ports.forEach((p, i) => {
+      if(p._other){
+        const sys = typeof portConsoleLabel === 'function' ? portConsoleLabel(p) : String((p.consoles || [])[0] || '').toUpperCase();
+        if(sys !== lastHint){
+          lastHint = sys;
+          const h = document.createElement('div');
+          h.className = 'gd-port-multi gd-port-other';
+          h.textContent = 'Port of the ' + sys + ' version';
+          body.appendChild(h);
+        }
+      }
+      wirePort(card, body, p, ports.length > 1, i === 0 && !p._other, title, consoleName, i === ports.length - 1, !p._other);
+    });
     if(working) toggle.click(); // a download is running: show it
   });
 }
 
-function wirePort(card, host, p, several, first, title, consoleName, last){
+// own: the port is for this profile's system. A port of another system's version (own false) keeps its playtime and
+// Backlog entry with that version's game, not this one.
+function wirePort(card, host, p, several, first, title, consoleName, last, own){
+  if(own === undefined) own = true;
   const b = window.ThorBridge;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tag = ' (' + esc(String(p.repo || p.name).split('/').pop()) + ')'; // the project's own name (Ghostship, sm64coopdx), shown for one port too
@@ -203,7 +251,7 @@ function wirePort(card, host, p, several, first, title, consoleName, last){
       btn.dataset.mode = 'play';
       if(gotHere){
         gotHere = false;
-        if(typeof portEnsureEntry === 'function') portEnsureEntry(p, card.dataset.gameId).catch(() => {});
+        if(typeof portEnsureEntry === 'function') portEnsureEntry(p, own ? card.dataset.gameId : null).catch(() => {});
       }
       // Play on the Ports tab opened this profile to start this port: start it once, now that it is ready
       const auto = window.portAutoPlay;
@@ -245,7 +293,13 @@ function wirePort(card, host, p, several, first, title, consoleName, last){
       let res;
       try{ res = JSON.parse(b.portPlay(p.id, p.name, p.package || '')); }catch(e){ res = { ok: false, message: 'Could not open the port.' }; }
       say(res.message || '', !res.ok);
-      if(res.ok) portSessionStarted(card, p);
+      if(res.ok){
+        if(own) portSessionStarted(card, p, card.dataset.gameId);
+        else if(typeof portEnsureEntry === 'function'){
+          // another system's port: its time and the move to the Library go to that version's game
+          portEnsureEntry(p, null).then(id => { if(id != null) portSessionStarted(null, p, id); }).catch(() => {});
+        }
+      }
       return;
     }
     try{ b.portGet(p.id, p.repo, p.pattern || '', p.zip || ''); }catch(e){ say('Could not start the download.', true); return; }
@@ -306,22 +360,32 @@ function portRaLineHtml(p){
 // Port sessions: which game was played through a port, and when. Used for "Currently playing (Android port)", the
 // PORT tag on recent unlocks made while a port ran, and showing a casual beat in hardcore view for games you played
 // through a port. Kept on this device: [{ g: gameId, n: port name, s: start ms, e: last seen running ms }]
-const PORT_SESSIONS_KEY = 'glt-port-sessions';
+// Kept in the app's own storage, so backups and cloud sync carry it to a new install or another device.
+const PORT_SESSIONS_KEY = 'port-sessions';
+let portSessionsCache = null;
 function portSessions(){
-  try{ return JSON.parse(localStorage.getItem(PORT_SESSIONS_KEY) || '[]') || []; }catch(e){ return []; }
+  return portSessionsCache || [];
 }
 function savePortSessions(list){
-  try{ localStorage.setItem(PORT_SESSIONS_KEY, JSON.stringify(list.slice(-200))); }catch(e){}
+  portSessionsCache = list.slice(-300);
+  try{ window.storage.set(PORT_SESSIONS_KEY, JSON.stringify(portSessionsCache), false); }catch(e){}
 }
-function portSessionStarted(card, p){
-  const gameId = card && card.dataset.gameId;
-  if(!gameId) return;
+(async () => {
+  try{
+    const r = await window.storage.get(PORT_SESSIONS_KEY, false);
+    if(r && r.value) portSessionsCache = JSON.parse(r.value) || [];
+  }catch(e){}
+  if(!portSessionsCache) portSessionsCache = [];
+})();
+function portSessionStarted(card, p, gameId){
+  if(gameId == null || gameId === '') return;
   const now = Date.now();
   const list = portSessions();
   list.push({ g: String(gameId), i: p.id, r: !!p.ra, n: p.name || String(p.repo || '').split('/').pop(), s: now, e: now });
   savePortSessions(list);
   // the same start as Play: playtime, Now Playing, the live unlock check and moving it out of the Backlog
-  if(typeof thorStarted === 'function') thorStarted(card, /^\d+$/.test(gameId) ? Number(gameId) : gameId);
+  const idv = /^-?\d+$/.test(String(gameId)) ? Number(gameId) : gameId;
+  if(typeof thorStarted === 'function') thorStarted(card, idv);
   if(typeof thorSession !== 'undefined' && thorSession) thorSession.port = list[list.length - 1].n;
 }
 // The port session running now, if a port started from here is still open.
@@ -363,11 +427,22 @@ function portSecondsFor(gameId){
   const id = String(gameId);
   const seen = new Set();
   let sec = 0;
-  portSessions().forEach(x => {
-    if(x.g !== id || !x.i || x.r || seen.has(x.i)) return;
-    seen.add(x.i);
-    try{ sec += Number(b.portPlaytime(x.i)) || 0; }catch(e){}
-  });
+  const add = (portId) => {
+    if(!portId || seen.has(portId)) return;
+    seen.add(portId);
+    try{ sec += Number(b.portPlaytime(portId)) || 0; }catch(e){}
+  };
+  portSessions().forEach(x => { if(x.g === id && x.i && !x.r) add(x.i); });
+  // and any port of this game's own version with time counted, found through the ports list (so the time still adds
+  // up if the play history was lost)
+  const g = (typeof libraryData !== 'undefined' ? libraryData : []).find(x => String(x.GameID) === id);
+  if(g && Array.isArray(portsCatalog)){
+    const key = portTitleKey(g.Title);
+    portsCatalog.forEach(p => {
+      if(p.ra || seen.has(p.id)) return;
+      if((p.games || []).some(t => portTitleKey(t) === key) && portConsoleMatches(p, g.ConsoleName)) add(p.id);
+    });
+  }
   return sec;
 }
 // A playtime entry ({ hours, real, beaten }) with the game's time in ports without RA added. An estimate (no real

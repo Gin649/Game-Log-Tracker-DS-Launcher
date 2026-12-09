@@ -1770,3 +1770,4 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .gd-port-ra{font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);margin:4px 0 0;}
 .gd-port-ra.yes{color:var(--gold);}
 .pill-port{color:var(--teal);border:1px solid var(--teal);background:transparent;}
+.gd-port-other{margin-top:12px;color:var(--muted);}

@@ -31,21 +31,10 @@ function portConsoleLabel(p){
   return PORT_CONSOLE_LABEL[c] || String(c).toUpperCase();
 }
 
-// Every game title you have (Library, Backlog, recently played), by the key ports use to match titles.
+// Every game you have (Library, Backlog, recently played). A port is yours when one of them has the same title on the
+// same system (portOwnedGame in ports.js).
 function portsTabOwnedKeys(){
-  const keys = new Map();
-  [...(libraryData || []), ...(recentGamesData || [])].forEach(g => {
-    const k = portTitleKey(g.Title);
-    if(k.length >= 3 && !keys.has(k)) keys.set(k, g);
-  });
-  return keys;
-}
-function portOwnedGame(p, owned){
-  for(const t of p.games || []){
-    const g = owned.get(portTitleKey(t));
-    if(g) return g;
-  }
-  return null;
+  return [...(libraryData || []), ...(recentGamesData || [])];
 }
 
 // The port's game on RetroAchievements, found in RA's game list for the port's system: { g, cid } or null.
@@ -90,7 +79,7 @@ const PORT_CUSTOM_CONSOLE = {
 async function portEnsureEntry(p, knownId){
   const inLibrary = id => libraryData.some(g => String(g.GameID) === String(id));
   if(knownId != null && knownId !== '' && inLibrary(knownId)) return knownId;
-  const own = portOwnedGame(p, new Map([...(libraryData || [])].map(g => [portTitleKey(g.Title), g])));
+  const own = portOwnedGame(p, libraryData || []);
   if(own) return own.GameID;
   // an RA game: the profile you're on, or the port's game found on RA
   let raGame = null, cid = null;
