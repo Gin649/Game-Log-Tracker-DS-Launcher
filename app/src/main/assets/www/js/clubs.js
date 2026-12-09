@@ -212,7 +212,7 @@ const clubs = (function(){
       const total = Number(local.MaxPossible || 0);
       const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
       // a game tracked by hand is Beaten when you mark it, and In progress once Now Playing is ticked
-      const award = !isGameAwarded(local) ? null : local.customConsole ? { label: 'Beaten' } : awardInfo(local.HighestAwardKind);
+      const award = !isGameAwarded(local) ? null : local.customConsole ? { label: 'Beaten' } : awardInfo(local.HighestAwardKind, local.GameID);
       if(local.customConsole && !award && local.manualStarted && !earned){
         right = '<span class="pill pill-teal">In progress</span>';
       }

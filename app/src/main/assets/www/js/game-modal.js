@@ -535,7 +535,7 @@ async function openGameModal(gameId, opts){
   const est = estHoursCache[gameId];
   const awardKind = local ? local.HighestAwardKind : null;
   // The award date shows only when the badge says done in the current mode.
-  const raBeatenDateLabel = (local && local.HighestAwardDate && awardCountsInMode(awardKind))
+  const raBeatenDateLabel = (local && local.HighestAwardDate && awardCountsInMode(awardKind, gameId))
     ? formatBeatenDate(parseRADate(local.HighestAwardDate)) : '';
 
   const preRa = preRaFor(gameId); // what it had while it was tracked by hand, if it ever was
@@ -548,7 +548,7 @@ async function openGameModal(gameId, opts){
       ${profileHeroHtml({
         title, console: console_,
         statusHtml: (() => {
-          const award = awardInfo(awardKind);
+          const award = awardInfo(awardKind, gameId);
           if(award) return heroStatusHtml(award.label, award.cls === 'pill-gold' ? 'gold' : '', raBeatenDateLabel, preRaStar(gameId));
           // played counts too: a game in the Library (not the Backlog) is one RetroAchievements has seen you play,
           // even with no achievements yet
@@ -563,7 +563,7 @@ async function openGameModal(gameId, opts){
           <button id="modal-playtime-refresh" class="pt-refresh-btn" title="Re-check playtime with RetroAchievements" aria-label="Refresh playtime">⟳</button></div></div>`,
         details: [['Genre', genre], ['Released', releasedLabel], ['Publisher', publisher, true]],
       })}
-      ${typeof revisedNoteHtml === 'function' && local && awardCountsInMode(awardKind) ? revisedNoteHtml({ GameID: gameId, customConsole: false, HighestAwardKind: awardKind,
+      ${typeof revisedNoteHtml === 'function' && local && awardCountsInMode(awardKind, gameId) ? revisedNoteHtml({ GameID: gameId, customConsole: false, HighestAwardKind: awardKind,
         MaxPossible: totalAch, NumAwarded: local.NumAwarded ?? local.NumAchieved, NumAwardedHardcore: local.NumAwardedHardcore }) : ''}
       ${preRa && (preRa.minutes || preRa.beaten) ? `<div class="modal-progress gp-notes">
         ${preRa.minutes ? `<div class="row"><span>Playtime before RetroAchievements</span><span style="color:var(--gold)">${playLogTime(preRa.minutes)}</span></div>` : ''}

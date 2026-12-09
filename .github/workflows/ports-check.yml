@@ -1,7 +1,8 @@
 # Once a week, checks the Android ports list (data/ports.json) against GitHub and keeps ONE open issue,
 # "Android ports check", up to date with what needs a look: ports whose repo moved, is archived, is gone or has no
 # Android build any more, and new ports that are not listed yet (from Recompa, Joey's list and the Android Ports catalog). It fixes data/ports.json for renamed repos and flags
-# removed ones ("gone": true) but never deletes an entry, so an installed port stays in its game's profile.
+# removed ones ("gone": true) but never deletes an entry, so an installed port stays in its game's profile. It also
+# marks ports that have RetroAchievements ("ra": true). Saves to the branch it runs on (main on the weekly run).
 name: Ports check
 
 on:
@@ -28,16 +29,17 @@ jobs:
 
       - name: Save fixes to ports.json
         run: |
-          if ! git diff --quiet data/ports.json; then
+          if ! git diff --quiet data/ports.json || [ -n "$(git status --porcelain data/ports-ra-cache.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/ports.json
+            git add data/ports.json data/ports-ra-cache.json
             git commit -q -m "Ports list: fix renamed repos, flag removed ones [automated]"
-            git pull -q --rebase origin main
-            git push -q origin HEAD:main
+            git pull -q --rebase origin "$GITHUB_REF_NAME"
+            git push -q origin HEAD:"$GITHUB_REF_NAME"
           fi
 
       - name: Update the issue
+        if: github.ref_name == 'main'  # a test run on another branch leaves the issue alone
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

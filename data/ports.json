@@ -657,7 +657,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "jade-cocoon-story-of-the-tamamayu-jade-cocoon-on-bevy",
@@ -805,7 +806,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "knuckles-chaotix-chaotix-recompiled",
@@ -824,7 +826,8 @@
     ],
     "min_sdk": 24
    },
-   "pattern": "(?i)-android\\.apk$"
+   "pattern": "(?i)-android\\.apk$",
+   "ra": true
   },
   {
    "id": "knytt-stories-yknytt",
@@ -982,7 +985,8 @@
     ],
     "min_sdk": 24
    },
-   "pattern": "(?i)phone.*\\.apk$"
+   "pattern": "(?i)phone.*\\.apk$",
+   "ra": true
   },
   {
    "id": "mario-party-6-mario-party-6-native-port",
@@ -1185,7 +1189,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "mystical-ninja-starring-goemon-goemon64recomp-android",
@@ -1280,7 +1285,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "pilotwings-64-birdman64",
@@ -1545,7 +1551,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "simcity-urbanrecomp-enhanced",
@@ -2107,7 +2114,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "thelegendofzeldatheminishcap-projectpicori",
@@ -2486,7 +2494,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "yu-gi-oh-forbidden-memories-yu-gi-oh-forbidden-memories-recompiled",
@@ -2684,7 +2693,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "differentnet-barony-android-port",
@@ -3262,7 +3272,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "thesoim-ecstatica-1994-port-android",
@@ -3866,7 +3877,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "glkarin-com-n0n3m4-diii4a",
@@ -4286,7 +4298,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "masterllgod-midnight-club-3-dub-edition-remix-port-nativo",
@@ -9210,7 +9223,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "deivid22srk-flatout2-portmaster",
@@ -10240,7 +10254,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "saltlordd-lo-saltlordedition",
@@ -11284,7 +11299,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "modinmobilests-slaytheamethystmodded",
@@ -11746,7 +11762,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "erpiopio-legacytrilogy-thor",
@@ -12178,7 +12195,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "ch1ppyone-jail-recomp",
@@ -12520,7 +12538,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "ronyzix-superbomberman4snesrecomp",
@@ -13062,7 +13081,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "joppietoppie-galaxy-on-fire-2-unity-remake",
@@ -13099,7 +13119,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "daniele-rapagnani-alephone-android",
@@ -13484,7 +13505,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "dfdx047-hiddenleaf",
@@ -14323,7 +14345,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "cyberlifeyt-mw2-crossplay",
@@ -14877,7 +14900,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "cherepavel-nfsu1-android",
@@ -15653,7 +15677,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "takasky85-classicmacapeiron",
@@ -15925,7 +15950,8 @@
     ],
     "min_sdk": 24
    },
-   "pattern": "^SpiritTracks\\.apk$"
+   "pattern": "^SpiritTracks\\.apk$",
+   "ra": true
   },
   {
    "id": "cleverdee-pop-sot-android",
@@ -15979,7 +16005,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "iamwilmar-resonance-recomp",
@@ -18025,7 +18052,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "thewierdnut-endless-mobile",

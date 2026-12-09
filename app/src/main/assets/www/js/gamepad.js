@@ -433,9 +433,9 @@
     if(menuOpen() || topOverlay()) return;
     const panel = document.querySelector('.tab-panel.active');
     if(!panel) return;
-    const first = candidates(panel).find(i => i.el.matches('.cart, .lib-table tbody tr:not(.lib-sec), .year-item, .app-launch'));
+    const first = candidates(panel).find(i => i.el.matches('.cart, .lib-table tbody tr:not(.lib-sec), .year-item, .app-launch, .pt-row button'));
     if(first) setFocus(first.el);
-    else if(panel.id === 'tab-apps' && (tries || 0) < 8) setTimeout(() => focusFirstGame((tries || 0) + 1), 250); // the app list fills in a moment after the tab opens
+    else if((panel.id === 'tab-apps' || panel.id === 'tab-ports') && (tries || 0) < 8) setTimeout(() => focusFirstGame((tries || 0) + 1), 250); // the app list fills in a moment after the tab opens
   }
 
   // Buttons
@@ -518,7 +518,7 @@
       if(padMode) setFocus(box);
       return true;
     }
-    const box = document.querySelector('#tab-library.active #lib-search, #tab-backlog.active #backlog-search, #tab-apps.active #apps-search');
+    const box = document.querySelector('#tab-library.active #lib-search, #tab-backlog.active #backlog-search, #tab-apps.active #apps-search, #tab-ports.active #ports-search');
     if(!box || !box.value) return false;
     box.value = '';
     box.dispatchEvent(new Event('input', { bubbles: true }));
@@ -607,7 +607,7 @@
       window.thorQuickPlay(focusEl);
       return;
     }
-    const find = () => document.querySelector('#tab-library.active #lib-search, #tab-backlog.active #backlog-search, #tab-apps.active #apps-search');
+    const find = () => document.querySelector('#tab-library.active #lib-search, #tab-backlog.active #backlog-search, #tab-apps.active #apps-search, #tab-ports.active #ports-search');
     let input = find();
     if(!input){
       const lib = document.querySelector('.tab-btn[data-tab="library"]');

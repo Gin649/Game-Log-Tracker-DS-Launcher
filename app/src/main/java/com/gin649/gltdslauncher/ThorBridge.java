@@ -2244,6 +2244,12 @@ final class ThorBridge {
         return Ports.state(act, slug, name, pkg);
     }
 
+    /** Ports tab: which of these ports are installed, in one go. See Ports.installedMany. */
+    @JavascriptInterface
+    public String portInstalledMany(String json) {
+        return Ports.installedMany(act, json);
+    }
+
     /** "yes", "no" or "checking": does this port have an Android build in its recent releases? */
     @JavascriptInterface
     public String portAvailable(String repo, String pattern) {

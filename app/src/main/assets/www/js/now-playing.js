@@ -42,8 +42,9 @@ const nowPlaying = (function(){
     if(!id) return null;
     const local = libraryData.find(g => String(g.GameID) === id) || recentGamesData.find(g => String(g.GameID) === id);
     const fromRa = summary && String(summary.id) === id;
+    const port = run && thorSession.port ? thorSession.port : '';
     return {
-      id, running: !!run,
+      id, running: !!run, port,
       title: (local && local.Title) || (fromRa ? summary.title : ''),
       console: (local && local.ConsoleName) || (fromRa ? summary.console : ''),
       icon: local && local.ImageIcon ? imgUrl(local.ImageIcon) : '',
@@ -76,9 +77,9 @@ const nowPlaying = (function(){
       ${canResume ? '<button type="button" class="np-resume">▶ Resume</button>' : ''}
       <div class="np-art">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : ''}</div>
       <div class="np-info" role="button" data-game-id="${esc(g.id)}">
-        <p class="np-label">${g.running ? 'Currently playing' : 'Last played'}</p>
+        <p class="np-label">${g.running ? (g.port ? 'Currently playing · Android port' : 'Currently playing') : 'Last played'}</p>
         <p class="np-title">${esc(g.title)}</p>
-        <p class="np-sub">${esc(g.rp || g.console)}</p>
+        <p class="np-sub">${esc(g.rp || (g.port ? g.port + ' · RA casual' : g.console))}</p>
       </div>`;
     el.style.display = '';
     if(el.npHtml === html) return;
@@ -102,7 +103,8 @@ const nowPlaying = (function(){
     const g = current();
     const show = g && g.running && String(card.dataset.gameId) === g.id;
     if(!show){ if(old) old.remove(); return; }
-    const text = g.rp ? 'Currently playing: ' + g.rp : 'Currently playing';
+    const lead = g.port ? 'Currently playing (' + g.port + ' port)' : 'Currently playing';
+    const text = g.rp ? lead + ': ' + g.rp : lead;
     if(old){ if(old.textContent !== text) old.textContent = text; return; }
     const play = card.querySelector('#modal-play-btn');
     if(!play) return;

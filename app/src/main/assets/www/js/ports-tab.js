@@ -1,0 +1,279 @@
+// Ports tab: every Android port in the list (ports.json), with filters, a RetroAchievements column, and Download /
+// Update right here. A port is always played through its game's profile: Play opens the profile and starts the port
+// from there, Game profile opens the profile without starting anything. That way playtime, Now Playing and the
+// live unlock check work exactly as they do for a game played from the profile.
+
+const PORTS_TAB_FILTER_KEY = 'ports-tab-filter';
+let portsTabFilter = 'foryou';   // foryou | installed | updates | ra | all
+let portsTabInstalled = {};      // port id -> package, read in one go when the tab opens
+let portsTabUpdates = {};        // port id -> newer tag, for installed ports with a newer build
+let portsTabRendered = 0;        // how many rows are drawn (more are added as you scroll)
+const PORTS_TAB_PAGE = 60;
+
+// ports.json console ids, as people read them
+const PORT_CONSOLE_LABEL = {
+  nes: 'NES', snes: 'SNES', n64: 'N64', gcn: 'GameCube', gamecube: 'GameCube', wii: 'Wii', wiiu: 'Wii U', switch: 'Switch',
+  switch2: 'Switch 2', gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'GBA', ds: 'DS', nds: 'DS', '3ds': '3DS', ps1: 'PS1',
+  psx: 'PS1', ps2: 'PS2', ps3: 'PS3', ps4: 'PS4', psp: 'PSP', psvita: 'PS Vita', xbox: 'Xbox', xbox360: 'Xbox 360',
+  genesis: 'Genesis', megadrive: 'Genesis', saturn: 'Saturn', dreamcast: 'Dreamcast', sms: 'Master System', gg: 'Game Gear',
+  '32x': '32X', segacd: 'Sega CD', arcade: 'Arcade', amiga: 'Amiga', pc: 'PC', dos: 'DOS', mobile: 'Mobile', other: 'Other',
+  neogeopocketcolor: 'Neo Geo Pocket Color', pce: 'TurboGrafx-16',
+};
+// ports.json console ids -> RetroAchievements console ids, to find a port's game when it isn't in your Library
+const PORT_RA_CONSOLE = {
+  genesis: 1, megadrive: 1, n64: 2, snes: 3, gb: 4, gba: 5, gbc: 6, nes: 7, pce: 8, segacd: 9, '32x': 10, sms: 11,
+  ps1: 12, psx: 12, gg: 15, gcn: 16, gamecube: 16, ds: 18, nds: 18, wii: 19, ps2: 21, arcade: 27, saturn: 39,
+  dreamcast: 40, psp: 41, '3ds': 62, neogeopocketcolor: 14,
+};
+
+function portConsoleLabel(p){
+  const c = (p.consoles || [])[0] || 'other';
+  return PORT_CONSOLE_LABEL[c] || String(c).toUpperCase();
+}
+
+// Every game title you have (Library, Backlog, recently played), by the key ports use to match titles.
+function portsTabOwnedKeys(){
+  const keys = new Map();
+  [...(libraryData || []), ...(recentGamesData || [])].forEach(g => {
+    const k = portTitleKey(g.Title);
+    if(k.length >= 3 && !keys.has(k)) keys.set(k, g);
+  });
+  return keys;
+}
+function portOwnedGame(p, owned){
+  for(const t of p.games || []){
+    const g = owned.get(portTitleKey(t));
+    if(g) return g;
+  }
+  return null;
+}
+
+// The game profile a port belongs to: your own entry for the game when you have one, otherwise the game on
+// RetroAchievements (found in its game list for the port's system). null when neither is found.
+async function portProfileId(p){
+  const own = portOwnedGame(p, portsTabOwnedKeys());
+  if(own) return own.GameID;
+  const keys = (p.games || []).map(portTitleKey).filter(k => k.length >= 3);
+  for(const c of p.consoles || []){
+    const cid = PORT_RA_CONSOLE[c];
+    if(!cid || typeof getGameListForConsole !== 'function') continue;
+    let list = [];
+    try{ list = (await getGameListForConsole(cid, true)) || []; }catch(e){ list = []; }
+    const hit = list.find(g => {
+      const t = String(g.Title ?? g.title ?? '');
+      return !/~(hack|homebrew|demo|prototype|unlicensed)~/i.test(t) && keys.includes(portTitleKey(t));
+    });
+    if(hit) return Number(hit.ID ?? hit.id);
+  }
+  return null;
+}
+
+// Opens the port's game profile; with play, the profile starts the port as soon as its Ports section is ready.
+async function portsTabOpen(p, play, msgEl){
+  if(msgEl){ msgEl.textContent = 'Finding the game…'; msgEl.style.display = ''; }
+  const id = await portProfileId(p);
+  if(id == null){
+    if(msgEl) msgEl.textContent = 'No game profile was found for this port. Add the game with Add Game, then play the port from its profile.';
+    return;
+  }
+  if(msgEl){ msgEl.textContent = ''; msgEl.style.display = 'none'; }
+  if(play) window.portAutoPlay = { id: p.id, until: Date.now() + 30000 };
+  openGameModal(id);
+}
+
+function portsTabReadInstalled(list){
+  portsTabInstalled = {};
+  if(!window.ThorBridge || typeof window.ThorBridge.portInstalledMany !== 'function') return;
+  try{
+    portsTabInstalled = JSON.parse(window.ThorBridge.portInstalledMany(JSON.stringify(
+      list.map(p => ({ id: p.id, name: p.name, package: p.package || '' }))))) || {};
+  }catch(e){ portsTabInstalled = {}; }
+}
+
+// Installed ports are checked for a newer build in the background (the app remembers the answer for six hours).
+async function portsTabCheckUpdates(list){
+  const b = window.ThorBridge;
+  if(!b || typeof b.portUpdate !== 'function') return;
+  const installed = list.filter(p => portsTabInstalled[p.id] && p.repo);
+  let changed = false;
+  await Promise.all(installed.map(async p => {
+    for(let i = 0; i < 25; i++){
+      let r = { status: 'unknown' };
+      try{ r = JSON.parse(b.portUpdate(p.id, p.name, p.package || '', p.repo, p.pattern || '')); }catch(e){}
+      if(r.status === 'yes'){ if(!portsTabUpdates[p.id]){ portsTabUpdates[p.id] = r.tag || 'new'; changed = true; } return; }
+      if(r.status !== 'checking'){ if(portsTabUpdates[p.id]){ delete portsTabUpdates[p.id]; changed = true; } return; }
+      await new Promise(res => setTimeout(res, 700));
+    }
+  }));
+  if(changed && activeTab === 'ports') renderPortsList();
+}
+
+function portsTabVisible(list){
+  const owned = portsTabOwnedKeys();
+  const q = ($('#ports-search').value || '').trim();
+  const qk = q ? portTitleKey(q) : '';
+  const ql = q.toLowerCase();
+  return list.filter(p => {
+    const installed = !!portsTabInstalled[p.id];
+    if(p.gone && !installed) return false;            // removed from GitHub: only someone who has it still sees it
+    if(!installed && typeof portRunsHere === 'function' && !portRunsHere(p)) return false;
+    if(portsTabFilter === 'installed' && !installed) return false;
+    if(portsTabFilter === 'updates' && !portsTabUpdates[p.id]) return false;
+    if(portsTabFilter === 'ra' && !p.ra) return false;
+    if(portsTabFilter === 'foryou' && !installed && !portOwnedGame(p, owned)) return false;
+    if(q){
+      const hay = [p.name, p.repo, ...(p.games || [])].join(' ').toLowerCase();
+      if(!hay.includes(ql) && !(qk && (p.games || []).some(g => portTitleKey(g).includes(qk)))) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    // installed first, then A to Z by game
+    const ia = portsTabInstalled[a.id] ? 0 : 1, ib = portsTabInstalled[b.id] ? 0 : 1;
+    if(ia !== ib) return ia - ib;
+    return String((a.games || [])[0] || a.name).localeCompare(String((b.games || [])[0] || b.name));
+  });
+}
+
+let portsTabList = [];   // everything in ports.json
+let portsTabShown = [];  // after the filter and search
+
+function portRowHtml(p, i){
+  const installed = !!portsTabInstalled[p.id];
+  const upd = portsTabUpdates[p.id];
+  const game = (p.games || [])[0] || p.name;
+  const project = String(p.repo || '').split('/').pop();
+  const portName = p.name && p.name !== game ? p.name : project;
+  const status = upd ? '<span class="pt-status upd">↑ Update</span>'
+    : installed ? '<span class="pt-status ok">✓ Installed</span>'
+    : '<span class="pt-status">Not installed</span>';
+  const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>'
+    : '<span class="pt-ra-none" title="No RetroAchievements in this port">—</span>';
+  const btns = installed
+    ? `<button class="btn-primary pt-play" data-i="${i}">▶ Play</button>
+       ${upd ? `<button class="btn-ghost pt-get" data-i="${i}">Update</button>` : ''}
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
+    : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
+  return `<div class="pt-row" data-i="${i}">
+    <div class="pt-main">
+      <p class="pt-game">${esc(game)}</p>
+      <p class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))}</p>
+    </div>
+    <div class="pt-col-ra">${ra}</div>
+    <div class="pt-col-status">${status}</div>
+    <div class="pt-btns">${btns}</div>
+    <div class="pt-msg" style="display:none;"></div>
+  </div>`;
+}
+
+function renderPortsList(){
+  const wrap = $('#ports-wrap');
+  if(!wrap) return;
+  portsTabShown = portsTabVisible(portsTabList);
+  const counts = { installed: 0, updates: 0, ra: 0 };
+  portsTabList.forEach(p => {
+    if(portsTabInstalled[p.id]) counts.installed++;
+    if(portsTabUpdates[p.id]) counts.updates++;
+    if(p.ra && (!p.gone || portsTabInstalled[p.id])) counts.ra++;
+  });
+  document.querySelectorAll('#ports-filters [data-f]').forEach(b => {
+    const f = b.getAttribute('data-f');
+    b.classList.toggle('active', f === portsTabFilter);
+    b.setAttribute('aria-pressed', f === portsTabFilter ? 'true' : 'false');
+    const n = f === 'installed' ? counts.installed : f === 'updates' ? counts.updates : f === 'ra' ? counts.ra : null;
+    const base = b.getAttribute('data-label');
+    b.textContent = n == null ? base : base + ' (' + n + ')';
+  });
+  $('#ports-count').textContent = portsTabShown.length ? '(' + portsTabShown.length + ')' : '';
+  if(!portsTabShown.length){
+    const why = portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All.'
+      : portsTabFilter === 'installed' ? 'No ports installed yet.'
+      : portsTabFilter === 'updates' ? 'All your ports are up to date.'
+      : 'No ports match.';
+    wrap.innerHTML = `<div class="empty">${why}</div>`;
+    portsTabRendered = 0;
+    return;
+  }
+  portsTabRendered = Math.min(PORTS_TAB_PAGE, portsTabShown.length);
+  wrap.innerHTML = `<div class="pt-head"><span class="pt-main">Game · port</span><span class="pt-col-ra">RA</span><span class="pt-col-status">Status</span><span class="pt-btns"></span></div>`
+    + portsTabShown.slice(0, portsTabRendered).map((p, i) => portRowHtml(p, i)).join('')
+    + (portsTabRendered < portsTabShown.length ? '<button class="btn-ghost pt-more">Show more</button>' : '');
+}
+
+// Download or update a port from the list; the row shows how it goes.
+function portsTabGet(p, row){
+  const b = window.ThorBridge;
+  const msg = row.querySelector('.pt-msg');
+  const say = (t, err) => { msg.style.display = t ? '' : 'none'; msg.textContent = t || ''; msg.classList.toggle('error', !!err); };
+  try{ b.portGet(p.id, p.repo, p.pattern || '', p.zip || ''); }catch(e){ say('Could not start the download.', true); return; }
+  row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+  let waited = 0;
+  const poll = () => {
+    if(!row.isConnected) return;
+    let s;
+    try{ s = JSON.parse(b.portState(p.id, p.name, p.package || '')); }catch(e){ s = { state: 'error' }; }
+    if(s.state === 'working'){
+      say((s.message || 'Working…') + (s.percent >= 0 && s.percent < 100 ? ' ' + s.percent + '%' : ''));
+      setTimeout(poll, 1000);
+      return;
+    }
+    if(s.state === 'error'){ say(s.message || 'Could not get the port.', true); row.querySelectorAll('button').forEach(x => { x.disabled = false; }); return; }
+    if(s.installed){
+      portsTabInstalled[p.id] = 'yes';
+      delete portsTabUpdates[p.id];
+      renderPortsList();
+      return;
+    }
+    // "ready": Android's installer is showing; wait for the person to finish it
+    say(s.message || 'Finish installing in the window Android opened.');
+    if(++waited < 180) setTimeout(poll, 1000);
+    else row.querySelectorAll('button').forEach(x => { x.disabled = false; });
+  };
+  setTimeout(poll, 500);
+}
+
+async function renderPorts(){
+  if(typeof loadPortsCatalog !== 'function') return;
+  try{
+    const r = await window.storage.get(PORTS_TAB_FILTER_KEY, false);
+    if(r && r.value) portsTabFilter = r.value;
+  }catch(e){}
+  if(!portsTabList.length) $('#ports-wrap').innerHTML = '<div class="loading">Loading</div>';
+  portsTabList = (await loadPortsCatalog()) || [];
+  portsTabReadInstalled(portsTabList);
+  renderPortsList();
+  portsTabCheckUpdates(portsTabList);
+}
+
+(function(){
+  const btn = document.getElementById('tab-ports-btn');
+  if(!btn || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return; // only inside the launcher
+  btn.style.display = '';
+  $('#ports-search').addEventListener('input', renderPortsList);
+  document.getElementById('ports-filters').addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-f]');
+    if(!f) return;
+    portsTabFilter = f.getAttribute('data-f');
+    try{ window.storage.set(PORTS_TAB_FILTER_KEY, portsTabFilter, false); }catch(e){}
+    renderPortsList();
+  });
+  $('#ports-wrap').addEventListener('click', (ev) => {
+    if(ev.target.closest('.pt-more')){
+      const wrap = $('#ports-wrap');
+      const more = wrap.querySelector('.pt-more');
+      const next = Math.min(portsTabRendered + PORTS_TAB_PAGE, portsTabShown.length);
+      more.insertAdjacentHTML('beforebegin', portsTabShown.slice(portsTabRendered, next).map((p, k) => portRowHtml(p, portsTabRendered + k)).join(''));
+      portsTabRendered = next;
+      if(portsTabRendered >= portsTabShown.length) more.remove();
+      return;
+    }
+    const b = ev.target.closest('button[data-i]');
+    if(!b) return;
+    const p = portsTabShown[Number(b.getAttribute('data-i'))];
+    const row = b.closest('.pt-row');
+    if(!p || !row) return;
+    if(b.classList.contains('pt-get')) portsTabGet(p, row);
+    else if(b.classList.contains('pt-play')) portsTabOpen(p, true, row.querySelector('.pt-msg'));
+    else if(b.classList.contains('pt-profile')) portsTabOpen(p, false, row.querySelector('.pt-msg'));
+  });
+})();

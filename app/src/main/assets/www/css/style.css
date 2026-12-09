@@ -1746,3 +1746,25 @@ body.pad-mode .sm-link.pad-focus{outline:2px solid var(--gold);outline-offset:3p
 .arrange-legend .arrange-pad{display:none;}
 body.pad-mode .arrange-legend .arrange-pad{display:inline;}
 body.pad-mode .arrange-legend .arrange-touch{display:none;}
+
+/* Ports tab: every Android port, with an RA column and Download / Play / Game profile */
+.pt-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.pt-head{display:flex;align-items:center;gap:10px;padding:8px 4px;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);border-bottom:1px solid var(--border);}
+.pt-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.pt-main{flex:1 1 180px;min-width:0;}
+.pt-game{margin:0;font-weight:600;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pt-sub{margin:2px 0 0;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pt-col-ra{width:36px;text-align:center;flex:none;}
+.pt-ra-none{color:var(--muted);}
+.pt-col-status{width:96px;flex:none;font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);}
+.pt-status.ok{color:var(--teal);}
+.pt-status.upd{color:var(--gold);}
+.pt-btns{display:flex;gap:6px;flex:none;}
+.pt-btns button{padding:6px 10px;font-size:0.75rem;}
+.pt-msg{flex-basis:100%;font-size:0.75rem;color:var(--teal);}
+.pt-msg.error{color:var(--danger);}
+.pt-more{display:block;margin:12px auto;}
+/* A port's RetroAchievements line in the game profile, and the Android port tag on unlocks */
+.gd-port-ra{font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);margin:4px 0 0;}
+.gd-port-ra.yes{color:var(--gold);}
+.pill-port{color:var(--teal);border:1px solid var(--teal);background:transparent;}

@@ -80,6 +80,43 @@ final class Ports {
         return "";
     }
 
+    /**
+     * Which of many ports are installed, for the Ports tab: [{id, name, package}] in, {id: package} out (installed
+     * ones only). The phone's app list is read once for all of them, where state() would read it once per port.
+     */
+    static String installedMany(Context ctx, String json) {
+        JSONObject out = new JSONObject();
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            java.util.HashSet<String> pkgs = new java.util.HashSet<String>();
+            Map<String, String> byLabel = new HashMap<String, String>();
+            for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                pkgs.add(ai.packageName);
+                try {
+                    byLabel.put(String.valueOf(pm.getApplicationLabel(ai)).toLowerCase(Locale.ROOT).trim(), ai.packageName);
+                } catch (Exception ignored) {
+                }
+            }
+            JSONArray list = new JSONArray(json);
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject p = list.optJSONObject(i);
+                if (p == null) continue;
+                String id = p.optString("id", "");
+                if (id.isEmpty()) continue;
+                String known = p.optString("package", "");
+                String saved = Prefs.get(ctx, "port.pkg." + id, "");
+                String name = p.optString("name", "").toLowerCase(Locale.ROOT).trim();
+                String hit = "";
+                if (!known.isEmpty() && pkgs.contains(known)) hit = known;
+                else if (!saved.isEmpty() && pkgs.contains(saved)) hit = saved;
+                else if (name.length() >= 4 && byLabel.containsKey(name)) hit = byLabel.get(name);
+                if (!hit.isEmpty()) out.put(id, hit);
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     static String state(Context ctx, String slug, String name, String known) {
         JSONObject o = new JSONObject();
         try {
