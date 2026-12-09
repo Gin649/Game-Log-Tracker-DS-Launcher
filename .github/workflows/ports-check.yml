@@ -1,4 +1,4 @@
-# Once a week, checks the Android ports list (data/ports.json) against GitHub and keeps ONE open issue,
+# Once a day, checks the Android ports list (data/ports.json) against GitHub and keeps ONE open issue,
 # "Android ports check", up to date with what needs a look: ports whose repo moved, is archived, is gone or has no
 # Android build any more, and new ports that are not listed yet (from Recompa, Joey's list and the Android Ports catalog). It fixes data/ports.json for renamed repos and flags
 # removed ones ("gone": true) but never deletes an entry, so an installed port stays in its game's profile. It also
@@ -7,7 +7,7 @@ name: Ports check
 
 on:
   schedule:
-    - cron: "17 9 * * 1"
+    - cron: "17 9 * * *"
   workflow_dispatch:
 
 permissions:
