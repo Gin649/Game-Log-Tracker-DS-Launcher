@@ -246,6 +246,34 @@ async function renderPorts(){
   portsTabCheckUpdates(portsTabList);
 }
 
+// Tapping a port's name asks, in the app's own pop-up, whether to open its GitHub page outside the app, to read
+// what the port is (two ports can share a name).
+function portsTabAskGithub(p, from){
+  const old = document.getElementById('port-github-pop'); if(old) old.remove();
+  const pop = document.createElement('div');
+  pop.id = 'port-github-pop';
+  pop.className = 'app-pop';
+  pop.innerHTML = `<div class="app-pop-card">
+    <div class="app-pop-title">Open GitHub?</div>
+    <div class="app-pop-sub">${esc(p.repo)}</div>
+    <button class="btn-primary" id="port-github-yes">Yes</button>
+    <button class="btn-ghost" id="port-github-no">No</button>
+  </div>`;
+  document.body.appendChild(pop);
+  const close = () => { pop.remove(); if(from && from.isConnected) from.focus(); };
+  pop.querySelector('#port-github-yes').addEventListener('click', () => {
+    pop.remove();
+    const url = 'https://github.com/' + p.repo;
+    try{
+      if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(url);
+      else window.open(url, '_blank', 'noopener');
+    }catch(e){}
+  });
+  pop.querySelector('#port-github-no').addEventListener('click', close);
+  pop.addEventListener('click', (e) => { if(e.target === pop) close(); });
+  pop.querySelector('#port-github-yes').focus();
+}
+
 (function(){
   const btn = document.getElementById('tab-ports-btn');
   if(!btn || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return; // only inside the launcher
@@ -276,30 +304,6 @@ async function renderPorts(){
     if(b.classList.contains('pt-get')) portsTabGet(p, row);
     else if(b.classList.contains('pt-play')) portsTabOpen(p, true, row.querySelector('.pt-msg'));
     else if(b.classList.contains('pt-profile')) portsTabOpen(p, false, row.querySelector('.pt-msg'));
-    else if(b.classList.contains('pt-name') && p.repo){
-      // Tapping the name asks first, then opens the port's GitHub page outside the app, to read what it is
-      // (two ports can share a name). The question sits in the row so the controller can answer it.
-      const msg = row.querySelector('.pt-msg');
-      msg.classList.remove('error');
-      msg.style.display = '';
-      msg.innerHTML = `<span>Open ${esc(p.repo)} on GitHub?</span>
-        <button class="btn-primary pt-gh-yes">Yes</button> <button class="btn-ghost pt-gh-no">No</button>`;
-      const yes = msg.querySelector('.pt-gh-yes');
-      yes.addEventListener('click', (e) => {
-        e.stopPropagation();
-        msg.style.display = 'none'; msg.innerHTML = '';
-        const url = 'https://github.com/' + p.repo;
-        try{
-          if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(url);
-          else window.open(url, '_blank', 'noopener');
-        }catch(err){}
-      });
-      msg.querySelector('.pt-gh-no').addEventListener('click', (e) => {
-        e.stopPropagation();
-        msg.style.display = 'none'; msg.innerHTML = '';
-        b.focus();
-      });
-      yes.focus();
-    }
+    else if(b.classList.contains('pt-name') && p.repo) portsTabAskGithub(p, b);
   });
 })();
