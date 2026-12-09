@@ -463,7 +463,8 @@ public class SetupActivity extends Activity {
         e.setTextSize(15);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        if (typeOnOtherScreen()) {
+        final boolean typeElsewhere = typeOnOtherScreen();
+        if (typeElsewhere) {
             // the keyboard only works on the other screen: the field is typed into there
             e.setShowSoftInputOnFocus(false);
             e.setFocusableInTouchMode(false);
@@ -474,15 +475,26 @@ public class SetupActivity extends Activity {
                     typeInto(hint, e, false);
                 }
             });
-            e.setOnKeyListener(new View.OnKeyListener() {
-                @Override
-                public boolean onKey(View v, int code, KeyEvent ev) {
-                    if (!isConfirm(code)) return false;
+        }
+        e.setOnKeyListener(new View.OnKeyListener() {
+            @Override
+            public boolean onKey(View v, int code, KeyEvent ev) {
+                // Up and down leave the field in one press. Left alone, a text field spends
+                // the first press moving its cursor to the start or end of the line.
+                if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+                        View next = v.focusSearch(code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : View.FOCUS_DOWN);
+                        if (next != null) next.requestFocus();
+                    }
+                    return true;
+                }
+                if (typeElsewhere && isConfirm(code)) {
                     if (ev.getAction() == KeyEvent.ACTION_UP) typeInto(hint, e, true);
                     return true;
                 }
-            });
-        }
+                return false;
+            }
+        });
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         flp.setMargins(0, dp(4), 0, dp(4));
         content.addView(e, flp);
