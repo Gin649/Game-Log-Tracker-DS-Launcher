@@ -5,6 +5,7 @@
     - the repo moved (renamed or transferred), is archived, or is gone
     - it has no Android build in its recent releases any more
   New ports:
+    - ports in Recompa's catalog, Joey's list and the Android Ports catalog (androidports.games) that are not listed
     - repos that look like a recompiled, decompiled or reimplemented game with an Android build, and are not listed
 
 With --update-ports, ports.json is kept current for the two things that need no judgement: a repo that moved gets its
@@ -34,6 +35,23 @@ SEARCHES = [
 ]
 RECOMPA_URL = "https://recompa.app/index.json"
 JOEY_URL = "https://raw.githubusercontent.com/JoeysRetroHandhelds/JoeyOS/data/ports/android.json"
+APG_URL = "https://catalog.androidports.games/v1/manifest.json"  # the Android Ports catalog (androidports.games), the one PORTAL reads
+# The Android Ports catalog names systems in full; these are the console ids ports.json already uses.
+APG_SYSTEMS = {
+    "pc": "pc", "windows": "pc", "pc windows": "pc", "pc (windows)": "pc", "pc (microsoft windows)": "pc", "linux": "pc", "mac": "pc", "dos": "dos", "ms-dos": "dos",
+    "nes": "nes", "entertainment system": "nes", "famicom": "nes", "snes": "snes", "super nintendo": "snes",
+    "super nintendo entertainment system": "snes", "super famicom": "snes", "64": "n64", "n64": "n64",
+    "gamecube": "gcn", "wii": "wii", "wii u": "wiiu", "switch": "switch", "switch 2": "switch2",
+    "game boy": "gb", "game boy color": "gbc", "game boy advance": "gba", "ds": "ds", "3ds": "3ds",
+    "playstation": "ps1", "playstation 1": "ps1", "ps1": "ps1", "psx": "ps1", "playstation 2": "ps2", "ps2": "ps2",
+    "playstation 3": "ps3", "ps3": "ps3", "playstation 4": "ps4", "ps4": "ps4", "playstation portable": "psp",
+    "psp": "psp", "playstation vita": "psvita", "ps vita": "psvita", "vita": "psvita",
+    "xbox": "xbox", "original xbox": "xbox", "xbox 360": "xbox360", "x360": "xbox360",
+    "genesis": "genesis", "mega drive": "genesis", "genesis / mega drive": "genesis", "genesis/mega drive": "genesis",
+    "saturn": "saturn", "dreamcast": "dreamcast", "master system": "sms", "game gear": "gg", "32x": "32x",
+    "arcade": "arcade", "amiga": "amiga", "neo geo pocket color": "neogeopocketcolor",
+    "android": "mobile", "ios": "mobile", "mobile": "mobile",
+}
 MIN_STARS = 25
 MAX_AGE_DAYS = 400
 
@@ -148,7 +166,72 @@ def source_candidates(known):
             joey_new.append({"game": "; ".join(p.get("games") or [])[:60], "name": p.get("name", ""), "platform": ", ".join(p.get("consoles") or []),
                              "type": "port", "repos": [repo], "apk": True, "released": "", "added": "", "entry": joey_entry(p)})
     rec_new.sort(key=lambda x: x["added"], reverse=True)
-    return rec_new, joey_new, ok, fill
+    apg_new, ok["apg"], ok["apg_unmapped"] = apg_candidates(seen)
+    return rec_new, joey_new, apg_new, ok, fill
+
+
+def apg_console(name):
+    """Turns the catalog's system name ("Nintendo GameCube", "Sony PlayStation 2") into a ports.json console id."""
+    n = re.sub(r"\s+", " ", str(name).lower().replace("\u00ae", "").replace("\u2122", "")).strip()
+    if n in APG_SYSTEMS:
+        return APG_SYSTEMS[n]
+    for maker in ("nintendo ", "sony ", "microsoft ", "sega ", "snk ", "commodore "):
+        if n.startswith(maker) and n[len(maker):] in APG_SYSTEMS:
+            return APG_SYSTEMS[n[len(maker):]]
+    return None
+
+
+def apg_entry(g):
+    """One catalog game as a ports.json entry. The catalog writes most names as "Game (Port name)"."""
+    gh_ref = (g.get("links") or {}).get("github") or {}
+    repo = "%s/%s" % (gh_ref["owner"], gh_ref["repo"])
+    full = (g.get("name") or "").strip()
+    m = re.match(r"^(.*?)\s*\(([^()]+)\)$", full)
+    game, name = (m.group(1).strip(), m.group(2).strip()) if m and m.group(1).strip() else (full, full)
+    consoles = []
+    for sysname in g.get("platforms") or []:
+        c = apg_console(sysname)
+        if c and c not in consoles:
+            consoles.append(c)
+    e = {"id": slug(repo), "name": name, "repo": repo, "games": [game], "consoles": consoles[:3] or ["other"]}
+    if g.get("packageName"):
+        e["package"] = g["packageName"]
+    return e
+
+
+def apg_candidates(seen):
+    """New ports from the Android Ports catalog. Only free community ports on GitHub that aren't delisted: paid,
+    official (store) releases can't be fetched from a GitHub release, so the app couldn't download them anyway.
+    Returns (new_items, ok, unmapped_systems)."""
+    out, unmapped = [], {}
+    man = fetch_json(APG_URL)
+    if not man or not isinstance(man.get("files"), dict) or "games" not in man["files"]:
+        return out, False, unmapped
+    data = fetch_json(APG_URL.rsplit("/v1/", 1)[0] + "/" + man["files"]["games"]["path"])
+    if not data or not isinstance(data.get("items"), list):
+        return out, False, unmapped
+    for g in data["items"]:
+        port = g.get("port") or {}
+        flags = g.get("flags") or {}
+        price = g.get("pricing") or {}
+        gh_ref = (g.get("links") or {}).get("github")
+        if not gh_ref or not gh_ref.get("owner") or not gh_ref.get("repo"):
+            continue
+        if flags.get("delisted") or price.get("isFree") is False or "official" in str(port.get("type") or "").lower():
+            continue
+        e = apg_entry(g)
+        if e["repo"].lower() in seen or not e["games"][0]:
+            continue
+        seen.add(e["repo"].lower())
+        for sysname in g.get("platforms") or []:
+            if not apg_console(sysname):
+                unmapped[sysname] = unmapped.get(sysname, 0) + 1
+        out.append({"game": e["games"][0], "name": e["name"], "platform": ", ".join(g.get("platforms") or []),
+                    "type": ", ".join(port.get("methods") or []), "repos": [e["repo"]], "apk": True,
+                    "released": ((g.get("dates") or {}).get("lastRelease") or "")[:10],
+                    "added": ((g.get("dates") or {}).get("added") or "")[:10], "entry": e})
+    out.sort(key=lambda x: x["added"], reverse=True)
+    return out, True, unmapped
 
 
 def gone_set(gone):
@@ -214,7 +297,7 @@ def main():
                 ignored.add(line)
     except OSError:
         pass
-    rec_new, joey_new, src_ok, fill = source_candidates(known | ignored)
+    rec_new, joey_new, apg_new, src_ok, fill = source_candidates(known | ignored)
 
     added = []
     if args.update_ports:
@@ -236,7 +319,7 @@ def main():
                     changed += 1
             # new ports from Recompa's catalog and Joey's list; ids stay unique, nothing is ever removed
             ids = {p["id"] for p in ports}
-            for x in rec_new + joey_new:
+            for x in rec_new + joey_new + apg_new:
                 e = dict(x["entry"])
                 if e["id"] in ids or not e.get("games") or not e["games"][0]:
                     continue
@@ -282,10 +365,12 @@ def main():
     out = ["# Android ports check", "", "Run on %s. Checked %d listed repos." % (datetime.now(timezone.utc).strftime("%Y-%m-%d"), len(repos)), ""]
     problems = bool(moved or archived or gone or nobuild or listed)
     if args.update_ports:
-        head = "**Added to ports.json: %d** (Recompa %d, Joey's list %d) · **Other new on GitHub: %d** · " % (
-            len(added), sum(1 for x in added if x in rec_new), sum(1 for x in added if x in joey_new), len(listed))
+        head = "**Added to ports.json: %d** (Recompa %d, Joey's list %d, Android Ports catalog %d) · **Other new on GitHub: %d** · " % (
+            len(added), sum(1 for x in added if x in rec_new), sum(1 for x in added if x in joey_new),
+            sum(1 for x in added if x in apg_new), len(listed))
     else:
-        head = "**New in Recompa: %d** · **New in Joey's list: %d** · **Other new on GitHub: %d** · " % (len(rec_new), len(joey_new), len(listed))
+        head = "**New in Recompa: %d** · **New in Joey's list: %d** · **New in the Android Ports catalog: %d** · **Other new on GitHub: %d** · " % (
+            len(rec_new), len(joey_new), len(apg_new), len(listed))
     out[3:3] = [head + "**Gone (404): %d** · **No Android build any more: %d** · **Archived: %d** · **Moved: %d**" % (
         len(gone), len(nobuild), len(archived), len(moved)), ""]
     if moved:
@@ -305,6 +390,11 @@ def main():
         out += ["_Recompa's list could not be read this time._", ""]
     if not src_ok["joey"]:
         out += ["_Joey's list could not be read this time._", ""]
+    if not src_ok["apg"]:
+        out += ["_The Android Ports catalog could not be read this time._", ""]
+    if src_ok.get("apg_unmapped"):
+        out += ["_Android Ports catalog systems with no console id yet (listed as other): %s_" % ", ".join(
+            "%s (%d)" % kv for kv in sorted(src_ok["apg_unmapped"].items(), key=lambda kv: -kv[1])), ""]
     if args.update_ports:
         if added:
             out += ["## Added to ports.json this run", ""] + [line(x) for x in added] + [""]
@@ -314,7 +404,9 @@ def main():
             out += ["## New in Recompa's list (not in ports.json)", ""] + [line(x) for x in rec_new] + [""]
         if joey_new:
             out += ["## New in Joey's list only (not in ports.json or Recompa)", ""] + [line(x) for x in joey_new] + [""]
-        problems = problems or bool(rec_new or joey_new)
+        if apg_new:
+            out += ["## New in the Android Ports catalog only", ""] + [line(x) for x in apg_new] + [""]
+        problems = problems or bool(rec_new or joey_new or apg_new)
     if listed:
         out += ["## Other new ports found by searching GitHub", "",
                 "Each has an Android build in its releases and is not in the list. Check the game and system, then add it.", ""]
