@@ -193,8 +193,8 @@ function portRowHtml(p, i){
   const tick = installed ? '<span class="pt-tick" title="Installed" aria-label="Installed">✓</span>' : '';
   const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>' : '';
   const btns = installed
-    ? `<button class="btn-primary pt-play" data-i="${i}" title="Play" aria-label="Play">▶</button>
-       ${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>` : ''}
+    ? `${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>` : ''}
+       <button class="btn-primary pt-play" data-i="${i}" title="Play" aria-label="Play">▶</button>
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
     : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
