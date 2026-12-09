@@ -250,6 +250,7 @@ public class SetupActivity extends Activity {
         root.addView(head);
 
         ScrollView scroll = new ScrollView(this);
+        scrollView = scroll;
         listRoot = new LinearLayout(this);
         listRoot.setOrientation(LinearLayout.VERTICAL);
         listRoot.setPadding(0, dp(8), 0, dp(8));
@@ -484,7 +485,10 @@ public class SetupActivity extends Activity {
                 if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
                     if (ev.getAction() == KeyEvent.ACTION_DOWN) {
                         View next = v.focusSearch(code == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : View.FOCUS_DOWN);
-                        if (next != null) next.requestFocus();
+                        // fields here can't take focus by touch, so after a tap requestFocus() alone could do nothing
+                        // and the highlight stayed put: requestFocusFromTouch() moves it either way
+                        if (next != null && !next.requestFocus()) next.requestFocusFromTouch();
+                        if (next != null) showWhole(next);
                     }
                     return true;
                 }
@@ -657,6 +661,7 @@ public class SetupActivity extends Activity {
                 boolean show = s.body.getVisibility() != View.VISIBLE;
                 showBody(s, show);
                 if (show) {
+                    showOpened(s);
                     openKeys.add(key);
                     closedKeys.remove(key);
                 } else {
@@ -879,6 +884,7 @@ public class SetupActivity extends Activity {
 
     /** The section the controller is on: its explanation goes on the other screen. */
     private void onFocusMoved(View v) {
+        showWhole(v);
         for (View at = v; at != null; at = at.getParent() instanceof View ? (View) at.getParent() : null) {
             Object tag = at.getTag();
             if (tag instanceof Sec) {
@@ -888,6 +894,56 @@ public class SetupActivity extends Activity {
                 return;
             }
         }
+    }
+
+    private ScrollView scrollView;
+
+    /**
+     * Scrolls the page so the view the controller is on is fully on screen. Moving down to a field below the bottom
+     * edge (the PC password, say) didn't always scroll the page along, so the field couldn't be seen.
+     */
+    private void showWhole(final View v) {
+        if (v == null || scrollView == null || listRoot == null) return;
+        scrollView.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    v.getDrawingRect(r);
+                    listRoot.offsetDescendantRectToMyCoords(v, r);
+                    int y = scrollView.getScrollY(), h = scrollView.getHeight();
+                    if (h <= 0) return;
+                    if (r.bottom > y + h) scrollView.smoothScrollTo(0, r.bottom - h + dp(12));
+                    else if (r.top < y) scrollView.smoothScrollTo(0, Math.max(0, r.top - dp(12)));
+                } catch (Exception ignored) {
+                    // the view left the page before this ran
+                }
+            }
+        });
+    }
+
+    /**
+     * A section that was just opened: the page scrolls so the section starts at the top, so as much of what's in it
+     * as fits is on screen (the PC section's four fields and its button) without scrolling to find them.
+     */
+    private void showOpened(final Sec s) {
+        if (scrollView == null || listRoot == null) return;
+        scrollView.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    View sectionView = (View) s.header.getParent();
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    sectionView.getDrawingRect(r);
+                    listRoot.offsetDescendantRectToMyCoords(sectionView, r);
+                    int y = scrollView.getScrollY(), h = scrollView.getHeight();
+                    // already fully shown: leave the page where it is
+                    if (r.top >= y && r.bottom <= y + h) return;
+                    scrollView.smoothScrollTo(0, Math.max(0, r.top - dp(4)));
+                } catch (Exception ignored) {
+                }
+            }
+        });
     }
 
     /** After the page is drawn: the highlight goes back to the section it was on, else the first one. */

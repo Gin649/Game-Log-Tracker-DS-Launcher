@@ -43,6 +43,8 @@ final class SetupInfo extends Presentation {
     private Typed pending;
     private LinearLayout legend;
     private Button doneBtn;
+    private Button androidKbBtn;   // touch typing: switch from the grid to Android's own keyboard
+    private View stepsLine;
 
     // The controller keyboard: a grid of keys under the box, worked with the D-pad, like the tracker's own.
     private static final String[][] LETTERS = {
@@ -58,6 +60,8 @@ final class SetupInfo extends Presentation {
             {"[", "]", "{", "}", "|", "\\", "^", "`", "-", "."},
     };
     private static final String[] BOTTOM = {"{shift}", "{sym}", "{space}", "{del}", "{done}"};
+    private static final String PAD_HELP = "B type   A delete   X space   Y capitals   R2 symbols   L1 / R1 cursor   Start done";
+    private static final String TOUCH_HELP = "Tap the keys to type, then Done.";
     private LinearLayout keyboard;
     private TextView preview;
     private TextView padHelp;
@@ -115,6 +119,7 @@ final class SetupInfo extends Presentation {
         root.addView(steps);
 
         View line = new View(getContext());
+        stepsLine = line;
         line.setBackgroundColor(panel);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         lp.setMargins(0, dp(14), 0, dp(14));
@@ -173,8 +178,14 @@ final class SetupInfo extends Presentation {
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         klp.setMargins(0, dp(8), 0, dp(6));
         editBox.addView(keyboard, klp);
-        padHelp = label("B type   A delete   X space   Y capitals   R2 symbols   L1 / R1 cursor   Start done", 11, muted, false);
+        padHelp = label(PAD_HELP, 11, muted, false);
         editBox.addView(padHelp);
+        androidKbBtn = button("Use Android keyboard", false);
+        androidKbBtn.setOnClickListener(v -> useAndroidKeyboard());
+        androidKbBtn.setVisibility(View.GONE);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        alp.setMargins(0, dp(4), 0, dp(4));
+        editBox.addView(androidKbBtn, alp);
 
         LinearLayout buttons = new LinearLayout(getContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -281,20 +292,35 @@ final class SetupInfo extends Presentation {
         input.setSelection(input.getText().length());
         infoBox.setVisibility(View.GONE);
         legend.setVisibility(View.GONE);
+        // the steps go while typing, so the box and keys have the whole screen
+        steps.setVisibility(View.GONE);
+        stepsLine.setVisibility(View.GONE);
         editBox.setVisibility(View.VISIBLE);
-        if (byPad) {
-            hideAndroidKeyboard();
-            input.setVisibility(View.GONE);
-            showKeys(true);
-        } else {
-            input.setVisibility(View.VISIBLE);
-            preview.setVisibility(View.GONE);
-            keyboard.setVisibility(View.GONE);
-            padHelp.setVisibility(View.GONE);
-            editLabel.setText(what + "  (tap the box to type)");
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-            askForAndroidKeyboard();
-        }
+        // Both ways start on the grid of keys here. A tap on the other screen can't bring Android's keyboard up on
+        // this one (Android puts it on the screen last touched), which left the box blank or needing a second tap.
+        // By touch, the keys are tapped; Android's keyboard is a button away for anyone who prefers it.
+        hideAndroidKeyboard();
+        input.setVisibility(View.GONE);
+        padHelp.setText(byPad ? PAD_HELP : TOUCH_HELP);
+        androidKbBtn.setVisibility(byPad ? View.GONE : View.VISIBLE);
+        padMode = true;
+        showKeys(true);
+        editBox.invalidate();
+    }
+
+    /** Touch typing: from the grid to Android's keyboard. The tap on this button was on this screen, so it can come up. */
+    private void useAndroidKeyboard() {
+        if (!editing()) return;
+        padMode = false;
+        input.setText(typed);
+        input.setSelection(input.getText().length());
+        keyboard.setVisibility(View.GONE);
+        preview.setVisibility(View.GONE);
+        padHelp.setVisibility(View.GONE);
+        androidKbBtn.setVisibility(View.GONE);
+        input.setVisibility(View.VISIBLE);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        askForAndroidKeyboard();
     }
 
     boolean editing() {
@@ -546,8 +572,11 @@ final class SetupInfo extends Presentation {
         hideAndroidKeyboard();
         input.clearFocus();
         editBox.setVisibility(View.GONE);
+        androidKbBtn.setVisibility(View.GONE);
         infoBox.setVisibility(View.VISIBLE);
         legend.setVisibility(View.VISIBLE);
+        steps.setVisibility(View.VISIBLE);
+        stepsLine.setVisibility(View.VISIBLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         if (keep && p != null) p.text(value);
     }
