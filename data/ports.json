@@ -1171,7 +1171,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "mother-3-mother-3-native-port-recompilation",
@@ -2133,7 +2134,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "the-legend-of-zelda-the-wind-waker-hd-tloz-tww-hd-recompiled-android",
@@ -3563,7 +3565,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "wootbeer-gotandroid",
@@ -5938,7 +5941,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "datfooldive-the-warriors-android",
@@ -10864,7 +10868,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "yaibakamikaze-izunarecomp",
@@ -11152,7 +11157,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "blackorange-sketch-ra3-native",
@@ -11227,7 +11233,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "dracinn-severed-chains-android",
@@ -11654,7 +11661,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "ekosaputro14-genma-recomp-android",
@@ -11781,7 +11789,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "gabrielbskk-mcla-recomp-rv",
@@ -13741,7 +13750,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "redmemories-spidermanunlimitedrevived",
@@ -15877,7 +15887,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "phys-winner-pc-decomp-bs1",
@@ -16312,7 +16323,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "gititdoneboi-enhanced-cosmo",
@@ -17069,7 +17081,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "harmssi-thor-d2",
@@ -17444,7 +17457,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "linkzenic-2ship2harkinian-android",
@@ -19171,7 +19185,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "kion-dgl-psz-godot",
@@ -19679,7 +19694,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "tywill1027-bot-shadowrecompds",
@@ -19697,7 +19713,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "summers-aaron-halo-3",
@@ -19807,7 +19824,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "patchdev-am2arm-am2arm",
@@ -20107,7 +20125,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "mrchrisster-futurama-quest",
@@ -20446,7 +20465,8 @@
    ],
    "consoles": [
     "dreamcast"
-   ]
+   ],
+   "ra": true
   },
   {
    "id": "noneawe-3dsbsrtcw",
@@ -21096,7 +21116,8 @@
    ],
    "consoles": [
     "xbox"
-   ]
+   ],
+   "gone": true
   },
   {
    "id": "nxdevxz-p4g-android",
@@ -21114,7 +21135,7 @@
   {
    "id": "thebabyhippo303-nimbus-project",
    "name": "nimbus-recompilation-project",
-   "repo": "thebabyhippo303/nimbus-project",
+   "repo": "thebabyhippo303/nimbus-recompilation-project",
    "games": [
     "Dragon Ball Z: Budokai"
    ],
@@ -21138,7 +21159,7 @@
   {
    "id": "otpr26-dekui-fork",
    "name": "DekUI-Fork",
-   "repo": "OTPR26/DekUI-Fork",
+   "repo": "OTPR26/ReMasked",
    "games": [
     "The Legend of Zelda: Majora's Mask 3D"
    ],
@@ -21171,7 +21192,7 @@
   {
    "id": "prollynotzjay-libertyrecompandroidmaliver",
    "name": "LibertyRecompAndroidMaliVer",
-   "repo": "prollynotzjay/LibertyRecompAndroidMaliVer",
+   "repo": "prollynotzjay/ZMOD-Liberty",
    "games": [
     "Grand Theft Auto IV"
    ],
@@ -21184,7 +21205,7 @@
   {
    "id": "velaron-tf15-client",
    "name": "tf15-client",
-   "repo": "Velaron/tf15-client",
+   "repo": "FWGS/tf15-client",
    "games": [
     "Team Fortress Classic"
    ],
@@ -21195,13 +21216,20 @@
   {
    "id": "velaron-cs16-client",
    "name": "cs16-client",
-   "repo": "Velaron/cs16-client",
+   "repo": "FWGS/cs16-client",
    "games": [
     "Counter-Strike"
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "su.xash.cs16client.test",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "wakkatobakka-omni-player",
@@ -21228,7 +21256,7 @@
   {
    "id": "cybersecurity-halo-ce-universal",
    "name": "halo-ce-universal",
-   "repo": "cybersecurity/halo-ce-universal",
+   "repo": "OpenCommunityEdition/OpenCE",
    "games": [
     "Halo Combat Evolved"
    ],
@@ -21236,7 +21264,16 @@
     "xbox",
     "pc",
     "xbox360"
-   ]
+   ],
+   "package": "com.halo.decomp",
+   "pattern": "(?i)android-release\\.zip$",
+   "zip": "(?i)\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "socialhummingbird-sts2-launcher-overhaul",
@@ -21263,18 +21300,25 @@
   {
    "id": "trythesauceboss-pokewilds-android",
    "name": "Pokewilds-Android",
-   "repo": "TryTheSauceBoss/Pokewilds-Android",
+   "repo": "TryTheSauceBoss/Pokewilds-Godot",
    "games": [
     "PokéWilds"
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "package": "com.pokewilds.godot",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "slickamogus-silent-hill-decomp",
    "name": "silent-hill-decomp",
-   "repo": "SlickAmogus/silent-hill-decomp",
+   "repo": "SlickAmogus/sh1pc",
    "games": [
     "Silent Hill"
    ],
@@ -21282,7 +21326,15 @@
     "ps3",
     "ps1",
     "psp"
-   ]
+   ],
+   "ra": true,
+   "package": "com.silenthill.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "skyline969-ufo50androidunofficial",
@@ -21307,7 +21359,8 @@
     "snes",
     "wii",
     "wiiu"
-   ]
+   ],
+   "ra": true
   },
   {
    "id": "chilhaps-shipwright-android-dual-screen",
@@ -21333,6 +21386,106 @@
    "consoles": [
     "dos",
     "n64",
+    "pc"
+   ],
+   "pattern": "(?i)android\\.zip",
+   "zip": "(?i)\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "oxide-shift-emergencenative",
+   "name": "Gears of War Collection 4 in 1",
+   "repo": "Oxide-Shift/EmergenceNative",
+   "games": [
+    "Gears of War Collection 4 in 1"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "org.emergencenative.frontend",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "mdrehanmehndi-kcd",
+   "name": "Kingdom Come: Deliverance",
+   "repo": "mdrehanmehndi/KCD",
+   "games": [
+    "Kingdom Come: Deliverance"
+   ],
+   "consoles": [
+    "switch"
+   ],
+   "package": "com.warhome.kcd",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "ausnick2001-openff3-enhanced",
+   "name": "Final Fantasy III (3D Remake)",
+   "repo": "ausnick2001/OpenFF3-Enhanced",
+   "games": [
+    "Final Fantasy III (3D Remake)"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.openff.ff3enhanced",
+   "pattern": "(?i)-android\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "zwaetschge-baldurs-gate-3-android",
+   "name": "baldurs-gate-3-android",
+   "repo": "zwaetschge/baldurs-gate-3-android",
+   "games": [
+    "Baldur's Gate III"
+   ],
+   "consoles": [
+    "pc"
+   ]
+  },
+  {
+   "id": "zwaetschge-far-cry-3-android",
+   "name": "far-cry-3-android",
+   "repo": "zwaetschge/far-cry-3-android",
+   "games": [
+    "Far Cry 3"
+   ],
+   "consoles": [
+    "ps3",
+    "pc",
+    "xbox360"
+   ]
+  },
+  {
+   "id": "zwaetschge-watch-dogs-android",
+   "name": "watch-dogs-android",
+   "repo": "zwaetschge/watch-dogs-android",
+   "games": [
+    "Watch Dogs"
+   ],
+   "consoles": [
+    "ps3",
+    "ps4",
     "pc"
    ]
   }
