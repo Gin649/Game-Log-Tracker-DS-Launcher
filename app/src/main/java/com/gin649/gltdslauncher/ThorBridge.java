@@ -744,6 +744,33 @@ final class ThorBridge {
         return true;
     }
 
+    /**
+     * Ports tab, ROM filter: which ports' games have a ROM on this device, in one call. In: [{id, title, console}]
+     * (a port listed once per system it is for); out: the ids that have one.
+     */
+    @JavascriptInterface
+    public String portsWithRom(String json) {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray list = new JSONArray(json);
+            java.util.HashSet<String> hit = new java.util.HashSet<String>();
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.optJSONObject(i);
+                if (o == null) continue;
+                String id = o.optString("id", "");
+                if (id.isEmpty() || hit.contains(id)) continue;
+                String console = o.optString("console", "");
+                if (console.isEmpty()) continue;
+                if (Shared.findRom(o.optString("title", ""), console) != null) {
+                    hit.add(id);
+                    out.put(id);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     /** True when a ROM for this game is on the device. */
     @JavascriptInterface
     public boolean hasRom(String json) {

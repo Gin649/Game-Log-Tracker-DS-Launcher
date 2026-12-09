@@ -4,7 +4,12 @@
 // live unlock check work exactly as they do for a game played from the profile.
 
 const PORTS_TAB_FILTER_KEY = 'ports-tab-filter';
-let portsTabFilter = 'foryou';   // foryou | installed | updates | ra | all
+let portsTabFilter = 'foryou';   // foryou | all | installed
+// RA and ROM narrow whichever list is picked, alone or together: RA = ports with RetroAchievements, ROM = ports of
+// games whose ROM is on this device (some ports need it to set up)
+const portsTabOnly = { ra: false, rom: false };
+const PORTS_TAB_ONLY_KEY = 'ports-tab-only';
+let portsTabRomIds = null;       // ids of ports whose game has a ROM here, read once each time the tab opens
 let portsTabInstalled = {};      // port id -> package, read in one go when the tab opens
 let portsTabUpdates = {};        // port id -> newer tag, for installed ports with a newer build
 let portsTabRendered = 0;        // how many rows are drawn (more are added as you scroll)
@@ -150,19 +155,52 @@ async function portsTabCheckUpdates(list){
   if(changed && activeTab === 'ports') renderPortsList();
 }
 
+// RetroAchievements' console names, which is how the ROM folders are matched to systems
+const PORT_ROM_CONSOLE = {
+  nes: 'NES/Famicom', snes: 'SNES/Super Famicom', n64: 'Nintendo 64', gb: 'Game Boy', gbc: 'Game Boy Color',
+  gba: 'Game Boy Advance', ds: 'Nintendo DS', nds: 'Nintendo DS', '3ds': 'Nintendo 3DS', gcn: 'GameCube',
+  gamecube: 'GameCube', wii: 'Wii', wiiu: 'Wii U', ps1: 'PlayStation', psx: 'PlayStation', ps2: 'PlayStation 2',
+  ps3: 'PlayStation 3', psp: 'PlayStation Portable', genesis: 'Genesis/Mega Drive', megadrive: 'Genesis/Mega Drive',
+  saturn: 'Saturn', dreamcast: 'Dreamcast', sms: 'Master System', gg: 'Game Gear', '32x': '32X', segacd: 'Sega CD',
+  arcade: 'Arcade', pce: 'PC Engine/TurboGrafx-16', neogeopocketcolor: 'Neo Geo Pocket', xbox: 'Xbox',
+  xbox360: 'Xbox 360', dos: 'DOS',
+};
+function portsTabReadRoms(list){
+  portsTabRomIds = new Set();
+  const b = window.ThorBridge;
+  if(!b || typeof b.portsWithRom !== 'function') return;
+  const ask = [];
+  list.forEach(p => (p.consoles || []).forEach(c => {
+    if(PORT_ROM_CONSOLE[c]) (p.games || []).slice(0, 2).forEach(t => ask.push({ id: p.id, title: t, console: PORT_ROM_CONSOLE[c] }));
+  }));
+  try{ JSON.parse(b.portsWithRom(JSON.stringify(ask))).forEach(id => portsTabRomIds.add(id)); }catch(e){}
+}
+
+// Does a port pass the RA / ROM buttons?
+function portsTabPassesOnly(p){
+  if(portsTabOnly.ra && !p.ra) return false;
+  if(portsTabOnly.rom && !(portsTabRomIds && portsTabRomIds.has(p.id))) return false;
+  return true;
+}
+// A port that can show at all: on GitHub (or installed) and with a build this device can run.
+function portsTabListable(p){
+  const installed = !!portsTabInstalled[p.id];
+  if(p.gone && !installed) return false;
+  if(!installed && typeof portRunsHere === 'function' && !portRunsHere(p)) return false;
+  return true;
+}
+
 function portsTabVisible(list){
   const owned = portsTabOwnedKeys();
-  const q = ($('#ports-search').value || '').trim();
+  const q = portsTabQuery;
   const qk = q ? portTitleKey(q) : '';
   const ql = q.toLowerCase();
   return list.filter(p => {
     const installed = !!portsTabInstalled[p.id];
-    if(p.gone && !installed) return false;            // removed from GitHub: only someone who has it still sees it
-    if(!installed && typeof portRunsHere === 'function' && !portRunsHere(p)) return false;
+    if(!portsTabListable(p)) return false;             // removed from GitHub: only someone who has it still sees it
     if(portsTabFilter === 'installed' && !installed) return false;
-    if(portsTabFilter === 'updates' && !portsTabUpdates[p.id]) return false;
-    if(portsTabFilter === 'ra' && !p.ra) return false;
     if(portsTabFilter === 'foryou' && !installed && !portOwnedGame(p, owned)) return false;
+    if(!portsTabPassesOnly(p)) return false;
     if(q){
       // the title, the port's name and who made it, and its system in short and in full ("N64", "Nintendo 64")
       const systems = (p.consoles || []).flatMap(c => [c, PORT_CONSOLE_LABEL[c] || '', PORT_CUSTOM_CONSOLE[c] || '']);
@@ -178,6 +216,7 @@ function portsTabVisible(list){
   });
 }
 
+let portsTabQuery = '';  // the search, once Enter is pressed
 let portsTabList = [];   // everything in ports.json
 let portsTabShown = [];  // after the filter and search
 
@@ -214,25 +253,32 @@ function renderPortsList(){
   const wrap = $('#ports-wrap');
   if(!wrap) return;
   portsTabShown = portsTabVisible(portsTabList);
-  const counts = { installed: 0, updates: 0, ra: 0 };
+  // the counts on All Ports and Ports Installed follow the RA and ROM buttons
+  const counts = { all: 0, installed: 0 };
   portsTabList.forEach(p => {
+    if(!portsTabListable(p) || !portsTabPassesOnly(p)) return;
+    counts.all++;
     if(portsTabInstalled[p.id]) counts.installed++;
-    if(portsTabUpdates[p.id]) counts.updates++;
-    if(p.ra && (!p.gone || portsTabInstalled[p.id])) counts.ra++;
   });
   document.querySelectorAll('#ports-filters [data-f]').forEach(b => {
     const f = b.getAttribute('data-f');
     b.classList.toggle('active', f === portsTabFilter);
     b.setAttribute('aria-pressed', f === portsTabFilter ? 'true' : 'false');
-    const n = f === 'installed' ? counts.installed : f === 'updates' ? counts.updates : f === 'ra' ? counts.ra : null;
+    const n = f === 'installed' ? counts.installed : f === 'all' ? counts.all : null;
     const base = b.getAttribute('data-label');
     b.textContent = n == null ? base : base + ' (' + n + ')';
   });
+  document.querySelectorAll('#ports-filters [data-t]').forEach(b => {
+    const on = !!portsTabOnly[b.getAttribute('data-t')];
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   $('#ports-count').textContent = portsTabShown.length ? '(' + portsTabShown.length + ')' : '';
   if(!portsTabShown.length){
-    const why = portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All Games.'
+    const narrowed = portsTabQuery || portsTabOnly.ra || portsTabOnly.rom;
+    const why = narrowed ? 'No ports match.'
+      : portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All Ports.'
       : portsTabFilter === 'installed' ? 'No ports installed yet.'
-      : portsTabFilter === 'updates' ? 'All your ports are up to date.'
       : 'No ports match.';
     wrap.innerHTML = `<div class="empty">${why}</div>`;
     portsTabRendered = 0;
@@ -281,11 +327,16 @@ async function renderPorts(){
   try{
     const r = await window.storage.get(PORTS_TAB_FILTER_KEY, false);
     if(r && r.value) portsTabFilter = r.value;
+    const o = await window.storage.get(PORTS_TAB_ONLY_KEY, false);
+    if(o && o.value){ const v = JSON.parse(o.value); portsTabOnly.ra = !!v.ra; portsTabOnly.rom = !!v.rom; }
   }catch(e){}
-  if(portsTabFilter === 'updates') portsTabFilter = 'installed'; // the Updates filter was taken out
+  // filters that were taken out: Updates, and Has RA (now the RA button)
+  if(portsTabFilter === 'updates') portsTabFilter = 'installed';
+  if(portsTabFilter === 'ra'){ portsTabFilter = 'all'; portsTabOnly.ra = true; }
   if(!portsTabList.length) $('#ports-wrap').innerHTML = '<div class="loading">Loading</div>';
   portsTabList = (await loadPortsCatalog()) || [];
   portsTabReadInstalled(portsTabList);
+  portsTabReadRoms(portsTabList);
   renderPortsList();
   portsTabCheckUpdates(portsTabList);
 }
@@ -322,8 +373,29 @@ function portsTabAskGithub(p, from){
   const btn = document.getElementById('tab-ports-btn');
   if(!btn || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return; // only inside the launcher
   btn.style.display = '';
-  $('#ports-search').addEventListener('input', renderPortsList);
+  // the search runs when Enter (or the keyboard's Go / Search) is pressed, not while typing; emptying the box
+  // shows everything again straight away
+  const search = $('#ports-search');
+  const runSearch = () => {
+    const q = (search.value || '').trim();
+    if(q === portsTabQuery) return;
+    portsTabQuery = q;
+    renderPortsList();
+  };
+  search.addEventListener('keydown', (ev) => {
+    if(ev.key === 'Enter' || ev.keyCode === 13){ ev.preventDefault(); runSearch(); search.blur(); }
+  });
+  search.addEventListener('change', runSearch);
+  search.addEventListener('input', () => { if(!search.value.trim() && portsTabQuery) runSearch(); });
   document.getElementById('ports-filters').addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-t]');
+    if(t){
+      const k = t.getAttribute('data-t');
+      portsTabOnly[k] = !portsTabOnly[k];
+      try{ window.storage.set(PORTS_TAB_ONLY_KEY, JSON.stringify(portsTabOnly), false); }catch(e){}
+      renderPortsList();
+      return;
+    }
     const f = ev.target.closest('[data-f]');
     if(!f) return;
     portsTabFilter = f.getAttribute('data-f');
