@@ -59,7 +59,9 @@ APG_SYSTEMS = {
 }
 # Paths that mean a repo has RetroAchievements built in. "achievement" alone could be the port's own achievements,
 # so a repo with only those also needs its README to mention RetroAchievements.
-RA_STRONG = re.compile(r"rcheevos|retroachievement|(^|/)rc_client|cheevos|(^|/)ra_client|(^|[/_])ra\.(c|cc|cpp|h|hpp)$")
+RA_STRONG = re.compile(r"rcheevos|retroachievement|(^|/)rc_client|cheevos|(^|/)ra_client|_ra\.(c|cc|cpp|h|hpp)$")
+# notes and plans aren't code: a doc about adding RetroAchievements doesn't mean the port has it
+RA_DOCS = re.compile(r"(^|/)docs?/|\.(md|txt|rst)$")
 RA_WEAK = re.compile(r"achievement")
 MIN_STARS = 25
 MAX_AGE_DAYS = 400
@@ -263,7 +265,7 @@ def ra_scan(repo, branch):
     weak = False
     for e in tree["tree"]:
         path = e.get("path", "").lower()
-        if RA_STRONG.search(path):
+        if RA_STRONG.search(path) and (not RA_DOCS.search(path) or "rcheevos" in path):
             return True, e.get("path", "")
         if RA_WEAK.search(path.rsplit("/", 1)[-1]):
             weak = True

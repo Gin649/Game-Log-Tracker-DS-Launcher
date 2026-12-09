@@ -29,11 +29,6 @@
   "ra": false,
   "why": ""
  },
- "aarcangeli/serious-sam-android": {
-  "pushed": "2024-07-29T13:49:21Z",
-  "ra": true,
-  "why": "Serious-Engine/Sources/Models/Objects/Egypt/Gods/Ra/Ra.h"
- },
  "adamkulik/pocket-wormhole": {
   "pushed": "2026-11-02T15:39:31Z",
   "ra": false,
@@ -3304,11 +3299,6 @@
   "ra": false,
   "why": ""
  },
- "matymeatboy/dynabrocollection": {
-  "pushed": "2026-12-03T22:58:41Z",
-  "ra": true,
-  "why": "docs/handoff/retroachievements-casual-proposal.md"
- },
  "mauriciosuporte/superbomberman5snesrecomp": {
   "pushed": "2026-12-03T02:04:45Z",
   "ra": false,
@@ -4733,11 +4723,6 @@
   "pushed": "2026-09-28T19:16:00Z",
   "ra": false,
   "why": ""
- },
- "skyrimus/serious-sam-android": {
-  "pushed": "2026-04-07T20:24:13Z",
-  "ra": true,
-  "why": "Serious-Engine/Sources/Models/Objects/Egypt/Gods/Ra/Ra.h"
  },
  "slex2jf/project-tandem--android": {
   "pushed": "2026-11-17T20:40:51Z",
