@@ -4,7 +4,7 @@
 // live unlock check work exactly as they do for a game played from the profile.
 
 const PORTS_TAB_FILTER_KEY = 'ports-tab-filter';
-let portsTabFilter = 'foryou';   // foryou | all | installed
+let portsTabFilter = 'all';      // all | installed
 // RA and ROM narrow whichever list is picked, alone or together: RA = ports with RetroAchievements, ROM = ports of
 // games whose ROM is on this device (some ports need it to set up)
 const portsTabOnly = { ra: false, rom: false };
@@ -199,7 +199,6 @@ function portsTabVisible(list){
     const installed = !!portsTabInstalled[p.id];
     if(!portsTabListable(p)) return false;             // removed from GitHub: only someone who has it still sees it
     if(portsTabFilter === 'installed' && !installed) return false;
-    if(portsTabFilter === 'foryou' && !installed && !portOwnedGame(p, owned)) return false;
     if(!portsTabPassesOnly(p)) return false;
     if(q){
       // the title, the port's name and who made it, and its system in short and in full ("N64", "Nintendo 64")
@@ -277,7 +276,6 @@ function renderPortsList(){
   if(!portsTabShown.length){
     const narrowed = portsTabQuery || portsTabOnly.ra || portsTabOnly.rom;
     const why = narrowed ? 'No ports match.'
-      : portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All Ports.'
       : portsTabFilter === 'installed' ? 'No ports installed yet.'
       : 'No ports match.';
     wrap.innerHTML = `<div class="empty">${why}</div>`;
@@ -333,6 +331,7 @@ async function renderPorts(){
   // filters that were taken out: Updates, and Has RA (now the RA button)
   if(portsTabFilter === 'updates') portsTabFilter = 'installed';
   if(portsTabFilter === 'ra'){ portsTabFilter = 'all'; portsTabOnly.ra = true; }
+  if(portsTabFilter === 'foryou'){ portsTabFilter = 'all'; portsTabOnly.rom = true; } // My Games: the ROM button does it
   if(!portsTabList.length) $('#ports-wrap').innerHTML = '<div class="loading">Loading</div>';
   portsTabList = (await loadPortsCatalog()) || [];
   portsTabReadInstalled(portsTabList);
