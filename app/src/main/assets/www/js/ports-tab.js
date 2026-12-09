@@ -9,7 +9,8 @@ let portsTabFilter = 'all';      // all | installed
 // games whose ROM is on this device (some ports need it to set up)
 const portsTabOnly = { ra: false, rom: false };
 const PORTS_TAB_ONLY_KEY = 'ports-tab-only';
-let portsTabRomIds = null;       // ids of ports whose game has a ROM here, read once each time the tab opens
+let portsTabRomIds = null;       // ids of ports whose game has a ROM here (only worked out while ROM is on)
+let portsTabRomSig = '';         // what the ROM list and ports list looked like when that was worked out
 let portsTabInstalled = {};      // port id -> package, read in one go when the tab opens
 let portsTabUpdates = {};        // port id -> newer tag, for installed ports with a newer build
 let portsTabRendered = 0;        // how many rows are drawn (more are added as you scroll)
@@ -165,10 +166,17 @@ const PORT_ROM_CONSOLE = {
   arcade: 'Arcade', pce: 'PC Engine/TurboGrafx-16', neogeopocketcolor: 'Neo Geo Pocket', xbox: 'Xbox',
   xbox360: 'Xbox 360', dos: 'DOS',
 };
+// Which ports' games have a ROM here. Only while the ROM button is on, and only again once the ROM list (how many
+// games are in each system folder) or the ports list has changed since the last time.
 function portsTabReadRoms(list){
-  portsTabRomIds = new Set();
+  if(!portsTabOnly.rom) return;
   const b = window.ThorBridge;
-  if(!b || typeof b.portsWithRom !== 'function') return;
+  if(!b || typeof b.portsWithRom !== 'function'){ portsTabRomIds = new Set(); return; }
+  let sig = list.length + ':';
+  try{ sig += typeof b.romSystems === 'function' ? b.romSystems() : ''; }catch(e){}
+  if(portsTabRomIds && sig === portsTabRomSig) return;
+  portsTabRomSig = sig;
+  portsTabRomIds = new Set();
   const ask = [];
   list.forEach(p => (p.consoles || []).forEach(c => {
     if(PORT_ROM_CONSOLE[c]) (p.games || []).slice(0, 2).forEach(t => ask.push({ id: p.id, title: t, console: PORT_ROM_CONSOLE[c] }));
@@ -391,6 +399,7 @@ function portsTabAskGithub(p, from){
     if(t){
       const k = t.getAttribute('data-t');
       portsTabOnly[k] = !portsTabOnly[k];
+      if(k === 'rom') portsTabReadRoms(portsTabList);
       try{ window.storage.set(PORTS_TAB_ONLY_KEY, JSON.stringify(portsTabOnly), false); }catch(e){}
       renderPortsList();
       return;
