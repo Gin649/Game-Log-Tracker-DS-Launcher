@@ -188,24 +188,22 @@ function portRowHtml(p, i){
   const project = String(p.repo || '').split('/').pop();
   const owner = String(p.repo || '').split('/')[0];
   const portName = p.name && p.name !== game ? p.name : project;
-  const status = upd ? '<span class="pt-status upd">↑ Update</span>'
-    : installed ? '<span class="pt-status ok">✓ Installed</span>'
-    : '<span class="pt-status">Not installed</span>';
-  const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>'
-    : '<span class="pt-ra-none" title="No RetroAchievements in this port">—</span>';
+  // kept small so more of the title fits: a green tick before the title when installed, RA only when the port has
+  // it, a plain play symbol, and a teal update arrow only when there's a newer build
+  const tick = installed ? '<span class="pt-tick" title="Installed" aria-label="Installed">✓</span>' : '';
+  const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>' : '';
   const btns = installed
-    ? `<button class="btn-primary pt-play" data-i="${i}">▶ Play</button>
-       ${upd ? `<button class="btn-ghost pt-get" data-i="${i}">Update</button>` : ''}
+    ? `<button class="btn-primary pt-play" data-i="${i}" title="Play" aria-label="Play">▶</button>
+       ${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>` : ''}
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
     : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
   return `<div class="pt-row" data-i="${i}">
     <button class="pt-main pt-name" data-i="${i}" title="Open this port's GitHub page">
-      <span class="pt-game">${esc(game)}</span>
+      <span class="pt-game">${tick}${esc(game)}</span>
       <span class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))} · by ${esc(owner)}</span>
     </button>
     <div class="pt-col-ra">${ra}</div>
-    <div class="pt-col-status">${status}</div>
     <div class="pt-btns">${btns}</div>
     <div class="pt-msg" style="display:none;"></div>
   </div>`;
@@ -240,7 +238,7 @@ function renderPortsList(){
     return;
   }
   portsTabRendered = Math.min(PORTS_TAB_PAGE, portsTabShown.length);
-  wrap.innerHTML = `<div class="pt-head"><span class="pt-main">Game · port</span><span class="pt-col-ra">RA</span><span class="pt-col-status">Status</span><span class="pt-btns"></span></div>`
+  wrap.innerHTML = `<div class="pt-head"><span class="pt-main">Game · port</span><span class="pt-col-ra">RA</span><span class="pt-btns"></span></div>`
     + portsTabShown.slice(0, portsTabRendered).map((p, i) => portRowHtml(p, i)).join('')
     + (portsTabRendered < portsTabShown.length ? '<button class="btn-ghost pt-more">Show more</button>' : '');
 }

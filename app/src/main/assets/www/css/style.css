@@ -1771,3 +1771,6 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .gd-port-ra.yes{color:var(--gold);}
 .pill-port{color:var(--teal);border:1px solid var(--teal);background:transparent;}
 .gd-port-other{margin-top:12px;color:var(--muted);}
+.pt-tick{color:var(--teal);font-weight:700;margin-right:6px;}
+.pt-btns .pt-play{min-width:44px;padding:6px 14px;}
+.pt-btns .pt-upd{color:var(--bg);background:var(--teal);border-color:var(--teal);font-weight:700;min-width:44px;}
