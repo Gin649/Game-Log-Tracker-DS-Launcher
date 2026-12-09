@@ -282,6 +282,7 @@ async function renderPorts(){
     const r = await window.storage.get(PORTS_TAB_FILTER_KEY, false);
     if(r && r.value) portsTabFilter = r.value;
   }catch(e){}
+  if(portsTabFilter === 'updates') portsTabFilter = 'installed'; // the Updates filter was taken out
   if(!portsTabList.length) $('#ports-wrap').innerHTML = '<div class="loading">Loading</div>';
   portsTabList = (await loadPortsCatalog()) || [];
   portsTabReadInstalled(portsTabList);
