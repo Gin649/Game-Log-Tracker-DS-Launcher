@@ -127,6 +127,7 @@
       <button class="tab-btn" data-tab="backlog">Backlog</button>
       <button class="tab-btn" data-tab="year">Beaten</button>
       <button class="tab-btn" data-tab="gotm">GotM</button>
+      <button class="tab-btn" data-tab="ports" id="tab-ports-btn" style="display:none;">Ports</button>
       <button class="tab-btn" data-tab="apps" id="tab-apps-btn" style="display:none;">Apps</button>
     </div>
 
@@ -168,6 +169,23 @@
 
     <div id="tab-gotm" class="tab-panel">
       <div id="clubs" class="clubs"><div class="loading">Loading</div></div>
+    </div>
+
+    <div id="tab-ports" class="tab-panel">
+      <div class="panel-head">
+      <div class="lib-search-row">
+        <input class="lib-search" id="ports-search" type="text" placeholder="Search by game, port or console...">
+        <span class="count" id="ports-count"></span>
+      </div>
+      <div class="pt-filters" id="ports-filters">
+        <button class="btn-ghost" data-f="all" data-label="All Ports">All Ports</button>
+        <button class="btn-ghost" data-f="installed" data-label="Ports Installed">Ports Installed</button>
+        <span class="pt-filters-gap"></span>
+        <button class="btn-ghost pt-toggle" data-t="ra" aria-pressed="false" title="Only ports with RetroAchievements">RA</button>
+        <button class="btn-ghost pt-toggle" data-t="rom" aria-pressed="false" title="Only ports of games whose ROM is on this device">ROM</button>
+      </div>
+      </div>
+      <div id="ports-wrap"></div>
     </div>
 
     <div id="tab-apps" class="tab-panel">
@@ -446,6 +464,7 @@
 <script src="js/gamepad.js"></script>
 <script src="js/mirror.js"></script>
 <script src="js/apps.js"></script>
+<script src="js/ports-tab.js"></script>
 <script src="js/pinch-tiles.js"></script>
 <script src="js/startup.js"></script>
 <script src="js/motion.js"></script>

@@ -89,7 +89,7 @@ async function revisedNext(){
 
 // Only shown when the award counts in the current mode, the same as the award pill.
 function revisedStar(g){
-  if(!g || (typeof awardCountsInMode === 'function' && !awardCountsInMode(g.HighestAwardKind))) return '';
+  if(!g || (typeof awardCountsInMode === 'function' && !awardCountsInMode(g.HighestAwardKind, g.GameID))) return '';
   const r = revisedInfo(g);
   if(!r) return '';
   return `<span class="revised-star" title="Set revised: ${r.added} new achievement${r.added === 1 ? '' : 's'}">*</span>`;

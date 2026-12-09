@@ -239,6 +239,11 @@ function beatenSpanHoursFromTimestamps(msTimestamps){
   return (sorted[sorted.length - 1] - sorted[0]) / 3600000;
 }
 
+// A game's playtime entry with the time in Android ports RetroAchievements doesn't see added (ports.js).
+function ptWithPorts(gameId, est){
+  return typeof withPortTime === 'function' ? withPortTime(gameId, est) : est;
+}
+
 function formatDuration(entry, short){
   if(!entry || entry.hours == null) return '—';
   const totalMinutes = Math.round(entry.hours * 60);

@@ -80,6 +80,43 @@ final class Ports {
         return "";
     }
 
+    /**
+     * Which of many ports are installed, for the Ports tab: [{id, name, package}] in, {id: package} out (installed
+     * ones only). The phone's app list is read once for all of them, where state() would read it once per port.
+     */
+    static String installedMany(Context ctx, String json) {
+        JSONObject out = new JSONObject();
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            java.util.HashSet<String> pkgs = new java.util.HashSet<String>();
+            Map<String, String> byLabel = new HashMap<String, String>();
+            for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                pkgs.add(ai.packageName);
+                try {
+                    byLabel.put(String.valueOf(pm.getApplicationLabel(ai)).toLowerCase(Locale.ROOT).trim(), ai.packageName);
+                } catch (Exception ignored) {
+                }
+            }
+            JSONArray list = new JSONArray(json);
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject p = list.optJSONObject(i);
+                if (p == null) continue;
+                String id = p.optString("id", "");
+                if (id.isEmpty()) continue;
+                String known = p.optString("package", "");
+                String saved = Prefs.get(ctx, "port.pkg." + id, "");
+                String name = p.optString("name", "").toLowerCase(Locale.ROOT).trim();
+                String hit = "";
+                if (!known.isEmpty() && pkgs.contains(known)) hit = known;
+                else if (!saved.isEmpty() && pkgs.contains(saved)) hit = saved;
+                else if (name.length() >= 4 && byLabel.containsKey(name)) hit = byLabel.get(name);
+                if (!hit.isEmpty()) out.put(id, hit);
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     static String state(Context ctx, String slug, String name, String known) {
         JSONObject o = new JSONObject();
         try {
@@ -95,6 +132,11 @@ final class Ports {
         return o.toString();
     }
 
+    /** Where the time played in a port is counted (see Playtime). */
+    static String timeKey(String slug) {
+        return "port:" + slug;
+    }
+
     static String play(Activity act, String slug, String name, String known) {
         String pkg = installedPackage(act, slug, name, known);
         if (pkg.isEmpty()) return "{\"ok\":false,\"message\":\"This port is not installed yet.\"}";
@@ -107,10 +149,11 @@ final class Ports {
             final Activity fact = act;
             final Intent fi = i;
             final String fpkg = pkg;
+            final String fslug = slug;
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (!openPort(fact, fi, fpkg)) {
+                    if (!openPort(fact, fi, fpkg, fslug)) {
                         ScreenSwap.toMenuLayout(fact);
                         android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();
                     }
@@ -118,12 +161,12 @@ final class Ports {
             }, swapMs);
             return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         }
-        if (openPort(act, i, pkg)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";
+        if (openPort(act, i, pkg, slug)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         return "{\"ok\":false,\"message\":\"Could not open the port.\"}";
     }
 
     /** Opens the port where games open (the top screen, or the other screen when "use one screen only" is on) and watches it. */
-    private static boolean openPort(Activity act, Intent i, String pkg) {
+    private static boolean openPort(Activity act, Intent i, String pkg, String slug) {
         try {
             int display = DisplayPicker.gameDisplayId(act, false);
             if (display >= 0) {
@@ -133,7 +176,8 @@ final class Ports {
             } else {
                 act.startActivity(i);
             }
-            ArtWatch.start(act, pkg);
+            // the time the port is on screen is counted under its own key, so the app can add it to the game's playtime
+            ArtWatch.start(act, pkg, timeKey(slug));
             return true;
         } catch (Exception e) {
             return false;

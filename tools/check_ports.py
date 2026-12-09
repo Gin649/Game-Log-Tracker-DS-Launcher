@@ -8,6 +8,11 @@
     - ports in Recompa's catalog, Joey's list and the Android Ports catalog (androidports.games) that are not listed
     - repos that look like a recompiled, decompiled or reimplemented game with an Android build, and are not listed
 
+RetroAchievements: each port gets "ra": true in ports.json when its repo has RetroAchievements built in (rcheevos, RA's
+own library, or code named for it), so the app can show it. A repo is only looked at again when it has new commits
+(data/ports-ra-cache.json remembers the answers), and data/ports-ra.txt can set a repo by hand ("owner/repo yes" or
+"owner/repo no").
+
 With --update-ports, ports.json is kept current for the two things that need no judgement: a repo that moved gets its
 new name (the port's id stays, so installed ports are still recognised), and a repo that is gone gets "gone": true (and
 loses it if the repo comes back). Entries are never deleted, so a port you installed stays in its game's profile and
@@ -52,6 +57,12 @@ APG_SYSTEMS = {
     "arcade": "arcade", "amiga": "amiga", "neo geo pocket color": "neogeopocketcolor",
     "android": "mobile", "ios": "mobile", "mobile": "mobile", "legacy mobile device": "mobile",
 }
+# Paths that mean a repo has RetroAchievements built in. "achievement" alone could be the port's own achievements,
+# so a repo with only those also needs its README to mention RetroAchievements.
+RA_STRONG = re.compile(r"rcheevos|retroachievement|(^|/)rc_client|cheevos|(^|/)ra_client|_ra\.(c|cc|cpp|h|hpp)$")
+# notes and plans aren't code: a doc about adding RetroAchievements doesn't mean the port has it
+RA_DOCS = re.compile(r"(^|/)docs?/|\.(md|txt|rst)$")
+RA_WEAK = re.compile(r"achievement")
 MIN_STARS = 25
 MAX_AGE_DAYS = 400
 
@@ -234,6 +245,43 @@ def apg_candidates(seen):
     return out, True, unmapped
 
 
+def ra_overrides(path="data/ports-ra.txt"):
+    out = {}
+    try:
+        for line in open(path, encoding="utf-8"):
+            parts = line.split("#")[0].split()
+            if len(parts) >= 2 and parts[1].lower() in ("yes", "no"):
+                out[parts[0].lower()] = parts[1].lower() == "yes"
+    except OSError:
+        pass
+    return out
+
+
+def ra_scan(repo, branch):
+    """(has RetroAchievements, why) for a repo, from its file list (and its README when only "achievement" shows)."""
+    tree = gh("repos/%s/git/trees/%s?recursive=1" % (repo, branch or "HEAD"))
+    if not isinstance(tree, dict) or tree.get("_missing") or "tree" not in tree:
+        return None, ""
+    weak = False
+    for e in tree["tree"]:
+        path = e.get("path", "").lower()
+        if RA_STRONG.search(path) and (not RA_DOCS.search(path) or "rcheevos" in path):
+            return True, e.get("path", "")
+        if RA_WEAK.search(path.rsplit("/", 1)[-1]):
+            weak = True
+    if weak:
+        rd = gh("repos/%s/readme" % repo)
+        if isinstance(rd, dict) and rd.get("content"):
+            import base64
+            try:
+                text = base64.b64decode(rd["content"]).decode("utf-8", "ignore").lower()
+            except Exception:
+                text = ""
+            if "retroachievements" in text or "retro achievements" in text:
+                return True, "README"
+    return False, ""
+
+
 def gone_set(gone):
     return set(gone)
 
@@ -263,6 +311,13 @@ def main():
         repos = repos[:args.limit]
 
     moved, archived, gone, nobuild, errors = [], [], [], [], []
+    ra_cache_path = "data/ports-ra-cache.json"
+    try:
+        ra_cache = json.load(open(ra_cache_path, encoding="utf-8"))
+    except (OSError, ValueError):
+        ra_cache = {}
+    ra_by_hand = ra_overrides()
+    ra_found = {}  # repo (lower case) -> True / False, for every repo looked at this run
     alive = set()  # repos GitHub answered for, whatever they hold
     known = {r.lower() for r in by_repo}
     for repo in repos:
@@ -280,6 +335,20 @@ def main():
             known.add(full.lower())
         if meta.get("archived"):
             archived.append(repo)
+        # RetroAchievements: looked at again only when the repo has new commits since the last answer
+        key = full.lower()
+        pushed = meta.get("pushed_at", "")
+        if key in ra_by_hand:
+            ra_found[repo.lower()] = ra_by_hand[key]
+        elif ra_cache.get(key, {}).get("pushed") == pushed and "ra" in ra_cache[key]:
+            ra_found[repo.lower()] = ra_cache[key]["ra"]
+        else:
+            has, why = ra_scan(full, meta.get("default_branch"))
+            if has is not None:
+                ra_cache[key] = {"pushed": pushed, "ra": has, "why": why}
+                ra_found[repo.lower()] = has
+        if repo.lower() in ra_found:
+            ra_found[key] = ra_found[repo.lower()]  # the new name too, for a repo that moved
         rels = gh("repos/%s/releases?per_page=30" % repo)
         if rels is None or isinstance(rels, dict):
             errors.append(repo)
@@ -299,7 +368,7 @@ def main():
         pass
     rec_new, joey_new, apg_new, src_ok, fill = source_candidates(known | ignored)
 
-    added = []
+    added, ra_new = [], []
     if args.update_ports:
         # a run where GitHub mostly failed to answer must not mark everything gone
         if len(gone) > max(10, len(repos) // 10):
@@ -327,6 +396,19 @@ def main():
                 ports.append(e)
                 added.append(x)
                 changed += 1
+            # RetroAchievements: "ra": true on ports that have it, and none on the others
+            ra_new = []
+            for p in ports:
+                has = ra_found.get(p["repo"].lower())
+                if has is None:
+                    continue
+                if has and not p.get("ra"):
+                    p["ra"] = True
+                    ra_new.append(p)
+                    changed += 1
+                elif not has and p.get("ra"):
+                    del p["ra"]
+                    changed += 1
             # entries that lack a package, pattern, zip or requirements get them from Recompa when it has them
             for p in ports:
                 src = fill.get(p["repo"].lower())
@@ -336,6 +418,9 @@ def main():
                     if k not in p and k in src:
                         p[k] = src[k]
                         changed += 1
+            with open(ra_cache_path, "w", encoding="utf-8") as f:
+                json.dump(ra_cache, f, indent=1, sort_keys=True)
+                f.write("\n")
             if changed:
                 with open(args.ports, "w", encoding="utf-8") as f:
                     json.dump({"ports": ports}, f, indent=1, ensure_ascii=False)
@@ -395,6 +480,10 @@ def main():
     if src_ok.get("apg_unmapped"):
         out += ["_Android Ports catalog systems with no console id yet (listed as other): %s_" % ", ".join(
             "%s (%d)" % kv for kv in sorted(src_ok["apg_unmapped"].items(), key=lambda kv: -kv[1])), ""]
+    ra_all = sorted({p["repo"] for p in ports if p.get("ra")} if args.update_ports else {r for r in by_repo if ra_found.get(r.lower())})
+    out += ["**Ports with RetroAchievements: %d**%s" % (len(ra_all), (" (%d new this run)" % len(ra_new)) if ra_new else ""), ""]
+    if ra_new:
+        out += ["## New with RetroAchievements this run", ""] + ["- %s: [%s](https://github.com/%s)" % (p["name"], p["repo"], p["repo"]) for p in ra_new] + [""]
     if args.update_ports:
         if added:
             out += ["## Added to ports.json this run", ""] + [line(x) for x in added] + [""]

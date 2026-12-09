@@ -1,0 +1,35 @@
+# RetroAchievements set by hand for the weekly Ports check (tools/check_ports.py).
+# One repo per line: owner/repo yes  (has RetroAchievements)  or  owner/repo no  (doesn't, whatever the check finds).
+# Started from a GitHub code search on 2026-12-09: each of these uses rcheevos, RetroAchievements' own library.
+
+aabrole/HuntersRecomp yes
+bhuiyah/ff7-recomp-android yes
+brianblakely/xenogears-ex-machina yes
+dguillot-gh/phantom-tracks yes
+gminustwo/mgs-snakes yes
+gminustwo/red_two yes
+josiahg2502-glitch/Mother3Recomp yes
+jsp244/dw4-recomp yes
+jsp244/startropics-recomp yes
+lucdubois/KnightOfLodisRecomp yes
+MatyMeatBoy/ReKHCom yes
+MatyMeatBoy/ShiningSource yes
+moesuito/gt4recomp-mobile yes
+mrOt4/babel-recomp yes
+nathanialf/ico-pc yes
+PateeerQ/FreedomUniteRecomp yes
+piecarlos/circle-of-moon-recomp yes
+power-pudu/egg-of-time yes
+rages4calm/earthbound-companion yes
+Raikaru/Izanagi yes
+RodoLy/HMMMGC yes
+SlickAmogus/sh1pc yes
+SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port yes
+thibautbus/top yes
+xXGhostPantsXx/Mother3PC yes
+YuutaTsubasa/ChaotixRecompiled yes
+zeranemesis/Marioparty4 yes
+zeranemesis/sms-port yes
+
+# only libretro's network code matched, no RetroAchievements
+rsigristc/DW3-DS-Android no

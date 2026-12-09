@@ -744,6 +744,33 @@ final class ThorBridge {
         return true;
     }
 
+    /**
+     * Ports tab, ROM filter: which ports' games have a ROM on this device, in one call. In: [{id, title, console}]
+     * (a port listed once per system it is for); out: the ids that have one.
+     */
+    @JavascriptInterface
+    public String portsWithRom(String json) {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray list = new JSONArray(json);
+            java.util.HashSet<String> hit = new java.util.HashSet<String>();
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.optJSONObject(i);
+                if (o == null) continue;
+                String id = o.optString("id", "");
+                if (id.isEmpty() || hit.contains(id)) continue;
+                String console = o.optString("console", "");
+                if (console.isEmpty()) continue;
+                if (Shared.findRom(o.optString("title", ""), console) != null) {
+                    hit.add(id);
+                    out.put(id);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     /** True when a ROM for this game is on the device. */
     @JavascriptInterface
     public boolean hasRom(String json) {
@@ -2242,6 +2269,22 @@ final class ThorBridge {
     @JavascriptInterface
     public String portState(String slug, String name, String pkg) {
         return Ports.state(act, slug, name, pkg);
+    }
+
+    /** Seconds played in this port on this device (counted while it was started from here). */
+    @JavascriptInterface
+    public long portPlaytime(String slug) {
+        try {
+            return Playtime.seconds(act, Ports.timeKey(slug == null ? "" : slug));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Ports tab: which of these ports are installed, in one go. See Ports.installedMany. */
+    @JavascriptInterface
+    public String portInstalledMany(String json) {
+        return Ports.installedMany(act, json);
     }
 
     /** "yes", "no" or "checking": does this port have an Android build in its recent releases? */

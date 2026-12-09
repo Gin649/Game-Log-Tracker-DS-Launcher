@@ -90,6 +90,16 @@ function renderAppsList(){
 async function renderApps(){
   if(!thorBridge || typeof thorBridge.appsList !== 'function') return;
   try{ appsAll = JSON.parse(thorBridge.appsList()); }catch(e){ appsAll = []; }
+  // Installed Android ports are left out: they are played from their game's profile (or the Ports tab), so their
+  // playtime, Now Playing and the move to the Library work. Started from here, none of that would happen.
+  try{
+    if(typeof loadPortsCatalog === 'function' && typeof thorBridge.portInstalledMany === 'function'){
+      const ports = (await loadPortsCatalog()) || [];
+      const map = JSON.parse(thorBridge.portInstalledMany(JSON.stringify(ports.map(p => ({ id: p.id, name: p.name, package: p.package || '' }))))) || {};
+      const portPkgs = new Set(Object.values(map));
+      if(portPkgs.size) appsAll = appsAll.filter(a => !portPkgs.has(a.pkg));
+    }
+  }catch(e){}
   await loadAppsFavs();
   await loadAppsScreens();
   renderAppsList();

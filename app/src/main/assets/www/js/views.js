@@ -57,14 +57,24 @@ function renderProfile(p){
 }
 
 // The two modes are kept apart: hardcore shows only hardcore awards, casual only casual ones.
-function awardCountsInMode(kind){
+// gameId (optional): in hardcore view, a casual beat or mastery of a game you played through an Android port counts
+// too, since ports can only unlock in casual. It shows teal and says casual, and stays out of the hardcore totals.
+function portCasualAward(kind, gameId){
+  return statsMode === 'hardcore' && gameId != null && (kind === 'beaten-softcore' || kind === 'completed')
+    && typeof portPlayedGame === 'function' && portPlayedGame(gameId);
+}
+function awardCountsInMode(kind, gameId){
+  if(portCasualAward(kind, gameId)) return true;
   if(statsMode === 'hardcore') return kind === 'mastered' || kind === 'beaten-hardcore';
   return kind === 'completed' || kind === 'beaten-softcore';
 }
 
 // Label and color class for a game's award in the current mode, or null when it has none.
-function awardInfo(kind){
-  if(!awardCountsInMode(kind)) return null;
+function awardInfo(kind, gameId){
+  if(!awardCountsInMode(kind, gameId)) return null;
+  if(portCasualAward(kind, gameId)){
+    return kind === 'completed' ? { label: 'Mastered (casual)', cls: 'pill-teal' } : { label: 'Beaten (casual)', cls: 'pill-teal' };
+  }
   if(statsMode === 'hardcore'){
     return kind === 'mastered'
       ? { label: 'Mastered', cls: 'pill-gold' }
@@ -118,12 +128,13 @@ function customPlaySeconds(g){
 }
 
 function customPlaytimeHtml(g){
+  const portSec = typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0; // time in its Android ports
   if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)){ // PS5, Xbox Series X|S, Switch 2: the hand-kept play log
-    const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID));
+    const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID)) + Math.floor(portSec / 60);
     return mins ? `<span class="val" style="color:var(--gold)">${playLogTime(mins)}</span>` : '';
   }
   try{
-    const sec = (typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0;
+    const sec = portSec + ((typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0);
     if(sec >= 30) return `<span class="val" style="color:var(--gold)">${formatDuration({ hours: sec / 3600 })}</span>`;
   }catch(e){}
   return '';
@@ -138,13 +149,13 @@ function renderRecentGames(games){
     const total = Number(g.NumPossibleAchievements || g.AchievementsTotal || 0);
     const earned = statsMode === 'hardcore' ? Number(g.NumAchievedHardcore || 0) : Number(g.NumAchieved || 0);
     const pct = total ? Math.round((earned/total)*100) : 0;
-    const est = estHoursCache[g.GameID];
+    const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
     const hoursHtml = g._custom ? customPlaytimeHtml(g) : est
       ? `<span class="val" style="color:var(--gold)">${est.real ? '' : '≈ '}${formatDuration(est)}</span>`
       : '<span class="pt-pending" title="Loading playtime…"></span>';
     const artSrc = g._custom && typeof cachedBoxArt === 'function' && cachedBoxArt(g.GameID) || imgUrl(g.ImageIcon);
     const lib = libById.get(g.GameID);
-    const award = lib && isGameAwarded(lib) ? awardInfo(lib.HighestAwardKind) : null;
+    const award = lib && isGameAwarded(lib) ? awardInfo(lib.HighestAwardKind, lib.GameID) : null;
     const badge = award ? `<span class="pill pill-corner ${award.cls}">${award.label}</span>` : '';
     return `
         <div class="cart" data-game-id="${g.GameID}">
@@ -199,6 +210,7 @@ function renderUnlocks(list){
   if(!list || list.length === 0){ el.innerHTML = '<div class="empty">No unlocks in the last few days. Go play something!</div>'; return; }
   el.innerHTML = list.slice(0, unlocksAll ? 10 : 3).map(a => {
     const isHardcore = Number(a.HardcoreMode) === 1;
+    const viaPort = typeof portUnlockTag === 'function' ? portUnlockTag(a.GameID, parseRADate(a.Date)) : null;
     return `
       <div class="unlock">
         <div class="unlock-row">
@@ -207,6 +219,7 @@ function renderUnlocks(list){
             <p class="t">${esc(a.Title)}</p>
             <p class="g">${esc(a.GameTitle)}</p>
           </div>
+          ${viaPort ? `<span class="pill pill-port" title="Unlocked while the ${esc(viaPort)} port was running">PORT</span>` : ''}
           ${isHardcore ? '<span class="pill pill-muted">HC</span>' : ''}
           <div class="pts" style="color:${isHardcore ? 'var(--muted)' : 'var(--teal)'}">${a.Points}</div>
           <div class="when">${timeAgo(a.Date)}</div>
@@ -488,7 +501,7 @@ function renderSystemChips(){
     ? libraryData.filter(g => {
         if(g.customConsole) return g.manualBeaten && g.manualBeatenDate;
         if(!g.HighestAwardKind || !g.HighestAwardDate) return false;
-        return awardCountsInMode(g.HighestAwardKind);
+        return awardCountsInMode(g.HighestAwardKind, g.GameID);
       })
     : activeTab === 'backlog'
     ? libraryData.filter(isBacklogGame)
@@ -692,8 +705,8 @@ function sortableTitle(title){
 // Where a game falls in the Award column: 0 mastered, 1 beaten, 2 in progress.
 function awardRank(g){
   if(g.customConsole) return g.manualBeaten ? 1 : 2;
-  const info = awardInfo(g.HighestAwardKind);
-  return !info ? 2 : (info.label === 'Mastered' ? 0 : 1);
+  const info = awardInfo(g.HighestAwardKind, g.GameID);
+  return !info ? 2 : (info.label.startsWith('Mastered') ? 0 : 1);
 }
 
 // The first press on a Library heading sorts this way, the next press the other way. Game has a third press
@@ -720,7 +733,7 @@ function pressBacklogSort(k){
 // Whether a game shows as done in the current mode (the same rule awardPill() uses).
 function isGameAwarded(g){
   if(g.customConsole) return !!g.manualBeaten;
-  return awardCountsInMode(g.HighestAwardKind);
+  return awardCountsInMode(g.HighestAwardKind, g.GameID);
 }
 
 // A manually added RA game stays in the Backlog until RA reports progress; a non-RA game until
@@ -734,7 +747,7 @@ function isBacklogGame(g){
 
 function renderLibrary(){
   const wrap = $('#lib-table-wrap');
-  libraryData.forEach(g => { g.estHours = (estHoursCache[g.GameID] && estHoursCache[g.GameID].hours) ?? -1; });
+  libraryData.forEach(g => { const e = ptWithPorts(g.GameID, estHoursCache[g.GameID]); g.estHours = (e && e.hours) ?? -1; });
   const searchVal = foldText($('#lib-search').value || '');
   let rows = libraryData.filter(g =>
     !isBacklogGame(g) &&
@@ -809,7 +822,7 @@ function renderLibrary(){
               : (i === recentSet.size ? `<tr class="lib-sec alt"><td colspan="${cols}">ALL GAMES A\u2013Z</td></tr>` : ''))
             : '';
           const isCustom = g.customConsole === true;
-          const est = estHoursCache[g.GameID];
+          const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
           const hoursLabel = isCustom ? (customPlaytimeHtml(g) || '—') : (est ? formatDuration(est, true) : '<span class="pt-pending" title="Loading playtime…"></span>');
           const awardCell = isCustom
             ? (g.manualBeaten ? '<span class="pill pill-teal">Beaten</span>' : '<span class="pill pill-muted">In progress</span>')
@@ -896,11 +909,11 @@ function tileHtml(g, backlog){
     const total = Number(g.MaxPossible) || 0;
     const earned = hard ? Number(g.NumAwardedHardcore || 0) : Number(g.NumAwarded || 0);
     const pct = total ? Math.round((earned / total) * 100) : 0;
-    const est = estHoursCache[g.GameID];
+    const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
     const hoursHtml = est
       ? `<span class="val" style="color:var(--gold)">${est.real ? '' : '≈ '}${formatDuration(est)}</span>`
       : '<span class="pt-pending" title="Loading playtime…"></span>';
-    const award = isGameAwarded(g) ? awardInfo(g.HighestAwardKind) : null;
+    const award = isGameAwarded(g) ? awardInfo(g.HighestAwardKind, g.GameID) : null;
     if(award) badge = `<span class="pill pill-corner ${award.cls}">${award.label}</span>`;
     foot = `<div class="cart-progress-group">
               <div class="progress-track"><div class="progress-fill ${pct >= 100 ? 'complete' : ''} ${hard ? 'hardcore' : ''}" style="width:${pct}%"></div></div>
@@ -1104,7 +1117,7 @@ function renderByYear(){
   const raBeaten = libraryData.filter(g => {
     if(g.customConsole || !g.HighestAwardKind || !g.HighestAwardDate) return false;
     if(systemFilter !== 'All' && barConsole(g.ConsoleName) !== systemFilter) return false;
-    return awardCountsInMode(g.HighestAwardKind);
+    return awardCountsInMode(g.HighestAwardKind, g.GameID);
   });
   const manualBeaten = libraryData.filter(g =>
     g.customConsole && g.manualBeaten && g.manualBeatenDate &&
@@ -1144,9 +1157,10 @@ function renderByYear(){
           <div class="year-icons">
             ${games.map(g => {
               // Only Mastered gets a pill; a plain beat is what this tab shows anyway.
-              const award = g.customConsole ? null : awardInfo(g.HighestAwardKind);
-              const pill = award && award.label === 'Mastered'
-                ? `<span class="pill pill-year ${award.cls}">Mastered</span>` : '';
+              const award = g.customConsole ? null : awardInfo(g.HighestAwardKind, g.GameID);
+              const pill = award && award.label.startsWith('Mastered')
+                ? `<span class="pill pill-year ${award.cls}">Mastered</span>`
+                : award && award.label === 'Beaten (casual)' ? `<span class="pill pill-year ${award.cls}">Casual</span>` : '';
               return `
               <div class="year-item" data-game-id="${g.GameID}" title="${esc(g.Title)}">
                 <img src="${imgUrl(g.ImageIcon)}" alt="${esc(g.Title)}">

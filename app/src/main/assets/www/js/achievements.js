@@ -111,7 +111,7 @@ function achFsSave(){
 function achFsPill(){
   if(!achFsOn()) return '';
   const card = document.getElementById('modal-card');
-  const info = card && typeof awardInfo === 'function' ? awardInfo(card.dataset.awardKind || null) : null;
+  const info = card && typeof awardInfo === 'function' ? awardInfo(card.dataset.awardKind || null, card.dataset.gameId || null) : null;
   return info ? `<span class="pill ${info.cls} ach-fs-pill">${info.label}</span>` : '';
 }
 function achShowTiles(){

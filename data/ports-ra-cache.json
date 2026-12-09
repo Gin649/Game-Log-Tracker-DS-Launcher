@@ -1,0 +1,5777 @@
+{
+ "1nsec/naruto-the-broken-bond-android-port": {
+  "pushed": "2026-11-10T20:44:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "26f-studio/techmino": {
+  "pushed": "2026-11-27T08:33:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "8bitninja64/tenchuz-pc": {
+  "pushed": "2026-12-09T14:06:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "999sian/melee-pc": {
+  "pushed": "2026-10-20T23:52:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "999sian/tmc": {
+  "pushed": "2026-10-20T00:26:50Z",
+  "ra": true,
+  "why": "libs/rcheevos"
+ },
+ "aabrole/heartsoulrecomp": {
+  "pushed": "2026-10-11T13:57:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "adamkulik/pocket-wormhole": {
+  "pushed": "2026-11-02T15:39:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "admiral-billy/pokerogue-app": {
+  "pushed": "2026-09-07T21:19:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "adrianpol-projects/notblood-chosen": {
+  "pushed": "2026-12-06T11:58:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "aidp2/tssm-ports": {
+  "pushed": "2026-12-09T06:34:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "aidrum/bookworm-enhanced": {
+  "pushed": "2026-12-06T04:33:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "aidrum/peggle-enhanced": {
+  "pushed": "2026-11-11T01:29:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "ajustor/dq9recomp-releases": {
+  "pushed": "2026-12-05T09:13:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "akanetfs/castlevania-cod-android": {
+  "pushed": "2026-11-22T18:10:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "aks796/pvzdlc_nx": {
+  "pushed": "2026-11-23T23:44:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "al4xdev/digimon-world-3-definitive-edition": {
+  "pushed": "2026-12-07T22:48:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "al4xdev/re_digitize_recomp": {
+  "pushed": "2026-12-05T20:48:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "alanwoolley/corsixth-android": {
+  "pushed": "2025-01-01T17:35:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "alaxend0l/hwvx-sdl": {
+  "pushed": "2026-12-09T12:49:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "aldiianshr-commits/narutoultimate-5-recompile-": {
+  "pushed": "2026-10-20T03:40:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "alemart/opensurge": {
+  "pushed": "2026-10-09T02:30:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "alex-letux/perfect_dark_vr": {
+  "pushed": "2026-11-22T00:10:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "alexbatalov/fallout1-ce": {
+  "pushed": "2025-01-15T18:47:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "alexbatalov/fallout2-ce": {
+  "pushed": "2025-02-17T17:21:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "alexbcz/2ship2harkinian-pal": {
+  "pushed": "2026-12-05T18:35:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "alfonsopuicercus/pokebonk-thor-launcher": {
+  "pushed": "2026-10-20T06:59:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "alistert/openjazz": {
+  "pushed": "2026-09-01T10:44:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/banjorecomp-android": {
+  "pushed": "2026-12-04T11:54:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/dinotale-android": {
+  "pushed": "2026-12-04T11:54:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/donkey-kong-64-recompiled-android": {
+  "pushed": "2026-12-04T11:54:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/grand-theft-auto-2-recompiled-android": {
+  "pushed": "2026-12-08T19:04:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/orta-recompiled-android": {
+  "pushed": "2026-12-04T11:55:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/paperboat-android": {
+  "pushed": "2026-12-04T11:54:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/spaghettikart-android": {
+  "pushed": "2026-12-04T11:54:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/thps2x-recompiled-android": {
+  "pushed": "2026-12-04T11:55:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "almost-drowned-rat/zoe-recompiled-android": {
+  "pushed": "2026-12-08T21:40:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "alondero/aerogauge-recomp": {
+  "pushed": "2026-12-09T11:14:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "alondero/automobililamborghini-recomp": {
+  "pushed": "2026-12-09T15:08:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "alondero/kirbysdreamcourse-recomp": {
+  "pushed": "2026-12-08T12:53:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "alox-dev/redbound": {
+  "pushed": "2026-11-16T07:24:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/cubeevil4-android": {
+  "pushed": "2026-12-08T00:19:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/haloce-android-aaos": {
+  "pushed": "2026-11-28T19:20:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/openmw-android": {
+  "pushed": "2026-12-07T23:26:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/unreal-android": {
+  "pushed": "2026-11-04T09:18:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/ut99-android": {
+  "pushed": "2026-11-22T14:07:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "andiweli/zgloom-android": {
+  "pushed": "2026-10-19T20:25:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "andrewnakas/gtav-recomp": {
+  "pushed": "2026-12-06T16:32:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "andrewnakas/skate3-android": {
+  "pushed": "2026-09-24T15:52:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "andreyvelsk/com.mobilerpgpack.phone": {
+  "pushed": "2026-06-10T08:10:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "andrlshk/nfshpr_nx2android": {
+  "pushed": "2026-12-06T14:40:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "andyvand/opentyrian2000": {
+  "pushed": "2026-11-13T08:22:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "angelauramc/amethyst-android": {
+  "pushed": "2026-12-08T17:50:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "antarusch/killzone-shadow-fall-android": {
+  "pushed": "2026-10-20T10:18:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "antarusch/midnight-suns-android": {
+  "pushed": "2026-10-26T14:34:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "aoxzh/bayo3-recomp": {
+  "pushed": "2026-11-30T16:39:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "aoxzh/digimon-rumble-arena-recomp": {
+  "pushed": "2026-12-06T10:32:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "arcanite24/mksc-neo": {
+  "pushed": "2026-11-08T05:24:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "argoxdevs/minishcap-recomp": {
+  "pushed": "2026-11-25T00:57:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "arieco57/bo3-recomp": {
+  "pushed": "2026-12-04T03:51:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "armac911/carmageddon-android-port": {
+  "pushed": "2026-11-27T22:08:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "arnaldolima1/gow-chains-of-olympus-pc": {
+  "pushed": "2026-10-16T00:22:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "arnaldolima1/gow-ghost-of-sparta-pc": {
+  "pushed": "2026-10-16T00:22:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "astola-studio/zumadeluxeandroid": {
+  "pushed": "2025-06-08T12:44:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "aureliob/banjorecomp-android": {
+  "pushed": "2026-07-13T21:55:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "aureliob/totk-android": {
+  "pushed": "2026-12-06T02:02:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "avanger10/minecraft-4j": {
+  "pushed": "2026-11-07T06:53:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "awkto/sonic-cd-timeflash": {
+  "pushed": "2026-12-04T08:12:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "awkto/sonicmania-mobile": {
+  "pushed": "2026-12-05T07:06:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "ayaanyx7/old-spa-android": {
+  "pushed": "2026-11-27T22:49:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "ayanokoji-io/manhunt": {
+  "pushed": "2026-11-02T03:50:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "b0realis/shandalargodot": {
+  "pushed": "2026-12-09T14:37:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "baliebox4916/daytona-arcade-recomp": {
+  "pushed": "2026-11-17T19:36:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "base64e/the-jolly-gang-s-misadventures-in-africa-android-port": {
+  "pushed": "2026-11-07T12:36:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "bassquake/aliens-versus-predator-vr": {
+  "pushed": "2026-11-12T19:49:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "batinium/gta-stories-recompiled": {
+  "pushed": "2026-12-09T05:18:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "bearstonem/homeworld": {
+  "pushed": "2026-08-02T22:33:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/3dworldrecomp": {
+  "pushed": "2026-11-23T14:02:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/celesteandroid": {
+  "pushed": "2026-11-15T03:57:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/hytalemobile": {
+  "pushed": "2026-11-26T20:07:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/rainworldandroid": {
+  "pushed": "2026-11-22T20:12:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/raymanoriginspcrecomp": {
+  "pushed": "2026-12-04T14:22:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/shovelknight-pc": {
+  "pushed": "2026-12-04T16:19:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "belmantegu/ultrastreetfighterivpcrecomp": {
+  "pushed": "2026-12-03T02:39:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "bhuiyah/ff8-recomp-android": {
+  "pushed": "2026-12-08T17:22:17Z",
+  "ra": true,
+  "why": "README"
+ },
+ "bhuiyah/ff9-recomp-android": {
+  "pushed": "2026-12-09T08:11:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "bigmak94/galaxyquest": {
+  "pushed": "2026-11-26T12:09:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "bigredreport/bigredreport": {
+  "pushed": "2026-12-09T01:56:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "bilgincoskun/brogue-android-port": {
+  "pushed": "2023-03-14T15:22:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "birabittoh/dq9recompiled": {
+  "pushed": "2026-12-08T21:00:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "birabittoh/eternalsonatareprise": {
+  "pushed": "2026-12-03T20:21:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "birabittoh/nocturnerecomp": {
+  "pushed": "2026-12-03T13:21:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "bithack/principia": {
+  "pushed": "2026-12-07T22:20:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "bittahbandit1/magatama": {
+  "pushed": "2026-11-25T16:52:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "bittahbandit1/refare": {
+  "pushed": "2026-11-17T21:35:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "bitten2up/ringracers": {
+  "pushed": "2026-10-31T02:28:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "bitten2up/srb2-android": {
+  "pushed": "2026-10-11T04:20:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "blackorange-sketch/ra3-native": {
+  "pushed": "2026-12-09T11:07:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "blairisme/warcraft": {
+  "pushed": "2021-06-08T20:00:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "blivii/reckless-racing-2-revived": {
+  "pushed": "2026-10-27T06:59:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "bountyhunterkanden/secondhunt": {
+  "pushed": "2026-12-09T03:15:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "bownz/donkey-kong-64-recompiled-android-ds": {
+  "pushed": "2026-12-05T00:00:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "boyclinton/cha-cha": {
+  "pushed": "2026-11-12T00:31:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "brandon04gonzalez/nier-android": {
+  "pushed": "2026-11-20T11:41:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "brandon04gonzalez/p4au-android": {
+  "pushed": "2026-11-20T11:41:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "brandon04gonzalez/p5r-android": {
+  "pushed": "2026-11-20T11:40:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "brandon04gonzalez/pq-android": {
+  "pushed": "2026-11-20T11:41:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "brandon04gonzalez/pq2-android": {
+  "pushed": "2026-11-20T11:41:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "brenninhotools/super-mario-bros": {
+  "pushed": "2026-11-12T12:21:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "brettsidford-byte/severed-chains-android": {
+  "pushed": "2026-11-03T21:04:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "brianblakely/pokemon-card-game-2-native-port": {
+  "pushed": "2026-11-01T23:10:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "broomstick-girl-magical-amber/tsukire-pc-port": {
+  "pushed": "2026-12-09T01:04:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "bryanthaboi/gen1recomp": {
+  "pushed": "2026-12-07T18:09:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "btfighter/super-mario-world-remastered-plus": {
+  "pushed": "2026-03-21T23:54:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "buku313/skate3-mobile": {
+  "pushed": "2026-09-16T00:08:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "burnermanx/emotionalsense-p3": {
+  "pushed": "2026-12-09T15:22:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "bvschaik/julius": {
+  "pushed": "2026-11-29T19:05:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "cailet0422/afe-port": {
+  "pushed": "2026-11-10T09:05:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "callumjenkins/pc-saturnbomberman": {
+  "pushed": "2026-12-08T16:22:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "camillerobin/bo1-recomp-android": {
+  "pushed": "2026-12-02T16:01:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "camillerobin/gct2-recomp-android": {
+  "pushed": "2026-12-03T19:56:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "camillerobin/wc10-recomp-android": {
+  "pushed": "2026-12-03T19:08:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "canavarit/banana-doom": {
+  "pushed": "2026-11-07T12:12:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "canavarit/crispydoom-android-port": {
+  "pushed": "2026-10-02T10:02:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "canavarit/wolfhound3d": {
+  "pushed": "2026-11-10T15:14:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "carbiecarbie/psmodern": {
+  "pushed": "2026-12-08T17:14:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "carlox33/the-simpsons-hit-and-run-android": {
+  "pushed": "2026-11-28T00:10:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "castdrian/showdown-ds": {
+  "pushed": "2026-10-25T04:42:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "cdriper/dungeonraid": {
+  "pushed": "2026-11-21T08:51:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "cer0-d/emerald-android": {
+  "pushed": "2026-11-29T12:50:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "cesarus85/tiberian-dawn-for-android-and-meta-quest": {
+  "pushed": "2026-09-12T15:18:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "ch1ppyone/jail-recomp": {
+  "pushed": "2026-11-23T12:33:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "ch1ppyone/shuffle-recomp": {
+  "pushed": "2026-11-23T14:56:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "chakeyy/solistia-android": {
+  "pushed": "2026-12-03T15:06:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "charchergit/pokebonk-app": {
+  "pushed": "2026-11-27T02:21:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "chasem-dev/sms-android": {
+  "pushed": "2026-10-30T13:50:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "cheffcorleone/wolf2009-sp": {
+  "pushed": "2026-11-11T01:03:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "cherepavel/nfsu1-android": {
+  "pushed": "2026-12-08T21:14:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "chestahh/gulchce": {
+  "pushed": "2026-12-09T14:00:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "chilhaps/shipwright-android-dual-screen": {
+  "pushed": "2026-08-05T05:16:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "chizuui/carbon-android": {
+  "pushed": "2026-11-30T08:08:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "chokage/fear-and-hunger-2-termina-mobile": {
+  "pushed": "2023-11-04T23:03:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "chokage/fear-and-hunger-android-application": {
+  "pushed": "2023-11-19T13:52:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "chouette-cc/ph-recomp-single-screen": {
+  "pushed": "2026-11-21T01:47:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "chris43123/paperboat": {
+  "pushed": "2026-09-25T03:26:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "chrissotraidis/kartpad": {
+  "pushed": "2026-12-05T09:14:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "chuddiethepooh/mega-man-legends-recomp": {
+  "pushed": "2026-12-07T23:45:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "chupathingyce/chupathingyce": {
+  "pushed": "2026-12-09T15:31:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "citrongames/dora64": {
+  "pushed": "2026-09-26T09:50:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "citrongames/dora64-3": {
+  "pushed": "2026-10-13T18:39:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "clankerlicious/monomoon-android-unofficial": {
+  "pushed": "2026-12-08T22:16:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "cleverdee/cricket07-android": {
+  "pushed": "2026-11-22T08:35:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "cleverdee/pop-sot-android": {
+  "pushed": "2026-11-22T12:52:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "cleverdee/pop-t2t-android": {
+  "pushed": "2026-11-21T18:03:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "cleverdee/pop-ww-android": {
+  "pushed": "2026-11-21T18:04:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "cntianqi233/th06-sdl2": {
+  "pushed": "2026-05-20T13:15:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/army-men-rts-android-evolved": {
+  "pushed": "2026-10-27T14:51:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/cbfd-recompiled-android-evolved": {
+  "pushed": "2026-12-01T14:50:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/mp2-androidevolved": {
+  "pushed": "2026-11-26T15:28:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfs-carbon-360-android-recomp": {
+  "pushed": "2026-10-22T14:10:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfs3-hp-androidevolved": {
+  "pushed": "2026-10-22T14:10:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfscarbonpc-androidevolved": {
+  "pushed": "2026-12-07T16:34:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfsmw-android": {
+  "pushed": "2026-10-27T14:06:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfsmwpc-recompiled": {
+  "pushed": "2026-12-07T16:33:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfsu1-recompiled": {
+  "pushed": "2026-12-07T16:34:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/nfsu2-recompiled": {
+  "pushed": "2026-12-07T16:33:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/psprecomp-lcs-android": {
+  "pushed": "2026-12-02T19:47:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/psprecomp-vcs-android": {
+  "pushed": "2026-12-02T19:47:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/re3-android-port-evolved": {
+  "pushed": "2026-10-22T14:11:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/revc-android-evolved-enhanced-mod": {
+  "pushed": "2026-10-22T14:11:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/revc-android-port-evolved": {
+  "pushed": "2026-10-22T14:11:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "codepdbh/the-simpsons-game-android": {
+  "pushed": "2026-10-22T14:10:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "codescv/wa2port": {
+  "pushed": "2026-12-03T09:57:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "cogential/digimon-world-android": {
+  "pushed": "2026-09-29T04:06:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "commonloon102/restunts-bb11": {
+  "pushed": "2026-11-30T22:01:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "compalarios18/mh4ultimatedc": {
+  "pushed": "2026-11-06T14:05:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "conning-tower/silentheritage": {
+  "pushed": "2026-10-28T21:53:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "contactvirgilio/tetroiddx": {
+  "pushed": "2026-11-24T10:21:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "contatg/def-jam-android-native-port": {
+  "pushed": "2026-11-17T09:21:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "coole42-pixel/psprecomp-msae": {
+  "pushed": "2026-10-09T00:50:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "corriedivitt/birdman64vr": {
+  "pushed": "2026-11-19T01:47:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "corriedivitt/ultimate-vib-ribbon": {
+  "pushed": "2026-12-08T01:22:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "cosmo-jar/singularity-recompiled": {
+  "pushed": "2026-12-07T18:26:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/alex-kidd-in-miracle-world-dx-nx2android": {
+  "pushed": "2026-11-01T14:09:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/dark-souls-remastered-android-port": {
+  "pushed": "2026-11-13T15:51:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/darkwatch-android": {
+  "pushed": "2026-11-19T07:32:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/heaven-dust-nx2android": {
+  "pushed": "2026-11-06T02:22:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/i-am-setsuna-nx2android": {
+  "pushed": "2026-11-29T09:22:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/letsgo-recomp-android": {
+  "pushed": "2026-11-26T11:08:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "cowkillers/ninja-gaiden-sigma-2-nx2android": {
+  "pushed": "2026-10-30T19:20:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "cpinan/godot-skyroads": {
+  "pushed": "2026-09-03T03:03:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "cricastrocoli/openmohaa-android": {
+  "pushed": "2026-11-30T22:23:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "cris9870/rush2049-recomp": {
+  "pushed": "2026-11-03T21:10:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "cristhiantey/sssv-arm64": {
+  "pushed": "2026-12-05T21:08:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "crossplaygaming/megarocket": {
+  "pushed": "2026-10-18T02:58:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "crownparkcomputing/chihiro-xberecomp": {
+  "pushed": "2026-10-24T04:21:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "crspytopgn/opensgolf": {
+  "pushed": "2026-12-09T15:29:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "cwr-ports/cwr-ports": {
+  "pushed": "2026-12-08T13:36:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "cyberlifeyt/mw2-crossplay": {
+  "pushed": "2026-10-14T23:21:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "cybric7/mousedroid": {
+  "pushed": "2026-11-28T18:31:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "cyxx/igor": {
+  "pushed": "2018-08-21T05:02:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "dabdavis/eqoa-rust-client-vanilla": {
+  "pushed": "2026-12-09T14:56:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "daid/emptyepsilon": {
+  "pushed": "2026-12-08T13:22:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "dakaufeeboii/galar-native-android": {
+  "pushed": "2026-12-07T14:58:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "daniele-rapagnani/alephone-android": {
+  "pushed": "2024-07-18T10:26:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "danillogical/gzselaco-android": {
+  "pushed": "2026-12-04T03:38:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "dannyheskett/openbounty": {
+  "pushed": "2026-11-14T17:52:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "darchap/skate3-port": {
+  "pushed": "2026-09-22T20:05:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "darhkfox/aladdincollection": {
+  "pushed": "2026-11-27T16:52:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "darhkfox/busterbustsloose": {
+  "pushed": "2026-10-07T12:21:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "darhkfox/mickeyanddonaldcollection": {
+  "pushed": "2026-11-25T15:40:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "darhkfox/supermarioallstars": {
+  "pushed": "2026-11-06T15:05:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "darkaxt/hollowknightandroid": {
+  "pushed": "2026-12-06T21:56:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "datfooldive/dw5-android": {
+  "pushed": "2026-10-30T15:24:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "datfooldive/pes5-android": {
+  "pushed": "2026-10-29T13:25:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "datfooldive/the-warriors-android": {
+  "pushed": "2026-10-27T09:28:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "david419kr/mahoyo-steam-android-port": {
+  "pushed": "2026-11-25T05:10:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "davidkalil10/heroes-lore-2-the-knight-of-frozen_sea-recomp": {
+  "pushed": "2026-11-15T07:30:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "davidkalil10/heroes-lore-3-stigmata-of-gaia": {
+  "pushed": "2026-11-15T08:22:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "davidkalil10/heroes-lore-5-covenant-of-darkness-recomp": {
+  "pushed": "2026-10-21T13:54:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "davidkalil10/heroes-lore-wind-of-soltia-recomp": {
+  "pushed": "2026-11-15T07:30:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "davidkalil10/heroes-lore-zero-recomp": {
+  "pushed": "2026-11-15T07:30:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "dawoodtogoo2020-code/shadow-hearts-native": {
+  "pushed": "2026-12-05T13:46:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "dbeef/spelunky-psp": {
+  "pushed": "2025-04-09T06:18:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "dcurrent/openbor": {
+  "pushed": "2026-12-05T16:09:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "dea7hsmiless/sakura-wars-so-long-my-love-rebloom": {
+  "pushed": "2026-12-07T07:32:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "deathkiller/jazz2": {
+  "pushed": "2026-10-17T13:17:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "debarshi-sarkar/nfsmw-recomp-android": {
+  "pushed": "2026-10-18T04:53:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "decomp-and-recomp/samurai-vs-zombies": {
+  "pushed": "2025-12-04T07:51:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "decycle/lily": {
+  "pushed": "2026-10-31T21:36:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "dedecidao/wrecked-metal": {
+  "pushed": "2026-11-25T16:25:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "deez-coder/buckdroid-roulette": {
+  "pushed": "2026-12-04T09:10:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "deez-coder/machine-party-android-port": {
+  "pushed": "2026-12-04T22:21:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "deez-coder/smo-android-port": {
+  "pushed": "2026-11-26T14:46:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/2the-simpsons-hit-and-run-android": {
+  "pushed": "2026-06-03T21:30:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/dk64-recomp-android": {
+  "pushed": "2026-09-05T12:39:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/dkc2-android-port": {
+  "pushed": "2026-09-07T23:58:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/farcry2_android": {
+  "pushed": "2026-11-29T00:41:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/flatout2-portmaster": {
+  "pushed": "2026-11-10T13:55:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/naughtybear-restuff-android": {
+  "pushed": "2026-09-18T11:28:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/rechan-android": {
+  "pushed": "2026-08-30T13:22:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/redahm-android": {
+  "pushed": "2026-08-29T10:34:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/starfox64recomp-uwp-android": {
+  "pushed": "2026-08-10T19:03:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/twistedmetal4recomp-android": {
+  "pushed": "2026-08-16T11:16:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "deivid22srk/ultimate_spider_man_android": {
+  "pushed": "2026-10-28T01:31:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "dekamaru/openjade": {
+  "pushed": "2026-12-01T00:02:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "demonixis/openblood2": {
+  "pushed": "2026-11-30T07:15:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "denzonl/open-freestyle-bmx": {
+  "pushed": "2026-11-09T17:20:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "derrickgold/ar-recomp": {
+  "pushed": "2026-12-08T05:06:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/diablo3-port": {
+  "pushed": "2026-12-01T11:10:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/divinity-original-sin-2-port": {
+  "pushed": "2026-11-28T20:33:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/doom-eternal-port": {
+  "pushed": "2026-12-04T03:43:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/doom-port": {
+  "pushed": "2026-11-26T19:50:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/pillars-of-eternity-port": {
+  "pushed": "2026-11-19T13:39:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "desm0nt/torchlight2-port": {
+  "pushed": "2026-11-27T18:19:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "devzer0d4y/megaman64recompiled-mobile": {
+  "pushed": "2026-12-08T19:29:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "dezer04/sb3utage-indo": {
+  "pushed": "2026-12-07T02:29:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "dfdx047/dbz3-android": {
+  "pushed": "2026-11-28T06:27:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "dfdx047/dragon-burst": {
+  "pushed": "2026-11-10T13:00:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "dfdx047/dragonblast": {
+  "pushed": "2026-11-28T06:12:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "dfdx047/hiddenleaf": {
+  "pushed": "2026-11-27T21:02:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "dfdx047/tenkaichi3decompandroid": {
+  "pushed": "2026-12-07T15:29:52Z",
+  "ra": true,
+  "why": "port/licenses/rcheevos.txt"
+ },
+ "dfdx047/zandatsu": {
+  "pushed": "2026-11-28T06:14:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "dguillot-gh/spirit-tracks-recomp": {
+  "pushed": "2026-12-06T03:48:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "diasurgical/devilutionx": {
+  "pushed": "2026-12-09T00:07:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "differentnet/barony-android-port": {
+  "pushed": "2026-10-16T17:50:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "dinzai/megaman_starforce_recomp": {
+  "pushed": "2026-10-20T01:44:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "dittobyte/recompia": {
+  "pushed": "2026-12-09T11:22:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "dmillerzx/dkr-r": {
+  "pushed": "2026-12-06T14:25:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "dmillerzx/outrun2-decomp": {
+  "pushed": "2026-12-06T19:39:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "dmillerzx/symphonyrecomp-ultimate-android": {
+  "pushed": "2026-12-06T19:39:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "dmr77680/d2n": {
+  "pushed": "2026-12-08T22:46:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "doctormajid7-ux/supermariowar-android-2pdualscreen": {
+  "pushed": "2026-09-17T10:49:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "doctormajid7-ux/z2rs-android-2p-splitscreen": {
+  "pushed": "2026-09-28T01:57:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "dogparty/ipodclickwheelrecomps": {
+  "pushed": "2026-09-06T19:43:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "dorakyuraduang/whitealbum2-android": {
+  "pushed": "2026-12-08T11:09:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "dorpxp/driftdroid": {
+  "pushed": "2026-11-29T04:41:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "dos-ise/settlers-remake": {
+  "pushed": "2026-11-05T07:38:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "douglashalse/ssx3recompandroid": {
+  "pushed": "2026-12-09T06:49:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "douglasjv/banjorecomp": {
+  "pushed": "2026-03-23T13:07:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "doukutsu-rs/doukutsu-rs": {
+  "pushed": "2026-11-16T22:11:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "doutorraposo/moonpearl": {
+  "pushed": "2026-10-07T21:12:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "dr-89/opencmr2-vr": {
+  "pushed": "2026-10-13T01:15:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "dr3amyberry/callofrecomp": {
+  "pushed": "2026-10-24T04:35:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "dracinn/severed-chains-android": {
+  "pushed": "2026-12-08T04:17:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "dracula-reborn/princeofpersia2008-android-port": {
+  "pushed": "2026-11-25T07:37:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "dracula-reborn/xmen-origins-wolverine-android": {
+  "pushed": "2026-12-01T17:53:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "dragonautmk/ffta-de-rebuild": {
+  "pushed": "2026-12-09T11:54:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "drakfix/mml_modernization-project": {
+  "pushed": "2026-12-07T22:24:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "drizztdourden08/relic-of-the-past": {
+  "pushed": "2026-12-05T22:03:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "ds17f/andropolis": {
+  "pushed": "2026-09-30T22:26:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "dubrovskiy-yevhen-stakelogic/gt-2-pc": {
+  "pushed": "2026-12-07T15:18:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "ducvd89/bloodborne-android": {
+  "pushed": "2026-12-07T07:47:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "duduke/afterburner2-recomp": {
+  "pushed": "2026-12-09T12:23:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "duislingr/cr1-u": {
+  "pushed": "2026-11-27T02:41:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "duislingr/cr2-u": {
+  "pushed": "2026-11-27T02:42:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "duislingr/cr3-u": {
+  "pushed": "2026-12-06T00:51:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "duislingr/cro-u": {
+  "pushed": "2026-12-03T00:35:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "dunecity-project/dunecity": {
+  "pushed": "2026-12-09T14:50:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "dylosama/earthboundds": {
+  "pushed": "2026-12-05T00:33:58Z",
+  "ra": true,
+  "why": "third_party/rcheevos"
+ },
+ "dyzz/srw64-recomp": {
+  "pushed": "2026-12-08T00:06:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "dzakyraf/pes2017-recomp": {
+  "pushed": "2026-10-27T13:03:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "dzepdzep/wwe13-recomp-android": {
+  "pushed": "2026-12-03T14:30:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "eboody/castlevania-revamped-open-source-edition": {
+  "pushed": "2026-07-09T16:36:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "eboody/castlevania_mx_android": {
+  "pushed": "2026-06-22T18:49:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "ecwolfengine/ecwolf": {
+  "pushed": "2026-11-29T22:54:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "eddizege/ankanative": {
+  "pushed": "2026-11-15T18:37:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "eddygamedev/bioshock1-native-recomp": {
+  "pushed": "2026-11-26T16:05:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "eddygamedev/contralow-android-recomp": {
+  "pushed": "2026-11-05T11:15:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "edeegg/legends-recomp": {
+  "pushed": "2026-10-15T16:31:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "edeegg/origins-recomp": {
+  "pushed": "2026-09-15T23:21:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "edgx73/kon-houkago-live-recompiled": {
+  "pushed": "2026-10-28T21:39:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "edremix/bustem-hd-remake": {
+  "pushed": "2026-12-02T12:44:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "edremix/moon-patrol-hd-remake": {
+  "pushed": "2026-12-05T21:54:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "edwin2929/sma3-recomp-android.": {
+  "pushed": "2026-10-30T18:42:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "eendor/battle-realms-recomp": {
+  "pushed": "2026-12-09T15:03:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "ekosaputro14/genma-recomp-android": {
+  "pushed": "2026-11-24T22:29:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "ekyso/cinderbox": {
+  "pushed": "2026-08-16T17:56:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "ekyso/sts2-launcher": {
+  "pushed": "2026-04-06T06:05:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "elasota/aerofoil": {
+  "pushed": "2026-10-26T08:24:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "eliasm4r/wondersbeyondrecomp": {
+  "pushed": "2026-12-07T12:25:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "elkiro1311/smrpg-recompiled-android": {
+  "pushed": "2026-12-09T00:55:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "elvlin/exvius-offline": {
+  "pushed": "2026-11-29T11:33:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickgxbriel/littlerecomp": {
+  "pushed": "2026-12-03T15:51:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickmendes22/gow3_android_daedalus_fork": {
+  "pushed": "2026-11-30T23:19:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickmendes22/iss_android": {
+  "pushed": "2026-11-28T02:09:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickmendes22/shadowofthecolossus-android-aot": {
+  "pushed": "2026-11-23T05:24:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickmendes22/tlou-remastered-android": {
+  "pushed": "2026-12-08T10:57:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "erickmendes22/uncharted-android": {
+  "pushed": "2026-12-09T15:23:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "erikgaspar/pulseman-recomp": {
+  "pushed": "2026-10-23T20:54:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "erpiopio/legacytrilogy-thor": {
+  "pushed": "2026-11-21T12:17:50Z",
+  "ra": true,
+  "why": "android/app/src/main/java/org/gbarecomp/Legacy1RetroAchievementsSetup.java"
+ },
+ "etheraura/xenogears-pc": {
+  "pushed": "2026-12-09T03:12:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "etonedemid/renut-android": {
+  "pushed": "2026-10-23T12:28:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "etonedemid/zomdroid-": {
+  "pushed": "2026-12-07T16:24:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "eugene373/cod-boz-partially-decompiled": {
+  "pushed": "2026-08-14T09:59:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "eukaryot/sonic3air": {
+  "pushed": "2026-12-05T10:29:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "evilhazzard/rehomm4": {
+  "pushed": "2026-12-03T17:26:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "exl/gish": {
+  "pushed": "2022-08-12T16:48:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "exl/kenlab3d": {
+  "pushed": "2018-05-21T22:17:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "exult/exult": {
+  "pushed": "2026-12-08T12:35:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "facundosterzerforino/legoland-port": {
+  "pushed": "2026-11-04T21:39:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "fancypantalons/amphitere": {
+  "pushed": "2026-06-21T02:30:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "fantsypants/paper-boi": {
+  "pushed": "2026-12-01T02:18:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "fataldecomp/roller": {
+  "pushed": "2026-12-09T14:30:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "fatuhsa/ct3-recomp": {
+  "pushed": "2026-11-26T02:37:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "fexed/pinball-on-android": {
+  "pushed": "2023-10-08T09:08:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "fiksr/yuno-android": {
+  "pushed": "2026-10-21T15:59:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "firestarter1996/droidosaur": {
+  "pushed": "2026-10-25T15:15:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "fireworksky/tml-pocket-launcher": {
+  "pushed": "2026-12-09T11:37:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "fizl0/openmx": {
+  "pushed": "2026-12-09T14:31:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "fizl0/opentennis": {
+  "pushed": "2026-12-09T14:55:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "flappyrecreator/flappyb64bitandroid": {
+  "pushed": "2026-11-24T04:03:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "fleetingheart/ksre": {
+  "pushed": "2026-11-28T15:16:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "florinp93/hells-gate-recomp": {
+  "pushed": "2026-12-07T11:47:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "flyngmt/nookery": {
+  "pushed": "2026-11-08T19:47:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "fractalstudio-sd/rally2-recomp-android": {
+  "pushed": "2026-11-12T20:08:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "fractumseraph/opence": {
+  "pushed": "2026-12-07T05:42:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "fran-cap/openba": {
+  "pushed": "2026-12-09T03:32:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "freedsny/bloodyroar2-mobile": {
+  "pushed": "2026-11-26T01:22:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "freedsny/halo-ce-android-trucos-mods-opence": {
+  "pushed": "2026-12-08T02:04:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "freefrank/lostodysseyrecomp": {
+  "pushed": "2026-11-25T11:33:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "fridinator1/safehouse": {
+  "pushed": "2026-12-03T00:23:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "frogacuda/gridrunner-enhanced-edition": {
+  "pushed": "2026-11-18T04:27:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "frogacuda/openminotaur": {
+  "pushed": "2026-12-02T22:15:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "frogacuda/tempest-3000-android-native": {
+  "pushed": "2026-12-02T22:37:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "frostie77/tooie-recompiled": {
+  "pushed": "2026-11-02T06:53:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "fthomys/resettlered2": {
+  "pushed": "2026-12-09T15:51:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "fulgernet/halo-ce-android": {
+  "pushed": "2026-10-11T09:59:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "fulgernet/repop": {
+  "pushed": "2026-11-06T10:16:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "fulldivegames/majoras-mask-vr": {
+  "pushed": "2026-12-05T21:09:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "fulldivegames/sm64coopdx-vr-standalone-physics-based": {
+  "pushed": "2026-11-08T13:46:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "fuuzetsu/tenchu-native": {
+  "pushed": "2026-12-05T03:35:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "fwgs/cs16-client": {
+  "pushed": "2026-12-07T21:14:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "fwgs/tf15-client": {
+  "pushed": "2026-12-08T07:30:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "fwgs/xash3d-fwgs": {
+  "pushed": "2026-12-08T19:04:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "g0ump45/opents-a": {
+  "pushed": "2026-12-08T15:31:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "gabew100/gr2port-android": {
+  "pushed": "2026-12-08T16:21:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "gabrick75/fh2-recompiled": {
+  "pushed": "2026-11-15T22:21:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "gabrielbskk/mcla-recomp-rv": {
+  "pushed": "2026-11-25T02:24:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "gabrielnnk/bigodao": {
+  "pushed": "2026-11-04T05:25:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "gabrielofavero/z0mb1es-rec0mp1led": {
+  "pushed": "2026-12-05T22:36:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "gamboozino/ngbrecomp": {
+  "pushed": "2026-12-07T18:54:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "gasqbduv/thps2x-handheld-ports": {
+  "pushed": "2026-11-14T21:52:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "geigeetech/atmarecomp": {
+  "pushed": "2026-12-09T04:01:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "gemfinja/3perecomp": {
+  "pushed": "2026-11-23T13:57:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "genissonemilio/futurama-android": {
+  "pushed": "2026-11-05T13:36:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "genissonemilio/metroidfusionandroid": {
+  "pushed": "2026-10-29T12:29:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "genissonemilio/shadowofthecolossuspc": {
+  "pushed": "2026-12-09T13:45:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "genissonemilio/zeldaminishcapandroid": {
+  "pushed": "2026-11-02T13:47:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "genrythefox0/project-2099": {
+  "pushed": "2026-10-21T15:21:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "ghostscitsmt/shadow-of-the-colossus-android-port": {
+  "pushed": "2026-11-29T04:39:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "gianimpr/castlevania-remnants-of-darkness": {
+  "pushed": "2026-12-09T13:35:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "gibranfelix/oot-vr": {
+  "pushed": "2026-12-08T22:50:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "ginestr0/deadspacereanimated": {
+  "pushed": "2026-10-08T17:13:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "gititdoneboi/enhanced-cosmo": {
+  "pushed": "2026-11-29T08:19:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "glkarin/com.n0n3m4.diii4a": {
+  "pushed": "2026-11-10T01:17:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "gminustwo/3dnew-world": {
+  "pushed": "2026-12-09T09:01:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "gminustwo/bros35": {
+  "pushed": "2026-12-09T09:01:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "gminustwo/msr2ds": {
+  "pushed": "2026-12-09T09:01:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "gminustwo/otherm-recomp": {
+  "pushed": "2026-12-09T09:01:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "gminustwo/primerecomp": {
+  "pushed": "2026-12-09T09:01:35Z",
+  "ra": true,
+  "why": "README"
+ },
+ "gmpranav/pop-time-run-relooped": {
+  "pushed": "2026-12-01T17:05:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "goiga/sf33rdsxbrecompo": {
+  "pushed": "2026-12-07T02:14:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "goldkatastrophe/balatro-royale": {
+  "pushed": "2026-12-02T14:00:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "goldoire/pokeemerald-dualscreen": {
+  "pushed": "2026-10-14T07:51:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "goydevv/horizon-android": {
+  "pushed": "2026-12-03T08:06:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "granassabre/grandia3-openskies": {
+  "pushed": "2026-12-07T23:38:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "greennaugahyde/zeldawwhdrecompandroid": {
+  "pushed": "2026-11-28T21:10:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "greenswampdweller/torchlight-rekindled": {
+  "pushed": "2026-12-07T20:08:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "griches/jamespond2robocodrecomp": {
+  "pushed": "2026-10-28T15:29:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "grissyelda/dx-rust": {
+  "pushed": "2026-12-09T01:34:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "guillaumemonet/breathless-java": {
+  "pushed": "2026-11-24T16:06:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "guixs232/look-outside-recomp": {
+  "pushed": "2026-09-29T18:04:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "gupron98/greenfarm-android": {
+  "pushed": "2026-11-25T19:15:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "gurrhack/nethack-android": {
+  "pushed": "2025-12-01T17:11:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "gurrhack/unnethack-android": {
+  "pushed": "2022-06-21T21:16:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "gustavocaruzogoncalves/sonic-4-episode-1-definitive-edition-recompiled": {
+  "pushed": "2026-12-05T06:08:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "hapqe/ssbu-recomp": {
+  "pushed": "2026-10-24T10:10:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "harbourmasters/ghostship": {
+  "pushed": "2026-10-27T07:44:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "hardsilinder/fabledroid": {
+  "pushed": "2026-11-25T20:35:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "harminoff/ivan": {
+  "pushed": "2026-10-20T20:08:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "harmssi/thor-d2": {
+  "pushed": "2026-11-12T05:46:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "harmssi/thor-halflife": {
+  "pushed": "2026-11-11T15:46:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "haveniiii/pes6androidport": {
+  "pushed": "2026-11-16T10:41:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "heathercherymason-beep/sh3androidevolved": {
+  "pushed": "2026-11-22T13:28:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "highdrexler/rerac-android-apk-and-ayn-thor-dual-screen-mod-beta-": {
+  "pushed": "2026-10-22T04:35:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "hllartyparty/waverace64recompforandroid": {
+  "pushed": "2026-09-20T13:33:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "honoz/teeter": {
+  "pushed": "2026-07-28T05:16:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "hung-eggie-do-covergo/wildermyth-android": {
+  "pushed": "2026-10-31T15:02:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "hyrulechosenone/pokebonk-unbound": {
+  "pushed": "2026-11-27T16:27:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "iam567/rich4-renew-app": {
+  "pushed": "2026-12-08T15:01:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/castlevania-recomp": {
+  "pushed": "2026-12-02T21:23:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/mhrise-recomp": {
+  "pushed": "2026-11-23T02:28:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/mhs2-recomp": {
+  "pushed": "2026-11-23T02:29:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/p5r-recomp": {
+  "pushed": "2026-11-23T02:33:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/resonance-recomp": {
+  "pushed": "2026-11-23T02:29:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/xenoblade-recomp": {
+  "pushed": "2026-11-23T02:28:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "iamwilmar/xenoblade3-recomp": {
+  "pushed": "2026-11-23T02:29:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "icebarontwinacc/gex-pc-recompiled": {
+  "pushed": "2026-11-20T11:42:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "ichris4/metroidprime2portvr": {
+  "pushed": "2026-12-01T08:05:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "ichris4/metroidprimeportvr": {
+  "pushed": "2026-12-09T13:04:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "ideathmaniac/phantasystar4rebuild": {
+  "pushed": "2026-10-30T12:21:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/ctr-native-android": {
+  "pushed": "2026-08-30T16:24:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/dualsouls": {
+  "pushed": "2026-08-23T15:46:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/dusklight": {
+  "pushed": "2026-10-06T02:43:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/harvestmoon64recomp": {
+  "pushed": "2026-08-07T15:51:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/peanuts-native": {
+  "pushed": "2026-12-09T13:19:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "igawa6/tomba2recompds": {
+  "pushed": "2026-09-11T16:24:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "ignusloki/pt-pc": {
+  "pushed": "2026-11-30T23:52:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "igortiburcio/skyrim_androidborn": {
+  "pushed": "2026-11-17T18:16:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "ihhub/fheroes2": {
+  "pushed": "2026-12-07T10:44:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "ihor-ihorevych/flipendo-droid": {
+  "pushed": "2026-12-04T16:09:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "iirg4x/mp6-native-port": {
+  "pushed": "2026-11-01T09:59:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "ikehkimci/lego-marvel-ps3-android-obb": {
+  "pushed": "2026-11-28T07:13:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "imbaner/fallout2-ce-mobile": {
+  "pushed": "2026-11-11T17:14:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "imjustadudegamer/klingon-honor-guard-android-linux": {
+  "pushed": "2026-12-09T11:51:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "imjustadudegamer/provenance-elite-force-ii-decomp-android-linux": {
+  "pushed": "2026-11-19T14:21:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "imjustadudegamer/voyagerhm-android": {
+  "pushed": "2026-07-11T12:39:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "imjustadudegamer/voyagersp-android": {
+  "pushed": "2026-11-03T16:26:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "impulsivefun/impulse-fonv": {
+  "pushed": "2026-11-09T05:13:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "imrburn/wwe12-pc": {
+  "pushed": "2026-12-08T07:48:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "imyourhuckleberryponcho/pokemon-xd-pc-port": {
+  "pushed": "2026-12-07T19:11:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "in0finite/sanandreasunity": {
+  "pushed": "2023-06-16T14:51:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "indicozy/razdor": {
+  "pushed": "2026-12-08T19:51:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "inkmaker-droid/darkengine": {
+  "pushed": "2026-12-03T01:52:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "innersargento/renut-android": {
+  "pushed": "2026-12-09T01:01:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "iruma-chi/knife-android-": {
+  "pushed": "2026-11-09T15:37:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "isledecomp/isle-portable": {
+  "pushed": "2026-12-09T01:32:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "itskenny0/titanic-godot": {
+  "pushed": "2026-11-23T02:54:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "ivancvetanovic/penumbra-and-the-castle-of-shadows-enhanced": {
+  "pushed": "2026-11-19T11:17:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "ivanitos-x/eduke32-android": {
+  "pushed": "2026-12-03T07:09:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/g-diffuser": {
+  "pushed": "2026-10-16T17:30:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/ghostship": {
+  "pushed": "2026-08-03T22:44:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/lighthouse": {
+  "pushed": "2026-08-07T00:31:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/perfect_dark": {
+  "pushed": "2026-08-27T17:15:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/spaghettikart": {
+  "pushed": "2026-08-03T01:56:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "izzy2lost/starship": {
+  "pushed": "2026-08-04T03:22:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "ja2-stracciatella/ja2-stracciatella": {
+  "pushed": "2026-12-09T14:10:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "jackandbeans/snap64recomp": {
+  "pushed": "2026-11-30T23:33:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "jackgllghr/bigmission-recomp": {
+  "pushed": "2026-11-12T14:39:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "jackrushante/dbz-super-saiya-densetsu-rust": {
+  "pushed": "2026-12-08T12:38:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "jacquesdupontd/port0r": {
+  "pushed": "2026-12-02T15:38:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "jake-r-r-w/crash_bash_decomp": {
+  "pushed": "2026-12-05T08:20:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "jakobkhansen/silksongandroid": {
+  "pushed": "2026-12-03T16:38:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "jameriquiah/2ship2harkinian": {
+  "pushed": "2026-12-07T06:00:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "james2doyle/borderlands-2-android-recomp": {
+  "pushed": "2026-12-08T23:02:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "james2doyle/ffta-recomp": {
+  "pushed": "2026-12-02T23:41:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "jaredgei/wow-forever-android": {
+  "pushed": "2026-12-09T00:52:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "jarrodfeng/wwe2k14-recomp": {
+  "pushed": "2026-12-07T22:30:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "jauidev/gears3recomp": {
+  "pushed": "2026-11-23T16:26:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "jauidev/gearsrecomp": {
+  "pushed": "2026-11-10T22:57:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "jauidev/halo3recomp": {
+  "pushed": "2026-11-11T18:11:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "jauidev/halo4recomp": {
+  "pushed": "2026-12-08T12:46:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/blue-dragon-android": {
+  "pushed": "2026-11-07T18:15:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/luigis-mansion-android": {
+  "pushed": "2026-11-19T04:02:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/mega-maker-android": {
+  "pushed": "2026-11-12T17:15:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/paper-boat-android-port": {
+  "pushed": "2026-11-12T00:17:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/poke-survivor": {
+  "pushed": "2026-11-19T10:30:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/pokeborne-android": {
+  "pushed": "2026-11-25T18:29:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/pokedefense-android": {
+  "pushed": "2026-11-25T18:35:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayeldragon/zelda-dungeons-of-infinity-android": {
+  "pushed": "2026-11-25T18:18:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "jayhud7/pocket-hollow": {
+  "pushed": "2026-12-09T07:01:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "jbcgames/sms-android": {
+  "pushed": "2026-10-07T06:20:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "jebot-git/jet-force-gemini-xr": {
+  "pushed": "2026-11-14T13:00:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "jeddhor/ec7wolf": {
+  "pushed": "2026-11-23T07:34:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "jeffory/goldeneye-recomp": {
+  "pushed": "2026-08-28T09:01:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "jeodc/superstartrek25thgms": {
+  "pushed": "2026-09-24T22:40:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "jesaias1/iw4lj": {
+  "pushed": "2026-11-03T13:56:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "jfranco-1/alpine-releases": {
+  "pushed": "2026-12-09T09:05:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "jhaizhou-ops/d2r-mobile": {
+  "pushed": "2026-12-08T09:58:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "jhguitarfreak/uqm-megamod-archived": {
+  "pushed": "2019-09-27T16:46:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "jhounson77/pokemonx-recompandroid": {
+  "pushed": "2026-11-16T14:27:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "jjmhalew/a2raceriire": {
+  "pushed": "2026-11-14T18:27:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "jjmhalew/rampagere": {
+  "pushed": "2026-11-14T18:26:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "jjmhalew/skipperre": {
+  "pushed": "2026-11-14T18:27:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "jjmhalew/woodyre": {
+  "pushed": "2026-11-14T18:26:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "jm5557/ailu-puzzle": {
+  "pushed": "2026-10-20T11:26:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "jmaccorsi/opende-android": {
+  "pushed": "2026-12-07T13:58:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "joeyaw/tpvr": {
+  "pushed": "2026-11-21T00:29:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "jojitagamerhd/arcadebros1983-recomp": {
+  "pushed": "2026-11-30T20:18:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "jonnisvibes/jvppbport": {
+  "pushed": "2026-12-07T22:01:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "joolace/t5-jool---black-ops-recomp": {
+  "pushed": "2026-12-09T01:15:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "joppietoppie/galaxy-on-fire-2-unity-remake": {
+  "pushed": "2026-12-03T05:21:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "jorge262007/fftarecomp": {
+  "pushed": "2026-11-01T18:41:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "joseflores-dev/dot-hack-versus-port": {
+  "pushed": "2026-11-28T17:00:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "josh-daniels/openmw-ds": {
+  "pushed": "2026-12-09T08:58:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "jreese702/ds-forever": {
+  "pushed": "2026-12-08T09:30:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "jrickey/battleship": {
+  "pushed": "2026-12-08T20:33:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "jsp244/vs-smb-recomp": {
+  "pushed": "2026-11-23T05:21:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanfunkin/battleshipdx": {
+  "pushed": "2026-11-30T01:18:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanluci/starling": {
+  "pushed": "2026-11-12T13:40:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/a-short-hike-android": {
+  "pushed": "2026-11-24T09:10:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/akane-android": {
+  "pushed": "2026-11-25T06:54:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/demons-with-shotguns-android-port": {
+  "pushed": "2026-11-12T11:41:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/fightnrage-android": {
+  "pushed": "2026-11-17T19:53:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/gish-android": {
+  "pushed": "2026-11-25T19:35:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/intravenous": {
+  "pushed": "2026-11-27T11:38:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/master-of-darkness-recomp": {
+  "pushed": "2026-11-11T19:37:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/metal-unit-android": {
+  "pushed": "2026-12-03T21:32:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/notahero-android": {
+  "pushed": "2026-11-24T10:47:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "juanmote/outfoxies-android": {
+  "pushed": "2026-11-23T08:56:00Z",
+  "ra": true,
+  "why": "README"
+ },
+ "juanmote/sorr-android": {
+  "pushed": "2026-11-16T21:05:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "judooochp/passage_android": {
+  "pushed": "2026-11-12T12:33:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "julioferrero/pocket-foundry": {
+  "pushed": "2026-12-09T14:57:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "jumatt/jetsetradiofuture-unleashed": {
+  "pushed": "2026-11-13T16:47:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "junminlee2004/gr2port": {
+  "pushed": "2026-12-09T15:30:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "k11mch1/badman_recompiled": {
+  "pushed": "2026-10-28T15:51:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "k11mch1/endless-keeper": {
+  "pushed": "2026-12-05T14:55:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "k11mch1/keeper-recomped": {
+  "pushed": "2026-11-22T09:13:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "k1raqu/cyport-android": {
+  "pushed": "2026-12-07T23:18:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "kaikoclanworth1/buffy-chaos-bleeds-pc": {
+  "pushed": "2026-11-16T19:23:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "kaikoclanworth1/wwe-svr2011-pc": {
+  "pushed": "2026-12-08T05:10:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalasyan/fire-emblem-ss-recomp": {
+  "pushed": "2026-10-26T07:06:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalasyan/metroid-fs-recomp": {
+  "pushed": "2026-10-26T07:07:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalasyan/metroid-zm-recomp": {
+  "pushed": "2026-10-26T06:46:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalasyan/recompa": {
+  "pushed": "2026-12-09T11:20:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalasyan/wl4-recomp": {
+  "pushed": "2026-10-28T11:41:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "kalikylee/animalcrossing": {
+  "pushed": "2026-10-28T01:15:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "kandowontu2/starfox-enhanced": {
+  "pushed": "2026-11-30T03:15:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "kandowontu2/urbanrecomp": {
+  "pushed": "2026-10-13T01:36:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "kardeiro/snowboardkids2-recomp-android": {
+  "pushed": "2026-08-03T17:47:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "karlos-fr/fun-tracks-recomp-releases": {
+  "pushed": "2026-12-04T16:11:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "kasugaayumu67/twinsanity-evolved-android-port": {
+  "pushed": "2026-12-03T01:00:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "kasugaayumu67/wario-land-shake-it-android": {
+  "pushed": "2026-11-22T15:30:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "katamaran21/jumpyball-decomp": {
+  "pushed": "2026-12-09T15:11:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "katayr/darkest-dungeon-porter": {
+  "pushed": "2026-12-07T06:20:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "kauri-off/th08-rs": {
+  "pushed": "2026-11-29T10:14:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "keepvaibin/nebula": {
+  "pushed": "2026-12-09T15:46:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "keewhi/strikers-droid": {
+  "pushed": "2026-11-20T12:47:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "keklick1337/silent-hill-pc": {
+  "pushed": "2026-12-08T03:13:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "kelsidavis/wowee": {
+  "pushed": "2026-11-27T08:19:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "keriew/augustus": {
+  "pushed": "2026-12-02T19:38:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "kerryhigh/zzt-android": {
+  "pushed": "2026-10-27T20:08:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "keyaku/opengroove": {
+  "pushed": "2026-12-07T18:37:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "keylimesoda/sc2-uqm": {
+  "pushed": "2026-03-02T07:33:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "khasinski/parasite-eve-pc": {
+  "pushed": "2026-12-08T22:22:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "khorne-hub/3u-native": {
+  "pushed": "2026-12-07T01:31:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "khorne-hub/4u-native": {
+  "pushed": "2026-12-07T01:30:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "khorne-hub/carbon-native": {
+  "pushed": "2026-11-30T15:33:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "khorne-hub/gu-native": {
+  "pushed": "2026-12-07T01:28:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "khorne-hub/xx-native": {
+  "pushed": "2026-12-07T01:29:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "kijenp/nier-gestalt-port": {
+  "pushed": "2026-12-03T01:47:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "kinopiowarrior/scorched3d-android-remix": {
+  "pushed": "2026-11-30T10:59:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "kinopiowarrior/stardroid": {
+  "pushed": "2026-12-04T18:07:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "kion-dgl/psz-decomp": {
+  "pushed": "2026-12-08T22:38:58Z",
+  "ra": true,
+  "why": "port/third_party/rl_achievements/third_party/rcheevos"
+ },
+ "kion-dgl/psz-godot": {
+  "pushed": "2026-11-20T05:09:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "kirby-letsgo/oracles-decomp": {
+  "pushed": "2026-12-03T10:48:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "kirby-letsgo/tintin-prisoners-decomp": {
+  "pushed": "2026-09-21T10:45:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "kiridor123/project-moga": {
+  "pushed": "2026-12-09T00:02:45Z",
+  "ra": true,
+  "why": "README"
+ },
+ "kittycache9/opensa2": {
+  "pushed": "2026-11-21T20:43:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "klark231/ge3-recomp": {
+  "pushed": "2026-12-09T10:57:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "klark231/mhrise-recomp": {
+  "pushed": "2026-12-09T14:29:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "klark231/mhs2-recomp": {
+  "pushed": "2026-12-08T03:53:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "klisee/pokemon-reloaded-android": {
+  "pushed": "2026-12-02T08:27:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "kmitchel/doompixel10xl": {
+  "pushed": "2026-11-12T23:37:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "knossosnet/knossos.net": {
+  "pushed": "2026-12-06T17:48:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "konovalov-aleks/resl": {
+  "pushed": "2026-08-08T10:52:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "krystalgamer/yu-gi-oh-forbidden-memories-recompiled": {
+  "pushed": "2026-12-09T03:26:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "kurkobein112-bit/fifa-street-2012-android": {
+  "pushed": "2026-10-29T23:27:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "kvse/dsr-native": {
+  "pushed": "2026-12-09T09:49:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "larsvanbuuren/vakantieracer-android": {
+  "pushed": "2026-12-09T15:00:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "lavilao/4u-native-arm32": {
+  "pushed": "2026-11-27T15:56:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "lazaer-yzy/ds2-sotfs-recomp": {
+  "pushed": "2026-12-07T00:38:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "lazaer-yzy/ds3-recomp": {
+  "pushed": "2026-12-09T12:16:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "lazaer-yzy/ff13-lr-recomp": {
+  "pushed": "2026-11-25T23:42:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "lbalab/lba2-classic-community": {
+  "pushed": "2026-12-09T14:48:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "leithsilver/mgsm": {
+  "pushed": "2026-10-17T23:33:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "lemooz/mkvdcu-android": {
+  "pushed": "2026-11-06T16:04:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "liamelui/zomdroid": {
+  "pushed": "2025-08-10T13:48:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "liinkpk/dissidia012-pc": {
+  "pushed": "2026-12-09T12:02:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "link4electronics/carpocalypse2": {
+  "pushed": "2026-11-15T13:48:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "linkzenic/2ship2harkinian-ports": {
+  "pushed": "2026-11-26T20:40:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "linkzenic/shipwright-ports": {
+  "pushed": "2026-12-07T06:43:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "linkzenic/zelda64recomp-android": {
+  "pushed": "2026-11-24T05:18:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "liveteklol/fruity-prime": {
+  "pushed": "2026-12-08T23:37:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "llcoolt/paper-cut": {
+  "pushed": "2026-11-28T18:23:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "locme/banjo-retooie": {
+  "pushed": "2026-11-19T07:36:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "lordingard/sacredstonesrecomp": {
+  "pushed": "2026-10-17T22:03:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "lov3que/pes4-android": {
+  "pushed": "2026-11-30T22:17:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "lucas-martinic/mario64mr": {
+  "pushed": "2026-11-24T14:03:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "lucasliet/battleship-remix": {
+  "pushed": "2026-12-07T14:25:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "lucio-ferrao/numeri": {
+  "pushed": "2026-11-18T14:15:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "luisxl15/god-of-war-hd-collection-android-port": {
+  "pushed": "2026-11-30T14:48:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "luisxl15/metal-gear-solid-2-sons-of-liberty-for-android": {
+  "pushed": "2026-10-24T04:41:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "luisxl15/street-fighter-x-tekken-android-port": {
+  "pushed": "2026-12-08T04:08:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "luisxl15/strikers-android-port": {
+  "pushed": "2026-09-19T20:03:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "lukdm/skeldal-android": {
+  "pushed": "2026-11-10T08:11:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "m1lt0n3r2431/007-project-russia": {
+  "pushed": "2026-12-01T17:10:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "m3rt1n99/keeperfx": {
+  "pushed": "2026-11-17T22:57:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "mabencs/dragon-age-origins-recomp-android-duo": {
+  "pushed": "2026-11-27T20:30:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "maddex712/fnaf-redone-again": {
+  "pushed": "2026-12-06T23:22:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "maddex712/fnaf2-redone": {
+  "pushed": "2026-12-06T23:22:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "maddex712/fnaf3-redone": {
+  "pushed": "2026-12-06T23:22:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "madpai/open-halo-project": {
+  "pushed": "2026-09-23T21:29:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "malvino11-28/angrecompandroid": {
+  "pushed": "2026-12-04T01:30:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "mamcjr/botwrecompandroid": {
+  "pushed": "2026-12-07T20:19:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "mamcjr/lasrecompandroid": {
+  "pushed": "2026-12-08T17:19:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "mamcjr/totkdroid": {
+  "pushed": "2026-12-04T20:47:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "mamesj/fulldex": {
+  "pushed": "2026-12-09T15:26:42Z",
+  "ra": true,
+  "why": "frontend/gba_ra.h"
+ },
+ "mamesj/pokemon-fulldex": {
+  "pushed": "2026-12-08T20:57:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "maniscat2/sm64coopdx": {
+  "pushed": "2026-09-29T20:04:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "manya3084/sf33rdsxbrecompo": {
+  "pushed": "2026-10-23T11:10:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "mariopartyrd/partyboard": {
+  "pushed": "2026-11-01T02:15:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "martin2844/juiced": {
+  "pushed": "2026-11-03T22:53:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "martin2844/openbonk": {
+  "pushed": "2026-12-03T09:06:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/crash-twinsanity-port-nativo": {
+  "pushed": "2026-10-27T12:47:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/digimon-world-4-port-nativo": {
+  "pushed": "2026-10-27T01:33:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/midnight-club-3-dub-edition-remix-port-nativo": {
+  "pushed": "2026-10-26T23:40:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/mortal-kombat-armageddon-port-nativo": {
+  "pushed": "2026-10-27T00:45:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-rise-of-a-ninja-port-nativo": {
+  "pushed": "2026-10-20T23:03:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-storm-2-port-nativo": {
+  "pushed": "2026-11-03T17:11:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-storm-3-full-burst-port-nativo": {
+  "pushed": "2026-11-03T17:11:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-storm-4-mod-port-nativo": {
+  "pushed": "2026-11-03T17:11:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-storm-generations-port-nativo": {
+  "pushed": "2026-11-03T17:11:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-storm-revolution-port-nativo": {
+  "pushed": "2026-11-03T17:12:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "masterllgod/naruto-x-boruto-connections-port-nativo": {
+  "pushed": "2026-11-03T17:12:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "masuexe/rmexe-mobile-recomp": {
+  "pushed": "2026-12-09T13:52:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "matheovignaud/tmc": {
+  "pushed": "2026-05-17T09:54:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "matt-pulsipher/gt3-revisited": {
+  "pushed": "2026-12-09T05:55:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "matt-pulsipher/gt4-revisited": {
+  "pushed": "2026-12-09T05:49:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "matteo842/crashbandicoot-launcher": {
+  "pushed": "2026-12-06T11:02:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "mauriciosuporte/superbomberman5snesrecomp": {
+  "pushed": "2026-12-03T02:04:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "maxyo/seawolves": {
+  "pushed": "2026-12-07T02:23:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "mbracali/prj-gd-engine": {
+  "pushed": "2026-12-09T12:07:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "mdmrk/rosebed": {
+  "pushed": "2026-11-19T12:49:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "mechakotik/tails-adventure": {
+  "pushed": "2026-10-11T19:37:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "megastrimp/kirby-soft-and-wet": {
+  "pushed": "2026-12-04T07:52:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "meller2/pgr4-android": {
+  "pushed": "2026-11-21T17:42:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "mgrz18/sdlpop-android": {
+  "pushed": "2026-05-02T04:04:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "mgzeroes/robotron64recompiled": {
+  "pushed": "2026-12-02T00:46:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "mikesemicolond/roguesquadron64recomp": {
+  "pushed": "2026-12-09T03:44:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "mildrain479/pokepark-2-wiicompiled": {
+  "pushed": "2026-11-24T00:57:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "mildrain479/pokepark-wiicompiled": {
+  "pushed": "2026-11-23T20:41:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "minic00pers/twicebaked": {
+  "pushed": "2026-12-07T23:00:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "mininxd/nfsu2-revived-android": {
+  "pushed": "2026-11-26T19:01:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "mircowuffwuff/super-mario-bros.-remastered-android": {
+  "pushed": "2026-07-29T16:33:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "missingno7/pre2_port": {
+  "pushed": "2026-12-09T00:23:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "missingthepixel/mtr-gwre2": {
+  "pushed": "2026-10-08T22:53:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "mithrandirthebrave/re6-recomp": {
+  "pushed": "2026-12-02T12:37:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "mjkoo/isle-portable": {
+  "pushed": "2026-09-27T13:54:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "mobileuo/mobileuo": {
+  "pushed": "2026-11-18T18:41:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "moddedrounds/rb2-android": {
+  "pushed": "2026-10-12T19:21:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "moddedrounds/thp8-android": {
+  "pushed": "2026-10-12T20:41:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "modinmobilests/slaytheamethystmodded": {
+  "pushed": "2026-12-05T12:17:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "modinmobilests/sts2mobilelauncher": {
+  "pushed": "2026-12-03T00:54:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "mogeldev/scda-xberecomp-android": {
+  "pushed": "2026-11-16T17:54:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "moistman42069/haloce-decompremix-vr-pc-android": {
+  "pushed": "2026-10-23T18:34:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "moistman42069/jakanddaxter-quest-vr": {
+  "pushed": "2026-11-23T16:26:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "moistman42069/ratchetandclank-quest-vr": {
+  "pushed": "2026-11-19T03:44:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "mojolauncher/mojolauncher": {
+  "pushed": "2026-12-08T19:19:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "mokomis/open-amalur-android": {
+  "pushed": "2026-12-09T03:14:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "mokomis/open-rune": {
+  "pushed": "2026-12-09T04:12:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "mooncellar-team/glassline": {
+  "pushed": "2026-12-08T20:42:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "moonfire2560/rsdkv2-decompilation-android": {
+  "pushed": "2026-11-28T22:06:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "moonfire2560/rsdkv2-decompilation-ouya": {
+  "pushed": "2026-11-22T17:41:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "moralesrenzo31-dot/warofthemonsters-android": {
+  "pushed": "2026-12-03T11:28:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "morerokk/mhgurecomp": {
+  "pushed": "2026-12-08T00:03:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "moronigranja/alabaster-android": {
+  "pushed": "2026-10-15T22:29:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "mostardor/adolfheim-android": {
+  "pushed": "2026-12-06T04:04:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "motaviaworks/psivrecomp": {
+  "pushed": "2026-12-06T19:21:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "mr4xd3mn/perfect-dark-android": {
+  "pushed": "2026-10-26T16:58:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrchrisster/futurama-quest": {
+  "pushed": "2026-11-18T16:50:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrchrisster/wariowaretwistedrecomp": {
+  "pushed": "2026-11-20T16:23:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrjackspade/supermetroiddecomp": {
+  "pushed": "2026-12-09T15:37:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrmushrooms11/ftlds": {
+  "pushed": "2026-11-21T13:41:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrmushrooms11/themehospitalthor": {
+  "pushed": "2026-11-16T20:26:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrsco/goldeneye-vr": {
+  "pushed": "2026-12-06T15:54:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "mrsco/house-of-the-dead-vr": {
+  "pushed": "2026-12-07T16:20:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "mstan/emeraldrecomp": {
+  "pushed": "2026-12-07T07:11:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "mstan/supermarioland2recomp": {
+  "pushed": "2026-12-07T21:47:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "mstan/wariowaretwistedrecomp": {
+  "pushed": "2026-12-07T07:11:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "mszula/wacki": {
+  "pushed": "2026-09-23T21:03:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "mydemonguy/south-park-n64-": {
+  "pushed": "2026-11-08T19:35:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "mymes1/marathon-recomp-android": {
+  "pushed": "2026-07-29T16:55:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "mysorez/generalszh-android-port": {
+  "pushed": "2026-12-09T07:58:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "n0madic/starcraft64-recomp": {
+  "pushed": "2026-11-14T21:44:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "n1v0k/d2android-releases": {
+  "pushed": "2026-11-16T14:20:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "n1v0k/d2r-rakanishu": {
+  "pushed": "2026-11-26T21:13:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "nahalewski/dbzbl-android-lan": {
+  "pushed": "2026-10-10T04:29:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "naisenshin/shulkds": {
+  "pushed": "2026-12-08T03:02:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "nautilusbits/mdk-sdl": {
+  "pushed": "2026-11-21T18:42:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "nautilusbits/skynet-sdl": {
+  "pushed": "2026-12-09T14:01:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "nayo186/aloneinthedarkclassicreborn": {
+  "pushed": "2026-12-07T14:58:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "nayo186/timegateclassicreborn": {
+  "pushed": "2026-12-07T14:39:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "nazatric/protodroid": {
+  "pushed": "2026-12-03T14:07:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "nepotira/smo-recomp-android": {
+  "pushed": "2026-11-08T21:31:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "nevertheaxolot/bloodyroar2mobilerecomp": {
+  "pushed": "2026-10-09T15:26:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "nezara/opencrown-pc": {
+  "pushed": "2026-11-26T08:35:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "nicekaleido/thor-raider-1-3": {
+  "pushed": "2026-12-08T09:19:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "nicolasspaiva/dmc3-android": {
+  "pushed": "2026-10-30T00:50:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "nikoltu/w3androidengine": {
+  "pushed": "2026-12-07T13:29:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "nikoltu/wargushd-android": {
+  "pushed": "2026-11-04T11:45:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "nitanmarcel/darkest-fear-libgdx": {
+  "pushed": "2026-12-03T17:54:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "nitorikoskye/n-larged-xs": {
+  "pushed": "2026-11-25T22:48:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "noahvl/birdman64": {
+  "pushed": "2026-12-05T16:18:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "noamcelermajer/novahd_sc": {
+  "pushed": "2026-11-24T18:42:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "noneawe/3dsbsrtcw": {
+  "pushed": "2026-10-29T14:34:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "notquite28/gravity-rush-recomp": {
+  "pushed": "2026-12-08T09:03:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "nozomisuperexpress/classicmacapeiron": {
+  "pushed": "2026-11-26T20:21:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "nsmbu-recomp/nsmbu-recomp": {
+  "pushed": "2026-12-08T20:00:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "nuggertime/hylics_android_port": {
+  "pushed": "2026-11-25T15:09:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "nurwed/openbgi-subahibi-android": {
+  "pushed": "2026-11-15T16:34:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "nxdevxz/p4g-android": {
+  "pushed": "2026-12-03T11:55:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "nycolazs/eowrecomp": {
+  "pushed": "2026-10-21T10:01:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "nycolazs/lasrecomp-android-plus": {
+  "pushed": "2026-10-23T20:44:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "nycolazs/projectdodo": {
+  "pushed": "2026-12-01T20:37:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "nycolazs/windwakerhd-android-plus": {
+  "pushed": "2026-10-23T10:43:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "nydal91/ninesolsrecomp": {
+  "pushed": "2026-11-15T21:11:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "obaidr1/hercules-recompiled": {
+  "pushed": "2026-12-01T23:40:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "officialmelon/openwheels": {
+  "pushed": "2026-11-22T14:36:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "ogdanimal/goemon64recomp-android": {
+  "pushed": "2026-10-18T17:17:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "ogdanimal/hybridheaven-recomp": {
+  "pushed": "2026-10-12T23:13:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "ogdanimal/skiesofarcadialegends-recomp": {
+  "pushed": "2026-11-25T03:48:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "okebuddy/wf-plus": {
+  "pushed": "2026-11-24T02:10:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "omegauwur/silksongandroid-achievements": {
+  "pushed": "2026-10-30T05:10:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "onederson/the-3rd-birthday-recomp-android": {
+  "pushed": "2026-11-28T10:35:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "opencommunityedition/opence": {
+  "pushed": "2026-12-09T13:06:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "opend2k/opend2k": {
+  "pushed": "2026-12-09T14:19:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "openeggbert/galaxy-eggbert": {
+  "pushed": "2026-11-14T20:34:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "openenroth/openenroth": {
+  "pushed": "2026-12-08T07:05:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "openlierox/openlierox": {
+  "pushed": "2026-10-28T07:40:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "openomsi-org/openomsi": {
+  "pushed": "2026-12-09T14:31:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "openrac/openrac": {
+  "pushed": "2026-12-09T14:53:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "openrct2/openrct2": {
+  "pushed": "2026-12-09T11:07:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "orkosoftware/tje3-recomp": {
+  "pushed": "2026-12-03T01:44:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "otpr26/ocarina-retuned": {
+  "pushed": "2026-12-08T22:42:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "otpr26/remasked": {
+  "pushed": "2026-11-29T23:28:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "owaissseeee/godhand-android-port": {
+  "pushed": "2026-11-27T22:44:01Z",
+  "ra": true,
+  "why": "app/src/main/cpp/thirdparty/psx2_android_ref/3rdparty/rcheevos"
+ },
+ "oxide-shift/fightnight3ogx": {
+  "pushed": "2026-12-05T02:20:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "pablocpas/opencmr2": {
+  "pushed": "2026-12-07T21:11:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "pakompom/spacerangershd_fpc": {
+  "pushed": "2026-10-15T16:44:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "papand7/007-nightfire-remastered": {
+  "pushed": "2026-11-25T17:20:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "patchdev-am2arm/am2arm": {
+  "pushed": "2026-12-03T20:20:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "patchdev-am2arm/am2r-autopatcher-android": {
+  "pushed": "2026-11-26T01:22:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "patt92/recvx-native": {
+  "pushed": "2026-11-30T06:45:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "pauloubirajara/asuras-wrath-recomp": {
+  "pushed": "2026-12-08T12:46:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "paulwedeck/settlers-remake": {
+  "pushed": "2025-12-02T15:04:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "pavelgajdo/tlou-remastered-android-universal": {
+  "pushed": "2026-11-08T11:57:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "pedrocavalcanti-coder/re5-steamversion-recompandroid": {
+  "pushed": "2026-12-05T23:19:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "peiikai/lasrecomp": {
+  "pushed": "2026-12-09T15:52:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "pelya/openttd-android": {
+  "pushed": "2025-04-23T11:00:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "pettersdark/symphonyrecomp-dual": {
+  "pushed": "2026-11-23T08:36:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "pettersdark/symphonyrecomp-ultimate": {
+  "pushed": "2026-10-31T15:57:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "phantasmproject/gt2-android": {
+  "pushed": "2026-11-23T12:50:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "phobos665/rainbow-six-three-recomp": {
+  "pushed": "2026-11-02T20:39:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "phobos665/split2-recomp": {
+  "pushed": "2026-11-02T20:55:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "phobos665/turok-evolution-recomp": {
+  "pushed": "2026-11-02T20:40:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_bs1": {
+  "pushed": "2026-12-04T22:07:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_cdre": {
+  "pushed": "2026-12-05T11:52:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_frstp": {
+  "pushed": "2026-12-02T22:33:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_gs": {
+  "pushed": "2026-11-09T03:25:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_homm5": {
+  "pushed": "2026-12-06T18:39:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_pk": {
+  "pushed": "2026-12-02T18:13:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_pr_2k17": {
+  "pushed": "2026-12-03T22:18:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_strhld": {
+  "pushed": "2026-12-04T20:32:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_ts2": {
+  "pushed": "2026-12-08T21:19:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_ut3": {
+  "pushed": "2026-11-09T20:56:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "phys-winner/pc_decomp_void": {
+  "pushed": "2026-11-12T07:45:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "pixdel/ssarecomp-android": {
+  "pushed": "2026-12-09T13:06:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "plastiquewind/batmanarkhamcityrecomp": {
+  "pushed": "2026-12-08T21:03:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/looking-glass-android-edition": {
+  "pushed": "2026-10-16T19:42:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/madagascar-android-port": {
+  "pushed": "2026-12-09T13:02:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/segasonic-port": {
+  "pushed": "2026-10-26T12:01:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/shadowrecomp_android": {
+  "pushed": "2026-11-24T15:41:38Z",
+  "ra": true,
+  "why": "README"
+ },
+ "player124413/shrek2-android_edition": {
+  "pushed": "2026-11-24T12:43:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/spider-man-2-pc-edition-recomp": {
+  "pushed": "2026-12-06T10:50:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "player124413/sth-recompiled-android": {
+  "pushed": "2026-11-19T15:37:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "please-be-nice/shipwright-android": {
+  "pushed": "2026-05-23T05:40:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "plus-cloud/skyrimse-dualscreen": {
+  "pushed": "2026-12-01T04:21:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "pokerogue-offline/pokerogue-offline": {
+  "pushed": "2026-12-09T00:01:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/b2hwii-android": {
+  "pushed": "2026-11-09T14:44:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/b4s-android": {
+  "pushed": "2026-12-09T15:38:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/cgt-xberecomp": {
+  "pushed": "2026-11-13T13:48:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/defjam-ffny-android": {
+  "pushed": "2026-11-20T11:37:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/fatal-frame-collection-android": {
+  "pushed": "2026-12-07T15:33:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/jstarsvictoryvsplus-psvita-android": {
+  "pushed": "2026-11-27T04:37:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/re4wii-android": {
+  "pushed": "2026-12-08T07:43:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "potatorecomp/underground-2-android": {
+  "pushed": "2026-11-27T12:45:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "poultrytumor/evertopia": {
+  "pushed": "2026-12-07T23:22:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "project-holon/eidos": {
+  "pushed": "2026-12-08T13:18:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "projectsawgod/sawgod": {
+  "pushed": "2026-12-01T01:52:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "prollynotzjay/zmod-liberty": {
+  "pushed": "2026-11-21T12:19:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "psi29a/d2decomped": {
+  "pushed": "2026-12-09T15:10:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "psychoghost/vanillara_android_port": {
+  "pushed": "2026-11-23T20:47:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "pyrdacor/ambermoon.net": {
+  "pushed": "2026-12-04T14:49:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "pyrdacor/freeserf.net": {
+  "pushed": "2026-10-24T20:24:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "raekwon1603/retroarch": {
+  "pushed": "2026-10-03T12:16:39Z",
+  "ra": true,
+  "why": "cheevos"
+ },
+ "raekwon1603/super_metroid-android": {
+  "pushed": "2026-09-08T11:41:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "rainthefrog/mindmaze-port": {
+  "pushed": "2026-12-04T07:40:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "randomityguy/mbhaxe": {
+  "pushed": "2026-12-05T23:58:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "randygil/megaman64recompiledvr": {
+  "pushed": "2026-10-03T04:08:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "ranggacasper/black-android": {
+  "pushed": "2026-12-06T04:41:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "ranggacasper/mostwanted-android": {
+  "pushed": "2026-11-09T08:34:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "ranggacasper/shaolinmonks-android": {
+  "pushed": "2026-11-01T02:53:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "raphix91/banananative": {
+  "pushed": "2026-11-05T18:25:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "raposomiguel50/system-shock-android": {
+  "pushed": "2026-09-08T22:28:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "rappudoggu/dark-reign-2-reigncarnated": {
+  "pushed": "2026-11-27T08:53:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "rayishere0/igi-2-covert-strike-android": {
+  "pushed": "2026-12-01T19:32:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "rayishere0/project-igi-android-port": {
+  "pushed": "2026-11-18T18:42:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "raykafpp/bmx-xxx-recomp-android": {
+  "pushed": "2026-11-21T02:52:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "rbabbit/wz-android": {
+  "pushed": "2026-12-07T22:14:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "re4leonmeow/residentevil1996android": {
+  "pushed": "2026-10-28T20:26:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "realtommygreen/ja2-reborn": {
+  "pushed": "2026-06-28T15:53:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "recomp-code/dbz-bt4-recomp": {
+  "pushed": "2026-10-28T01:41:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/ironman3revived": {
+  "pushed": "2026-11-16T14:09:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/masseffectinfiltratorrevived": {
+  "pushed": "2026-11-16T14:10:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/moderncombat3revived": {
+  "pushed": "2026-12-09T14:56:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/moderncombat4revived": {
+  "pushed": "2026-11-21T21:45:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/shadowgunrevived": {
+  "pushed": "2026-11-16T14:10:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/spidermantotalmayhem": {
+  "pushed": "2026-11-17T09:31:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/spidermanunlimitedrevived": {
+  "pushed": "2026-11-29T12:43:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/theamazingspiderman2revived": {
+  "pushed": "2026-11-27T22:23:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/theamazingspidermanrevived": {
+  "pushed": "2026-11-27T20:43:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "redmemories/thedarkknightrisesrevived": {
+  "pushed": "2026-11-16T14:11:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "redvortex-tv/uncharted-arm": {
+  "pushed": "2026-11-16T22:07:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "redzerogotcha/bluedroid": {
+  "pushed": "2026-09-24T00:49:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "redzerogotcha/opennevada-android": {
+  "pushed": "2026-09-28T22:01:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "reflectionhle/reflectionhle": {
+  "pushed": "2026-10-31T21:27:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "reinishari/pinball-ns": {
+  "pushed": "2026-10-28T10:51:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "renaetheraven/brawlrecompiled-android": {
+  "pushed": "2026-12-06T15:53:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "retrogamesramos-spec/turok-android-recomp": {
+  "pushed": "2026-11-25T02:19:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "retrowave64/re3-recomp": {
+  "pushed": "2026-12-09T12:37:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "revers-br/0ad-android-releases": {
+  "pushed": "2026-11-14T15:31:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "revvv991/uncharted-android": {
+  "pushed": "2026-11-24T00:50:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "richardyusan/multihero-android": {
+  "pushed": "2026-11-05T01:53:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "robbert229/lrr-portable": {
+  "pushed": "2026-12-02T22:44:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "robiasthetieper/open-blood-money": {
+  "pushed": "2026-12-09T13:57:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "rodoly/harvestmoonsnesdecomp": {
+  "pushed": "2026-12-09T03:30:40Z",
+  "ra": true,
+  "why": "third_party/rl_achievements/include/rl_retroachievements.h"
+ },
+ "rohanbhattacharyya/osbm": {
+  "pushed": "2026-12-02T07:14:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "rolipayr15/openxray16-android-port": {
+  "pushed": "2026-12-03T03:09:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "roman215/weltall": {
+  "pushed": "2026-12-02T16:47:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "ronyxdumb/mkds-android": {
+  "pushed": "2026-12-01T14:57:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "ronyzix/superbomberman4snesrecomp": {
+  "pushed": "2026-10-24T03:38:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "rosbean/balatro-dualscreen": {
+  "pushed": "2026-08-01T20:06:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "rrafifnanda/crash2recomp-android": {
+  "pushed": "2026-09-14T03:31:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "rsdkmodding/rsdkv3-decompilation": {
+  "pushed": "2026-10-26T04:31:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "rsdkmodding/rsdkv4-decompilation": {
+  "pushed": "2026-11-28T22:24:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "rsdkmodding/rsdkv5-decompilation": {
+  "pushed": "2026-11-08T04:57:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "rsigristc/openfusion-pocket": {
+  "pushed": "2026-10-29T02:35:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "rubble-za/caligo-chaser-dx": {
+  "pushed": "2026-11-01T09:22:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "sala01/ygo-fm-android": {
+  "pushed": "2026-11-03T15:54:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "salahdevsama/3d-pixel-racing-port": {
+  "pushed": "2026-10-14T12:43:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "saltlordd/lo-saltlordedition": {
+  "pushed": "2026-10-11T05:16:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "sampreeth004/nfs-carbon-recomp": {
+  "pushed": "2026-10-08T05:42:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "samsixx6/asphalt-urban-gt-2-recomp": {
+  "pushed": "2026-11-12T11:25:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "samyost1/tmc-android": {
+  "pushed": "2026-08-19T15:06:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "samyost1/zelda3-android": {
+  "pushed": "2026-08-04T18:30:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "sandstranger/com.mobilerpgpack.phone": {
+  "pushed": "2026-12-09T15:23:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "sangraphic/apotris-android": {
+  "pushed": "2026-08-14T18:38:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "sangraphic/postvoidmobile": {
+  "pushed": "2026-09-16T09:19:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "sanjg2626/opennectar-quest-github": {
+  "pushed": "2026-10-14T03:58:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "sansnope/marathonrecomp-android": {
+  "pushed": "2026-11-29T16:53:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "sansnope/unleashedrecomp-android": {
+  "pushed": "2026-10-14T02:24:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "santiquiroz/gears-of-war-2-pc-port": {
+  "pushed": "2026-12-08T16:25:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "saschb2b/mega-man-battle-network-cyberworld-endless": {
+  "pushed": "2026-12-09T14:56:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "sawtoothcurtis/openxiii": {
+  "pushed": "2026-12-09T01:38:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "sdkflux11/postal1-android": {
+  "pushed": "2026-11-14T13:36:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "sdlpal/sdlpal": {
+  "pushed": "2026-12-06T15:15:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "sebsies/galaxymobile": {
+  "pushed": "2026-11-23T17:54:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "secondcoat/second-coat-london": {
+  "pushed": "2026-12-03T21:03:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/ariaofsorrow-recomp": {
+  "pushed": "2026-12-09T05:51:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/ashfords-halberd": {
+  "pushed": "2026-11-27T18:42:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/cvlod_recomp": {
+  "pushed": "2026-09-29T21:37:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/issd-native": {
+  "pushed": "2026-11-20T20:46:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/moondancer": {
+  "pushed": "2026-12-01T19:29:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/noble-archimedes": {
+  "pushed": "2026-11-24T03:38:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/project-midas": {
+  "pushed": "2026-11-10T21:35:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/regaiden-recomp": {
+  "pushed": "2026-11-07T14:39:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "sergiomanzur/symphonyrecomp": {
+  "pushed": "2026-11-18T21:21:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "serivt/re-zoids-saga": {
+  "pushed": "2026-10-04T23:29:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "sevyw/bo1-zombies-android": {
+  "pushed": "2026-10-29T12:00:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "sfalexrog/openxcom-android": {
+  "pushed": "2021-11-22T11:50:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "sgsysysgsgsg/card-wars-kingdom-revived": {
+  "pushed": "2026-10-09T14:46:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "sgtbilko76/gt4-vr": {
+  "pushed": "2026-11-17T18:40:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "shadowpilotx/abuse-android": {
+  "pushed": "2026-10-06T12:02:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "shagaabi/syxdroid": {
+  "pushed": "2026-12-08T12:44:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "sharifhidayatulloh/pes2018-recomp": {
+  "pushed": "2026-12-09T09:47:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "shenbolado1/mk8d-launcher": {
+  "pushed": "2026-11-01T21:21:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "shietgrupe-cpu13/ra2androidport": {
+  "pushed": "2026-12-03T11:41:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "shinyquagsire23/openjkdf2": {
+  "pushed": "2026-12-07T00:58:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "shinywindow/shipwright-vr": {
+  "pushed": "2026-10-08T05:42:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "shipa-2/xerenge": {
+  "pushed": "2026-11-26T19:58:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "shishkabob27/cardwarskingdom": {
+  "pushed": "2024-03-03T06:39:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "shmargus/gsrecomp": {
+  "pushed": "2026-12-06T13:13:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "shoegazessb/ooa-godot": {
+  "pushed": "2026-12-08T22:20:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "sidd065/ftl-android": {
+  "pushed": "2026-12-05T12:37:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "siemon-smx/xash3d-fwgs-cof": {
+  "pushed": "2026-11-22T06:50:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "silentsudin/roadtripadventure-recomp": {
+  "pushed": "2026-11-01T07:35:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "simipob/arceus-native-android": {
+  "pushed": "2026-12-02T06:21:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "simipob/galar-native-android": {
+  "pushed": "2026-12-02T06:21:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "simipob/paldea-native-android": {
+  "pushed": "2026-12-02T06:21:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "simon358/ctr-native-android": {
+  "pushed": "2026-07-26T15:23:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "sindufha/devil-may-cry-3-recomp": {
+  "pushed": "2026-11-03T11:01:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "sindufha/transformers-the-game-recomp": {
+  "pushed": "2026-11-04T00:00:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirbilliams/neutron1-android": {
+  "pushed": "2026-11-30T05:10:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirbilliams/neutron2-android": {
+  "pushed": "2026-11-01T06:31:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirbilliams/rollerbot-android": {
+  "pushed": "2026-11-30T05:10:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirbilliams/spongebobeotm-android": {
+  "pushed": "2026-11-24T21:27:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirdankz/dino-block-stacker": {
+  "pushed": "2026-10-28T22:38:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirdankz/undead-neighbor-eaters-droid": {
+  "pushed": "2026-10-16T02:23:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "sirnubs/project-cuga": {
+  "pushed": "2026-11-11T23:32:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "sisah2/openmw-android": {
+  "pushed": "2026-10-23T07:23:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "skibidiboiler/louie-decomp": {
+  "pushed": "2026-11-30T20:42:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "skuza-oss/downhill-revived": {
+  "pushed": "2026-11-25T00:36:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "skyline969/ufo50androidunofficial": {
+  "pushed": "2025-02-28T20:12:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "skynettx/raptor": {
+  "pushed": "2026-09-28T19:16:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "slex2jf/project-tandem--android": {
+  "pushed": "2026-11-17T20:40:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "slopinator99/projectcane-android": {
+  "pushed": "2026-10-22T13:19:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "slopport/supaplex-android": {
+  "pushed": "2026-10-30T23:35:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "sn0wdnmail-lab/twistedmetalhead-on-port": {
+  "pushed": "2026-11-26T03:14:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "socialhummingbird/sts2-launcher-overhaul": {
+  "pushed": "2026-11-14T13:27:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "sohil876/cc-re": {
+  "pushed": "2026-12-04T17:50:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "soldadoghost/t6requiem-apk": {
+  "pushed": "2026-11-28T23:02:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "solessfir/opengothic": {
+  "pushed": "2026-12-09T13:35:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "solomonnumb1/space-station-14-mobile": {
+  "pushed": "2026-12-06T13:35:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "someoneisworking/benefactor": {
+  "pushed": "2026-11-17T17:58:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "someoneisworking/lf2-port": {
+  "pushed": "2026-11-17T22:22:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "someoneisworking/xmen2": {
+  "pushed": "2026-11-17T22:22:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "sonofskywalker3/khdays-358-android": {
+  "pushed": "2026-11-27T16:29:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "sp4wne/ravendroid": {
+  "pushed": "2026-11-06T21:41:19Z",
+  "ra": false,
+  "why": ""
+ },
+ "spacestate1/albw-native": {
+  "pushed": "2026-12-09T07:16:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "spartansprm/bo2-android-xbox360": {
+  "pushed": "2026-11-26T16:07:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "srb2-mobile/srb2-android": {
+  "pushed": "2025-03-22T23:16:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "ssunnking/zeldawwhdrecompandroid---enhanced": {
+  "pushed": "2026-10-19T20:26:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "st4rwhx/resident-evil-4-native-port": {
+  "pushed": "2026-12-04T11:47:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "starling-client/starling": {
+  "pushed": "2026-12-08T22:05:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "stellargames/bakagain": {
+  "pushed": "2026-12-09T14:25:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "steprant/lostodysseyrecomp-android": {
+  "pushed": "2026-11-19T06:04:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "stonecoldos/pt-pc": {
+  "pushed": "2026-10-12T18:41:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "summers-aaron/halo-3": {
+  "pushed": "2026-12-09T02:59:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "suparj/gow-betrayal-remastered-android-native-port": {
+  "pushed": "2026-11-15T14:38:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "suzuya-akari/ultimate-spider-man": {
+  "pushed": "2026-12-09T14:10:02Z",
+  "ra": false,
+  "why": ""
+ },
+ "synthwave-pixel/ultima3": {
+  "pushed": "2026-11-26T17:36:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "synthwave-pixel/ultima5": {
+  "pushed": "2026-12-09T01:23:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "tanookistudios/supermarioallstarsrecomp": {
+  "pushed": "2026-10-21T13:51:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/beefraiderxr": {
+  "pushed": "2025-10-05T21:25:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/csvr": {
+  "pushed": "2026-11-19T10:23:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/doom3quest": {
+  "pushed": "2026-09-30T08:28:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/ioq3quest": {
+  "pushed": "2026-09-04T09:44:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/jkxr": {
+  "pushed": "2026-09-29T20:37:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/lambda1vr": {
+  "pushed": "2026-09-29T18:28:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/preyvr": {
+  "pushed": "2026-03-24T17:18:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/quake2quest": {
+  "pushed": "2026-09-29T20:43:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/quakequest": {
+  "pushed": "2026-09-29T18:33:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/questzdoom": {
+  "pushed": "2026-09-30T08:00:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/razexr": {
+  "pushed": "2026-06-07T08:10:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "team-beef-studios/rtcwquest": {
+  "pushed": "2026-09-29T20:46:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "teamflos/phira": {
+  "pushed": "2026-12-02T05:47:16Z",
+  "ra": false,
+  "why": ""
+ },
+ "teamgdb/yakumo": {
+  "pushed": "2026-11-18T10:41:25Z",
+  "ra": false,
+  "why": ""
+ },
+ "teclilla18/sonic-riders-recomp": {
+  "pushed": "2026-12-08T23:07:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "templarservant/belthasarproject": {
+  "pushed": "2026-12-09T15:18:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "teton-dev/cerulean": {
+  "pushed": "2026-12-06T11:52:08Z",
+  "ra": false,
+  "why": ""
+ },
+ "teton-dev/emblemds": {
+  "pushed": "2026-12-06T23:30:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "teton-dev/exaltds": {
+  "pushed": "2026-12-05T08:43:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "teton-dev/somniel": {
+  "pushed": "2026-12-05T07:37:54Z",
+  "ra": false,
+  "why": ""
+ },
+ "teyliu/pvzf-translation": {
+  "pushed": "2026-12-08T09:13:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "thatguymcd/dkr-r": {
+  "pushed": "2026-12-06T20:35:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "thatguymcd/rocket-r": {
+  "pushed": "2026-10-06T15:06:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "thebabyhippo303/nimbus-recompilation-project": {
+  "pushed": "2026-12-08T04:23:28Z",
+  "ra": false,
+  "why": ""
+ },
+ "thebardockgames/precursor": {
+  "pushed": "2026-12-01T23:59:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "thecris28/card-wars-arm64-android": {
+  "pushed": "2026-12-09T13:05:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "thefixinhixon/splosionmanrecomp": {
+  "pushed": "2026-11-14T18:47:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "thegreatbbd94-ux/ring-racers-srb2-port": {
+  "pushed": "2026-11-08T10:29:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "thelinkin3000/slipstreamce": {
+  "pushed": "2026-11-30T03:14:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "them3dium/mareshine": {
+  "pushed": "2026-12-07T23:25:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "then00p/reflappy": {
+  "pushed": "2025-09-04T19:01:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "theomega-hash/golden-axe_recomp_hd": {
+  "pushed": "2026-12-09T01:49:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "theomega-hash/x-men-2-remastered": {
+  "pushed": "2026-12-05T00:25:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "thesoim/cave-crawler": {
+  "pushed": "2026-10-30T14:43:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "thesoim/ecstatica-1994---port-android-": {
+  "pushed": "2026-10-24T09:03:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "thewierdnut/endless-mobile": {
+  "pushed": "2026-12-06T14:38:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "thewwworm/abyssal": {
+  "pushed": "2026-11-11T16:51:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "thugrod/cardwarsoriginal": {
+  "pushed": "2024-08-12T00:35:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "timbo722/zlaa": {
+  "pushed": "2026-12-04T23:44:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "tinsarfal/gdroid": {
+  "pushed": "2026-11-22T07:55:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "tmcleroy/cps2recomp": {
+  "pushed": "2026-12-09T15:55:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "tmcleroy/fighters-megamix-recomp": {
+  "pushed": "2026-12-09T00:19:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "tmcleroy/muscle-march-recomp": {
+  "pushed": "2026-10-15T15:06:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "tmcleroy/soulcalibur2-recomp": {
+  "pushed": "2026-12-08T19:52:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "tokeneffortports/recompiledsteel": {
+  "pushed": "2026-10-20T18:59:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "tommy-xr/shock2quest": {
+  "pushed": "2026-11-03T05:26:51Z",
+  "ra": false,
+  "why": ""
+ },
+ "tralalerotralala-png/castlevania-gos-android": {
+  "pushed": "2026-12-08T23:48:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "troyedwardsjr/z2rs": {
+  "pushed": "2026-10-22T04:30:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "trythesauceboss/pokewilds-godot": {
+  "pushed": "2026-12-05T12:31:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "ttom795/lbm_android": {
+  "pushed": "2026-10-26T06:31:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "ttom795/lms_android": {
+  "pushed": "2026-12-04T02:15:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "ttom795/oblivion_android": {
+  "pushed": "2026-12-07T23:11:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "ttom795/skyrim_android": {
+  "pushed": "2026-12-06T22:36:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "twilitrealm/dusklight": {
+  "pushed": "2026-12-01T23:36:05Z",
+  "ra": false,
+  "why": ""
+ },
+ "tywill1027-bot/shadowrecompds": {
+  "pushed": "2026-12-06T01:29:50Z",
+  "ra": true,
+  "why": "README"
+ },
+ "udarmolota/oxydroid": {
+  "pushed": "2026-12-01T15:35:15Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/pridroid": {
+  "pushed": "2026-11-19T11:53:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/rimdroid": {
+  "pushed": "2026-12-07T16:42:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/stormdroid": {
+  "pushed": "2026-11-19T11:41:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/syxdroid": {
+  "pushed": "2026-11-17T16:40:12Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/valdroid": {
+  "pushed": "2026-11-27T09:36:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/xdroid360": {
+  "pushed": "2026-12-03T13:35:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "udarmolota/zomdroid": {
+  "pushed": "2026-12-04T15:10:55Z",
+  "ra": false,
+  "why": ""
+ },
+ "ufodriverr/jade-cocoon-bevy-public-v1": {
+  "pushed": "2026-10-24T18:59:34Z",
+  "ra": false,
+  "why": ""
+ },
+ "ufoex/ctr-native-fusion": {
+  "pushed": "2026-10-14T21:42:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "underdecoded/gen2recomped": {
+  "pushed": "2026-12-09T04:19:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "unknuwprojects/black-continue": {
+  "pushed": "2026-11-18T00:54:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "unknuwprojects/pes2018-port-android": {
+  "pushed": "2026-12-09T15:38:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "unknuwprojects/thps4-android-releases": {
+  "pushed": "2026-11-30T12:56:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "unknuwprojects/thps4-port-android": {
+  "pushed": "2026-12-07T02:24:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "unknuwprojects/wwe2k14-android": {
+  "pushed": "2026-12-09T13:50:03Z",
+  "ra": false,
+  "why": ""
+ },
+ "unkzittys/therapywithdralbertkrueger_androidport": {
+  "pushed": "2025-08-17T23:34:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "upwinded/jxqy-all-in-one": {
+  "pushed": "2026-12-02T11:02:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "vaduur/libertyrecompandroid": {
+  "pushed": "2026-10-27T17:16:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "vandalsempire/lain-psx-decompiled-android": {
+  "pushed": "2026-11-06T13:09:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "vcking101/dissidia012-pc": {
+  "pushed": "2026-12-08T10:39:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "vcmi/vcmi": {
+  "pushed": "2026-12-09T11:26:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "venom13/pokefirered-dualscreen": {
+  "pushed": "2026-09-03T16:06:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "verdite-project/verdite1": {
+  "pushed": "2026-12-07T20:12:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "victorgbd/nfsmw-recompiled-mobile": {
+  "pushed": "2026-12-08T18:15:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "vinterus/mafia2-re": {
+  "pushed": "2026-12-09T11:04:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "vinterus/proto-re": {
+  "pushed": "2026-11-26T19:36:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "vinterus/spore-re": {
+  "pushed": "2026-12-01T09:50:33Z",
+  "ra": false,
+  "why": ""
+ },
+ "vita-recomps/ss-delta": {
+  "pushed": "2026-12-07T13:48:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "vita-recomps/utakata": {
+  "pushed": "2026-12-03T18:13:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "vitomiguelf/crashott-pc": {
+  "pushed": "2026-10-31T20:37:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "viverdonck-star/fifaworldcup14android": {
+  "pushed": "2026-11-04T18:13:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "voidsx-dev/p3p-android": {
+  "pushed": "2026-11-28T10:28:42Z",
+  "ra": false,
+  "why": ""
+ },
+ "voobrazimoe/pinball-fantasies-native": {
+  "pushed": "2026-12-09T07:23:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "vr-wakerhd/vr-wakerhd": {
+  "pushed": "2026-12-05T08:06:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "vr4all-standalone/survivor2-code-veronica-vr": {
+  "pushed": "2026-11-03T03:08:02Z",
+  "ra": true,
+  "why": "core/deps/rcheevos"
+ },
+ "vwing/daggerfall-unity-android": {
+  "pushed": "2026-10-23T22:03:44Z",
+  "ra": false,
+  "why": ""
+ },
+ "vzepec/ac3-decomp": {
+  "pushed": "2026-10-29T16:58:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "wakkatobakka/omni-player": {
+  "pushed": "2026-12-08T14:06:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "walid1618y/gta-v-android-port": {
+  "pushed": "2026-11-22T14:28:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "wannamingo/doa3": {
+  "pushed": "2026-11-17T14:49:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "wannamingo/doaxbv": {
+  "pushed": "2026-10-12T06:08:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "waterdish/2ship2harkinian-android": {
+  "pushed": "2025-06-14T23:27:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "waterdish/shipwright-android": {
+  "pushed": "2025-07-11T06:03:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "waterdish/zelda3-android": {
+  "pushed": "2024-06-03T00:50:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "whylurking/isaacrecomp": {
+  "pushed": "2026-12-04T22:41:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "windroid-emu/recomp-zelda-3ds-android": {
+  "pushed": "2026-11-19T09:32:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "winterfarmer/bounce-android": {
+  "pushed": "2026-11-02T03:24:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "witherblitz/nsmb-wii-recompilation": {
+  "pushed": "2026-11-29T04:16:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "wlfn1116/opentyrian2000-engaged": {
+  "pushed": "2026-11-03T04:05:49Z",
+  "ra": false,
+  "why": ""
+ },
+ "wojnstup/banananative-compilationfix": {
+  "pushed": "2026-11-07T12:33:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "wonderland123-pts/almr-liddell": {
+  "pushed": "2026-12-07T22:29:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/btgarecomp": {
+  "pushed": "2026-11-22T19:47:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/descent-android": {
+  "pushed": "2026-10-26T17:16:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/descent2-android": {
+  "pushed": "2026-10-29T21:00:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/gotandroid": {
+  "pushed": "2026-10-06T22:19:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/gsrandroid": {
+  "pushed": "2026-11-26T00:37:04Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/jillandroid": {
+  "pushed": "2026-09-25T20:31:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/opcarnagedecomp": {
+  "pushed": "2026-11-28T18:35:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/ortarecomp": {
+  "pushed": "2026-12-04T01:59:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/pbfandroid": {
+  "pushed": "2026-09-26T19:23:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/snprecomp": {
+  "pushed": "2026-11-22T19:58:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "wootbeer/warecomp": {
+  "pushed": "2026-11-24T21:00:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "wszqkzqk/pvz-portable": {
+  "pushed": "2026-12-09T06:34:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "wwesun2000/mikazuki-x3": {
+  "pushed": "2026-12-02T12:20:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "wyattabuntjer/ayn-thor-wow-launcher": {
+  "pushed": "2026-11-12T17:53:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "xenophobentx/takedawn": {
+  "pushed": "2026-11-06T06:16:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "xesf/ignition": {
+  "pushed": "2026-12-08T11:41:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "xg-hinata/zdr-android": {
+  "pushed": "2026-11-26T12:21:07Z",
+  "ra": false,
+  "why": ""
+ },
+ "xgowther2102/pdg3android": {
+  "pushed": "2026-12-08T10:51:40Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/5pocket-enhanced": {
+  "pushed": "2026-11-19T10:37:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/fh4droid": {
+  "pushed": "2026-11-22T02:29:06Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/project-biohazard": {
+  "pushed": "2026-12-09T04:21:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/project-peninsula": {
+  "pushed": "2026-12-09T04:23:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/pt4droid": {
+  "pushed": "2026-11-19T08:34:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/xhyn-iv-recomp": {
+  "pushed": "2026-11-19T01:14:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "xhyn-ph/xhyn-v-reborn": {
+  "pushed": "2026-11-20T05:57:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "xor2003/airborn-ranger": {
+  "pushed": "2026-10-05T16:43:57Z",
+  "ra": false,
+  "why": ""
+ },
+ "xproger/openlara": {
+  "pushed": "2026-07-26T16:56:52Z",
+  "ra": false,
+  "why": ""
+ },
+ "yaibakamikaze/izunarecomp": {
+  "pushed": "2026-11-16T14:55:46Z",
+  "ra": false,
+  "why": ""
+ },
+ "yairm210/unciv": {
+  "pushed": "2026-12-08T14:10:41Z",
+  "ra": false,
+  "why": ""
+ },
+ "yancharkin/spelunkyclassichd": {
+  "pushed": "2026-08-25T13:38:47Z",
+  "ra": false,
+  "why": ""
+ },
+ "yapel/torchlight-recomp": {
+  "pushed": "2026-11-21T05:52:00Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/aw-recomp": {
+  "pushed": "2026-12-08T02:43:26Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/bo1-recomp": {
+  "pushed": "2026-12-08T02:43:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/bo3-recomp": {
+  "pushed": "2026-12-08T02:43:29Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/cod4-recomp": {
+  "pushed": "2026-12-08T02:43:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/ghosts-recomp": {
+  "pushed": "2026-12-08T02:43:38Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/mw2-recomp": {
+  "pushed": "2026-12-08T02:43:20Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/mw3-recomp": {
+  "pushed": "2026-12-08T02:43:17Z",
+  "ra": false,
+  "why": ""
+ },
+ "yassinsolim/waw-recomp": {
+  "pushed": "2026-12-08T02:43:32Z",
+  "ra": false,
+  "why": ""
+ },
+ "yeager/firestaff": {
+  "pushed": "2026-12-09T15:44:21Z",
+  "ra": true,
+  "why": "include/firestaff_retroachievements.h"
+ },
+ "yestermester/thesimpsonsgamerecomp": {
+  "pushed": "2026-11-15T12:48:24Z",
+  "ra": false,
+  "why": ""
+ },
+ "yeticarus/smw-android": {
+  "pushed": "2025-02-15T19:31:58Z",
+  "ra": false,
+  "why": ""
+ },
+ "yorudev-ryland/wowforeverywhere": {
+  "pushed": "2026-12-09T06:35:39Z",
+  "ra": false,
+  "why": ""
+ },
+ "youkaicountry/yknytt": {
+  "pushed": "2026-11-30T00:16:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "yuridrak/mikuflick-recomp": {
+  "pushed": "2026-12-08T17:59:01Z",
+  "ra": false,
+  "why": ""
+ },
+ "yusuff1406/project-far-far-away": {
+  "pushed": "2026-10-23T18:25:48Z",
+  "ra": false,
+  "why": ""
+ },
+ "yuutatsubasa/free-riders-recompiled": {
+  "pushed": "2026-12-09T15:42:56Z",
+  "ra": false,
+  "why": ""
+ },
+ "zackfairestar-debug/reblue-android": {
+  "pushed": "2026-11-14T02:25:37Z",
+  "ra": false,
+  "why": ""
+ },
+ "zaps166/nfsiise": {
+  "pushed": "2026-05-01T20:02:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "zaydme/openaok": {
+  "pushed": "2026-12-05T01:03:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "zeldawwhdrecomp/zeldawwhdrecomp": {
+  "pushed": "2026-12-09T14:18:50Z",
+  "ra": false,
+  "why": ""
+ },
+ "zephelinn/bo1-ascension-arm64": {
+  "pushed": "2026-10-14T20:24:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "zfitness/gow3_android": {
+  "pushed": "2026-11-02T13:49:43Z",
+  "ra": false,
+  "why": ""
+ },
+ "zhes-20/r.e.p.o.e.v.r": {
+  "pushed": "2026-06-03T17:20:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "zhouwuqi/noitadroid": {
+  "pushed": "2026-11-06T03:50:53Z",
+  "ra": false,
+  "why": ""
+ },
+ "zinexda/sonic-r-android": {
+  "pushed": "2026-11-21T03:35:27Z",
+  "ra": false,
+  "why": ""
+ },
+ "zinexda/sonic-the-fighters-recomp": {
+  "pushed": "2026-12-05T09:00:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "zloikiller/nfs3recompiled-android": {
+  "pushed": "2026-12-06T21:54:59Z",
+  "ra": false,
+  "why": ""
+ },
+ "zmbkilla/psp2i_recomp": {
+  "pushed": "2026-12-06T16:52:45Z",
+  "ra": false,
+  "why": ""
+ },
+ "zoddrun/port-sotc-mobile": {
+  "pushed": "2026-11-21T15:40:18Z",
+  "ra": false,
+  "why": ""
+ },
+ "zorcerer/fncreborn-android": {
+  "pushed": "2026-12-08T23:02:13Z",
+  "ra": false,
+  "why": ""
+ },
+ "zorkats/g-diffuser": {
+  "pushed": "2026-12-06T15:35:36Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/acgc-android-port": {
+  "pushed": "2026-12-07T18:07:11Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/assassins-creed-2-android": {
+  "pushed": "2026-12-09T15:13:21Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/assassins-creed-android": {
+  "pushed": "2026-12-09T15:39:30Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/assassins-creed-brotherhood-android": {
+  "pushed": "2026-12-06T20:35:09Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/assassins-creed-revelations-android": {
+  "pushed": "2026-12-06T21:58:23Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/dead-estate-android": {
+  "pushed": "2026-12-09T04:33:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/far-cry-2-android": {
+  "pushed": "2026-12-09T15:14:14Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/mewgenics-android": {
+  "pushed": "2026-12-09T15:12:31Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/no-im-not-a-human-android": {
+  "pushed": "2026-12-07T18:03:10Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/outlast-android": {
+  "pushed": "2026-12-04T18:09:35Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/resident-evil-2-android": {
+  "pushed": "2026-12-09T15:39:22Z",
+  "ra": false,
+  "why": ""
+ },
+ "zwaetschge/superhot-android": {
+  "pushed": "2026-12-07T18:03:24Z",
+  "ra": false,
+  "why": ""
+ }
+}
