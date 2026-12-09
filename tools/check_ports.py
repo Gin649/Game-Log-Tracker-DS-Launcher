@@ -41,7 +41,7 @@ APG_SYSTEMS = {
     "pc": "pc", "windows": "pc", "pc windows": "pc", "pc (windows)": "pc", "pc (microsoft windows)": "pc", "linux": "pc", "mac": "pc", "dos": "dos", "ms-dos": "dos",
     "nes": "nes", "entertainment system": "nes", "famicom": "nes", "snes": "snes", "super nintendo": "snes",
     "super nintendo entertainment system": "snes", "super famicom": "snes", "64": "n64", "n64": "n64",
-    "gamecube": "gcn", "wii": "wii", "wii u": "wiiu", "switch": "switch", "switch 2": "switch2",
+    "gamecube": "gcn", "wii": "wii", "wii u": "wiiu", "switch": "switch", "switch 2": "switch2", "64dd": "n64", "new 3ds": "3ds", "new nintendo 3ds": "3ds",
     "game boy": "gb", "game boy color": "gbc", "game boy advance": "gba", "ds": "ds", "3ds": "3ds",
     "playstation": "ps1", "playstation 1": "ps1", "ps1": "ps1", "psx": "ps1", "playstation 2": "ps2", "ps2": "ps2",
     "playstation 3": "ps3", "ps3": "ps3", "playstation 4": "ps4", "ps4": "ps4", "playstation portable": "psp",
@@ -50,7 +50,7 @@ APG_SYSTEMS = {
     "genesis": "genesis", "mega drive": "genesis", "genesis / mega drive": "genesis", "genesis/mega drive": "genesis",
     "saturn": "saturn", "dreamcast": "dreamcast", "master system": "sms", "game gear": "gg", "32x": "32x",
     "arcade": "arcade", "amiga": "amiga", "neo geo pocket color": "neogeopocketcolor",
-    "android": "mobile", "ios": "mobile", "mobile": "mobile",
+    "android": "mobile", "ios": "mobile", "mobile": "mobile", "legacy mobile device": "mobile",
 }
 MIN_STARS = 25
 MAX_AGE_DAYS = 400
