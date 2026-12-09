@@ -152,16 +152,14 @@ function portRowHtml(p, i){
   const btns = installed
     ? `<button class="btn-primary pt-play" data-i="${i}">▶ Play</button>
        ${upd ? `<button class="btn-ghost pt-get" data-i="${i}">Update</button>` : ''}
-       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>
-       <button class="btn-ghost pt-github" data-i="${i}" title="Read about this port on GitHub">GitHub</button>`
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
     : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
-       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>
-       <button class="btn-ghost pt-github" data-i="${i}" title="Read about this port on GitHub">GitHub</button>`;
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
   return `<div class="pt-row" data-i="${i}">
-    <div class="pt-main">
-      <p class="pt-game">${esc(game)}</p>
-      <p class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))} · by ${esc(owner)}</p>
-    </div>
+    <button class="pt-main pt-name" data-i="${i}" title="Open this port's GitHub page">
+      <span class="pt-game">${esc(game)}</span>
+      <span class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))} · by ${esc(owner)}</span>
+    </button>
     <div class="pt-col-ra">${ra}</div>
     <div class="pt-col-status">${status}</div>
     <div class="pt-btns">${btns}</div>
@@ -278,13 +276,30 @@ async function renderPorts(){
     if(b.classList.contains('pt-get')) portsTabGet(p, row);
     else if(b.classList.contains('pt-play')) portsTabOpen(p, true, row.querySelector('.pt-msg'));
     else if(b.classList.contains('pt-profile')) portsTabOpen(p, false, row.querySelector('.pt-msg'));
-    else if(b.classList.contains('pt-github') && p.repo){
-      // the port's GitHub page opens outside the app, to read what it is (two ports can share a name)
-      const url = 'https://github.com/' + p.repo;
-      try{
-        if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(url);
-        else window.open(url, '_blank', 'noopener');
-      }catch(e){}
+    else if(b.classList.contains('pt-name') && p.repo){
+      // Tapping the name asks first, then opens the port's GitHub page outside the app, to read what it is
+      // (two ports can share a name). The question sits in the row so the controller can answer it.
+      const msg = row.querySelector('.pt-msg');
+      msg.classList.remove('error');
+      msg.style.display = '';
+      msg.innerHTML = `<span>Open ${esc(p.repo)} on GitHub?</span>
+        <button class="btn-primary pt-gh-yes">Yes</button> <button class="btn-ghost pt-gh-no">No</button>`;
+      const yes = msg.querySelector('.pt-gh-yes');
+      yes.addEventListener('click', (e) => {
+        e.stopPropagation();
+        msg.style.display = 'none'; msg.innerHTML = '';
+        const url = 'https://github.com/' + p.repo;
+        try{
+          if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(url);
+          else window.open(url, '_blank', 'noopener');
+        }catch(err){}
+      });
+      msg.querySelector('.pt-gh-no').addEventListener('click', (e) => {
+        e.stopPropagation();
+        msg.style.display = 'none'; msg.innerHTML = '';
+        b.focus();
+      });
+      yes.focus();
     }
   });
 })();
