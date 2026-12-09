@@ -1774,3 +1774,4 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .pt-tick{color:var(--teal);font-weight:700;margin-right:6px;}
 .pt-btns .pt-play{min-width:44px;padding:6px 14px;}
 .pt-btns .pt-upd{color:var(--bg);background:var(--teal);border-color:var(--teal);font-weight:700;min-width:44px;}
+.pt-btns .pt-upd-none{min-width:44px;opacity:0.35;cursor:default;}

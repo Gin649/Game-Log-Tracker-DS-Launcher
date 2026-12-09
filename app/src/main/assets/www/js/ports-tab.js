@@ -189,11 +189,12 @@ function portRowHtml(p, i){
   const owner = String(p.repo || '').split('/')[0];
   const portName = p.name && p.name !== game ? p.name : project;
   // kept small so more of the title fits: a green tick before the title when installed, RA only when the port has
-  // it, a plain play symbol, and a teal update arrow only when there's a newer build
+  // it, a plain play symbol, and the update arrow, teal only when there's a newer build (greyed out otherwise)
   const tick = installed ? '<span class="pt-tick" title="Installed" aria-label="Installed">✓</span>' : '';
   const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>' : '';
   const btns = installed
-    ? `${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>` : ''}
+    ? `${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>`
+             : `<button class="btn-ghost pt-upd-none" disabled title="Up to date" aria-label="Up to date">↑</button>`}
        <button class="btn-primary pt-play" data-i="${i}" title="Play" aria-label="Play">▶</button>
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
     : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
