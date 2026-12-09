@@ -164,7 +164,9 @@ function portsTabVisible(list){
     if(portsTabFilter === 'ra' && !p.ra) return false;
     if(portsTabFilter === 'foryou' && !installed && !portOwnedGame(p, owned)) return false;
     if(q){
-      const hay = [p.name, p.repo, ...(p.games || [])].join(' ').toLowerCase();
+      // the title, the port's name and who made it, and its system in short and in full ("N64", "Nintendo 64")
+      const systems = (p.consoles || []).flatMap(c => [c, PORT_CONSOLE_LABEL[c] || '', PORT_CUSTOM_CONSOLE[c] || '']);
+      const hay = [p.name, p.repo, ...(p.games || []), ...systems].join(' ').toLowerCase();
       if(!hay.includes(ql) && !(qk && (p.games || []).some(g => portTitleKey(g).includes(qk)))) return false;
     }
     return true;
