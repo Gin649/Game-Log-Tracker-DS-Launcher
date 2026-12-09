@@ -142,6 +142,7 @@ function portRowHtml(p, i){
   const upd = portsTabUpdates[p.id];
   const game = (p.games || [])[0] || p.name;
   const project = String(p.repo || '').split('/').pop();
+  const owner = String(p.repo || '').split('/')[0];
   const portName = p.name && p.name !== game ? p.name : project;
   const status = upd ? '<span class="pt-status upd">↑ Update</span>'
     : installed ? '<span class="pt-status ok">✓ Installed</span>'
@@ -151,13 +152,15 @@ function portRowHtml(p, i){
   const btns = installed
     ? `<button class="btn-primary pt-play" data-i="${i}">▶ Play</button>
        ${upd ? `<button class="btn-ghost pt-get" data-i="${i}">Update</button>` : ''}
-       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>
+       <button class="btn-ghost pt-github" data-i="${i}" title="Read about this port on GitHub">GitHub</button>`
     : `<button class="btn-primary pt-get" data-i="${i}">Download</button>
-       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
+       <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>
+       <button class="btn-ghost pt-github" data-i="${i}" title="Read about this port on GitHub">GitHub</button>`;
   return `<div class="pt-row" data-i="${i}">
     <div class="pt-main">
       <p class="pt-game">${esc(game)}</p>
-      <p class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))}</p>
+      <p class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))} · by ${esc(owner)}</p>
     </div>
     <div class="pt-col-ra">${ra}</div>
     <div class="pt-col-status">${status}</div>
@@ -275,5 +278,13 @@ async function renderPorts(){
     if(b.classList.contains('pt-get')) portsTabGet(p, row);
     else if(b.classList.contains('pt-play')) portsTabOpen(p, true, row.querySelector('.pt-msg'));
     else if(b.classList.contains('pt-profile')) portsTabOpen(p, false, row.querySelector('.pt-msg'));
+    else if(b.classList.contains('pt-github') && p.repo){
+      // the port's GitHub page opens outside the app, to read what it is (two ports can share a name)
+      const url = 'https://github.com/' + p.repo;
+      try{
+        if(typeof thorBridge !== 'undefined' && thorBridge && typeof thorBridge.openExternal === 'function') thorBridge.openExternal(url);
+        else window.open(url, '_blank', 'noopener');
+      }catch(e){}
+    }
   });
 })();
