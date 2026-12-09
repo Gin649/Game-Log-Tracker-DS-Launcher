@@ -132,6 +132,11 @@ final class Ports {
         return o.toString();
     }
 
+    /** Where the time played in a port is counted (see Playtime). */
+    static String timeKey(String slug) {
+        return "port:" + slug;
+    }
+
     static String play(Activity act, String slug, String name, String known) {
         String pkg = installedPackage(act, slug, name, known);
         if (pkg.isEmpty()) return "{\"ok\":false,\"message\":\"This port is not installed yet.\"}";
@@ -144,10 +149,11 @@ final class Ports {
             final Activity fact = act;
             final Intent fi = i;
             final String fpkg = pkg;
+            final String fslug = slug;
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (!openPort(fact, fi, fpkg)) {
+                    if (!openPort(fact, fi, fpkg, fslug)) {
                         ScreenSwap.toMenuLayout(fact);
                         android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();
                     }
@@ -155,12 +161,12 @@ final class Ports {
             }, swapMs);
             return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         }
-        if (openPort(act, i, pkg)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";
+        if (openPort(act, i, pkg, slug)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         return "{\"ok\":false,\"message\":\"Could not open the port.\"}";
     }
 
     /** Opens the port where games open (the top screen, or the other screen when "use one screen only" is on) and watches it. */
-    private static boolean openPort(Activity act, Intent i, String pkg) {
+    private static boolean openPort(Activity act, Intent i, String pkg, String slug) {
         try {
             int display = DisplayPicker.gameDisplayId(act, false);
             if (display >= 0) {
@@ -170,7 +176,8 @@ final class Ports {
             } else {
                 act.startActivity(i);
             }
-            ArtWatch.start(act, pkg);
+            // the time the port is on screen is counted under its own key, so the app can add it to the game's playtime
+            ArtWatch.start(act, pkg, timeKey(slug));
             return true;
         } catch (Exception e) {
             return false;

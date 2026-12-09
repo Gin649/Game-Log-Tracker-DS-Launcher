@@ -187,6 +187,7 @@ function wirePort(card, host, p, several, first, title, consoleName, last){
     start();
   });
 
+  let gotHere = false; // Download was pressed in this profile: once installed, the game goes into the Backlog if needed
   const render = () => {
     const s = read();
     if(s.state === 'working'){
@@ -200,6 +201,10 @@ function wirePort(card, host, p, several, first, title, consoleName, last){
       btn.disabled = false;
       btn.innerHTML = '<span class="arrow">▶</span> Play installed Android port' + tag;
       btn.dataset.mode = 'play';
+      if(gotHere){
+        gotHere = false;
+        if(typeof portEnsureEntry === 'function') portEnsureEntry(p, card.dataset.gameId).catch(() => {});
+      }
       // Play on the Ports tab opened this profile to start this port: start it once, now that it is ready
       const auto = window.portAutoPlay;
       if(auto && auto.id === p.id && Date.now() < auto.until){
@@ -244,6 +249,7 @@ function wirePort(card, host, p, several, first, title, consoleName, last){
       return;
     }
     try{ b.portGet(p.id, p.repo, p.pattern || '', p.zip || ''); }catch(e){ say('Could not start the download.', true); return; }
+    gotHere = true;
     render();
     start();
   });
@@ -312,7 +318,7 @@ function portSessionStarted(card, p){
   if(!gameId) return;
   const now = Date.now();
   const list = portSessions();
-  list.push({ g: String(gameId), n: p.name || String(p.repo || '').split('/').pop(), s: now, e: now });
+  list.push({ g: String(gameId), i: p.id, r: !!p.ra, n: p.name || String(p.repo || '').split('/').pop(), s: now, e: now });
   savePortSessions(list);
   // the same start as Play: playtime, Now Playing, the live unlock check and moving it out of the Backlog
   if(typeof thorStarted === 'function') thorStarted(card, /^\d+$/.test(gameId) ? Number(gameId) : gameId);
@@ -347,3 +353,29 @@ setInterval(() => {
     if(list[i].g === String(now.gameId)){ list[i].e = Date.now(); savePortSessions(list); break; }
   }
 }, 15000);
+
+// Playtime with ports: a port with RetroAchievements reports to RA like an emulator, so RA's playtime already has it.
+// A port without RA is counted here instead (Ports.play counts the time it is on screen), and that time is added to
+// the game's playtime, so the total is everything played: RA's time plus the time in ports RA doesn't see.
+function portSecondsFor(gameId){
+  const b = window.ThorBridge;
+  if(!b || typeof b.portPlaytime !== 'function' || gameId == null) return 0;
+  const id = String(gameId);
+  const seen = new Set();
+  let sec = 0;
+  portSessions().forEach(x => {
+    if(x.g !== id || !x.i || x.r || seen.has(x.i)) return;
+    seen.add(x.i);
+    try{ sec += Number(b.portPlaytime(x.i)) || 0; }catch(e){}
+  });
+  return sec;
+}
+// A playtime entry ({ hours, real, beaten }) with the game's time in ports without RA added. An estimate (no real
+// time yet) becomes the port time alone, as that is time really played.
+function withPortTime(gameId, est){
+  const sec = portSecondsFor(gameId);
+  if(sec < 60) return est;
+  const hours = sec / 3600;
+  if(est && est.real && est.hours != null) return Object.assign({}, est, { hours: Number(est.hours) + hours });
+  return { hours, real: true, beaten: false };
+}

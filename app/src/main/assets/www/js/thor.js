@@ -183,7 +183,7 @@ window.thorPatchLiveCard = function(){
   if(!cardEl) return;
   const g = recentGamesData.find(x => String(x.GameID) === idText);
   if(!g || g._custom) return; // games tracked on this device already count up on their own
-  const entry = thorSessionEntry(idText, typeof estHoursCache !== 'undefined' ? estHoursCache[g.GameID] : null);
+  const entry = thorSessionEntry(idText, ptWithPorts(g.GameID, typeof estHoursCache !== 'undefined' ? estHoursCache[g.GameID] : null));
   if(!entry) return;
   const text = formatDuration(entry);
   const val = cardEl.querySelector('.val');
@@ -209,7 +209,8 @@ function thorLivePlaytime(withRa){
   const gameId = hit ? hit.GameID : (/^\d+$/.test(idText) ? Number(idText) : idText);
   const show = (fresh) => {
     if(card.dataset.gameId !== idText) return;
-    const entry = thorSessionEntry(idText, fresh) || fresh;
+    const withPorts = ptWithPorts(gameId, fresh);
+    const entry = thorSessionEntry(idText, withPorts) || withPorts;
     if(!entry || entry.hours == null) return;
     const text = formatDuration(entry);
     if(valEl.textContent !== text) valEl.textContent = text;
@@ -300,7 +301,8 @@ function thorMatchTitle(title, alts){
 // The time played on this device (for games RetroAchievements has no playtime for), in the profile's Playtime row.
 function thorFillPlaytime(card, title, consoleName){
   try{
-    const sec = (thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(title, consoleName)) : 0;
+    let sec = (thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(title, consoleName)) : 0;
+    if(typeof portSecondsFor === 'function') sec += portSecondsFor(card.dataset.gameId); // and time in its Android ports
     const el = card.querySelector('#manual-playtime-val');
     if(el && sec >= 60){
       const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);

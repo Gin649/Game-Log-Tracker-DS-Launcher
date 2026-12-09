@@ -48,11 +48,8 @@ function portOwnedGame(p, owned){
   return null;
 }
 
-// The game profile a port belongs to: your own entry for the game when you have one, otherwise the game on
-// RetroAchievements (found in its game list for the port's system). null when neither is found.
-async function portProfileId(p){
-  const own = portOwnedGame(p, portsTabOwnedKeys());
-  if(own) return own.GameID;
+// The port's game on RetroAchievements, found in RA's game list for the port's system: { g, cid } or null.
+async function portFindRa(p){
   const keys = (p.games || []).map(portTitleKey).filter(k => k.length >= 3);
   for(const c of p.consoles || []){
     const cid = PORT_RA_CONSOLE[c];
@@ -63,15 +60,71 @@ async function portProfileId(p){
       const t = String(g.Title ?? g.title ?? '');
       return !/~(hack|homebrew|demo|prototype|unlicensed)~/i.test(t) && keys.includes(portTitleKey(t));
     });
-    if(hit) return Number(hit.ID ?? hit.id);
+    if(hit) return { g: hit, cid };
   }
   return null;
+}
+
+// The game profile a port belongs to: your own entry for the game when you have one, otherwise the game on
+// RetroAchievements. null when neither is found.
+async function portProfileId(p){
+  const own = portOwnedGame(p, portsTabOwnedKeys());
+  if(own) return own.GameID;
+  const ra = await portFindRa(p);
+  return ra ? Number(ra.g.ID ?? ra.g.id) : null;
+}
+
+// What a game without RetroAchievements is filed under when its port adds it: the system the port is for
+// (a Megabonk port goes to PC, a Halo port to Xbox).
+const PORT_CUSTOM_CONSOLE = {
+  pc: 'PC', dos: 'PC', windows: 'PC', linux: 'PC', xbox: 'Xbox', xbox360: 'Xbox 360', xboxone: 'Xbox One',
+  xboxseries: 'Xbox Series X|S', ps1: 'PlayStation', ps2: 'PlayStation 2', ps3: 'PlayStation 3', ps4: 'PlayStation 4',
+  ps5: 'PlayStation 5', psp: 'PlayStation Portable', psvita: 'PlayStation Vita', switch: 'Nintendo Switch',
+  switch2: 'Nintendo Switch 2', wiiu: 'Wii U', wii: 'Wii', gcn: 'GameCube', gamecube: 'GameCube', n64: 'Nintendo 64',
+  '3ds': 'Nintendo 3DS', ds: 'Nintendo DS', mobile: 'Android', other: 'PC',
+};
+
+// Installing a port gives its game a profile: when the game isn't in your Library or Backlog yet, it goes into the
+// Backlog, as the RetroAchievements game when RA has it, otherwise as a game added by hand under the port's system.
+// Playing the port then moves it to the Library, the same as Play does. Returns the game's id (null if nothing fit).
+async function portEnsureEntry(p, knownId){
+  const inLibrary = id => libraryData.some(g => String(g.GameID) === String(id));
+  if(knownId != null && knownId !== '' && inLibrary(knownId)) return knownId;
+  const own = portOwnedGame(p, new Map([...(libraryData || [])].map(g => [portTitleKey(g.Title), g])));
+  if(own) return own.GameID;
+  // an RA game: the profile you're on, or the port's game found on RA
+  let raGame = null, cid = null;
+  if(knownId != null && /^\d+$/.test(String(knownId)) && Number(knownId) > 0){
+    try{
+      const d = await raFetch('API_GetGameInfoAndUserProgress.php', { g: Number(knownId), a: 1 });
+      if(d && d.Title){
+        raGame = { ID: Number(knownId), Title: d.Title, ImageIcon: d.ImageIcon, NumAchievements: d.NumAchievements, ConsoleName: d.ConsoleName };
+        cid = d.ConsoleID;
+      }
+    }catch(e){}
+  }
+  if(!raGame){
+    const ra = await portFindRa(p);
+    if(ra){ raGame = ra.g; cid = ra.cid; }
+  }
+  if(raGame && typeof addManualGamesBulk === 'function'){
+    const id = Number(raGame.ID ?? raGame.id);
+    if(!inLibrary(id)) await addManualGamesBulk([{ g: raGame, consoleId: cid, consoleName: raGame.ConsoleName || '' }]);
+    return id;
+  }
+  // not on RetroAchievements: added by hand under the port's system
+  if(typeof addManualGameFromSearch !== 'function') return null;
+  const title = (p.games || [])[0] || p.name;
+  const sys = PORT_CUSTOM_CONSOLE[(p.consoles || [])[0]] || portConsoleLabel(p);
+  await addManualGameFromSearch({ name: title, cover: null, genres: [], released: null }, sys);
+  const added = libraryData.filter(g => g.customConsole && portTitleKey(g.Title) === portTitleKey(title)).pop();
+  return added ? added.GameID : null;
 }
 
 // Opens the port's game profile; with play, the profile starts the port as soon as its Ports section is ready.
 async function portsTabOpen(p, play, msgEl){
   if(msgEl){ msgEl.textContent = 'Finding the game…'; msgEl.style.display = ''; }
-  const id = await portProfileId(p);
+  const id = portsTabInstalled[p.id] ? await portEnsureEntry(p, null) : await portProfileId(p);
   if(id == null){
     if(msgEl) msgEl.textContent = 'No game profile was found for this port. Add the game with Add Game, then play the port from its profile.';
     return;
@@ -187,7 +240,7 @@ function renderPortsList(){
   });
   $('#ports-count').textContent = portsTabShown.length ? '(' + portsTabShown.length + ')' : '';
   if(!portsTabShown.length){
-    const why = portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All.'
+    const why = portsTabFilter === 'foryou' ? 'No ports for games in your Library or Backlog yet. Try All Games.'
       : portsTabFilter === 'installed' ? 'No ports installed yet.'
       : portsTabFilter === 'updates' ? 'All your ports are up to date.'
       : 'No ports match.';
@@ -222,7 +275,7 @@ function portsTabGet(p, row){
     if(s.installed){
       portsTabInstalled[p.id] = 'yes';
       delete portsTabUpdates[p.id];
-      renderPortsList();
+      portEnsureEntry(p, null).finally(renderPortsList);
       return;
     }
     // "ready": Android's installer is showing; wait for the person to finish it

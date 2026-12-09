@@ -128,12 +128,13 @@ function customPlaySeconds(g){
 }
 
 function customPlaytimeHtml(g){
+  const portSec = typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0; // time in its Android ports
   if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)){ // PS5, Xbox Series X|S, Switch 2: the hand-kept play log
-    const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID));
+    const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID)) + Math.floor(portSec / 60);
     return mins ? `<span class="val" style="color:var(--gold)">${playLogTime(mins)}</span>` : '';
   }
   try{
-    const sec = (typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0;
+    const sec = portSec + ((typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0);
     if(sec >= 30) return `<span class="val" style="color:var(--gold)">${formatDuration({ hours: sec / 3600 })}</span>`;
   }catch(e){}
   return '';
@@ -148,7 +149,7 @@ function renderRecentGames(games){
     const total = Number(g.NumPossibleAchievements || g.AchievementsTotal || 0);
     const earned = statsMode === 'hardcore' ? Number(g.NumAchievedHardcore || 0) : Number(g.NumAchieved || 0);
     const pct = total ? Math.round((earned/total)*100) : 0;
-    const est = estHoursCache[g.GameID];
+    const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
     const hoursHtml = g._custom ? customPlaytimeHtml(g) : est
       ? `<span class="val" style="color:var(--gold)">${est.real ? '' : '≈ '}${formatDuration(est)}</span>`
       : '<span class="pt-pending" title="Loading playtime…"></span>';
@@ -746,7 +747,7 @@ function isBacklogGame(g){
 
 function renderLibrary(){
   const wrap = $('#lib-table-wrap');
-  libraryData.forEach(g => { g.estHours = (estHoursCache[g.GameID] && estHoursCache[g.GameID].hours) ?? -1; });
+  libraryData.forEach(g => { const e = ptWithPorts(g.GameID, estHoursCache[g.GameID]); g.estHours = (e && e.hours) ?? -1; });
   const searchVal = foldText($('#lib-search').value || '');
   let rows = libraryData.filter(g =>
     !isBacklogGame(g) &&
@@ -821,7 +822,7 @@ function renderLibrary(){
               : (i === recentSet.size ? `<tr class="lib-sec alt"><td colspan="${cols}">ALL GAMES A\u2013Z</td></tr>` : ''))
             : '';
           const isCustom = g.customConsole === true;
-          const est = estHoursCache[g.GameID];
+          const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
           const hoursLabel = isCustom ? (customPlaytimeHtml(g) || '—') : (est ? formatDuration(est, true) : '<span class="pt-pending" title="Loading playtime…"></span>');
           const awardCell = isCustom
             ? (g.manualBeaten ? '<span class="pill pill-teal">Beaten</span>' : '<span class="pill pill-muted">In progress</span>')
@@ -908,7 +909,7 @@ function tileHtml(g, backlog){
     const total = Number(g.MaxPossible) || 0;
     const earned = hard ? Number(g.NumAwardedHardcore || 0) : Number(g.NumAwarded || 0);
     const pct = total ? Math.round((earned / total) * 100) : 0;
-    const est = estHoursCache[g.GameID];
+    const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
     const hoursHtml = est
       ? `<span class="val" style="color:var(--gold)">${est.real ? '' : '≈ '}${formatDuration(est)}</span>`
       : '<span class="pt-pending" title="Loading playtime…"></span>';

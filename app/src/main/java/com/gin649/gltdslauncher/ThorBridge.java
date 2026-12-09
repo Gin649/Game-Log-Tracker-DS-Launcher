@@ -2244,6 +2244,16 @@ final class ThorBridge {
         return Ports.state(act, slug, name, pkg);
     }
 
+    /** Seconds played in this port on this device (counted while it was started from here). */
+    @JavascriptInterface
+    public long portPlaytime(String slug) {
+        try {
+            return Playtime.seconds(act, Ports.timeKey(slug == null ? "" : slug));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     /** Ports tab: which of these ports are installed, in one go. See Ports.installedMany. */
     @JavascriptInterface
     public String portInstalledMany(String json) {

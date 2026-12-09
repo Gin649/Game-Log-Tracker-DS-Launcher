@@ -532,7 +532,7 @@ async function openGameModal(gameId, opts){
   const isHardcoreMode = statsMode === 'hardcore';
   const earned = local ? (isHardcoreMode ? Number(local.NumAwardedHardcore ?? 0) : Number(local.NumAwarded ?? local.NumAchieved ?? 0)) : 0;
   const pct = totalAch ? Math.round((earned/totalAch)*100) : 0;
-  const est = estHoursCache[gameId];
+  const est = ptWithPorts(gameId, estHoursCache[gameId]);
   const awardKind = local ? local.HighestAwardKind : null;
   // The award date shows only when the badge says done in the current mode.
   const raBeatenDateLabel = (local && local.HighestAwardDate && awardCountsInMode(awardKind, gameId))
@@ -620,8 +620,9 @@ async function openGameModal(gameId, opts){
       if(!fresh || card.dataset.gameId !== String(gameId)) return; // nothing found, or you moved on to another game
       const valEl = card.querySelector('#modal-playtime-val');
       const labelEl = card.querySelector('#modal-playtime-label');
-      if(valEl) valEl.textContent = formatDuration(fresh);
-      if(labelEl) labelEl.textContent = fresh.real ? 'Playtime' : (fresh.beaten ? 'Time to beat' : 'Est. playtime');
+      const shown = ptWithPorts(gameId, fresh);
+      if(valEl) valEl.textContent = formatDuration(shown);
+      if(labelEl) labelEl.textContent = shown.real ? 'Playtime' : (shown.beaten ? 'Time to beat' : 'Est. playtime');
       try{ renderLibrary(); }catch(e){ /* non-fatal */ }
     }).catch(() => {});
   }
@@ -635,8 +636,9 @@ async function openGameModal(gameId, opts){
         if(card.dataset.gameId !== String(gameId)) return;
         const valEl = card.querySelector('#modal-playtime-val');
         const labelEl = card.querySelector('#modal-playtime-label');
-        if(valEl) valEl.textContent = formatDuration(fresh);
-        if(labelEl) labelEl.textContent = fresh.real ? 'Playtime' : (fresh.beaten ? 'Time to beat' : 'Est. playtime');
+        const shown = ptWithPorts(gameId, fresh);
+        if(valEl) valEl.textContent = formatDuration(shown);
+        if(labelEl) labelEl.textContent = shown.real ? 'Playtime' : (shown.beaten ? 'Time to beat' : 'Est. playtime');
         renderRecentGames(recentGamesData);
         try{ renderLibrary(); }catch(e){}
       }catch(e){
