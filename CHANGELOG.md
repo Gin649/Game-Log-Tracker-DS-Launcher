@@ -2,6 +2,21 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.3.9
+
+### Added
+- Launcher Settings has a controller keyboard. On two-screen devices, pressing B on a text box opens a keyboard on the bottom screen that you work with the D-pad: B types, A deletes, X adds a space and Y switches to capitals. Tapping a box still brings up Android's keyboard.
+
+### Changed
+- The text box the controller is on now has a clear gold outline, in Launcher Settings and across the tracker.
+- Sega Saturn games now use Beetle Saturn as the default RetroArch core, with YabaSanshiro and Kronos as choices.
+- Arcade games are recognised from more of their short arcade names (like 18wheelr for 18 Wheeler).
+- Get from PC now finds a game you added to your PC after the app last looked, checking only that console's folders so it stays quick.
+
+### Fixed
+- In Launcher Settings, Up and Down took two presses to move off a text box. They now move in one press.
+- Tapping the tracker while a game was running took the controller away from the game.
+
 ## v1.3.8
 
 ### Added
