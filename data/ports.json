@@ -16321,7 +16321,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "ra": true
   },
   {
    "id": "gititdoneboi-enhanced-cosmo",
@@ -20922,7 +20923,15 @@
    ],
    "consoles": [
     "nds"
-   ]
+   ],
+   "package": "io.github.exaltds",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 30,
+    "vulkan": true
+   }
   },
   {
    "id": "lucas-martinic-mario64mr",
@@ -21484,6 +21493,152 @@
     "ps3",
     "ps4",
     "pc"
+   ]
+  },
+  {
+   "id": "dfdx047-bonfire",
+   "name": "Bonfire",
+   "repo": "dfdx047/Bonfire",
+   "games": [
+    "Bonfire"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "com.dfdx047.bonfire",
+   "pattern": "(?i)^Bonfire-.*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 30,
+    "vulkan": true
+   }
+  },
+  {
+   "id": "ttom795-fallout-android",
+   "name": "Fallout_Android",
+   "repo": "ttom795/Fallout_Android",
+   "games": [
+    "Fallout for Android"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.tj.fallout",
+   "pattern": "(?i)^Fallout-[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 28,
+    "vulkan": true
+   }
+  },
+  {
+   "id": "andrewaltimit-legend-of-legaia-re",
+   "name": "Legend of Legaia",
+   "repo": "AndrewAltimit/legend-of-legaia-re",
+   "games": [
+    "Legend of Legaia"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "package": "org.legaiaengine.app",
+   "pattern": "(?i)^legend-of-legaia-[\\d.]+-android-arm64\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24,
+    "vulkan": true
+   }
+  },
+  {
+   "id": "awkto-sonic123-mobile",
+   "name": "Sonic Classics",
+   "repo": "awkto/sonic123-mobile",
+   "games": [
+    "Sonic Classics"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "dev.awkto.sonic123",
+   "pattern": "(?i)^sonic-classics-.*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
+  },
+  {
+   "id": "zwaetschge-hatintime-android",
+   "name": "A Hat in Time",
+   "repo": "zwaetschge/hatintime-android",
+   "games": [
+    "A Hat in Time"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "codepdbh-conker-android-evolved",
+   "name": "Conker: Live & Reloaded",
+   "repo": "codepdbh/conker-android-evolved",
+   "games": [
+    "Conker: Live & Reloaded"
+   ],
+   "consoles": [
+    "og xbox"
+   ]
+  },
+  {
+   "id": "hakobi0-fsnr-native",
+   "name": "Fate/stay night REMASTERED",
+   "repo": "hakobi0/fsnr-native",
+   "games": [
+    "Fate/stay night REMASTERED"
+   ],
+   "consoles": [
+    "mobile",
+    "psp"
+   ]
+  },
+  {
+   "id": "ngagesdk-phantomkingdom",
+   "name": "Pocket Kingdom: Own the World",
+   "repo": "ngagesdk/PhantomKingdom",
+   "games": [
+    "Pocket Kingdom: Own the World"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "zwaetschge-schedule-1-android",
+   "name": "Schedule I",
+   "repo": "zwaetschge/schedule-1-android",
+   "games": [
+    "Schedule I"
+   ],
+   "consoles": [
+    "mobile"
+   ]
+  },
+  {
+   "id": "gminustwo-3dnewland",
+   "name": "Super Mario 3D Land",
+   "repo": "gminustwo/3DNewLand",
+   "games": [
+    "Super Mario 3D Land"
+   ],
+   "consoles": [
+    "3ds"
    ]
   }
  ]
