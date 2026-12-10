@@ -14,7 +14,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Changed
 - If Usage Access can't be turned on because Android says "Controlled by Restricted Setting" (Android 13 and newer, for apps installed from a downloaded APK), Launcher Settings now says so, gives the steps, and has an Open app settings button for Allow restricted settings. The Help guide has the same tip.
-- Changing console on the console bar is much quicker, and so are the Library list, the Beaten tab and Game of the Month with a big library. Only the list on screen is drawn when you change console; the others catch up when you open their tab.
+- Faster throughout the app, most of all with a big library: changing console on the console bar, the Library list, the Beaten tab and Game of the Month all draw much quicker. Only the list on screen is drawn when you change console; the others catch up when you open their tab.
 - The Beaten tab's covers load as you scroll.
 
 ## v1.4.0
