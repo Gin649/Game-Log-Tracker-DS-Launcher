@@ -305,8 +305,7 @@ function renderPortsList(){
     return;
   }
   portsTabRendered = Math.min(PORTS_TAB_PAGE, portsTabShown.length);
-  wrap.innerHTML = `<div class="pt-head"><span class="pt-main">Game · port</span><span class="pt-col-ra">RA</span><span class="pt-btns"></span></div>`
-    + portsTabShown.slice(0, portsTabRendered).map((p, i) => portRowHtml(p, i)).join('')
+  wrap.innerHTML = portsTabShown.slice(0, portsTabRendered).map((p, i) => portRowHtml(p, i)).join('')
     + (portsTabRendered < portsTabShown.length ? '<button class="btn-ghost pt-more">Show more</button>' : '');
 }
 
