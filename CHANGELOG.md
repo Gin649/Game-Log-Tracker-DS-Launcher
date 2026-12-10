@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.0 (coming soon)
+## v1.4.0
 
 ### Added
 - A new Ports tab lists every Android port (native recompilations and reimplementations of games). All Ports and Ports Installed show how many there are, and the RA and ROM buttons narrow either list to ports with RetroAchievements, ports of games whose ROM is on your device, or both. Search by game, port or console (like Switch 2 or N64) and press Enter. Download installs a port, ▶ opens the game's profile and starts the port from there, and Game profile opens the profile without starting it. The ↑ button turns teal when a newer version is out. Tap a port's name to open its GitHub page. Your installed ports are at the end of All Ports.
