@@ -52,7 +52,7 @@ function corsHeaders(origin) {
   const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Vary': 'Origin',
   };
@@ -1445,7 +1445,10 @@ export default {
     // Private run-now link for one step of the hash list build.
     if (url.pathname === '/__hashes') return handleHashRunNow(request, env, headers);
 
-    if (request.method !== 'GET') {
+    // RetroAchievements requests can come as a POST with the user's Web API key as the body, so the key
+    // isn't part of the web address (Cloudflare's logs keep the full address). See RA KEY below.
+    const raPost = request.method === 'POST' && /^\/API_[A-Za-z0-9_]+\.php$/.test(url.pathname);
+    if (request.method !== 'GET' && !raPost) {
       return new Response(JSON.stringify({ error: 'Method not allowed' }), {
         status: 405,
         headers: { ...headers, 'Content-Type': 'application/json' },
@@ -1490,7 +1493,17 @@ export default {
       });
     }
 
-    const raUrl = `https://retroachievements.org/API/${endpoint}${url.search}`;
+    // RA KEY: newer app versions send the key as the POST body and leave it out of the address.
+    // Older versions still put it in the address as ?y=, and that keeps working until everyone has updated.
+    let userKey = url.searchParams.get('y') || '';
+    if (raPost) {
+      const sent = (await request.text()).trim().slice(0, 200);
+      if (sent) userKey = sent;
+    }
+    const raParams = new URLSearchParams(url.search);
+    raParams.delete('y');
+    if (userKey) raParams.set('y', userKey);
+    const raUrl = `https://retroachievements.org/API/${endpoint}?${raParams.toString()}`;
 
     // Game info, hashes and the like are the same for everyone, so one answer is kept and shared by every user.
     // RetroAchievements limits each key, and opening game profiles used to ask for these with each person's key.
@@ -1502,13 +1515,13 @@ export default {
       sharedKey = new Request(`https://ra-cache.internal/${id}`);
       const hit = await caches.default.match(sharedKey);
       if (hit) {
-        ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        ctx.waitUntil(countUserIfNew(env, userKey));
         return new Response(hit.body, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
       }
       // a pre-loaded club game (see GAME OF THE MONTH PRE-LOADING)
       const kept = env.USER_HASHES ? await env.USER_HASHES.get(SHARED_KV_PREFIX + id) : null;
       if (kept) {
-        ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        ctx.waitUntil(countUserIfNew(env, userKey));
         ctx.waitUntil(caches.default.put(sharedKey, new Response(kept, { headers: { 'Cache-Control': 'max-age=' + shared.ttl } })));
         return new Response(kept, { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } });
       }
@@ -1525,7 +1538,7 @@ export default {
       // Only a request RA actually accepted counts, so typos and made-up keys don't.
       // Runs in the background but is kept alive until it finishes.
       if (raResponse.ok && !looksLikeApiError(body)) {
-        ctx.waitUntil(countUserIfNew(env, url.searchParams.get('y')));
+        ctx.waitUntil(countUserIfNew(env, userKey));
         if (sharedKey) {
           ctx.waitUntil(caches.default.put(sharedKey, new Response(body, { headers: { 'Cache-Control': 'max-age=' + shared.ttl } })));
         }

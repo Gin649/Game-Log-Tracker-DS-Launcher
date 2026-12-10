@@ -1,9 +1,9 @@
 // RetroAchievements requests, the saved login, and playtime lookups.
 
-function fetchWithTimeout(url, ms){
+function fetchWithTimeout(url, ms, opts){
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
-  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+  return fetch(url, { ...(opts || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
 // The app calls RetroAchievements itself (no CORS), at /ra/<endpoint>. If that fails for any reason
@@ -84,10 +84,14 @@ function raOnce(key, run){
 
 async function raFetchOnce(endpoint, params, background){
   const qs = new URLSearchParams({ u: creds.username, ...params, y: creds.apiKey }).toString(); // params.u lets Social ask about another user
+  // Our Worker gets the key as the body of a POST instead, so it never shows up in the Worker's logs.
+  // A plain-text POST doesn't need a CORS check first, so this costs no extra round trip.
+  const workerQs = new URLSearchParams({ u: creds.username, ...params }).toString();
+  const workerOpts = { method: 'POST', body: creds.apiKey, headers: { 'Content-Type': 'text/plain' } };
 
-  async function attempt(label, url, ms){
+  async function attempt(label, url, ms, opts){
     let res;
-    try{ res = await fetchWithTimeout(url, ms); }
+    try{ res = await fetchWithTimeout(url, ms, opts); }
     catch(e){ throw new Error(`${label}: blocked (${e.message})`); }
     if(res.status === 401 || res.status === 403 || res.status === 422){
       // RetroAchievements answers 422 when the username itself isn't valid, 401 for a wrong key.
@@ -111,11 +115,11 @@ async function raFetchOnce(endpoint, params, background){
     return data;
   }
 
-  const workerUrl = `https://ra-proxy.gin649.workers.dev/${endpoint}?${qs}`;
+  const workerUrl = `https://ra-proxy.gin649.workers.dev/${endpoint}?${workerQs}`;
   let workerErr = null;
   const shared = RA_SHARED_ENDPOINTS.has(endpoint);
   if(shared){
-    try{ return await attempt('worker', workerUrl, 12000); }
+    try{ return await attempt('worker', workerUrl, 12000, workerOpts); }
     catch(e){
       if(e.authFailure || e.rateLimited) throw e;
       workerErr = e;
@@ -133,7 +137,7 @@ async function raFetchOnce(endpoint, params, background){
   }
   if(!shared){
     try{
-      return await attempt('worker', workerUrl, 12000);
+      return await attempt('worker', workerUrl, 12000, workerOpts);
     }catch(e){
       if(e.authFailure || background || e.rateLimited) throw e;
       workerErr = e;
