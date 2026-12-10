@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * A copy on the device of RetroAchievements' list of supported ROMs, one file per console, built once a day by the
- * Worker (see RETROACHIEVEMENTS HASH LIST in cloudflare/ra-proxy-worker.js). With it the app can check a ROM, or find
+ * Worker (its RETROACHIEVEMENTS HASH LIST section). With it the app can check a ROM, or find
  * a renamed one, without asking RetroAchievements.
  *
  * The lists of the consoles you have ROM folders for are fetched once a day, and only when they changed. Any other
