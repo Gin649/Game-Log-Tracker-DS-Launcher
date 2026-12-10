@@ -9,6 +9,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - When a port with RetroAchievements comes out for one of your games, its profile shows a NEW line under Play for a week, with See port to open Android Ports Available (which has a NEW pill too). It goes away once you've opened the section.
 - The Ports tab marks ports added in the last week with a gold New badge, and a Sort button switches between A–Z, Newest (most recently added) and Updated (newest Android build).
 - After an update, the menu has a "What's new in vX" link for a week (until you tap it) that opens this changelog. About has a What's new link too.
+- Set up ROM for ports. The ROM button beside a port's Play opens a drop-down. It unzips your ROM (or turns a .chd back into the disc files) into a Roms for Ports folder in your GameLogTracker folder, or in Downloads if other apps can't reach that folder. For the most popular ports it also checks it's the exact version the port needs, and if it isn't, Pick another ROM lets you choose a different file. The button has a gold dot until the ROM is set up, then shows a tick. Opening it again shows where the file is and lets you remove the copy, which also happens when the port is uninstalled.
 - Moving from the web app: its About now has Move to the Android app, which saves your data to Downloads and downloads this app. Once the app is set up, Last Played offers to bring that data over. Your RetroAchievements key stays the one you entered here.
 
 ### Changed
