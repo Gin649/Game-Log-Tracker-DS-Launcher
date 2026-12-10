@@ -102,6 +102,29 @@ def has_android_build(releases, pattern=None):
     return None
 
 
+def android_downloads(releases, pattern=None):
+    """How many times the port's Android builds were downloaded from GitHub, over the releases we can see."""
+    pat = re.compile(pattern) if pattern else None
+    total = 0
+    for rel in releases or []:
+        if rel.get("draft"):
+            continue
+        for a in rel.get("assets") or []:
+            n = a.get("name", "")
+            ok = bool(pat.search(n)) if pat else n.lower().endswith(".apk")
+            if ok:
+                total += int(a.get("download_count") or 0)
+    return total
+
+
+def round_count(n):
+    """Two significant figures (12,345 -> 12,000), so ports.json doesn't change every day for a few downloads."""
+    if n < 100:
+        return n
+    digits = len(str(n)) - 2
+    return int(round(n / 10 ** digits) * 10 ** digits)
+
+
 def fetch_json(url):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "GLT-DS-Launcher ports check (weekly)"})
@@ -320,6 +343,7 @@ def main():
     ra_found = {}  # repo (lower case) -> True / False, for every repo looked at this run
     built = {}  # repo (lower case) -> date of its newest Android build
     build_found = {}  # repo (lower case) -> True / False: has an Android build in its latest releases
+    downloads = {}  # repo (lower case) -> Android build downloads on GitHub, rounded
     alive = set()  # repos GitHub answered for, whatever they hold
     known = {r.lower() for r in by_repo}
     for repo in repos:
@@ -363,6 +387,8 @@ def main():
             built[repo.lower()] = built[key] = (rel.get("published_at") or rel.get("created_at") or "")[:10]
         build_found[repo.lower()] = has_build
         build_found[key] = has_build
+        # popularity: Android build downloads, used to pick which ports get ROM details first (and a Popular sort)
+        downloads[repo.lower()] = downloads[key] = round_count(android_downloads(rels, pattern))
         if not has_build:
             nobuild.append((repo, meta.get("pushed_at", "")[:10]))
 
@@ -417,6 +443,12 @@ def main():
                     changed += 1
                 elif has and p.get("nobuild"):
                     del p["nobuild"]
+                    changed += 1
+            # "downloads": how many times its Android builds were downloaded (two significant figures)
+            for p in ports:
+                n = downloads.get(p["repo"].lower())
+                if n is not None and p.get("downloads") != n:
+                    p["downloads"] = n
                     changed += 1
             # "updated": the date of the newest Android build, for the Ports tab's Recently Updated sort
             for p in ports:
