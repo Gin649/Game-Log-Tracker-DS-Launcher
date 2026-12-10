@@ -396,9 +396,24 @@ function portSessionNow(){
   return { gameId: thorSession.id, name: thorSession.port };
 }
 // Was this game ever played through a port on this device?
+// Port sessions grouped by game, made again only when the session list changes. Award checks ask this for every game
+// on each redraw (in hardcore view), and going through up to 300 sessions each time added up.
+let portByGame = null, portByGameOf = null, portByGameLen = -1;
+function portSessionsByGame(){
+  const list = portSessions();
+  if(portByGame && portByGameOf === list && portByGameLen === list.length) return portByGame;
+  const m = new Map();
+  list.forEach(x => {
+    if(!m.has(x.g)) m.set(x.g, []);
+    m.get(x.g).push(x);
+  });
+  portByGame = m;
+  portByGameOf = list;
+  portByGameLen = list.length;
+  return m;
+}
 function portPlayedGame(gameId){
-  const id = String(gameId);
-  return portSessions().some(x => x.g === id);
+  return portSessionsByGame().has(String(gameId));
 }
 // Was a port of this game running when this unlock happened? (RetroAchievements doesn't say where an unlock came from.)
 function portUnlockTag(gameId, when){
@@ -443,6 +458,18 @@ function portNoRaByTitle(){
   return idx;
 }
 const portSecMemo = new Map(); // game id -> { sec, at }
+// Your games by id, so finding one doesn't go through the whole library for every game in a list.
+let libById = null, libByIdOf = null, libByIdLen = -1;
+function libraryGameById(id){
+  const lib = typeof libraryData !== 'undefined' ? libraryData : [];
+  if(!libById || libByIdOf !== lib || libByIdLen !== lib.length){
+    libById = new Map();
+    lib.forEach(g => libById.set(String(g.GameID), g));
+    libByIdOf = lib;
+    libByIdLen = lib.length;
+  }
+  return libById.get(String(id)) || null;
+}
 const PORT_SEC_TTL = 20000;
 function portSecondsFor(gameId){
   const b = window.ThorBridge;
@@ -458,12 +485,12 @@ function portSecondsFor(gameId){
     seen.add(portId);
     try{ sec += Number(b.portPlaytime(portId)) || 0; }catch(e){}
   };
-  portSessions().forEach(x => { if(x.g === id && x.i && !x.r) add(x.i); });
+  (portSessionsByGame().get(id) || []).forEach(x => { if(x.i && !x.r) add(x.i); });
   // and any port of this game's own version with time counted, found through the ports list (so the time still adds
   // up if the play history was lost)
   const idx = portNoRaByTitle();
   if(idx){
-    const g = (typeof libraryData !== 'undefined' ? libraryData : []).find(x => String(x.GameID) === id);
+    const g = libraryGameById(id);
     const list = g ? idx.get(portTitleKey(g.Title)) : null;
     if(list) list.forEach(p => { if(!seen.has(p.id) && portConsoleMatches(p, g.ConsoleName)) add(p.id); });
   }

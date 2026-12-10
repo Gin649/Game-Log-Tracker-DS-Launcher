@@ -58,6 +58,7 @@ async function buildLibraryFromProgress(results){
 
 // Redraws everything that depends on the library. One view failing doesn't stop the others.
 function renderLibraryViews(){
+  if(typeof staleViews !== 'undefined') staleViews.clear(); // everything is drawn below
   const safe = (fn, wrapSel, what) => {
     try{ fn(); }
     catch(e){ if(wrapSel) $(wrapSel).innerHTML = `<div class="error-box">Couldn't display ${what}: ${e.message}</div>`; }

@@ -66,7 +66,7 @@ function preRaFor(gameId){
 function customMinutesPlayed(g){
   if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)) return playLogMinutes(g);
   try{
-    const sec = (typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0;
+    const sec = typeof devicePlaytimeSec === 'function' ? devicePlaytimeSec(g.Title, g.ConsoleName) : 0;
     return Math.round((sec || 0) / 60);
   }catch(e){ return 0; }
 }

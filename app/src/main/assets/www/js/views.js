@@ -123,9 +123,30 @@ function recentWithCustom(games){
 // Seconds counted on this device for a game RetroAchievements doesn't track (0 when none, or outside the launcher).
 function customPlaySeconds(g){
   try{
-    return (typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) || 0 : 0;
+    return devicePlaytimeSec(g.Title, g.ConsoleName);
   }catch(e){ return 0; }
 }
+
+// The time counted on this device for a game, asked of the app at most every 15 seconds per game. Each ask goes
+// through the bridge and can wait on the ROM list, and a list of games asked it for every game on each redraw.
+// Coming back to the app (after a game) forgets the kept answers so the new time shows straight away.
+const devicePtMemo = new Map();
+const DEVICE_PT_TTL = 15000;
+function devicePlaytimeSec(title, consoleName){
+  const k = String(title) + '\u0001' + String(consoleName);
+  const now = Date.now();
+  const m = devicePtMemo.get(k);
+  if(m && now - m.at < DEVICE_PT_TTL) return m.sec;
+  let sec = 0;
+  try{
+    const b = window.ThorBridge;
+    if(b && b.playtime) sec = Number(b.playtime(title, consoleName)) || 0;
+  }catch(e){}
+  devicePtMemo.set(k, { sec, at: now });
+  return sec;
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) devicePtMemo.clear(); });
+window.addEventListener('focus', () => devicePtMemo.clear());
 
 function customPlaytimeHtml(g){
   const portSec = typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0; // time in its Android ports
@@ -134,7 +155,7 @@ function customPlaytimeHtml(g){
     return mins ? `<span class="val" style="color:var(--gold)">${playLogTime(mins)}</span>` : '';
   }
   try{
-    const sec = portSec + ((typeof thorBridge !== 'undefined' && thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(g.Title, g.ConsoleName)) : 0);
+    const sec = portSec + devicePlaytimeSec(g.Title, g.ConsoleName);
     if(sec >= 30) return `<span class="val" style="color:var(--gold)">${formatDuration({ hours: sec / 3600 })}</span>`;
   }catch(e){}
   return '';
@@ -597,6 +618,24 @@ function drawBlades(chipRow, at){
   chipRow.innerHTML = `<span class="blade-key" data-step="-1" aria-hidden="true">L</span><div class="blade-side left">${l}</div>${blade(0)}<div class="blade-side">${r}</div><span class="blade-key" data-step="1" aria-hidden="true">R</span>`;
 }
 
+// Changing console only changes the Library, Backlog and Beaten lists, and only one of them is on screen. Drawing all
+// of them (plus Last Played and GotM, which don't depend on the console) is what made turning the blades slow, so
+// the one on show is drawn now and the others when their tab is opened.
+const staleViews = new Set();
+const CONSOLE_VIEWS = { library: () => renderLibrary(), backlog: () => renderBacklog(), year: () => renderByYear() };
+function renderForConsole(){
+  try{ renderSystemChips(); }catch(e){}
+  Object.keys(CONSOLE_VIEWS).forEach(t => staleViews.add(t));
+  renderStaleView(activeTab);
+  // any tab that isn't one of these three can't change the console, but just in case, draw everything
+  if(!CONSOLE_VIEWS[activeTab]) renderLibraryViews();
+}
+function renderStaleView(tab){
+  if(!staleViews.has(tab) || !CONSOLE_VIEWS[tab]) return;
+  staleViews.delete(tab);
+  try{ CONSOLE_VIEWS[tab](); }catch(e){}
+}
+
 function pickSystem(sys){
   // which way the ring turned, so the list can slide in from that side (motion.js)
   const b = $('#system-chips')._blades;
@@ -606,7 +645,7 @@ function pickSystem(sys){
     if(from !== -1 && to !== -1 && from !== to) dir = ((to - from + n) % n) <= n / 2 ? 1 : -1;
   }
   systemFilter = sys;
-  renderLibraryViews();
+  renderForConsole();
   if(dir && window.Motion) Motion.consoleSwap(dir);
 }
 
@@ -692,14 +731,36 @@ function bladeStep(chipRow, step){
   pickSystem(b.chips[((b.at + step) % n + n) % n]);
 }
 
-// Title comparison everywhere ignores case and accents ("Pokémon" = "Pokemon").
+// Title comparison everywhere ignores case and accents ("Pokémon" = "Pokemon"). Lists fold every title on each
+// redraw, and a sort does it twice per comparison, so the answers are kept (a few thousand short strings at most).
+const foldMemo = new Map();
 function foldText(s){
-  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const str = String(s == null ? '' : s);
+  let out = foldMemo.get(str);
+  if(out === undefined){
+    out = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if(foldMemo.size > 8000) foldMemo.clear();
+    foldMemo.set(str, out);
+  }
+  return out;
 }
 
 // Sorting ignores leading tags like "~Hack~", so those games sort under their real title.
+const sortTitleMemo = new Map();
 function sortableTitle(title){
-  return foldText(String(title || '').replace(/^(?:~[^~]*~\s*)+/, ''));
+  const str = String(title || '');
+  let out = sortTitleMemo.get(str);
+  if(out === undefined){
+    out = foldText(str.replace(/^(?:~[^~]*~\s*)+/, ''));
+    if(sortTitleMemo.size > 8000) sortTitleMemo.clear();
+    sortTitleMemo.set(str, out);
+  }
+  return out;
+}
+// The same order localeCompare gives, without setting up the comparison again for every pair.
+const titleCollator = new Intl.Collator();
+function compareTitles(a, b){
+  return titleCollator.compare(sortableTitle(a.Title), sortableTitle(b.Title));
 }
 
 // Where a game falls in the Award column: 0 mastered, 1 beaten, 2 in progress.
@@ -747,7 +808,6 @@ function isBacklogGame(g){
 
 function renderLibrary(){
   const wrap = $('#lib-table-wrap');
-  libraryData.forEach(g => { const e = ptWithPorts(g.GameID, estHoursCache[g.GameID]); g.estHours = (e && e.hours) ?? -1; });
   const searchVal = foldText($('#lib-search').value || '');
   let rows = libraryData.filter(g =>
     !isBacklogGame(g) &&
@@ -756,9 +816,11 @@ function renderLibrary(){
     foldText(g.Title).includes(searchVal) &&
     (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
   );
+  // playtime with port time added, for the games being shown (only the Playtime sort uses it)
+  rows.forEach(g => { const e = ptWithPorts(g.GameID, estHoursCache[g.GameID]); g.estHours = (e && e.hours) ?? -1; });
 
   const { key, dir } = librarySort;
-  const byTitle = (a, b) => sortableTitle(a.Title).localeCompare(sortableTitle(b.Title));
+  const byTitle = compareTitles;
   if(!key || key === 'Title'){
     rows = rows.slice().sort((a, b) => (key && dir === 'desc' ? -1 : 1) * byTitle(a, b));
   }else{
@@ -1042,7 +1104,7 @@ function renderBacklog(){
     (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
   );
   fillBacklogPoints(rows);
-  const byTitle = (a, b) => sortableTitle(a.Title).localeCompare(sortableTitle(b.Title));
+  const byTitle = compareTitles;
   const sign = backlogSort.dir === 'asc' ? 1 : -1;
   if(backlogSort.key === 'points'){
     // games with no points to show (not on RetroAchievements, or not looked up yet) stay at the bottom either way
@@ -1114,6 +1176,7 @@ window.addEventListener('scroll', hideYearTip, { passive: true });
 
 function renderByYear(){
   const el = $('#year-wrap');
+  wireYearItems(el);
   const raBeaten = libraryData.filter(g => {
     if(g.customConsole || !g.HighestAwardKind || !g.HighestAwardDate) return false;
     if(systemFilter !== 'All' && barConsole(g.ConsoleName) !== systemFilter) return false;
@@ -1126,6 +1189,7 @@ function renderByYear(){
   const done = [...raBeaten, ...manualBeaten];
   if(done.length === 0){
     el.innerHTML = '<div class="empty">No completions yet. Beat or master a game and it\'ll show up here.</div>';
+    el.yearHtml = '';
     return;
   }
 
@@ -1147,7 +1211,7 @@ function renderByYear(){
   });
 
   const years = Object.keys(byYear).sort((a,b) => b - a);
-  el.innerHTML = years.map(year => {
+  const html = years.map(year => {
     const games = byYear[year].slice().sort((a,b) =>
       (casualFirst[a.HighestAwardKind] ?? (a.customConsole ? -1 : 9)) - (casualFirst[b.HighestAwardKind] ?? (b.customConsole ? -1 : 9))
     );
@@ -1163,7 +1227,7 @@ function renderByYear(){
                 : award && award.label === 'Beaten (casual)' ? `<span class="pill pill-year ${award.cls}">Casual</span>` : '';
               return `
               <div class="year-item" data-game-id="${g.GameID}" title="${esc(g.Title)}">
-                <img src="${imgUrl(g.ImageIcon)}" alt="${esc(g.Title)}">
+                <img src="${imgUrl(g.ImageIcon)}" alt="${esc(g.Title)}" loading="lazy" decoding="async">
                 ${pill}${typeof revisedStar === 'function' && !g.customConsole && revisedStar(g) ? '<span class="year-revised" title="Set revised: new achievements since you beat it">*</span>' : ''}
               </div>
             `;
@@ -1172,31 +1236,46 @@ function renderByYear(){
         </div>
       `;
   }).join('');
+  // A sync often draws the same grid again; building every icon again for nothing is skipped
+  if(el.yearHtml === html && el.querySelector('.year-group')) return;
+  el.yearHtml = html;
+  el.innerHTML = html;
+}
+
+// Taps and long presses on the Beaten icons, set up once on the grid instead of on every icon each time it's drawn.
+function wireYearItems(el){
+  if(el.yearWired) return;
+  el.yearWired = true;
   let lastLongPress = 0;
-  el.querySelectorAll('.year-item').forEach(item => {
-    item.addEventListener('click', () => {
-      if(Date.now() - lastLongPress < 600) return; // letting go of a long press isn't a tap
-      openGameModal(Number(item.getAttribute('data-game-id')));
-    });
-    // Holding a tile shows the game's title (no hover on touch screens).
-    let holdTimer = null, startX = 0, startY = 0, held = false;
-    const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
-    item.addEventListener('touchstart', (e) => {
-      held = false;
-      const t = e.touches[0];
-      startX = t.clientX; startY = t.clientY;
-      cancelHold();
-      holdTimer = setTimeout(() => { held = true; showYearTip(item); }, 450);
-    }, { passive: true });
-    item.addEventListener('touchmove', (e) => {
-      const t = e.touches[0];
-      if(Math.abs(t.clientX - startX) > 10 || Math.abs(t.clientY - startY) > 10) cancelHold();
-    }, { passive: true });
-    item.addEventListener('touchend', (e) => {
-      cancelHold();
-      if(held){ lastLongPress = Date.now(); if(e.cancelable) e.preventDefault(); }
-    });
-    item.addEventListener('touchcancel', cancelHold);
-    item.addEventListener('contextmenu', (e) => e.preventDefault());
+  let holdTimer = null, startX = 0, startY = 0, held = false, holdItem = null;
+  const itemOf = (e) => { const it = e.target.closest ? e.target.closest('.year-item') : null; return it && el.contains(it) ? it : null; };
+  const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+  el.addEventListener('click', (e) => {
+    const item = itemOf(e);
+    if(!item) return;
+    if(Date.now() - lastLongPress < 600) return; // letting go of a long press isn't a tap
+    openGameModal(Number(item.getAttribute('data-game-id')));
   });
+  // Holding a tile shows the game's title (no hover on touch screens).
+  el.addEventListener('touchstart', (e) => {
+    holdItem = itemOf(e);
+    held = false;
+    cancelHold();
+    if(!holdItem) return;
+    const t = e.touches[0];
+    startX = t.clientX; startY = t.clientY;
+    const it = holdItem;
+    holdTimer = setTimeout(() => { held = true; showYearTip(it); }, 450);
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if(!holdTimer) return;
+    const t = e.touches[0];
+    if(Math.abs(t.clientX - startX) > 10 || Math.abs(t.clientY - startY) > 10) cancelHold();
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    cancelHold();
+    if(held){ held = false; lastLongPress = Date.now(); if(e.cancelable) e.preventDefault(); }
+  });
+  el.addEventListener('touchcancel', cancelHold);
+  el.addEventListener('contextmenu', (e) => { if(itemOf(e)) e.preventDefault(); });
 }

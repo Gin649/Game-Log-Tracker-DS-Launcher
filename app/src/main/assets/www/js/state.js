@@ -80,9 +80,15 @@ function manualStatusHtml(local){
   return local.manualStarted ? '<span class="pill pill-muted">In progress</span>' : '<span class="pill pill-muted">Not started</span>';
 }
 
+// Date formats made once and reused. toLocaleDateString sets a new one up on every call, which is slow, and the
+// Library list calls it for every game each time it's drawn (that was most of the time a redraw took).
+const FMT_MONTH = new Intl.DateTimeFormat(undefined, { month: 'short' });
+const FMT_DAY = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+function formatDay(d){ return FMT_DAY.format(d); }
+
 // A day as short as it goes, for table columns: "Nov 7/26".
 function shortDay(d){
-  return d.toLocaleDateString(undefined, { month: 'short' }) + ' ' + d.getDate() + '/' + String(d.getFullYear()).slice(-2);
+  return FMT_MONTH.format(d) + ' ' + d.getDate() + '/' + String(d.getFullYear()).slice(-2);
 }
 // timeAgo for a narrow column: the same for today, a short day after that.
 function timeAgoShort(dateStr){
@@ -98,5 +104,5 @@ function timeAgo(dateStr){
   if(diff < 60) return 'just now';
   if(diff < 3600) return Math.floor(diff/60) + 'm ago';
   if(diff < 86400) return Math.floor(diff/3600) + 'h ago';
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return FMT_DAY.format(d);
 }

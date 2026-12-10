@@ -95,7 +95,7 @@ function socialAgo(d){
   if(diff < 3600) return Math.floor(diff / 60) + 'm ago';
   if(diff < 86400) return Math.floor(diff / 3600) + 'h ago';
   if(diff < 86400 * 30) return Math.floor(diff / 86400) + 'd ago';
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return formatDay(d); // state.js keeps this format ready, so a long friends list isn't slow
 }
 function socialInfo(f){
   const s = f.summary;

@@ -185,7 +185,18 @@ const clubs = (function(){
   // Your copy of a club game. For a club that counts any version ("any_version" in clubs.json), that is any game in your
   // Library with the same title on any console, or one listed in alt_ids / alt_titles, and the one you've got furthest
   // with counts: beaten or mastered first, then the most achievements.
-  const titleKey = t => (typeof romMatchKey === 'function' ? romMatchKey(t) : String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+  // Every card compares its title with every game in your Library, so each title's key is worked out once and kept.
+  const titleKeyMemo = new Map();
+  const titleKey = t => {
+    const str = String(t || '');
+    let k = titleKeyMemo.get(str);
+    if(k === undefined){
+      k = typeof romMatchKey === 'function' ? romMatchKey(str) : str.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if(titleKeyMemo.size > 8000) titleKeyMemo.clear();
+      titleKeyMemo.set(str, k);
+    }
+    return k;
+  };
   function localFor(g, anyVersion){
     // a game that isn't on RetroAchievements (a PC game): the one you added by hand with the same title
     if(!g.raId){
