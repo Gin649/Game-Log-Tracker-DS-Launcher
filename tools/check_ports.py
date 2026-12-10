@@ -350,7 +350,7 @@ def main():
                 ra_found[repo.lower()] = has
         if repo.lower() in ra_found:
             ra_found[key] = ra_found[repo.lower()]  # the new name too, for a repo that moved
-        rels = gh("repos/%s/releases?per_page=30" % repo)
+        rels = gh("repos/%s/releases?per_page=100" % repo)  # as far back as the app looks for a download
         if rels is None or isinstance(rels, dict):
             errors.append(repo)
             continue
