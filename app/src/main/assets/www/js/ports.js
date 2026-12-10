@@ -367,6 +367,7 @@ function portSessions(){
 }
 function savePortSessions(list){
   portSessionsCache = list.slice(-300);
+  if(typeof portSecMemo !== 'undefined') portSecMemo.clear();
   try{ window.storage.set(PORT_SESSIONS_KEY, JSON.stringify(portSessionsCache), false); }catch(e){}
 }
 (async () => {
@@ -420,10 +421,36 @@ setInterval(() => {
 // Playtime with ports: a port with RetroAchievements reports to RA like an emulator, so RA's playtime already has it.
 // A port without RA is counted here instead (Ports.play counts the time it is on screen), and that time is added to
 // the game's playtime, so the total is everything played: RA's time plus the time in ports RA doesn't see.
+// Kept quick, as it runs for every game each time a list is drawn (switching consoles redraws the Library): the ports
+// without RetroAchievements are indexed by title once per ports list, and each game's answer is kept for a short
+// while. Only games that have a port, or a port session, ask the device for any time.
+let portNoRaIndex = null, portNoRaIndexOf = null;
+function portNoRaByTitle(){
+  if(!Array.isArray(portsCatalog)) return null;
+  if(portNoRaIndex && portNoRaIndexOf === portsCatalog) return portNoRaIndex;
+  const idx = new Map();
+  portsCatalog.forEach(p => {
+    if(p.ra) return;
+    (p.games || []).forEach(t => {
+      const k = portTitleKey(t);
+      if(!k) return;
+      if(!idx.has(k)) idx.set(k, []);
+      idx.get(k).push(p);
+    });
+  });
+  portNoRaIndex = idx;
+  portNoRaIndexOf = portsCatalog;
+  return idx;
+}
+const portSecMemo = new Map(); // game id -> { sec, at }
+const PORT_SEC_TTL = 20000;
 function portSecondsFor(gameId){
   const b = window.ThorBridge;
   if(!b || typeof b.portPlaytime !== 'function' || gameId == null) return 0;
   const id = String(gameId);
+  const now = Date.now();
+  const memo = portSecMemo.get(id);
+  if(memo && now - memo.at < PORT_SEC_TTL) return memo.sec;
   const seen = new Set();
   let sec = 0;
   const add = (portId) => {
@@ -434,14 +461,13 @@ function portSecondsFor(gameId){
   portSessions().forEach(x => { if(x.g === id && x.i && !x.r) add(x.i); });
   // and any port of this game's own version with time counted, found through the ports list (so the time still adds
   // up if the play history was lost)
-  const g = (typeof libraryData !== 'undefined' ? libraryData : []).find(x => String(x.GameID) === id);
-  if(g && Array.isArray(portsCatalog)){
-    const key = portTitleKey(g.Title);
-    portsCatalog.forEach(p => {
-      if(p.ra || seen.has(p.id)) return;
-      if((p.games || []).some(t => portTitleKey(t) === key) && portConsoleMatches(p, g.ConsoleName)) add(p.id);
-    });
+  const idx = portNoRaByTitle();
+  if(idx){
+    const g = (typeof libraryData !== 'undefined' ? libraryData : []).find(x => String(x.GameID) === id);
+    const list = g ? idx.get(portTitleKey(g.Title)) : null;
+    if(list) list.forEach(p => { if(!seen.has(p.id) && portConsoleMatches(p, g.ConsoleName)) add(p.id); });
   }
+  portSecMemo.set(id, { sec, at: now });
   return sec;
 }
 // A playtime entry ({ hours, real, beaten }) with the game's time in ports without RA added. An estimate (no real
