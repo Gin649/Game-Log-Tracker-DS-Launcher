@@ -1818,7 +1818,9 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .pt-btns .pt-upd-none{min-width:44px;opacity:0.35;cursor:default;}
 .pt-filters-gap{flex:1 1 0;}
 .pt-game .pt-new{background:var(--gold) !important;color:var(--on-gold, var(--bg)) !important;font-weight:700;margin-right:6px;font-size:0.6rem;padding:1px 6px;vertical-align:middle;}
-#ports-filters .pt-sort{color:var(--text) !important;}
+#ports-filters .pt-sort{color:var(--text) !important;display:inline-flex;align-items:center;gap:5px;}
+#ports-filters .pt-sort-ico{flex:none;}
+#ports-filters button{white-space:nowrap;padding-left:11px;padding-right:11px;}
 /* RA and ROM on the Ports tab: white when off, filled gold when on */
 /* (!important: the raised-button look in float.css sets every outlined button's background with !important, which
    kept the "on" fill dark, so the dark "on" text looked black) */

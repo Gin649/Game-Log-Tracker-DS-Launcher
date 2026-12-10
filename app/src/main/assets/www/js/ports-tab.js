@@ -308,7 +308,10 @@ function renderPortsList(){
   const sortBtn = document.getElementById('ports-sort');
   if(sortBtn){
     const cur = PORTS_TAB_SORTS.find(x => x[0] === portsTabSort) || PORTS_TAB_SORTS[0];
-    sortBtn.textContent = 'Sort: ' + cur[1];
+    // a small up/down arrows icon instead of the word "Sort:", so All Ports, Ports Installed, the sort, RA and ROM
+    // stay on one row on the bottom screen
+    sortBtn.innerHTML = '<svg class="pt-sort-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>' + cur[1];
+    sortBtn.setAttribute('aria-label', 'Sort: ' + cur[1]);
   }
   document.querySelectorAll('#ports-filters [data-t]').forEach(b => {
     const on = !!portsTabOnly[b.getAttribute('data-t')];
