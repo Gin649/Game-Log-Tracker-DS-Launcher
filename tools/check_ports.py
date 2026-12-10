@@ -318,6 +318,7 @@ def main():
         ra_cache = {}
     ra_by_hand = ra_overrides()
     ra_found = {}  # repo (lower case) -> True / False, for every repo looked at this run
+    built = {}  # repo (lower case) -> date of its newest Android build
     build_found = {}  # repo (lower case) -> True / False: has an Android build in its latest releases
     alive = set()  # repos GitHub answered for, whatever they hold
     known = {r.lower() for r in by_repo}
@@ -355,7 +356,11 @@ def main():
             errors.append(repo)
             continue
         pattern = next((p.get("pattern") for p in by_repo[repo] if p.get("pattern")), None)
-        has_build = bool(has_android_build(rels, pattern))  # True / False (the release found, or None)
+        rel = has_android_build(rels, pattern)
+        has_build = bool(rel)  # True / False
+        if rel:
+            # when the newest Android build came out, for the Recently Updated sort
+            built[repo.lower()] = built[key] = (rel.get("published_at") or rel.get("created_at") or "")[:10]
         build_found[repo.lower()] = has_build
         build_found[key] = has_build
         if not has_build:
@@ -397,6 +402,7 @@ def main():
                 if e["id"] in ids or not e.get("games") or not e["games"][0]:
                     continue
                 ids.add(e["id"])
+                e["added"] = time.strftime("%Y-%m-%d", time.gmtime())  # for the New badge and the Newest sort
                 ports.append(e)
                 added.append(x)
                 changed += 1
@@ -411,6 +417,12 @@ def main():
                     changed += 1
                 elif has and p.get("nobuild"):
                     del p["nobuild"]
+                    changed += 1
+            # "updated": the date of the newest Android build, for the Ports tab's Recently Updated sort
+            for p in ports:
+                day = built.get(p["repo"].lower())
+                if day and p.get("updated") != day:
+                    p["updated"] = day
                     changed += 1
             # RetroAchievements: "ra": true on ports that have it, and none on the others
             ra_new = []

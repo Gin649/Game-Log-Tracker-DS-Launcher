@@ -9,6 +9,17 @@ let portsTabFilter = 'all';      // all | installed
 // games whose ROM is on this device (some ports need it to set up)
 const portsTabOnly = { ra: false, rom: false };
 const PORTS_TAB_ONLY_KEY = 'ports-tab-only';
+// how the list is ordered: A to Z by game, Newest (added to the list most recently) or Updated (newest Android build)
+const PORTS_TAB_SORTS = [['az', 'A–Z'], ['new', 'Newest'], ['upd', 'Updated']];
+const PORTS_TAB_SORT_KEY = 'ports-tab-sort';
+let portsTabSort = 'az';
+// a port added to the list in the last 7 days gets a gold New badge
+const PORTS_NEW_DAYS = 7;
+function portIsNew(p){
+  if(!p.added) return false;
+  const t = Date.parse(p.added + 'T00:00:00Z');
+  return !isNaN(t) && Date.now() - t < PORTS_NEW_DAYS * 86400000;
+}
 let portsTabRomIds = null;       // ids of ports whose game has a ROM here (only worked out while ROM is on)
 let portsTabRomSig = '';         // what the ROM list and ports list looked like when that was worked out
 let portsTabInstalled = {};      // port id -> package, read in one go when the tab opens
@@ -233,6 +244,8 @@ function portsTabVisible(list){
     // All Ports: the ones you don't have first and your installed ones at the end; then A to Z by game
     const ia = portsTabInstalled[a.id] ? 1 : 0, ib = portsTabInstalled[b.id] ? 1 : 0;
     if(ia !== ib) return ia - ib;
+    if(portsTabSort === 'new' && (a.added || '') !== (b.added || '')) return (b.added || '').localeCompare(a.added || '');
+    if(portsTabSort === 'upd' && (a.updated || '') !== (b.updated || '')) return (b.updated || '').localeCompare(a.updated || '');
     return String((a.games || [])[0] || a.name).localeCompare(String((b.games || [])[0] || b.name));
   });
 }
@@ -251,6 +264,7 @@ function portRowHtml(p, i){
   // kept small so more of the title fits: a green tick before the title when installed, RA only when the port has
   // it, a plain play symbol, and the update arrow, teal only when there's a newer build (greyed out otherwise)
   const tick = installed ? '<span class="pt-tick" title="Installed" aria-label="Installed">✓</span>' : '';
+  const isNew = portIsNew(p) ? '<span class="pill pill-gold pt-new" title="Added to the list this week">New</span>' : '';
   const ra = p.ra ? '<span class="pill pill-gold pt-ra" title="This port has RetroAchievements (casual only)">RA</span>' : '';
   const btns = installed
     ? `${upd ? `<button class="btn-ghost pt-get pt-upd" data-i="${i}" title="Update to the newer build" aria-label="Update">↑</button>`
@@ -261,7 +275,7 @@ function portRowHtml(p, i){
        <button class="btn-ghost pt-profile" data-i="${i}">Game profile</button>`;
   return `<div class="pt-row" data-i="${i}">
     <button class="pt-main pt-name" data-i="${i}" title="Open this port's GitHub page">
-      <span class="pt-game">${tick}${esc(game)}</span>
+      <span class="pt-game">${tick}${isNew}${esc(game)}</span>
       <span class="pt-sub">${esc(portName)} · ${esc(portConsoleLabel(p))} · by ${esc(owner)}</span>
     </button>
     <div class="pt-col-ra">${ra}</div>
@@ -289,6 +303,11 @@ function renderPortsList(){
     const base = b.getAttribute('data-label');
     b.textContent = n == null ? base : base + ' (' + n + ')';
   });
+  const sortBtn = document.getElementById('ports-sort');
+  if(sortBtn){
+    const cur = PORTS_TAB_SORTS.find(x => x[0] === portsTabSort) || PORTS_TAB_SORTS[0];
+    sortBtn.textContent = 'Sort: ' + cur[1];
+  }
   document.querySelectorAll('#ports-filters [data-t]').forEach(b => {
     const on = !!portsTabOnly[b.getAttribute('data-t')];
     b.classList.toggle('active', on);
@@ -346,6 +365,8 @@ async function renderPorts(){
   try{
     const r = await window.storage.get(PORTS_TAB_FILTER_KEY, false);
     if(r && r.value) portsTabFilter = r.value;
+    const so = await window.storage.get(PORTS_TAB_SORT_KEY, false);
+    if(so && so.value && PORTS_TAB_SORTS.some(x => x[0] === so.value)) portsTabSort = so.value;
     const o = await window.storage.get(PORTS_TAB_ONLY_KEY, false);
     if(o && o.value){ const v = JSON.parse(o.value); portsTabOnly.ra = !!v.ra; portsTabOnly.rom = !!v.rom; }
   }catch(e){}
@@ -408,6 +429,14 @@ function portsTabAskGithub(p, from){
   search.addEventListener('change', runSearch);
   search.addEventListener('input', () => { if(!search.value.trim() && portsTabQuery) runSearch(); });
   document.getElementById('ports-filters').addEventListener('click', (ev) => {
+    if(ev.target.closest('#ports-sort')){
+      // each press moves to the next order: A–Z, Newest, Updated, then back to A–Z
+      const i = PORTS_TAB_SORTS.findIndex(x => x[0] === portsTabSort);
+      portsTabSort = PORTS_TAB_SORTS[(i + 1) % PORTS_TAB_SORTS.length][0];
+      try{ window.storage.set(PORTS_TAB_SORT_KEY, portsTabSort, false); }catch(e){}
+      renderPortsList();
+      return;
+    }
     const t = ev.target.closest('[data-t]');
     if(t){
       const k = t.getAttribute('data-t');
