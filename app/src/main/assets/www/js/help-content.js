@@ -243,7 +243,11 @@ window.HELP_GUIDE = {
       on. Use either or both, with either list. Search by game, port or console (like <b>Switch 2</b> or
       <b>N64</b>), then press Enter.</p>
       <p>A port shows when it has an Android build to download, from any of its recent releases (a port whose latest
-      update was for PC only still shows). The list is checked every day, so new ports appear on their own.</p>
+      update was for PC only still shows). The list is checked every day, so new ports appear on their own. A gold
+      <b>New</b> badge before a title marks a port added in the last week.</p>
+      <p>The <b>Sort</b> button changes the order each time you press it: <b>A–Z</b> by game, <b>Newest</b> (most
+      recently added to the list), <b>Updated</b> (newest Android build) or <b>Popular</b> (most downloaded, counted
+      every day). Installed ports stay at the end of All Ports whichever you pick.</p>
       <p>A green <b>✓</b> before a title means the port is installed, and the gold <b>RA</b> badge that it has
       RetroAchievements. <b>Download</b> installs a port. On an installed port, <b>▶</b> opens the game's profile
       and starts the port from there, so its playtime and achievements are tracked. <b>Game profile</b> opens the
@@ -606,8 +610,9 @@ window.HELP_GUIDE = {
       <div class="hp-note">Safe mode is always ready: hold Start and Select for three seconds. While the launcher is your
       home app, <b>Close App</b> is hidden from the menu, since Android would only open it again.</div>
       <div class="hp-tip">Usage Access switch greyed out, saying <b>Controlled by Restricted Setting</b>? Android 13 and
-      newer block it for apps installed from a downloaded APK. Open Android's <b>Settings</b>, then <b>Apps</b>, then
-      <b>Game Log Tracker</b>, tap the <b>⋮</b> menu at the top right and choose <b>Allow restricted settings</b>. Then
+      newer block it for apps installed from a downloaded APK, and the Usage Access row says so with the steps and an
+      <b>Open app settings</b> button. Or open Android's <b>Settings</b>, then <b>Apps</b>, then
+      <b>Game Log Tracker</b>. Tap the <b>⋮</b> menu at the top right and choose <b>Allow restricted settings</b>. Then
       turn Usage Access on. You only need to do this once. If the menu doesn't have it, try the switch once first, then
       look again.</div>` },
     { h: 'Screens and display size', html: `
@@ -643,6 +648,12 @@ window.HELP_GUIDE = {
     { h: 'Import and export', html: `
       <p><b>Download backup (.json)</b> saves everything the app stores to a file, to keep or move to another device.
       <b>Choose backup file…</b> loads one. Anything already on the device with the same name is replaced.</p>` },
+    { h: 'Moving from the web app', html: `
+      <p>Using the web app on an Android phone or tablet? In its <b>About</b>, <b>Move to the Android app</b> saves your
+      data to Downloads (as <code>GameLogTracker-move.json</code>, without your RetroAchievements key) and downloads
+      this app. Install it and finish the setup, entering your Web API key there. Last Played then asks
+      <b>Bring over your web app data?</b>: <b>Bring it over</b> adds your library, backlog, play logs and settings and
+      removes the file from Downloads; <b>No thanks</b> leaves it alone.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
@@ -653,7 +664,10 @@ window.HELP_GUIDE = {
       <p>A game's profile has its own <b>Social</b> button, under ROM Hacks: how far each person you follow is in that
       game next to you, and who has beaten or mastered it and when.</p>` },
     { h: 'About', html: `
-      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and credits.</p>` },
+      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and credits.
+      <b>What's new</b> opens the changelog, the list of changes in each version.</p>
+      <p>For a week after an update, the menu also has a gold <b>What's new in vX</b> link, above About. It goes once
+      you tap it.</p>` },
     { h: 'Play says "Not located on this device"', html: `
       <p>The game's ROM wasn't found. Check that its ROM folder is added in Launcher Settings, that the system folder
       has a recognised name (like <code>snes</code> or "Super Nintendo"), and that the file name is close to the game's
@@ -669,7 +683,10 @@ window.HELP_GUIDE = {
     { h: 'The launcher keeps closing or won’t open', html: `
       <p>Hold <b>Start</b> and <b>Select</b> for three seconds to open <b>safe mode</b>. It also opens by itself if the
       app closes unexpectedly three times in a row. From there you can start the launcher again, choose another home
-      app, open Launcher Settings or Android's App info, or get help on Discord. Nothing is changed or deleted.</p>` },
+      app, open Launcher Settings or Android's App info, or get help on Discord. Nothing is changed or deleted.</p>
+      <p>After the app closes unexpectedly, Last Played asks whether to <b>Send report</b> so the problem can be fixed
+      (safe mode has <b>Send crash report</b> too). A report has the error, the app version, the device model, the
+      Android version and which screen was open. It never has your username, keys, emails or game files.</p>` },
     { h: 'Text is too small or too large', html: `
       <p>Use <b>Text size</b> in Display Options, or <b>Display size</b> in Launcher Settings.</p>` },
     { h: 'Getting more help', html: `
