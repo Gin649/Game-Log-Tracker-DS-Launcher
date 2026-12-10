@@ -385,7 +385,14 @@ async function renderPorts(){
   portsTabReadRoms(portsTabList);
   renderPortsList();
   portsTabCheckUpdates(portsTabList);
+  if(typeof refreshPortsIfChanged === 'function') refreshPortsIfChanged(); // a changed list redraws the tab (below)
 }
+
+// A newer ports list came in: the Ports tab redraws if it's open, and the Library and Backlog redraw for new port dots.
+window.addEventListener('ports-updated', () => {
+  if(typeof activeTab !== 'undefined' && activeTab === 'ports' && typeof renderPorts === 'function') renderPorts();
+  if(typeof renderLibraryViews === 'function') renderLibraryViews();
+});
 
 // Tapping a port's name asks, in the app's own pop-up, whether to open its GitHub page outside the app, to read
 // what the port is (two ports can share a name).

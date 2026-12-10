@@ -1,29 +1,87 @@
 // Native Android ports of a game (recompiled or reimplemented), offered in the game profile.
 // The list of ports is ports.json. Downloading, checking and installing are done by the app (ThorBridge port*).
 
-// The list lives in the app's GitHub repo (data/ports.json), so a port can be added without a new release. The app
-// keeps the last copy it downloaded, checks again at most every six hours, and falls back to the copy bundled in the app.
+// The list lives in the app's GitHub repo (data/ports.json), so a port can be added without a new release. The daily
+// Ports check updates it at about 09:17 UTC (4:17 AM in Toronto). The app keeps the last copy it downloaded and looks
+// for a newer one:
+//  - the first time it starts after that day's check (or when its copy is more than six hours old), and
+//  - each time the Ports tab or a game's ports are opened, by asking GitHub whether the list changed. GitHub answers
+//    "no change" without sending the list again, so this costs almost nothing.
+// With no copy at all it falls back to the one bundled in the app.
 const PORTS_URL = 'https://raw.githubusercontent.com/Gin649/Game-Log-Tracker-DS-Launcher/main/data/ports.json';
 const PORTS_CACHE_KEY = 'ports-catalog:v2'; // v2: entries can carry "ra" (the port has RetroAchievements)
 const PORTS_MAX_AGE = 6 * 60 * 60 * 1000;
+const PORTS_DAILY_DONE_UTC = 10; // the daily check is done by 10:00 UTC
+const PORTS_ASK_EVERY = 2 * 60 * 1000; // asking GitHub at most every two minutes
 
 let portsCatalog = null;
 let portsLoading = null;
+let portsHash = '';      // what the list we have looks like, to tell whether GitHub's copy changed
+let portsAskedAt = 0;
 
+// When the last daily check finished: today at 10:00 UTC, or yesterday's if it isn't 10:00 UTC yet.
+function portsLastDailyCheck(){
+  const d = new Date();
+  const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), PORTS_DAILY_DONE_UTC);
+  return t <= Date.now() ? t : t - 86400000;
+}
+function portsCopyIsDue(ts){
+  ts = ts || 0;
+  return Date.now() - ts > PORTS_MAX_AGE || ts < portsLastDailyCheck();
+}
+
+// A short fingerprint of the list's text (FNV-1a), so a list that hasn't changed isn't saved or drawn again.
+function portsTextHash(text){
+  let h = 0x811c9dc5;
+  for(let i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16) + ':' + text.length;
+}
+
+// GitHub's list. "no-cache" lets the WebView ask GitHub whether its stored copy is still current, so an unchanged
+// list comes back without being downloaded again. Returns { list, hash } or null.
 async function fetchRemotePorts(){
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 6000);
+  const t = setTimeout(() => ctl.abort(), 8000);
   try{
-    const r = await fetch(PORTS_URL, { signal: ctl.signal, cache: 'no-store' });
+    const r = await fetch(PORTS_URL, { signal: ctl.signal, cache: 'no-cache' });
     if(!r.ok) return null;
-    const list = ((await r.json()).ports) || [];
-    return Array.isArray(list) && list.length ? list : null;
+    const text = await r.text();
+    const list = (JSON.parse(text).ports) || [];
+    return Array.isArray(list) && list.length ? { list, hash: portsTextHash(text) } : null;
   }catch(e){ return null; }
   finally{ clearTimeout(t); }
 }
 
+async function savePortsCopy(list, hash){
+  try{ await window.storage.set(PORTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), hash, ports: list }), false); }catch(e){}
+}
+
+// Asks GitHub whether the list changed and, when it did, takes the new one and tells the page ("ports-updated").
+// Quietly does nothing while offline, and asks at most every two minutes.
+async function refreshPortsIfChanged(force){
+  if(!force && Date.now() - portsAskedAt < PORTS_ASK_EVERY) return false;
+  portsAskedAt = Date.now();
+  const got = await fetchRemotePorts();
+  if(!got) return false;
+  if(got.hash === portsHash){
+    // same list: only note that it was checked, so the next start doesn't look again
+    try{ const r = await window.storage.get(PORTS_CACHE_KEY, false);
+      if(r && r.value){ const o = JSON.parse(r.value); o.ts = Date.now(); await window.storage.set(PORTS_CACHE_KEY, JSON.stringify(o), false); } }catch(e){}
+    return false;
+  }
+  portsCatalog = got.list;
+  portsHash = got.hash;
+  savePortsCopy(got.list, got.hash);
+  try{ window.dispatchEvent(new CustomEvent('ports-updated')); }catch(e){}
+  return true;
+}
+
 async function loadPortsCatalog(){
-  if(portsCatalog) return portsCatalog;
+  if(portsCatalog){
+    // left open across the morning's daily check (or for hours): look for the new list in the background
+    if(portsCopyIsDue(portsAskedAt || 0) && Date.now() - portsAskedAt > PORTS_ASK_EVERY) refreshPortsIfChanged();
+    return portsCatalog;
+  }
   if(portsLoading) return portsLoading;
   portsLoading = (async () => {
     let saved = null;
@@ -31,24 +89,23 @@ async function loadPortsCatalog(){
       const r = await window.storage.get(PORTS_CACHE_KEY, false);
       if(r && r.value) saved = JSON.parse(r.value);
     }catch(e){}
-    const savePorts = async list => {
-      try{ await window.storage.set(PORTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), ports: list }), false); }catch(e){}
-    };
 
     let list = saved && Array.isArray(saved.ports) && saved.ports.length ? saved.ports : null;
-    const fresh = !!(list && Date.now() - (saved.ts || 0) < PORTS_MAX_AGE);
-    if(list && !fresh){
+    if(list){
+      portsHash = saved.hash || '';
+      portsAskedAt = saved.ts || 0;
       // Show what we have now and look for a newer list in the background.
-      fetchRemotePorts().then(l => { if(l){ portsCatalog = l; savePorts(l); } });
-    }else if(!list){
-      list = await fetchRemotePorts();
-      if(list) savePorts(list);
+      if(portsCopyIsDue(saved.ts)) refreshPortsIfChanged(true);
+    }else{
+      const got = await fetchRemotePorts();
+      portsAskedAt = Date.now();
+      if(got){ list = got.list; portsHash = got.hash; savePortsCopy(got.list, got.hash); }
     }
     if(!list){
       try{ list = ((await (await fetch('./ports.json')).json()).ports) || []; }catch(e){ list = []; }
     }
-    portsCatalog = list;
-    return list;
+    if(!portsCatalog) portsCatalog = list; // a newer list may already have come in while this ran
+    return portsCatalog;
   })();
   return portsLoading;
 }
@@ -216,6 +273,7 @@ function portAddedLabel(added){
 function thorWirePorts(card, title, consoleName){
   const host = card.querySelector('#modal-port');
   if(!host || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return;
+  refreshPortsIfChanged(); // a change shows the next time a game is opened
   portsForGame(title).then(async ports => {
     ports = ports.filter(portRunsHere);
     // this version's ports first; ports of the game on other systems come after, under "Port of the N64 version"
@@ -768,3 +826,9 @@ function withPortTime(gameId, est){
     if(typeof renderLibraryViews === 'function') renderLibraryViews();
   });
 })();
+
+// Coming back to the app (after a game, or the next morning): look for the day's new list if it's due.
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden || !portsCatalog) return;
+  if(portsCopyIsDue(portsAskedAt)) refreshPortsIfChanged();
+});
