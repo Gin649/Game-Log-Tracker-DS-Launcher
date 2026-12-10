@@ -5,7 +5,7 @@
 //   Right stick         scroll quickly          Select  hamburger menu
 //   In a guide: L2 / R2 text size, X search, Y full screen (Help works the same, and L1 / R1 change chapter)
 //   Y (labelled on the Thor; Android calls it X)   refresh    X (Android's Y)  play / search
-//                   L1 / R1  previous / next console
+//                   L1 / R1  previous / next console (on the GotM tab, club)
 //                                                       L2 / R2  previous / next tab
 //
 // The Android app turns controller input into calls on window.GLTPad (see PadRouter.java).
@@ -568,6 +568,18 @@
   // Library, Beaten by Year and Backlog share a row of console filters; step through it.
   function switchSystem(delta, keepFocus){
     if(menuOpen() || topOverlay()) return;
+    // GotM tab: L1 / R1 go to the previous / next club, wrapping around at either end
+    const gotm = document.querySelector('#tab-gotm.active .club-tabs');
+    if(gotm){
+      const clubs = Array.from(gotm.querySelectorAll('.club-tab'));
+      if(clubs.length < 2) return;
+      const at = Math.max(0, clubs.findIndex(c => c.classList.contains('on')));
+      const id = clubs[(at + delta + clubs.length) % clubs.length].dataset.club;
+      clubs[(at + delta + clubs.length) % clubs.length].click(); // redraws the tabs, so look the new one up again
+      const now = document.querySelector('#tab-gotm.active .club-tab[data-club="' + CSS.escape(id || '') + '"]');
+      if(now) setFocus(now);
+      return;
+    }
     const row = $('#system-chips');
     if(!row || !row.classList.contains('visible')) return;
     if(row.classList.contains('editing')) return;
