@@ -456,6 +456,15 @@ def main():
                 if day and p.get("updated") != day:
                     p["updated"] = day
                     changed += 1
+            # Your own say on RetroAchievements wins over the scan: data/ports-ra-override.txt, one "owner/repo no" (or
+            # "yes") per line, # for notes. For ports whose code has RetroAchievements only in their PC builds.
+            try:
+                for line in open("data/ports-ra-override.txt", encoding="utf-8"):
+                    parts = line.split("#")[0].split()
+                    if len(parts) == 2 and parts[1].lower() in ("yes", "no"):
+                        ra_found[parts[0].lower()] = parts[1].lower() == "yes"
+            except OSError:
+                pass
             # RetroAchievements: "ra": true on ports that have it, and none on the others
             ra_new = []
             for p in ports:
