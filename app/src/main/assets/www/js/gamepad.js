@@ -308,6 +308,12 @@
       }
     }
     const c = cur.getBoundingClientRect();
+    if((dir === 'left' || dir === 'right') && cur.closest('#ports-filters')){
+      // Ports tab filters: left and right stay on the row (All Ports, Ports Installed, RA, ROM). RA sits at the far
+      // end, so the first port's Download below was nearer and used to win.
+      const row = list.filter(it => it.el.closest('#ports-filters'));
+      if(row.length) list = row;
+    }
     if((dir === 'left' || dir === 'right') && cur.matches(TILE) && !cur.closest(PINNED)){
       // Left and right on a game tile stay on its row of games. The search bar pinned above the first row (and the
       // header beside it) sit so close that they used to win, so the middle games of the first row couldn't be reached.

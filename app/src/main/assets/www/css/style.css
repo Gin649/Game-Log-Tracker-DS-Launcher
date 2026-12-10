@@ -1777,5 +1777,7 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .pt-btns .pt-upd-none{min-width:44px;opacity:0.35;cursor:default;}
 .pt-filters-gap{flex:1 1 0;}
 /* RA and ROM on the Ports tab: white when off, filled gold when on */
-#ports-filters .pt-toggle{min-width:52px;font-weight:700;background:transparent;color:var(--text);border-color:var(--text);}
-#ports-filters .pt-toggle.active{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+/* (!important: the raised-button look in float.css sets every outlined button's background with !important, which
+   kept the "on" fill dark, so the dark "on" text looked black) */
+#ports-filters .pt-toggle{min-width:52px;font-weight:700;color:var(--text) !important;border-color:var(--text) !important;}
+#ports-filters .pt-toggle.active{background:var(--gold) !important;color:var(--on-gold, var(--bg)) !important;border-color:var(--gold) !important;}
