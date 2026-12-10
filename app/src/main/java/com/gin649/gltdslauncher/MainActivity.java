@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
         }
 
         current = this;
+        CrashReports.sendIfAuto(getApplicationContext()); // "Always send crash reports" is on: a waiting one goes now
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // A tracker opened again on the other screen while a game runs keeps the controller with the game, like the old one.
         if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
@@ -541,6 +542,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 if (detail == null || detail.didCrash()) SafeModeActivity.noteCrash(MainActivity.this);
+                CrashReports.saveWebViewGone(MainActivity.this, detail == null || detail.didCrash());
                 try {
                     root.removeView(view);
                     view.destroy();

@@ -1185,6 +1185,10 @@ public class SetupActivity extends Activity {
     private static final String HELP_SAVES = "Each time you close a game, its in-game save is backed up if it changed "
             + "(RetroArch, WatermelonDS, melonDS, Joey64, Azahar). It goes in GameLogTracker/Backup saves on this device, "
             + "and also to Google Drive when Google Drive Sync is on. Needs usage access.";
+    private static final String HELP_CRASH = "If the app ever closes unexpectedly, a report of what went wrong is kept on "
+            + "this device and the tracker asks whether to send it. Turn this on to send them without asking. A report "
+            + "has the error, the app version, the device model and Android version, and which screen was open. Never "
+            + "your username, keys, emails or game files.";
     private static final String HELP_DRIVE = "Keeps the launcher the same on every device signed in to the same Google "
             + "account, and backs up your tracker data there. It is also needed to back up your game saves to the cloud and "
             + "import them on your other devices from Save Manager. Everything is kept in a hidden app folder in your own "
@@ -1237,6 +1241,9 @@ public class SetupActivity extends Activity {
 
         final boolean saves = SaveManager.autoOn(this);
         toggleRow("saves", "Back Up Saves Automatically", saves, HELP_SAVES, null, () -> SaveManager.setAutoOn(this, !saves));
+
+        final boolean crashAuto = CrashReports.autoSend(this);
+        toggleRow("crash", "Always Send Crash Reports", crashAuto, HELP_CRASH, null, () -> CrashReports.setAutoSend(this, !crashAuto));
 
         boolean can = CloudSync.available(this);
         boolean on = CloudSync.isOn(this);

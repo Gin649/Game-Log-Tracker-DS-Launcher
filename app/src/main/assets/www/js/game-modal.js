@@ -480,6 +480,7 @@ function reopenProfilePanels(card, ids){
 
 // opts.restorePanels: ids from openProfilePanelIds(), to keep sections open across a pull-to-refresh.
 async function openGameModal(gameId, opts){
+  if(typeof window.crashScreen === 'function') window.crashScreen('profile');
   const restorePanels = (opts && opts.restorePanels) || [];
   const card = $('#modal-card');
   const local = findGameLocal(gameId);

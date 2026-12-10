@@ -11,6 +11,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.add('active');
     panel.classList.add('active');
     activeTab = tabName;
+    if(typeof window.crashScreen === 'function') window.crashScreen('tab:' + tabName);
     $('#system-chips').classList.toggle('visible', tabName === 'library' || tabName === 'year' || tabName === 'backlog');
     if(tabName === 'apps' && typeof renderApps === 'function') renderApps();
     if(tabName === 'ports' && typeof renderPorts === 'function') renderPorts();

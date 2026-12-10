@@ -592,6 +592,9 @@ window.HELP_GUIDE = {
         <a href="#hp-profile">Game Profiles</a>).</li>
         <li><b>Google Drive Sync:</b> sign in to keep your devices in step and to back up and import saves across them.
         The same setting is in the Data window.</li>
+        <li><b>Always Send Crash Reports:</b> if the app ever closes unexpectedly, Last Played asks whether to send a
+        report of what went wrong. Turn this on to send them without asking. Reports never include your username, keys
+        or game files.</li>
         <li><b>Home App:</b> makes the launcher open when you press Home or start the device.</li>
       </ul>
       <div class="hp-note">Safe mode is always ready: hold Start and Select for three seconds. While the launcher is your

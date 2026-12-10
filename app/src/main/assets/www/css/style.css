@@ -1503,6 +1503,14 @@ body.pad-mode .tab-btn.pad-focus{outline-offset:-3px;}
 .gd-port .play-row{margin-top:0;}
 .gd-port-update{margin-top:8px;width:100%;}
 .gd-ports-toggle{margin-top:10px;}
+/* Last Played: "closed unexpectedly last time" bar, with Send report and Don't send */
+.crash-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:0.8rem;color:var(--text);}
+.crash-bar-text{flex:1;min-width:200px;}
+.crash-bar-sub{display:block;margin-top:2px;color:var(--muted);font-size:0.7rem;}
+.crash-bar-btns{display:flex;gap:8px;}
+.crash-bar button{font-family:var(--font-mono);font-weight:700;font-size:0.75rem;padding:10px 12px;border-radius:4px;cursor:pointer;}
+.crash-bar .crash-send{background:var(--gold);color:var(--on-gold, var(--bg));border:1px solid var(--gold);}
+.crash-bar .crash-skip{background:transparent;color:var(--muted);border:1px solid var(--border);}
 /* New port with RetroAchievements for this game: a short line under Play and a pill on the section */
 .gd-port-newpill{display:inline-block;background:var(--gold);color:var(--on-gold, var(--bg));font-family:var(--font-mono);font-weight:700;font-size:0.6rem;padding:1px 6px;border-radius:3px;vertical-align:middle;}
 .gd-port-newline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:0.8rem;color:var(--text);}

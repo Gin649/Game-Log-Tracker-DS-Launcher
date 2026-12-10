@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -139,6 +140,7 @@ public class SafeModeActivity extends Activity {
             Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
                 @Override
                 public void uncaughtException(Thread t, Throwable e) {
+                    CrashReports.saveCrash(c, t, e); // kept on the device until the user sends it (or always sends)
                     noteCrash(c);
                     if (before != null) before.uncaughtException(t, e);
                 }
@@ -222,6 +224,28 @@ public class SafeModeActivity extends Activity {
                 }
             }
         });
+        if (!CrashReports.pending(this).isEmpty()) {
+            button(col, "Send crash report", "Sends what went wrong (the error, app version and device model, never your "
+                    + "username, keys or game files) so it can be fixed.", new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(SafeModeActivity.this, "Sending…", Toast.LENGTH_SHORT).show();
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            final boolean ok = CrashReports.send(getApplicationContext());
+                            MAIN.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Toast.makeText(SafeModeActivity.this, ok ? "Report sent. Thank you!"
+                                            : "Couldn't send it. Check the connection and try again.", Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        }
+                    }, "crash-report").start();
+                }
+            });
+        }
         button(col, "Get help on Discord", "Tell us what happened, and we'll help.", new Runnable() {
             @Override
             public void run() {

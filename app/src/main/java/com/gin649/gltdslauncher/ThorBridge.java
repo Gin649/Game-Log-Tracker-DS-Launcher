@@ -331,6 +331,43 @@ final class ThorBridge {
      * Asks for a description without holding the page up: kind is "ss" (ScreenScraper) or "lb" (LaunchBox). The answer
      * comes back to window.thorDescription(reqId, text) when it is ready (empty when there is none).
      */
+    // Crash reports (see CrashReports): the tracker's "closed unexpectedly" bar, the Always send switch, and the
+    // screen and script errors that go with a report.
+
+    /** {"at","kind","error","auto"} for a report waiting to be sent, or "". */
+    @JavascriptInterface
+    public String crashPending() {
+        return CrashReports.pending(act);
+    }
+
+    /** Don't send: the waiting report is deleted. (Send goes through describeAsync, kind "crash-send".) */
+    @JavascriptInterface
+    public void crashDiscard() {
+        CrashReports.discard(act);
+    }
+
+    @JavascriptInterface
+    public boolean crashAutoSend() {
+        return CrashReports.autoSend(act);
+    }
+
+    @JavascriptInterface
+    public void setCrashAutoSend(boolean on) {
+        CrashReports.setAutoSend(act, on);
+    }
+
+    /** What is on screen (a tab, a game profile), so a crash report can say where it happened. */
+    @JavascriptInterface
+    public void crashScreen(String name) {
+        CrashReports.setScreen(name);
+    }
+
+    /** A script error in the tracker. The last few go with a crash report; nothing is sent for them alone. */
+    @JavascriptInterface
+    public void jsError(String text) {
+        CrashReports.noteJsError(act, text);
+    }
+
     @JavascriptInterface
     public void describeAsync(final String reqId, final String kind, final String title, final String console) {
         DESC_IO.execute(new Runnable() {
@@ -344,6 +381,7 @@ final class ThorBridge {
                     else if ("shot".equals(kind)) text = screenscraperScreenshot(title, console);
                     else if ("ss-rate".equals(kind)) text = screenscraperRating(title, console);
                     else if ("lb-rate".equals(kind)) text = launchboxRating(title, console);
+                    else if ("crash-send".equals(kind)) text = CrashReports.send(act) ? "ok" : "fail";
                     else text = screenscraperDescription(title, console);
                 } catch (Exception ignored) {
                 }

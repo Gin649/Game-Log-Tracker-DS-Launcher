@@ -31,6 +31,10 @@ These requests contain what is needed for the lookup, such as a game's name or I
 
 Release builds send one anonymous ping per day to GoatCounter when the launcher is opened, to count how many people use it. It contains no personal information and no device ID.
 
+## Crash reports
+
+If the launcher closes unexpectedly, it keeps a report of what went wrong on your device. Nothing is sent unless you tap **Send report** (in Last Played or safe mode), or turn on **Always Send Crash Reports** in Launcher Settings. A report goes to the developer's Cloudflare Worker and is kept for 30 days. It contains the error and where in the app it happened, the app version, the device model and Android version, and which screen was open. Usernames, API keys, email addresses, file names and folder paths are removed before it is saved.
+
 ## Contact
 
 Questions can be asked through the GitHub repository's [Issues](https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/issues).
