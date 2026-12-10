@@ -314,6 +314,11 @@
       const row = list.filter(it => it.el.closest('#ports-filters'));
       if(row.length) list = row;
     }
+    if((dir === 'left' || dir === 'right') && cur.closest('.pt-row')){
+      // a port's row: left and right go between its name and its buttons, never up to the filters
+      const rowEl = cur.closest('.pt-row');
+      list = list.filter(it => rowEl.contains(it.el));
+    }
     if((dir === 'left' || dir === 'right') && cur.matches(TILE) && !cur.closest(PINNED)){
       // Left and right on a game tile stay on its row of games. The search bar pinned above the first row (and the
       // header beside it) sit so close that they used to win, so the middle games of the first row couldn't be reached.

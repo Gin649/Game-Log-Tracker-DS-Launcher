@@ -1781,3 +1781,7 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
    kept the "on" fill dark, so the dark "on" text looked black) */
 #ports-filters .pt-toggle{min-width:52px;font-weight:700;color:var(--text) !important;border-color:var(--text) !important;}
 #ports-filters .pt-toggle.active{background:var(--gold) !important;color:var(--on-gold, var(--bg)) !important;border-color:var(--gold) !important;}
+/* Ports tab: the controller's outline sits outside the name and the buttons, not over their text */
+body.pad-mode #tab-ports .pt-name.pad-focus,body.pad-mode #ports-filters button.pad-focus,
+body.pad-mode .pt-row .btn-ghost.pad-focus{outline-offset:3px !important;}
+body.pad-mode #tab-ports .pt-name.pad-focus{border-radius:4px;}
