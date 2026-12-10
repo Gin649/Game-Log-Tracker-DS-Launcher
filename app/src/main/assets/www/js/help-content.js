@@ -326,6 +326,12 @@ window.HELP_GUIDE = {
       <p>Each port says whether it has <b>RetroAchievements</b>. A port with RetroAchievements unlocks achievements
       in the original game's set, in casual only (RetroAchievements' rule for ports). In hardcore view the port says
       that new unlocks won't count toward hardcore.</p>
+      <p>Most ports need your own copy of the game, as a plain file of the exact version they were made from. The
+      <b>ROM</b> button beside a port's Play opens <b>Set up ROM</b>: it unzips your ROM (or turns a .chd back into the
+      disc files) into a <b>Roms for Ports</b> folder in your GameLogTracker folder, or in Downloads when other apps can't
+      reach that folder, and checks it's a version the port works with. Pick that file inside the port the first time.
+      The button shows a tick once it's done; open it again to remove the copy, which also happens when the port is
+      uninstalled. If it's the wrong version, use <b>Pick another ROM</b>.</p>
       <p>When a port with RetroAchievements comes out for one of your games, its profile shows a <b>NEW</b> line under
       Play for a week, with <b>See port</b> to open the section. It goes away once you've opened it.</p>
       <p>A port belongs to one system's version of a game, the same way RetroAchievements has a set for each. A port

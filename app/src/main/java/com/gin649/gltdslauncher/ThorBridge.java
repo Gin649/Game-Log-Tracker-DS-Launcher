@@ -2245,7 +2245,12 @@ final class ThorBridge {
         if (j != null) j.cancel = true;
     }
 
-    /** Unpacks or converts the game's ROM into Downloads/Roms for Ports. Poll with discPatchStatus. Returns {ok, job} or {ok:false, message}. */
+    /**
+     * Set up ROM: unpacks or converts the game's ROM into the Roms for Ports folder (see RomExport.outDir), checks it
+     * is a version the port works with when the ports list says which (see PortRom), and remembers it for the port.
+     * "file" is a ROM the user picked instead of the one found for the game. Poll with discPatchStatus; a wrong
+     * version ends with state "wrong". Returns {ok, job} or {ok:false, message}.
+     */
     @JavascriptInterface
     public String portRomStart(String json) {
         JSONObject o = new JSONObject();
@@ -2256,11 +2261,23 @@ final class ThorBridge {
                 return o.toString();
             }
             JSONObject in = new JSONObject(json);
-            final RomIndex.Rom rom = Shared.findRom(in.optString("title"), in.optString("console"));
+            final String picked = in.optString("file", "");
+            final File source;
+            if (!picked.isEmpty()) {
+                File f = new File(picked);
+                source = f.isFile() ? f : null;
+            } else {
+                RomIndex.Rom found = Shared.findRom(in.optString("title"), in.optString("console"));
+                source = found == null ? null : found.file;
+            }
             final String delMode = in.optString("mode", "");
             final String delPath = in.optString("path", "");
-            final String delFile = in.optString("filename", "");
-            if (rom == null) {
+            final String romName = in.optString("romFile", ""); // the file name the port wants, from its "rom" entry
+            final String delFile = in.optString("filename", "").isEmpty() ? romName : in.optString("filename", "");
+            final String portId = in.optString("port", "");
+            final String portName = in.optString("portName", "the port");
+            final JSONArray versions = in.optJSONArray("versions");
+            if (source == null) {
                 o.put("ok", false);
                 o.put("message", "No ROM found for this game on this device.");
                 return o.toString();
@@ -2274,7 +2291,7 @@ final class ThorBridge {
             Thread t = new Thread(new Runnable() {
                 public void run() {
                     try {
-                        File out = RomExport.run(rom.file, delMode, delPath, delFile, new DiscPatcher.Progress() {
+                        DiscPatcher.Progress prog = new DiscPatcher.Progress() {
                             public void update(String phase, long done, long total) {
                                 job.phase = phase;
                                 job.done = done;
@@ -2284,10 +2301,17 @@ final class ThorBridge {
                             public boolean cancelled() {
                                 return job.cancel;
                             }
-                        });
+                        };
+                        File out = RomExport.run(act, source, delMode, delPath, delFile, prog);
+                        String version = PortRom.verify(out, source, versions, portName, prog);
+                        PortRom.remember(act, portId, out, version);
                         job.name = out.getName();
                         job.path = out.getPath();
+                        job.notes = version;
                         job.state = "done";
+                    } catch (PortRom.WrongVersion e) {
+                        job.message = e.getMessage();
+                        job.state = "wrong";
                     } catch (Throwable e) {
                         job.message = e instanceof OutOfMemoryError ? "Ran out of memory preparing this ROM."
                                 : (e.getMessage() == null ? "Could not prepare the ROM." : e.getMessage());
@@ -2307,6 +2331,40 @@ final class ThorBridge {
             }
         }
         return o.toString();
+    }
+
+    /** The port's set-up ROM copy: {"path","size","version","at","folder"}, or "" when there is none. */
+    @JavascriptInterface
+    public String portRomInfo(String portId) {
+        return PortRom.info(act, portId == null ? "" : portId);
+    }
+
+    /** Deletes the port's set-up ROM copy (only ever inside a Roms for Ports folder). */
+    @JavascriptInterface
+    public boolean portRomRemove(String portId) {
+        return PortRom.remove(act, portId == null ? "" : portId);
+    }
+
+    /** The ROM Set up ROM would start from for this game: {"name","size","path"}, or "" when none is on the device. */
+    @JavascriptInterface
+    public String portRomSource(String title, String console) {
+        try {
+            RomIndex.Rom rom = Shared.findRom(title, console);
+            if (rom == null || rom.file == null || !rom.file.isFile()) return "";
+            JSONObject o = new JSONObject();
+            o.put("name", rom.file.getName());
+            o.put("size", rom.file.length());
+            o.put("path", rom.file.getAbsolutePath());
+            return o.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Where Set up ROM saves to right now (shown in the drop-down before anything is set up). */
+    @JavascriptInterface
+    public String portRomFolder() {
+        return RomExport.outDir(act).getAbsolutePath();
     }
 
     // Native Android ports of games (see Ports.java)

@@ -13,7 +13,8 @@
   const addBtn = $id('rompick-add');
   const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let mode = null;        // 'pick' | 'folder'
+  let mode = null;        // 'pick' | 'folder' | 'one' (pick one file for a port's Set up ROM, see ports.js)
+  let onPick = null;      // 'one': called with the picked ROM
   let systems = [];       // [{ folder, ra:[names], count }]
   let cur = 0;            // the console shown in pick mode
   const roms = new Map(); // folder -> [{ title, path, folder, ra }]
@@ -57,21 +58,30 @@
     return '';
   }
 
-  function open(which){
+  function open(which, opts){
     const br = bridge();
     if(!br || typeof br.romSystems !== 'function') return;
     mode = which;
+    onPick = (opts && opts.onPick) || null;
     try{ systems = JSON.parse(br.romSystems()) || []; }catch(e){ systems = []; }
     roms.clear();
     picked.clear();
     busy = false;
     cur = 0;
     buildOwned();
-    $id('rompick-title').textContent = which === 'pick' ? 'Pick ROM files' : 'Add a whole console folder';
-    $id('rompick-sub').textContent = which === 'pick'
-      ? 'Tick as many as you like, from any console'
+    if(which === 'one' && opts && opts.console){
+      // start on the game's own console folder
+      const want = String(opts.console).toLowerCase();
+      const at = systems.findIndex(x => (x.ra || []).some(n => String(n).toLowerCase() === want) || String(x.folder).toLowerCase() === want);
+      if(at >= 0) cur = at;
+    }
+    $id('rompick-title').textContent = which === 'one' ? ((opts && opts.title) || 'Pick a ROM')
+      : which === 'pick' ? 'Pick ROM files' : 'Add a whole console folder';
+    $id('rompick-sub').textContent = which === 'one' ? 'Tap the file to use'
+      : which === 'pick' ? 'Tick as many as you like, from any console'
       : 'Tap a folder and every game in it goes to your Backlog';
     backdrop.classList.toggle('rp-folder-mode', which === 'folder');
+    backdrop.classList.toggle('rp-one-mode', which === 'one');
     backdrop.classList.add('open');
     render();
   }
@@ -79,6 +89,7 @@
   function close(){
     backdrop.classList.remove('open');
     mode = null;
+    onPick = null;
   }
 
   function empty(){
@@ -104,7 +115,7 @@
 
   function renderPick(){
     if(!systems.length){ body.innerHTML = empty(); bar.style.display = 'none'; return; }
-    bar.style.display = 'flex';
+    bar.style.display = mode === 'one' ? 'none' : 'flex';
     const s = systems[cur];
     const list = romsOf(s.folder);
     const left = systems.map((x, i) => {
@@ -113,7 +124,7 @@
         <span>${escHtml(shortName(x))}</span><b>${n ? `<i>${n}</i>` : ''}${x.count}</b></button>`;
     }).join('');
     const right = list.length ? list.map((r, i) => {
-      const where = whereOwned(r);
+      const where = mode === 'one' ? '' : whereOwned(r); // any file can be picked for a port
       const have = !!where;
       const on = picked.has(r.path);
       return `<button class="rp-rom${on ? ' sel' : ''}${have ? ' have' : ''}" type="button" data-i="${i}" data-key="r:${escHtml(r.path)}"${have ? ' aria-disabled="true"' : ''}>
@@ -132,6 +143,12 @@
     }));
     body.querySelectorAll('.rp-rom:not(.have)').forEach(btn => btn.addEventListener('click', () => {
       const r = list[Number(btn.getAttribute('data-i'))];
+      if(mode === 'one'){
+        const fn = onPick;
+        close();
+        if(fn) fn(r);
+        return;
+      }
       if(picked.has(r.path)) picked.delete(r.path); else picked.set(r.path, r);
       render();
     }));
@@ -192,7 +209,7 @@
 
   // Controller keys while the picker is open (gamepad.js asks first). L1/R1 change console.
   function key(name){
-    if(!backdrop.classList.contains('open') || mode !== 'pick' || !systems.length) return false;
+    if(!backdrop.classList.contains('open') || (mode !== 'pick' && mode !== 'one') || !systems.length) return false;
     if(name === 'up' || name === 'down') return column(name === 'down' ? 1 : -1);
     if(name !== 'l1' && name !== 'r1') return false;
     cur = (cur + (name === 'r1' ? 1 : -1) + systems.length) % systems.length;

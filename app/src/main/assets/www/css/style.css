@@ -1516,6 +1516,26 @@ body.pad-mode .tab-btn.pad-focus{outline-offset:-3px;}
 .gd-port-newline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:0.8rem;color:var(--text);}
 .gd-port-newlink{background:transparent;border:none;color:var(--gold);font-family:var(--font-mono);font-weight:700;font-size:0.75rem;padding:6px 4px;cursor:pointer;}
 .btn-emu-spacer{flex:0 0 54px;}
+/* Set up ROM (ports.js wirePortRom): the ROM button beside a port's Play, and its drop-down */
+.gd-port-rom-btn{flex:0 0 auto;min-width:54px;padding:0 12px;gap:7px;font-family:var(--font-mono);font-weight:700;font-size:13px;}
+.gd-port-rom-btn .gd-rom-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:none;}
+.gd-port-rom-btn.todo .gd-rom-dot{display:inline-block;}
+.gd-port-rom-btn.done{color:var(--teal);border-color:var(--teal);}
+.gd-port-rom-btn.open{border-color:currentColor;}
+.gd-rom-drop{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel-2);display:flex;flex-direction:column;gap:7px;}
+.gd-rom-line{margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.45;color:var(--muted);word-break:break-word;}
+.gd-rom-ok{color:var(--teal);}
+.gd-rom-warn{color:var(--gold);}
+.gd-rom-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;}
+.gd-rom-btns button{font-family:var(--font-mono);font-weight:700;font-size:12px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;}
+.gd-rom-btns button.gold{border-color:var(--gold);color:var(--gold);}
+.gd-rom-btns button.teal{border-color:var(--teal);color:var(--teal);}
+.gd-rom-btns button.gold-fill{border-color:var(--gold);background:var(--gold);color:var(--on-gold, var(--bg));}
+.gd-rom-progress{display:flex;flex-direction:column;gap:5px;}
+.gd-rom-ptop{display:flex;justify-content:space-between;font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--gold);}
+.gd-rom-bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;}
+.gd-rom-bar div{width:5%;height:100%;background:var(--gold);transition:width .4s;}
+.rp-one-mode .rp-box{display:none;}
 
 
 /* ===== Themes (Display Options -> Theme). RETRO is the default look above. ===== */

@@ -233,9 +233,11 @@ function wirePort(card, host, p, several, first, title, consoleName, last, own){
   const tag = ' (' + esc(String(p.repo || p.name).split('/').pop()) + ')'; // the project's own name (Ghostship, sm64coopdx), shown for one port too
   const box = document.createElement('div');
   box.className = 'gd-port';
-  const romBtnHtml = first ? `<button class="btn-emu gd-port-rom-btn" aria-label="Get this game's ROM ready for the port" title="Get this game's ROM ready for the port (unzips it and saves it to Downloads/Roms for Ports)"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-1 3h2v4h2.5L13 19.5 8.5 16H11v-4z"/></svg></button>` : '<span class="btn-emu-spacer"></span>'; // other ports get an empty space so their buttons are the same width
+  // Set up ROM: a ROM button beside each port's Play, opening a drop-down (see wirePortRom)
+  const romBtnHtml = `<button class="btn-emu gd-port-rom-btn" type="button" aria-expanded="false" aria-label="ROM for this port"><span class="gd-rom-dot" aria-hidden="true"></span><span class="gd-rom-label">ROM</span></button>`;
   box.innerHTML = `<div class="play-row"><button class="btn-view-achievements btn-play-thor gd-port-btn"></button>${romBtnHtml}</div>
     <button class="btn-view-achievements gd-port-update" style="display:none;"></button>
+    <div class="gd-rom-drop" style="display:none;"></div>
     <div class="thor-play-msg gd-port-msg" style="display:none;"></div>
     ${portRaLineHtml(p)}
     ${last ? '<div class="gd-port-note">A native Android version of this game. It needs your own copy of the game.</div>' : ''}`;
@@ -285,6 +287,7 @@ function wirePort(card, host, p, several, first, title, consoleName, last, own){
   let gotHere = false; // Download was pressed in this profile: once installed, the game goes into the Backlog if needed
   const render = () => {
     const s = read();
+    portRomTidy(p, s);
     if(s.state === 'working'){
       btn.disabled = true;
       btn.innerHTML = s.installed ? 'Updating the port…' : 'Getting the port…';
@@ -355,37 +358,7 @@ function wirePort(card, host, p, several, first, title, consoleName, last, own){
     start();
   });
 
-  // Ports can't open .zip, .chd or .rvz files, so this unpacks the game's ROM into Downloads/Roms for Ports.
-  const romBtn = box.querySelector('.gd-port-rom-btn');
-  if(romBtn){
-    let busy = false;
-    romBtn.addEventListener('click', () => {
-      if(busy) return;
-      let r;
-      try{ r = JSON.parse(b.portRomStart(JSON.stringify(Object.assign({ title: title, console: consoleName }, p.delivery || {})))); }
-      catch(e){ r = { ok: false, message: 'Could not start.' }; }
-      if(!r.ok){ say(r.message || 'Could not start.', true); return; }
-      busy = true;
-      romBtn.disabled = true;
-      const poll = () => {
-        if(!card.isConnected){ busy = false; return; }
-        let s;
-        try{ s = JSON.parse(b.discPatchStatus(r.job)); }catch(e){ s = { state: 'error', message: 'Lost contact with the app.' }; }
-        if(s.state === 'running'){
-          const pct = s.total > 0 ? Math.min(100, Math.round(s.done * 100 / s.total)) : -1;
-          say((s.phase || 'Working') + (pct >= 0 ? ' ' + pct + '%' : '…'), false);
-          setTimeout(poll, 700);
-          return;
-        }
-        busy = false;
-        romBtn.disabled = false;
-        if(s.state === 'done') say('Saved to ' + String(s.path || s.name || '').replace('/storage/emulated/0/', '') + (p.delivery && p.delivery.mode === 'shared_folder' ? '' : '. Pick it inside the port.'), false);
-        else say(s.message || 'Could not prepare the ROM.', true);
-      };
-      say('Starting…', false);
-      setTimeout(poll, 500);
-    });
-  }
+  wirePortRom(box, card, p, title, consoleName);
 
   render();
   const s0 = read();
@@ -396,6 +369,163 @@ function wirePort(card, host, p, several, first, title, consoleName, last, own){
 // "RetroAchievements: yes (casual only)" or "No RetroAchievements" under a port, so you can choose between the port
 // and the original game. Ports can only unlock in casual (RetroAchievements' rule for ports), so in hardcore view it
 // says your new unlocks won't count toward hardcore.
+// Set up ROM. Ports can't open .zip or .chd files and need the exact version of the game, so the ROM button opens a
+// drop-down that makes the plain file in the Roms for Ports folder (the app's data folder when other apps can reach
+// it, otherwise Downloads) and checks it against the versions the ports list gives for the port ("rom" in
+// ports.json: "file" and "versions"). Closed, the button only shows a gold dot until it's done, then a tick.
+// The set-up ROM copy goes when its port is uninstalled. The app only knows the port was there by having seen it
+// installed, so that's remembered per port; a ROM set up before the port is installed is left alone.
+function portRomTidy(p, s){
+  const b = window.ThorBridge;
+  if(!b || typeof b.portRomInfo !== 'function' || !s || s.state === 'working') return;
+  const key = 'port-seen-installed:' + p.id;
+  try{
+    if(s.installed){ if(!localStorage.getItem(key)) localStorage.setItem(key, '1'); return; }
+    if(!localStorage.getItem(key)) return;
+    localStorage.removeItem(key);
+    if(b.portRomInfo(p.id)) b.portRomRemove(p.id);
+  }catch(e){}
+}
+
+function wirePortRom(box, card, p, title, consoleName){
+  const b = window.ThorBridge;
+  const btn = box.querySelector('.gd-port-rom-btn');
+  const drop = box.querySelector('.gd-rom-drop');
+  if(!btn || !drop || !b || typeof b.portRomStart !== 'function') return;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const shortPath = (x) => String(x || '').replace(/^\/storage\/emulated\/0\//, '');
+  const mb = (n) => { n = Number(n) || 0; return n >= 1 << 30 ? (n / (1 << 30)).toFixed(1) + ' GB' : Math.max(1, Math.round(n / (1 << 20))) + ' MB'; };
+  const spec = p.rom || null;
+  const portName = String(p.name || 'the port');
+  let job = null;   // the running job's id
+  let wrong = '';   // the wrong-version message, until a new ROM is picked
+  let error = '';
+  let picked = null; // a ROM picked by hand: { path, name }
+
+  const info = () => { try{ const raw = b.portRomInfo(p.id); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } };
+  const source = () => {
+    if(picked) return picked;
+    try{ const raw = b.portRomSource(title, consoleName); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+  };
+  const folder = () => { try{ return b.portRomFolder(); }catch(e){ return ''; } };
+  const needsLine = () => {
+    if(!spec) return '';
+    const vs = [...new Set((spec.versions || []).map(v => v.v).filter(Boolean))];
+    const parts = [spec.file, vs.length ? vs.join(' or ') : ''].filter(Boolean);
+    return parts.length ? `<p class="gd-rom-line">Needs: ${esc(parts.join(' · '))}</p>` : '';
+  };
+
+  function setButton(){
+    const done = !!info();
+    btn.classList.toggle('done', done);
+    btn.classList.toggle('todo', !done);
+    btn.querySelector('.gd-rom-label').textContent = done ? 'ROM ✓' : 'ROM';
+    btn.setAttribute('aria-label', done ? 'ROM is set up for this port' : 'Set up the ROM for this port');
+  }
+
+  function pickAnother(){
+    if(!window.RomPick || typeof window.RomPick.open !== 'function') return;
+    window.RomPick.open('one', {
+      console: consoleName,
+      title: 'Pick the ROM for ' + portName,
+      onPick: (r) => { picked = { path: r.path, name: String(r.path).split('/').pop() }; wrong = ''; error = ''; start(); },
+    });
+  }
+
+  function draw(){
+    setButton();
+    if(drop.style.display === 'none') return;
+    const have = info();
+    let html = '';
+    if(job){
+      html = `<div class="gd-rom-progress"><div class="gd-rom-ptop"><span class="gd-rom-phase">Starting…</span><span class="gd-rom-pct"></span></div>
+        <div class="gd-rom-bar"><div></div></div><p class="gd-rom-line gd-rom-sub"></p></div>
+        <div class="gd-rom-btns"><button type="button" class="gd-rom-cancel">Cancel</button></div>`;
+    }else if(wrong){
+      html = `<p class="gd-rom-line gd-rom-warn">${esc(wrong)}</p>
+        <div class="gd-rom-btns"><button type="button" class="gd-rom-pick gold">Pick another ROM</button></div>`;
+    }else if(have){
+      html = `<p class="gd-rom-line gd-rom-ok">✓ ${esc(String(have.path).split('/').pop())}${have.version ? ' · ' + esc(have.version) : ''}</p>
+        <p class="gd-rom-line">${esc(shortPath(String(have.path).replace(/\/[^/]*$/, '')))}</p>
+        <div class="gd-rom-btns"><button type="button" class="gd-rom-remove">Remove the copy (${mb(have.size)})</button></div>`;
+    }else{
+      const src = source();
+      const pcBtn = card.querySelector('.pc-get');
+      html = needsLine()
+        + (src ? `<p class="gd-rom-line">Your ROM: ${esc(src.name)}${src.size ? ' · ' + mb(src.size) : ''}</p>`
+               : `<p class="gd-rom-line">No ROM for this game on this device.</p>`)
+        + (error ? `<p class="gd-rom-line gd-rom-warn">${esc(error)}</p>` : '')
+        + (src ? `<p class="gd-rom-line">Saves to: ${esc(shortPath(folder()))}</p>` : '')
+        + `<div class="gd-rom-btns">${src ? '<button type="button" class="gd-rom-go gold-fill">Set up ROM</button>' : ''}`
+        + (!src && pcBtn ? '<button type="button" class="gd-rom-pc teal">Get from PC</button>' : '')
+        + `<button type="button" class="gd-rom-pick${src ? '' : ' gold'}">Pick another ROM</button></div>`;
+    }
+    drop.innerHTML = html;
+    const on = (sel, fn) => { const el = drop.querySelector(sel); if(el) el.addEventListener('click', fn); };
+    on('.gd-rom-go', start);
+    on('.gd-rom-pick', pickAnother);
+    on('.gd-rom-pc', () => { const pc = card.querySelector('.pc-get'); if(pc) pc.click(); });
+    on('.gd-rom-cancel', () => { try{ b.discPatchCancel(job); }catch(e){} });
+    on('.gd-rom-remove', () => {
+      let ok = false;
+      try{ ok = b.portRomRemove(p.id); }catch(e){}
+      if(!ok) error = "Couldn't remove the copy. It may be open in another app.";
+      draw();
+    });
+  }
+
+  function start(){
+    if(job) return;
+    const src = source();
+    let r;
+    try{
+      r = JSON.parse(b.portRomStart(JSON.stringify(Object.assign({
+        title: title, console: consoleName, port: p.id, portName: portName,
+        romFile: spec && spec.file ? spec.file : '', versions: spec && spec.versions ? spec.versions : [],
+        file: picked ? picked.path : '',
+      }, p.delivery || {}))));
+    }catch(e){ r = { ok: false, message: 'Could not start.' }; }
+    if(!r.ok){ error = r.message || 'Could not start.'; draw(); return; }
+    job = r.job;
+    wrong = '';
+    error = '';
+    draw();
+    const from = src ? src.name : '';
+    const poll = () => {
+      if(!card.isConnected){ job = null; return; }
+      let st;
+      try{ st = JSON.parse(b.discPatchStatus(job)); }catch(e){ st = { state: 'error', message: 'Lost contact with the app.' }; }
+      if(st.state === 'running'){
+        const pct = st.total > 0 ? Math.min(100, Math.round(st.done * 100 / st.total)) : -1;
+        const ph = drop.querySelector('.gd-rom-phase');
+        if(ph){
+          ph.textContent = st.phase || 'Working';
+          drop.querySelector('.gd-rom-pct').textContent = pct >= 0 ? pct + '%' : '';
+          drop.querySelector('.gd-rom-bar div').style.width = (pct >= 0 ? pct : 5) + '%';
+          drop.querySelector('.gd-rom-sub').textContent = from + (st.total > 0 ? ' · ' + mb(st.done) + ' of ' + mb(st.total) : '');
+        }
+        setTimeout(poll, 600);
+        return;
+      }
+      job = null;
+      picked = null;
+      if(st.state === 'wrong') wrong = st.message || "This isn't a version the port works with.";
+      else if(st.state !== 'done') error = st.message || 'Could not prepare the ROM.';
+      draw();
+    };
+    setTimeout(poll, 400);
+  }
+
+  btn.addEventListener('click', () => {
+    const open = drop.style.display === 'none';
+    drop.style.display = open ? '' : 'none';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('open', open);
+    if(open) draw();
+  });
+  setButton();
+}
+
 function portRaLineHtml(p){
   if(p.ra){
     const hc = typeof statsMode !== 'undefined' && statsMode === 'hardcore';

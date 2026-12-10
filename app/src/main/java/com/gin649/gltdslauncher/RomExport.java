@@ -19,6 +19,7 @@ import java.util.zip.ZipFile;
 
 /**
  * Gets a game's ROM ready for an Android port: ports take plain files, not .zip, .chd or .rvz. The result goes to
+ * a "Roms for Ports" folder in the app's data folder (GameLogTracker) when other apps can reach it, otherwise to
  * Downloads/Roms for Ports. Zip files are unpacked, CHD becomes BIN/CUE (or ISO for DVD games), RVZ and the other
  * Dolphin formats become ISO, and N64 files are put in the .z64 byte order. Anything else is copied as it is.
  */
@@ -26,7 +27,17 @@ final class RomExport {
 
     private RomExport() {}
 
-    static File outDir() {
+    static File outDir(android.content.Context ctx) {
+        // The data folder only works when a port's file picker can see it: not the app's private folder, and not
+        // anything under Android/data (Android hides those from other apps). Then Downloads is used instead.
+        try {
+            File root = DataStore.root(ctx);
+            String path = root.getCanonicalPath();
+            boolean hidden = path.startsWith(ctx.getFilesDir().getCanonicalPath()) || path.contains("/Android/data/")
+                    || path.startsWith("/data/");
+            if (!hidden && root.canWrite()) return new File(root, "Roms for Ports");
+        } catch (Exception ignored) {
+        }
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Roms for Ports");
     }
 
@@ -36,10 +47,10 @@ final class RomExport {
     /**
      * Prepares the ROM and returns the file to pick inside the port. A port that reads its ROM from a fixed folder
      * (mode "shared_folder", with a path inside the phone's storage) gets it there, and a port that wants one file
-     * name (filename) gets that name. Otherwise it goes to Downloads/Roms for Ports.
+     * name (filename) gets that name. Otherwise it goes to the Roms for Ports folder (see outDir).
      */
-    static File run(File rom, String mode, String path, String filename, DiscPatcher.Progress p) throws IOException {
-        File out = outDir();
+    static File run(android.content.Context ctx, File rom, String mode, String path, String filename, DiscPatcher.Progress p) throws IOException {
+        File out = outDir(ctx);
         if ("shared_folder".equals(mode) && path != null && !path.isEmpty() && !path.contains("..")) {
             out = new File(Environment.getExternalStorageDirectory(), path);
         }
@@ -73,7 +84,7 @@ final class RomExport {
         File direct = fromZipDirect(zip, out, stem, p);
         if (direct != null) return direct;
         File work = new File(out, ".work-" + System.nanoTime());
-        if (!work.mkdir()) throw new DiscPatcher.PatchException("Could not create a working folder in Downloads.");
+        if (!work.mkdir()) throw new DiscPatcher.PatchException("Could not create a working folder in " + out.getName() + ".");
         try {
             List<File> files = new ArrayList<File>();
             ZipFile z = new ZipFile(zip);
