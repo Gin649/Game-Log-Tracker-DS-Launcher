@@ -81,14 +81,22 @@ final class RomExport {
 
     /** Unpacks a zip into a temporary folder, then treats the main file in it like any other ROM. */
     private static File fromZip(File zip, File out, String stem, DiscPatcher.Progress p) throws IOException {
-        File direct = fromZipDirect(zip, out, stem, p);
+        // Android's zip reader jumps around in the file, which fails on some SD cards ("error in opening zip file")
+        // even for a good zip that emulators open fine. Then the zip is read from start to end instead.
+        boolean stream = false;
+        File direct = null;
+        try {
+            direct = fromZipDirect(zip, out, stem, p);
+        } catch (java.util.zip.ZipException e) {
+            stream = true;
+        }
         if (direct != null) return direct;
         File work = new File(out, ".work-" + System.nanoTime());
         if (!work.mkdir()) throw new DiscPatcher.PatchException("Could not create a working folder in " + out.getName() + ".");
         try {
-            List<File> files = new ArrayList<File>();
-            ZipFile z = new ZipFile(zip);
-            try {
+            List<File> files = stream ? unzipStreamed(zip, work, out, p) : new ArrayList<File>();
+            ZipFile z = stream ? null : new ZipFile(zip);
+            if (z != null) try {
                 long total = 0;
                 List<ZipEntry> entries = new ArrayList<ZipEntry>();
                 Enumeration<? extends ZipEntry> en = z.entries();
@@ -126,6 +134,7 @@ final class RomExport {
                 z.close();
             }
 
+            if (files.isEmpty()) throw new DiscPatcher.PatchException("That zip file has no game in it.");
             File main = null;
             for (File f : files) { // the sheet, or a packed disc, is the one to work from
                 String e = DiscPatcher.ext(f.getName());
@@ -155,6 +164,57 @@ final class RomExport {
      * A zip with one plain game file in it (a cartridge ROM) is written straight to its final name, so no working
      * folder shows up in Downloads and nothing is copied twice. Returns null for anything else.
      */
+    /** Unpacks every game file in the zip into work, reading it from start to end. Progress counts the zip's bytes. */
+    private static List<File> unzipStreamed(File zip, File work, File out, DiscPatcher.Progress p) throws IOException {
+        DiscPatcher.requireSpace(out, zip.length() * 3 + (64L << 20));
+        final long total = Math.max(zip.length(), 1);
+        final long[] read = {0};
+        InputStream raw = new java.io.FilterInputStream(new java.io.BufferedInputStream(new FileInputStream(zip), 1 << 16)) {
+            @Override
+            public int read() throws IOException {
+                int b = super.read();
+                if (b >= 0) read[0]++;
+                return b;
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                int n = super.read(b, off, len);
+                if (n > 0) read[0] += n;
+                return n;
+            }
+        };
+        List<File> files = new ArrayList<File>();
+        java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(raw);
+        try {
+            byte[] buf = new byte[1 << 20];
+            ZipEntry e;
+            while ((e = zin.getNextEntry()) != null) {
+                if (e.isDirectory()) continue;
+                String leaf = new File(e.getName()).getName(); // only the file name, never a path from the zip
+                if (leaf.isEmpty() || leaf.startsWith(".") || JUNK.contains(DiscPatcher.ext(leaf))) continue;
+                File f = new File(work, leaf);
+                OutputStream os = new FileOutputStream(f);
+                try {
+                    int n;
+                    while ((n = zin.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                        p.update("Unpacking the zip", Math.min(read[0], total), total);
+                        if (p.cancelled()) throw new DiscPatcher.PatchException("Cancelled.");
+                    }
+                } finally {
+                    os.close();
+                }
+                files.add(f);
+            }
+        } catch (java.util.zip.ZipException e) {
+            throw new DiscPatcher.PatchException("Couldn't open this zip file. Unzip it on your PC, or pick another ROM.");
+        } finally {
+            zin.close();
+        }
+        return files;
+    }
+
     private static File fromZipDirect(File zip, File out, String stem, DiscPatcher.Progress p) throws IOException {
         ZipFile z = new ZipFile(zip);
         try {
