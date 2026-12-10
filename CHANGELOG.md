@@ -17,13 +17,14 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Changed
 - A port now belongs to one system's version of a game, the way RetroAchievements has a set for each. An N64 port shows in your N64 game's profile, and in the profile for another version (like Ocarina of Time 3D) it shows under "Port of the N64 version".
 - Installed ports no longer show on the Apps tab. Play them from their game's profile or the Ports tab, so their playtime and achievements are tracked.
-- The Help guide covers the Ports tab, ports and playtime.
+- The Help guide covers the Ports tab, ports and playtime, and has new pictures of the current look (Library, Backlog, Beaten, Ports, Apps, Display Options, Data, ROM Hacks and Launcher Settings).
 - On the GotM tab, L1 and R1 switch to the previous and next club.
 - The Data window opens full screen, with shorter descriptions.
 
 ### Fixed
 - In Launcher Settings on two-screen devices, tapping a text box on the top screen could leave the bottom screen blank, or need a second tap before the keyboard came up. Tapping a box now opens the on-screen keys on the bottom screen straight away, with a Use Android keyboard button for Android's own keyboard.
 - In Launcher Settings, the controller couldn't always move down to the PC password, and the page didn't scroll to show it. Opening the PC section now scrolls so its fields are on screen, and the page follows the controller.
+- The Turn off button for cloud sync in the Data window was hard to read (dark text on a dark background).
 
 ## v1.3.9
 
