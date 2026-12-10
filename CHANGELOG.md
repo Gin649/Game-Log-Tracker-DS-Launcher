@@ -2,6 +2,20 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.1 (draft)
+
+### Added
+- Crash reports. If the app closes unexpectedly, Last Played asks next time whether to send a report so it can be fixed (Send report or Don't send). Turn on Always Send Crash Reports in Launcher Settings (Your Data) to send them without asking, and safe mode has a Send crash report button too. A report has the error, the app version, the device model and Android version, and which screen was open, never your username, keys, emails or game files.
+- When a port with RetroAchievements comes out for one of your games, its profile shows a NEW line under Play for a week, with See port to open Android Ports Available (which has a NEW pill too). It goes away once you've opened the section.
+- The Ports tab marks ports added in the last week with a gold New badge, and a Sort button switches between A–Z, Newest (most recently added) and Updated (newest Android build).
+- After an update, the menu has a "What's new in vX" link for a week (until you tap it) that opens this changelog. About has a What's new link too.
+- Moving from the web app: its About now has Move to the Android app, which saves your data to Downloads and downloads this app. Once the app is set up, Last Played offers to bring that data over. Your RetroAchievements key stays the one you entered here.
+
+### Changed
+- If Usage Access can't be turned on because Android says "Controlled by Restricted Setting" (Android 13 and newer, for apps installed from a downloaded APK), Launcher Settings now says so, gives the steps, and has an Open app settings button for Allow restricted settings. The Help guide has the same tip.
+- Changing console on the console bar is much quicker, and so are the Library list, the Beaten tab and Game of the Month with a big library. Only the list on screen is drawn when you change console; the others catch up when you open their tab.
+- The Beaten tab's covers load as you scroll.
+
 ## v1.4.0
 
 ### Added
