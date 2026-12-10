@@ -1503,6 +1503,10 @@ body.pad-mode .tab-btn.pad-focus{outline-offset:-3px;}
 .gd-port .play-row{margin-top:0;}
 .gd-port-update{margin-top:8px;width:100%;}
 .gd-ports-toggle{margin-top:10px;}
+/* New port with RetroAchievements for this game: a short line under Play and a pill on the section */
+.gd-port-newpill{display:inline-block;background:var(--gold);color:var(--on-gold, var(--bg));font-family:var(--font-mono);font-weight:700;font-size:0.6rem;padding:1px 6px;border-radius:3px;vertical-align:middle;}
+.gd-port-newline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:0.8rem;color:var(--text);}
+.gd-port-newlink{background:transparent;border:none;color:var(--gold);font-family:var(--font-mono);font-weight:700;font-size:0.75rem;padding:6px 4px;cursor:pointer;}
 .btn-emu-spacer{flex:0 0 54px;}
 
 

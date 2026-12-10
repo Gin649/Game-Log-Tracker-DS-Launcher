@@ -115,6 +115,36 @@ function portRunsHere(p){
   return true;
 }
 
+// "New port for your game" in a game's profile. A port counts as new for 7 days after it was added to the ports list
+// (the same rule as the Ports tab's New badge), and once you've opened the section it isn't shown again for that port.
+const PORT_NEW_SEEN_KEY = 'ports-new-seen';
+function portIsNewForProfile(p){
+  if(typeof portIsNew === 'function') return portIsNew(p);
+  if(!p.added) return false;
+  const t = Date.parse(p.added + 'T00:00:00Z');
+  return !isNaN(t) && Date.now() - t < 7 * 86400000;
+}
+function portNewSeenList(){
+  try{ return JSON.parse(localStorage.getItem(PORT_NEW_SEEN_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function portNewSeen(id){
+  return !!portNewSeenList()[id];
+}
+function markPortNewSeen(id){
+  const seen = portNewSeenList();
+  seen[id] = Date.now();
+  // nothing stays in the list longer than a month, by then the port isn't new anyway
+  const month = Date.now() - 30 * 86400000;
+  Object.keys(seen).forEach(k => { if(seen[k] < month) delete seen[k]; });
+  try{ localStorage.setItem(PORT_NEW_SEEN_KEY, JSON.stringify(seen)); }catch(e){}
+}
+// "Dec 8" from the ports list's "2026-12-08"
+function portAddedLabel(added){
+  const t = Date.parse(String(added) + 'T00:00:00Z');
+  if(isNaN(t)) return 'this week';
+  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
 function thorWirePorts(card, title, consoleName){
   const host = card.querySelector('#modal-port');
   if(!host || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return;
@@ -149,13 +179,31 @@ function thorWirePorts(card, title, consoleName){
     // right under the game's own Play button where they could be tapped by mistake.
     const installedCount = ports.filter(isInstalled).length;
     const working = ports.some(q => { try{ return JSON.parse(window.ThorBridge.portState(q.id, q.name, q.package || '')).state === 'working'; }catch(e){ return false; } });
-    host.innerHTML = `<button class="btn-view-achievements gd-ports-toggle" type="button"><span class="arrow">▸</span> Android Ports Available${ports.length > 1 ? ' (' + ports.length + ')' : ''}${installedCount ? ' · ' + installedCount + ' installed' : ''}</button><div class="gd-ports-body" style="display:none;"></div>`;
+    // A port with RetroAchievements that came out for this game in the last week gets a NEW line under Play and a
+    // NEW pill on the section. Both go once you open the section (or after the week).
+    const fresh = ports.filter(q => q.ra && !q._other && portIsNewForProfile(q) && !portNewSeen(q.id) && !isInstalled(q));
+    const newLine = fresh.length
+      ? `<div class="gd-port-newline"><span class="gd-port-newpill">NEW</span><span>An Android port of this game with RetroAchievements came out ${esc(portAddedLabel(fresh[0].added))}.</span><button class="gd-port-newlink" type="button">See port ↓</button></div>`
+      : '';
+    host.innerHTML = `${newLine}<button class="btn-view-achievements gd-ports-toggle" type="button"><span class="arrow">▸</span> Android Ports Available${ports.length > 1 ? ' (' + ports.length + ')' : ''}${installedCount ? ' · ' + installedCount + ' installed' : ''}${fresh.length ? ' <span class="gd-port-newpill">NEW</span>' : ''}</button><div class="gd-ports-body" style="display:none;"></div>`;
     const toggle = host.querySelector('.gd-ports-toggle');
     const body = host.querySelector('.gd-ports-body');
     toggle.addEventListener('click', () => {
       const open = body.style.display === 'none';
       body.style.display = open ? 'block' : 'none';
       toggle.classList.toggle('open', open);
+      if(open && fresh.length){
+        fresh.forEach(q => markPortNewSeen(q.id));
+        const line = host.querySelector('.gd-port-newline');
+        if(line) line.remove();
+        const pill = toggle.querySelector('.gd-port-newpill');
+        if(pill) pill.remove();
+      }
+    });
+    const seeLink = host.querySelector('.gd-port-newlink');
+    if(seeLink) seeLink.addEventListener('click', () => {
+      if(body.style.display === 'none') toggle.click();
+      try{ toggle.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(e){}
     });
     if(ports.length > 1) body.innerHTML = '<div class="gd-port-multi">Multiple Android ports available</div>';
     let lastHint = '';
