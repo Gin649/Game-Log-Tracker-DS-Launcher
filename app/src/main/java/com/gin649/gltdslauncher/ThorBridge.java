@@ -161,6 +161,12 @@ final class ThorBridge {
         return Backup.readChunk(act, path, index);
     }
 
+    /** The web app's "Move to the Android app" file in Downloads, if there is one (see Backup.findMoveFile). */
+    @JavascriptInterface
+    public String moveFileFind() {
+        return Backup.findMoveFile();
+    }
+
     @JavascriptInterface
     public boolean backupDelete(String path) {
         return Backup.delete(act, path);

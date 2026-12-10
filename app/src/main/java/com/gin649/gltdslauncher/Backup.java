@@ -414,9 +414,53 @@ final class Backup {
         try {
             File f = new File(path);
             String dir = dir(ctx).getCanonicalPath() + "/";
-            return f.getCanonicalPath().startsWith(dir) && f.isFile() && f.getName().endsWith(".json") ? f : null;
+            if (f.getCanonicalPath().startsWith(dir) && f.isFile() && f.getName().endsWith(".json")) return f;
+            // the web app's "Move to the Android app" file in Downloads can be read (and deleted) too, nothing else there
+            return isMoveFile(f) ? f : null;
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    // ----------------------------------------------------------------------------------------------------------------
+    // Moving from the web app: its About has "Move to the Android app", which saves GameLogTracker-move.json (no RA
+    // Web API key in it) to Downloads. The tracker offers to bring it over when it finds one.
+
+    private static final String MOVE_NAME = "GameLogTracker-move";
+
+    private static boolean isMoveFile(File f) {
+        try {
+            File downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            File parent = f.getCanonicalFile().getParentFile();
+            String name = f.getName();
+            return parent != null && parent.equals(downloads.getCanonicalFile()) && f.isFile()
+                    && name.startsWith(MOVE_NAME) && name.endsWith(".json");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** The newest move file in Downloads as {"path","modified","size"}, or "" when there is none. */
+    static String findMoveFile() {
+        try {
+            File downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            File[] all = downloads.listFiles();
+            File best = null;
+            if (all != null) {
+                for (File f : all) {
+                    String n = f.getName();
+                    if (!f.isFile() || !n.startsWith(MOVE_NAME) || !n.endsWith(".json")) continue;
+                    if (best == null || f.lastModified() > best.lastModified()) best = f;
+                }
+            }
+            if (best == null) return "";
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("path", best.getAbsolutePath());
+            o.put("modified", best.lastModified());
+            o.put("size", best.length());
+            return o.toString();
+        } catch (Exception e) {
+            return "";
         }
     }
 
