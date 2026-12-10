@@ -230,8 +230,8 @@ function portsTabVisible(list){
     }
     return true;
   }).sort((a, b) => {
-    // installed first, then A to Z by game
-    const ia = portsTabInstalled[a.id] ? 0 : 1, ib = portsTabInstalled[b.id] ? 0 : 1;
+    // All Ports: the ones you don't have first and your installed ones at the end; then A to Z by game
+    const ia = portsTabInstalled[a.id] ? 1 : 0, ib = portsTabInstalled[b.id] ? 1 : 0;
     if(ia !== ib) return ia - ib;
     return String((a.games || [])[0] || a.name).localeCompare(String((b.games || [])[0] || b.name));
   });
