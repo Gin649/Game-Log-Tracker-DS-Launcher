@@ -716,7 +716,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "jet-set-radio-future-jet-set-radio-future-unleashed",
@@ -1230,7 +1231,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "new-super-mario-bros-wii-nsmb-wii-multiplayer-decompilation",
@@ -1389,7 +1391,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "prince-of-persia-the-sands-of-time-resot",
@@ -1443,7 +1446,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "residentevilgaiden-regaidenrecomp",
@@ -1870,7 +1874,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "super-mario-world-super-mario-world-remastered-plus",
@@ -2786,7 +2791,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "mamcjr-botwrecompandroid",
@@ -4154,7 +4160,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "player124413-marathonrecomp-android-test-edition",
@@ -4685,7 +4692,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "zloikiller-nfs3recompiled-android",
@@ -4775,7 +4783,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "codepdbh-nfsu1-recompiled",
@@ -7101,7 +7110,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "juanfunkin-battleshipdx",
@@ -7570,7 +7580,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "eboody-castlevania-revamped-open-source-edition",
@@ -9300,7 +9311,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "andrewnakas-gtav-recomp",
@@ -9842,7 +9854,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "ghostscitsmt-shadow-of-the-colossus-android-port",
@@ -10941,7 +10954,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "juanmote-master-of-darkness-recomp",
@@ -11789,7 +11803,8 @@
     ],
     "min_sdk": 24
    },
-   "ra": true
+   "ra": true,
+   "nobuild": true
   },
   {
    "id": "gabrielbskk-mcla-recomp-rv",
@@ -12113,7 +12128,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "raykafpp-bmx-xxx-recomp-android",
@@ -12781,7 +12797,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "iamwilmar-xenoblade-recomp",
@@ -14392,7 +14409,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "aks796-pvzdlc-nx",
@@ -14501,7 +14519,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "locme-banjo-retooie",
@@ -14927,7 +14946,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "mithrandirthebrave-re6-recomp",
@@ -15162,7 +15182,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "yuridrak-mikuflick-recomp",
@@ -16611,7 +16632,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "player124413-shrek2-android-edition",
@@ -16971,7 +16993,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "yorudev-ryland-wowforeverywhere",
@@ -17327,7 +17350,8 @@
    ],
    "consoles": [
     "nds"
-   ]
+   ],
+   "nobuild": true
   },
   {
    "id": "wizydeka-lang-naruto-storm3-recomp",
@@ -17931,7 +17955,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "eugene373-cod-boz-partially-decompiled",
@@ -17988,7 +18013,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "zwaetschge-dead-estate-android",
@@ -18084,7 +18110,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "potatorecomp-fatal-frame-collection-android",
@@ -19275,7 +19302,8 @@
      "armeabi-v7a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "cwr-ports-cwr-ports",
@@ -19293,7 +19321,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "zwaetschge-far-cry-2-android",
@@ -19330,7 +19359,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "juanmote-intravenous",
@@ -20519,7 +20549,8 @@
    ],
    "consoles": [
     "pc"
-   ]
+   ],
+   "nobuild": true
   },
   {
    "id": "dbeef-spelunky-psp",
@@ -21098,7 +21129,8 @@
    "consoles": [
     "wiiu",
     "ds"
-   ]
+   ],
+   "nobuild": true
   },
   {
    "id": "teclilla18-sonic-riders-recomp",
@@ -21111,7 +21143,8 @@
     "xbox",
     "gcn",
     "pc"
-   ]
+   ],
+   "nobuild": true
   },
   {
    "id": "windroid-emu-yu-gi-oh-the-dawn-of-destiny",
@@ -21352,7 +21385,8 @@
    "consoles": [
     "pc",
     "switch"
-   ]
+   ],
+   "nobuild": true
   },
   {
    "id": "raekwon1603-retroarch",
