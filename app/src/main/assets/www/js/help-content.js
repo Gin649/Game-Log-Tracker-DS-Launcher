@@ -337,7 +337,9 @@ window.HELP_GUIDE = {
       The button shows a tick once it's done; open it again to remove the copy, which also happens when the port is
       uninstalled. If it's the wrong version, use <b>Pick another ROM</b>.</p>
       <p>When a port with RetroAchievements comes out for one of your games, its profile shows a <b>NEW</b> line under
-      Play for a week, with <b>See port</b> to open the section. It goes away once you've opened it.</p>
+      Play for a week, with <b>See port</b> to open the section. It goes away once you've opened it. In Library and
+      Backlog the game has a small gold dot (on its cover, or after its name in list view) until you open it. Turn the
+      dots off with <b>New port dot</b> in Display Options.</p>
       <p>A port belongs to one system's version of a game, the same way RetroAchievements has a set for each. A port
       of the N64 game shows in your N64 profile. In the profile for another version (Ocarina of Time 3D, say) it shows
       under <b>Port of the N64 version</b>, and installing or playing it from there goes to the N64 game.</p>
@@ -576,6 +578,8 @@ window.HELP_GUIDE = {
     { h: 'Switches', html: `
       <ul>
         <li><b>Clock and battery:</b> the time and a battery of hearts at the top of the screen.</li>
+        <li><b>New port dot:</b> a small gold dot on a game in Library and Backlog when a port with RetroAchievements came
+        out for it this week. Opening the game clears it. On by default.</li>
         <li><b>Floating cartridge:</b> the game's cartridge or disc floats on the top screen while its profile is open.</li>
         <li><b>Start-up animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
       </ul>` },

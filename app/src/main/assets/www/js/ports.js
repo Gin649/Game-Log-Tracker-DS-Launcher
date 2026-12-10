@@ -138,6 +138,74 @@ function markPortNewSeen(id){
   Object.keys(seen).forEach(k => { if(seen[k] < month) delete seen[k]; });
   try{ localStorage.setItem(PORT_NEW_SEEN_KEY, JSON.stringify(seen)); }catch(e){}
 }
+// The little gold dot on a Library or Backlog game (tile, cart or list view) when a port with RetroAchievements came
+// out for it in the last week. Same ports as the profile's NEW line. Opening the game clears its dot, and Display
+// Options can turn the dots off ("New port dot", on by default).
+const NEW_PORT_DOT_KEY = 'new-port-dot';
+const NEW_PORT_DOT_SEEN_KEY = 'new-port-dot-seen';
+function newPortDotOn(){
+  try{ return localStorage.getItem(NEW_PORT_DOT_KEY) !== '0'; }catch(e){ return true; }
+}
+let newPortIdx = null, newPortIdxOf = null, newPortIdxAt = 0;
+// title key -> the new RA ports for it, worked out again at most once a minute (or when the list changes)
+function newPortGameIndex(){
+  const b = window.ThorBridge;
+  if(!portsCatalog || !b || typeof b.portState !== 'function') return null;
+  if(newPortIdx && newPortIdxOf === portsCatalog && Date.now() - newPortIdxAt < 60000) return newPortIdx;
+  const m = new Map();
+  portsCatalog.forEach(p => {
+    if(!p.ra || p.gone || p.nobuild || !portIsNewForProfile(p) || portNewSeen(p.id) || !portRunsHere(p)) return;
+    try{ if(JSON.parse(b.portState(p.id, p.name, p.package || '')).installed) return; }catch(e){}
+    (p.games || []).forEach(t => {
+      const k = portTitleKey(t);
+      if(k.length < 3) return;
+      if(!m.has(k)) m.set(k, []);
+      m.get(k).push(p);
+    });
+  });
+  newPortIdx = m;
+  newPortIdxOf = portsCatalog;
+  newPortIdxAt = Date.now();
+  return m;
+}
+function newPortDotSeen(){
+  try{ return JSON.parse(localStorage.getItem(NEW_PORT_DOT_SEEN_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function newPortsForDot(g){
+  if(!g || !newPortDotOn() || isHackTitle(g.Title)) return [];
+  const idx = newPortGameIndex();
+  if(!idx || !idx.size) return [];
+  const ports = idx.get(portTitleKey(g.Title));
+  if(!ports) return [];
+  const seen = newPortDotSeen();
+  return ports.filter(p => portConsoleMatches(p, g.ConsoleName) && !seen[String(g.GameID) + ':' + p.id]);
+}
+function newPortDotHtml(g){
+  return newPortsForDot(g).length ? '<span class="np-dot" title="New port" aria-label="New port for this game"></span>' : '';
+}
+// Opening the game's profile clears its dot (the profile's own NEW line stays until its section is opened).
+function clearNewPortDot(gameId){
+  const g = (typeof libraryData !== 'undefined' ? libraryData : []).find(x => String(x.GameID) === String(gameId));
+  const ports = newPortsForDot(g);
+  if(!ports.length) return;
+  const seen = newPortDotSeen();
+  ports.forEach(p => { seen[String(g.GameID) + ':' + p.id] = Date.now(); });
+  const month = Date.now() - 30 * 86400000;
+  Object.keys(seen).forEach(k => { if(seen[k] < month) delete seen[k]; });
+  try{ localStorage.setItem(NEW_PORT_DOT_SEEN_KEY, JSON.stringify(seen)); }catch(e){}
+  document.querySelectorAll('[data-game-id="' + CSS.escape(String(gameId)) + '"] .np-dot').forEach(el => el.remove());
+}
+// The ports list loads after the first drawing of the lists, so once it's in, draw them again if any game has a dot.
+(function(){
+  const b = window.ThorBridge;
+  if(!b || typeof b.portState !== 'function') return;
+  setTimeout(async () => {
+    try{ await loadPortsCatalog(); }catch(e){ return; }
+    const idx = newPortGameIndex();
+    if(idx && idx.size && typeof renderLibraryViews === 'function') renderLibraryViews();
+  }, 2500);
+})();
+
 // "Dec 8" from the ports list's "2026-12-08"
 function portAddedLabel(added){
   const t = Date.parse(String(added) + 'T00:00:00Z');
@@ -684,3 +752,19 @@ function withPortTime(gameId, est){
   if(est && est.real && est.hours != null) return Object.assign({}, est, { hours: Number(est.hours) + hours });
   return { hours, real: true, beaten: false };
 }
+
+// Display Options: New port dot (launcher only, since ports are only here).
+(function(){
+  const row = document.getElementById('new-port-dot-row'), sw = document.getElementById('new-port-dot-switch');
+  if(!row || !sw || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return;
+  row.style.display = '';
+  const show = on => { sw.classList.toggle('on', on); sw.setAttribute('aria-checked', String(on)); };
+  show(newPortDotOn());
+  sw.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const on = !newPortDotOn();
+    try{ localStorage.setItem(NEW_PORT_DOT_KEY, on ? '1' : '0'); }catch(err){}
+    show(on);
+    if(typeof renderLibraryViews === 'function') renderLibraryViews();
+  });
+})();

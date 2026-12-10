@@ -1503,6 +1503,9 @@ body.pad-mode .tab-btn.pad-focus{outline-offset:-3px;}
 .gd-port .play-row{margin-top:0;}
 .gd-port-update{margin-top:8px;width:100%;}
 .gd-ports-toggle{margin-top:10px;}
+/* New port dot on Library and Backlog games (ports.js newPortDotHtml): top left of the cover, or after the title in list view */
+.np-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg),0 0 6px rgba(var(--gold-rgb),0.7);vertical-align:middle;margin-left:6px;}
+.art-wrap .np-dot{position:absolute;top:6px;left:6px;margin:0;z-index:3;}
 /* Last Played: "closed unexpectedly last time" bar, with Send report and Don't send */
 .crash-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:0.8rem;color:var(--text);}
 .crash-bar-text{flex:1;min-width:200px;}
