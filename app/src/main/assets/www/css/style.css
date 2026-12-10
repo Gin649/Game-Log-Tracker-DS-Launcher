@@ -116,6 +116,8 @@
     cursor:pointer;
   }
   .dropdown-item:hover{background:var(--bg-alt);}
+  /* The "What's new" link after an update: gold so it stands out without getting in the way */
+  .dropdown-item.whatsnew-item{color:var(--gold);}
   .dropdown-item + .dropdown-item{border-top:1px solid var(--border);}
   .dropdown-heading{
     display:flex;justify-content:space-between;align-items:center;

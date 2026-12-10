@@ -1145,6 +1145,39 @@ public class SetupActivity extends Activity {
         }
     }
 
+    // True when Android 13+ is holding back restricted settings (like usage access) for this app.
+    // Android keeps this as an app op that is set to "errored" for apps installed from a file and
+    // switched to "allowed" once the user picks Allow restricted settings.
+    private boolean restrictedSettingsBlocked() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        try {
+            android.app.AppOpsManager ops = (android.app.AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+            int mode = ops.unsafeCheckOpNoThrow("android:access_restricted_settings",
+                    getApplicationInfo().uid, getPackageName());
+            return mode == android.app.AppOpsManager.MODE_ERRORED
+                    || mode == android.app.AppOpsManager.MODE_IGNORED;
+        } catch (Exception e) {
+            // Some builds don't know the op. Fall back to how the app was installed: a downloaded
+            // or local APK is what Android restricts, a store install never is.
+            try {
+                int src = getPackageManager().getInstallSourceInfo(getPackageName()).getPackageSource();
+                return src == android.content.pm.PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE
+                        || src == android.content.pm.PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE;
+            } catch (Exception ignored) {
+                return false;
+            }
+        }
+    }
+
+    // Android's page for this app, where the menu holds Allow restricted settings.
+    private void openAppDetails() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+        }
+    }
+
     private static final String HELP_FILE = "Lets the app find your games and their artwork in your ROM and ES-DE folders.";
     private static final String HELP_USAGE = "Lets the app see when a game closes. With it, the tracker comes back after a game, "
             + "the emulator is closed so the next game starts fresh (on consoles that allow it, like AYN's), and saves are "
@@ -1183,8 +1216,23 @@ public class SetupActivity extends Activity {
 
         boolean usage = ArtWatch.hasUsageAccess(this);
         openSection("usage", "Usage Access", usage ? "Allowed" : "Needs access", usage ? TEAL : GOLD, HELP_USAGE, null, !usage);
-        if (usage) text("Usage access is allowed.", 13, MUTED);
-        else action("Allow usage access", v -> allowUsageAccess());
+        if (usage) {
+            text("Usage access is allowed.", 13, MUTED);
+        } else if (restrictedSettingsBlocked()) {
+            // Android 13 and newer grey the switch out for apps installed from a downloaded APK.
+            // The "Allow restricted settings" choice only shows in the app's page after the
+            // switch has been tried once, so the steps keep that order.
+            text("Android is blocking this switch for apps installed from an APK (it says "
+                    + "\"Controlled by Restricted Setting\").", 13, GOLD);
+            text("1. Tap Allow usage access and try the switch once.\n"
+                    + "2. Come back, tap Open app settings, then the \u22ee menu at the top right and "
+                    + "choose Allow restricted settings.\n"
+                    + "3. Tap Allow usage access again and turn it on.", 13, MUTED);
+            action("Allow usage access", v -> allowUsageAccess());
+            action("Open app settings", v -> openAppDetails());
+        } else {
+            action("Allow usage access", v -> allowUsageAccess());
+        }
         endSection();
 
         final boolean saves = SaveManager.autoOn(this);

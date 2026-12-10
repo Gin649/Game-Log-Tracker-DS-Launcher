@@ -34,6 +34,50 @@ function openAboutModal(){
   $('#about-version').textContent = shown;
   $('#about-backdrop').classList.add('open');
 }
+// After an update, the menu shows a small "What's new in vX" link (no pop-up). It opens the changelog at that
+// version and goes away once tapped, or a week after the update if it's never tapped.
+const CHANGELOG_URL = 'https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/blob/main/CHANGELOG.md';
+const WHATSNEW_DAYS = 7;
+function launcherVersion(){
+  // window.ThorBridge, since thor.js (which names it thorBridge) loads after this file
+  try{ const tb = window.ThorBridge; if(tb && tb.appVersion) return String(tb.appVersion() || ''); }catch(e){}
+  return '';
+}
+function openChangelog(ver){
+  // GitHub makes "## v1.4.1" into the anchor #v141
+  const anchor = ver ? '#v' + ver.replace(/[^0-9a-z]/gi, '').toLowerCase() : '';
+  const a = document.createElement('a');
+  a.href = CHANGELOG_URL + anchor;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function setupWhatsNew(){
+  const btn = $('#btn-whatsnew');
+  const ver = launcherVersion().replace(/^v/i, '').replace(/[-\s].*$/, ''); // "1.4.1-debug" counts as 1.4.1
+  if(!btn || !ver) return;
+  let seen = null;
+  try{ seen = JSON.parse(localStorage.getItem('glt-whatsnew') || 'null'); }catch(e){}
+  if(!seen || seen.ver !== ver){
+    seen = { ver, since: Date.now(), done: false };
+    try{ localStorage.setItem('glt-whatsnew', JSON.stringify(seen)); }catch(e){}
+  }
+  const expired = Date.now() - (seen.since || 0) > WHATSNEW_DAYS * 86400000;
+  if(seen.done || expired) return;
+  // Debug builds are all called 0.1, so they just open the top of the changelog
+  const isDebug = ver === '0.1';
+  btn.textContent = isDebug ? "What's new ↗" : "What's new in v" + ver + ' ↗';
+  btn.style.display = '';
+  btn.addEventListener('click', () => {
+    seen.done = true;
+    try{ localStorage.setItem('glt-whatsnew', JSON.stringify(seen)); }catch(e){}
+    btn.style.display = 'none';
+    openChangelog(isDebug ? '' : ver);
+  });
+}
+setupWhatsNew();
 function closeAboutModal(){
   $('#about-backdrop').classList.remove('open');
 }
