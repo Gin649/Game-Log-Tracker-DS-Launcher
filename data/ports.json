@@ -19,7 +19,19 @@
    },
    "added": "2026-11-01",
    "downloads": 30000,
-   "updated": "2026-11-26"
+   "updated": "2026-11-26",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
+     }
+    ]
+   }
   },
   {
    "id": "aerogauge-aerogaugerecompiled",
@@ -1081,7 +1093,15 @@
    },
    "added": "2026-11-01",
    "downloads": 72000,
-   "updated": "2026-08-03"
+   "updated": "2026-08-03",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA",
+      "sha1": "579c48e211ae952530ffc8738709f078d5dd215e"
+     }
+    ]
+   }
   },
   {
    "id": "mariokartwii-kartpad",
@@ -1568,7 +1588,83 @@
    },
    "added": "2026-11-01",
    "downloads": 170000,
-   "updated": "2026-12-07"
+   "updated": "2026-12-07",
+   "rom": {
+    "versions": [
+     {
+      "v": "Red (USA)",
+      "sha1": "ea9bcae617fdf159b045185467ae58b2e4a48b9a"
+     },
+     {
+      "v": "Blue (USA)",
+      "sha1": "d7037c83e1ae5b39bde3c30787637ba1d4c48ce2"
+     },
+     {
+      "v": "Yellow (USA)",
+      "sha1": "cc7d03262ebfaf2f06772c1a480c7d9d5f4a38e1"
+     },
+     {
+      "v": "Gold (USA)",
+      "sha1": "d8b8a3600a465308c9953dfa04f0081c05bdcb94"
+     },
+     {
+      "v": "Silver (USA)",
+      "sha1": "49b163f7e57702bc939d642a18f591de55d92dae"
+     },
+     {
+      "v": "Crystal (USA) 1.0",
+      "sha1": "f4cd194bdee0d04ca4eac29e09b8e4e9d818c133"
+     },
+     {
+      "v": "Crystal (USA) 1.1",
+      "sha1": "f2f52230b536214ef7c9924f483392993e226cfb"
+     },
+     {
+      "v": "FireRed (USA) 1.0",
+      "sha1": "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"
+     },
+     {
+      "v": "FireRed (USA) 1.1",
+      "sha1": "dd5945db9b930750cb39d00c84da8571feebf417"
+     },
+     {
+      "v": "LeafGreen (USA) 1.0",
+      "sha1": "574fa542ffebb14be69902d1d36f1ec0a4afd71e"
+     },
+     {
+      "v": "LeafGreen (USA) 1.1",
+      "sha1": "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e"
+     },
+     {
+      "v": "Emerald (USA)",
+      "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+     },
+     {
+      "v": "Ruby (USA) 1.0",
+      "sha1": "f28b6ffc97847e94a6c21a63cacf633ee5c8df1e"
+     },
+     {
+      "v": "Ruby (USA) 1.1",
+      "sha1": "610b96a9c9a7d03d2bafb655e7560ccff1a6d894"
+     },
+     {
+      "v": "Ruby (USA) 1.2",
+      "sha1": "5b64eacf892920518db4ec664e62a086dd5f5bc8"
+     },
+     {
+      "v": "Sapphire (USA) 1.0",
+      "sha1": "3ccbbd45f8553c36463f13b938e833f652b793e4"
+     },
+     {
+      "v": "Sapphire (USA) 1.1",
+      "sha1": "4722efb8cd45772ca32555b98fd3b9719f8e60a9"
+     },
+     {
+      "v": "Sapphire (USA) 1.2",
+      "sha1": "89b45fb172e6b55d51fc0e61989775187f6fe63c"
+     }
+    ]
+   }
   },
   {
    "id": "pokemonsnap-snap64recomp",
@@ -1995,7 +2091,19 @@
    },
    "added": "2026-11-01",
    "downloads": 9100,
-   "updated": "2026-08-04"
+   "updated": "2026-08-04",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "d8b1088520f7c5f81433292a9258c1184afa1457"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "09f0d105f476b00efa5303a3ebc42e60a7753b7a"
+     }
+    ]
+   }
   },
   {
    "id": "starfox-starfoxenhanced",
@@ -2081,7 +2189,15 @@
    },
    "added": "2026-11-01",
    "downloads": 440000,
-   "updated": "2026-06-01"
+   "updated": "2026-06-01",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA",
+      "sha1": "9bef1128717f958171a4afac3ed78ee2bb4e86ce"
+     }
+    ]
+   }
   },
   {
    "id": "super-mario-galaxy-galaxy-android",
@@ -2221,7 +2337,19 @@
    ],
    "added": "2026-11-01",
    "downloads": 29000,
-   "updated": "2026-08-12"
+   "updated": "2026-08-12",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "e2929e10fccc0aa84e5776227e798abc07cedabf"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "4b71f0e01878696733eefa9c80d11c147ecb4984"
+     }
+    ]
+   }
   },
   {
    "id": "supersmashbrosmelee-meleepc",
@@ -2387,7 +2515,71 @@
    },
    "added": "2026-11-01",
    "downloads": 37000,
-   "updated": "2026-12-07"
+   "updated": "2026-12-07",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "the-legend-of-zelda-ocarina-of-time-3d-ocarina-retuned",
@@ -2981,7 +3173,19 @@
    },
    "added": "2026-11-01",
    "downloads": 92000,
-   "updated": "2025-06-14"
+   "updated": "2025-06-14",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
+     }
+    ]
+   }
   },
   {
    "id": "jameriquiah-2ship2harkinian",
@@ -3002,7 +3206,19 @@
    },
    "added": "2026-11-01",
    "downloads": 3400,
-   "updated": "2026-09-03"
+   "updated": "2026-09-03",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
+     }
+    ]
+   }
   },
   {
    "id": "shadowpilotx-abuse-android",
@@ -5139,7 +5355,16 @@
    },
    "added": "2026-11-01",
    "downloads": 33000,
-   "updated": "2023-08-23"
+   "updated": "2023-08-23",
+   "rom": {
+    "file": "zelda3.sfc",
+    "versions": [
+     {
+      "v": "USA",
+      "sha256": "66871d66be19ad2c34c927d6b14cd8eb6fc3181965b6e517cb361f7316009cfb"
+     }
+    ]
+   }
   },
   {
    "id": "samyost1-zelda3-android",
@@ -5160,7 +5385,16 @@
    },
    "added": "2026-11-01",
    "downloads": 21000,
-   "updated": "2026-07-24"
+   "updated": "2026-07-24",
+   "rom": {
+    "file": "zelda3.sfc",
+    "versions": [
+     {
+      "v": "USA",
+      "sha256": "66871d66be19ad2c34c927d6b14cd8eb6fc3181965b6e517cb361f7316009cfb"
+     }
+    ]
+   }
   },
   {
    "id": "ranggacasper-mostwanted-android",
@@ -6539,7 +6773,71 @@
    },
    "added": "2026-11-01",
    "downloads": 37000,
-   "updated": "2026-12-07"
+   "updated": "2026-12-07",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "waterdish-shipwright-android",
@@ -6560,7 +6858,71 @@
    },
    "added": "2026-11-01",
    "downloads": 280000,
-   "updated": "2025-07-11"
+   "updated": "2025-07-11",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "rsdkmodding-rsdkv5-decompilation",
@@ -6816,7 +7178,16 @@
    },
    "added": "2026-11-01",
    "downloads": 330000,
-   "updated": "2026-08-07"
+   "updated": "2026-08-07",
+   "rom": {
+    "file": "sm.smc",
+    "versions": [
+     {
+      "v": "Japan/USA",
+      "sha1": "da957f0d63d14cb441d215462904c4fa8519c613"
+     }
+    ]
+   }
   },
   {
    "id": "mrjackspade-supermetroiddecomp",
@@ -8267,7 +8638,19 @@
    },
    "added": "2026-11-09",
    "downloads": 1200,
-   "updated": "2026-10-31"
+   "updated": "2026-10-31",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "e2929e10fccc0aa84e5776227e798abc07cedabf"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "4b71f0e01878696733eefa9c80d11c147ecb4984"
+     }
+    ]
+   }
   },
   {
    "id": "duislingr-cr1-u",
@@ -11773,7 +12156,19 @@
    },
    "added": "2026-11-14",
    "downloads": 4500,
-   "updated": "2026-12-07"
+   "updated": "2026-12-07",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "e2929e10fccc0aa84e5776227e798abc07cedabf"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "4b71f0e01878696733eefa9c80d11c147ecb4984"
+     }
+    ]
+   }
   },
   {
    "id": "impulsivefun-impulse-fonv",
@@ -16806,7 +17201,71 @@
    },
    "added": "2026-11-23",
    "downloads": 17000,
-   "updated": "2026-05-20"
+   "updated": "2026-05-20",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "almost-drowned-rat-spaghettikart-android",
@@ -16827,7 +17286,15 @@
    },
    "added": "2026-11-23",
    "downloads": 48,
-   "updated": "2026-11-25"
+   "updated": "2026-11-25",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA",
+      "sha1": "579c48e211ae952530ffc8738709f078d5dd215e"
+     }
+    ]
+   }
   },
   {
    "id": "imjustadudegamer-voyagerhm-android",
@@ -20343,7 +20810,19 @@
    },
    "added": "2026-11-30",
    "downloads": 30000,
-   "updated": "2026-11-26"
+   "updated": "2026-11-26",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
+     }
+    ]
+   }
   },
   {
    "id": "douglasjv-banjorecomp",
@@ -24045,7 +24524,71 @@
    ],
    "added": "2026-12-07",
    "downloads": 4100,
-   "updated": "2026-10-08"
+   "updated": "2026-10-08",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "nautilusbits-skynet-sdl",
@@ -24987,7 +25530,71 @@
    "package": "com.dishii.soh",
    "added": "2026-12-09",
    "downloads": 1000,
-   "updated": "2026-08-05"
+   "updated": "2026-08-05",
+   "rom": {
+    "versions": [
+     {
+      "v": "USA 1.0",
+      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
+     },
+     {
+      "v": "USA 1.1",
+      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
+     },
+     {
+      "v": "USA 1.2",
+      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
+     },
+     {
+      "v": "Japan 1.0",
+      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
+     },
+     {
+      "v": "Japan 1.1",
+      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
+     },
+     {
+      "v": "Japan 1.2",
+      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
+     },
+     {
+      "v": "Europe 1.0",
+      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
+     },
+     {
+      "v": "Europe 1.1",
+      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
+     },
+     {
+      "v": "USA GameCube",
+      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
+     },
+     {
+      "v": "USA Master Quest",
+      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
+     },
+     {
+      "v": "Japan GameCube",
+      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
+     },
+     {
+      "v": "Japan Master Quest",
+      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
+     },
+     {
+      "v": "Europe GameCube",
+      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
+     },
+     {
+      "v": "Europe Master Quest",
+      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
+     }
+    ]
+   }
   },
   {
    "id": "xproger-openlara",
