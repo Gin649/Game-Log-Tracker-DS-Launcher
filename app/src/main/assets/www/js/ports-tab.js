@@ -9,8 +9,9 @@ let portsTabFilter = 'all';      // all | installed
 // games whose ROM is on this device (some ports need it to set up)
 const portsTabOnly = { ra: false, rom: false };
 const PORTS_TAB_ONLY_KEY = 'ports-tab-only';
-// how the list is ordered: A to Z by game, Newest (added to the list most recently) or Updated (newest Android build)
-const PORTS_TAB_SORTS = [['az', 'A–Z'], ['new', 'Newest'], ['upd', 'Updated']];
+// how the list is ordered: A to Z by game, Newest (added to the list most recently), Updated (newest Android build)
+// or Popular (most downloaded Android builds on GitHub, counted by the daily Ports check)
+const PORTS_TAB_SORTS = [['az', 'A–Z'], ['new', 'Newest'], ['upd', 'Updated'], ['pop', 'Popular']];
 const PORTS_TAB_SORT_KEY = 'ports-tab-sort';
 let portsTabSort = 'az';
 // a port added to the list in the last 7 days gets a gold New badge
@@ -246,6 +247,7 @@ function portsTabVisible(list){
     if(ia !== ib) return ia - ib;
     if(portsTabSort === 'new' && (a.added || '') !== (b.added || '')) return (b.added || '').localeCompare(a.added || '');
     if(portsTabSort === 'upd' && (a.updated || '') !== (b.updated || '')) return (b.updated || '').localeCompare(a.updated || '');
+    if(portsTabSort === 'pop' && (a.downloads || 0) !== (b.downloads || 0)) return (b.downloads || 0) - (a.downloads || 0);
     return String((a.games || [])[0] || a.name).localeCompare(String((b.games || [])[0] || b.name));
   });
 }
