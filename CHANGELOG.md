@@ -19,6 +19,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Installed ports no longer show on the Apps tab. Play them from their game's profile or the Ports tab, so their playtime and achievements are tracked.
 - The Help guide covers the Ports tab, ports and playtime.
 - On the GotM tab, L1 and R1 switch to the previous and next club.
+- The Data window opens full screen, with shorter descriptions.
 
 ### Fixed
 - In Launcher Settings on two-screen devices, tapping a text box on the top screen could leave the bottom screen blank, or need a second tap before the keyboard came up. Tapping a box now opens the on-screen keys on the bottom screen straight away, with a Use Android keyboard button for Android's own keyboard.

@@ -421,7 +421,10 @@
     z-index:100;padding:20px;padding-top:calc(20px + var(--status-h));overflow-y:auto;
   }
   .modal-backdrop.open{display:block;}
-  /* Social fills the screen so it is easier to read. */
+  /* Social and Data fill the screen so they are easier to read. */
+  #data-backdrop{padding:0;padding-top:var(--status-h);}
+  #data-card{max-width:none;margin:0;min-height:calc(100vh - var(--status-h));border-radius:0;border:none;}
+  #data-card .modal-body{max-width:760px;margin:0 auto;}
   #social-backdrop{padding:0;padding-top:var(--status-h);}
   #social-card{max-width:none;margin:0;min-height:calc(100vh - var(--status-h));border-radius:0;border:none;}
   /* With the header on the top screen, About is drawn there (mirror.js), so the bottom copy is left invisible. */
