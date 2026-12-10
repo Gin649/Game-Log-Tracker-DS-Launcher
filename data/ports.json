@@ -13542,7 +13542,15 @@
    "ra": true,
    "added": "2026-11-16",
    "downloads": 1200,
-   "updated": "2026-11-26"
+   "updated": "2026-11-26",
+   "rom": {
+    "versions": [
+     {
+      "v": "Europe",
+      "sha1": "aa1288be9257337abdfe3034898cf6c7aa778fbc"
+     }
+    ]
+   }
   },
   {
    "id": "modinmobilests-slaytheamethystmodded",
