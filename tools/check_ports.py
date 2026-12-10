@@ -355,7 +355,7 @@ def main():
             errors.append(repo)
             continue
         pattern = next((p.get("pattern") for p in by_repo[repo] if p.get("pattern")), None)
-        has_build = has_android_build(rels, pattern)
+        has_build = bool(has_android_build(rels, pattern))  # True / False (the release found, or None)
         build_found[repo.lower()] = has_build
         build_found[key] = has_build
         if not has_build:
