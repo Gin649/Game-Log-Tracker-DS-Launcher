@@ -1,5 +1,7 @@
 # RetroAchievements set by hand for the weekly Ports check (tools/check_ports.py).
-# One repo per line: owner/repo yes  (has RetroAchievements)  or  owner/repo no  (doesn't, whatever the check finds).
+# One repo per line: owner/repo yes  (its code has RetroAchievements; the Android build is still checked for it),
+# owner/repo no  (never, whatever the check finds)  or  owner/repo force  (always, even if the Android build check
+# says no).
 # Started from a GitHub code search on 2026-12-09: each of these uses rcheevos, RetroAchievements' own library.
 
 aabrole/HuntersRecomp yes

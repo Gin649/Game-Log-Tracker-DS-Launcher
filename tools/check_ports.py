@@ -273,11 +273,61 @@ def ra_overrides(path="data/ports-ra.txt"):
     try:
         for line in open(path, encoding="utf-8"):
             parts = line.split("#")[0].split()
-            if len(parts) >= 2 and parts[1].lower() in ("yes", "no"):
-                out[parts[0].lower()] = parts[1].lower() == "yes"
+            if len(parts) >= 2 and parts[1].lower() in ("yes", "no", "force"):
+                # yes: has RetroAchievements (still checked in the Android build), no: never, force: always
+                w = parts[1].lower()
+                out[parts[0].lower()] = "force" if w == "force" else w == "yes"
     except OSError:
         pass
     return out
+
+
+# What RetroAchievements leaves in an app's code: its library's name and its website, which stay readable in a
+# built .so or .dex file. Code can have RetroAchievements while only the PC builds turn it on, so a port tagged RA
+# also needs these inside its Android build.
+RA_APK_MARKERS = (b"rcheevos", b"retroachievements.org", b"rc_client_")
+RA_APK_MAX = 500 * 1024 * 1024  # bigger builds aren't downloaded; the code check's answer stands
+
+
+def android_asset(rel, pattern=None):
+    pat = re.compile(pattern) if pattern else None
+    for a in rel.get("assets") or []:
+        n = a.get("name", "")
+        ok = bool(pat.search(n)) if pat else n.lower().endswith(".apk")
+        low = n.lower()
+        if ok and low.endswith(".apk") and not any(x in low for x in ("x86", "x64", "armeabi", "armv7", "debug")):
+            return a
+    return None
+
+
+def apk_has_ra(asset):
+    """True / False: RetroAchievements is in this Android build. None when it couldn't be looked at."""
+    import tempfile
+    import zipfile
+    if not asset or (asset.get("size") or 0) > RA_APK_MAX:
+        return None
+    try:
+        req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "GLT-DS-Launcher ports check"})
+        with tempfile.NamedTemporaryFile(suffix=".apk") as tmp:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    tmp.write(chunk)
+            tmp.flush()
+            with zipfile.ZipFile(tmp.name) as z:
+                for info in z.infolist():
+                    name = info.filename.lower()
+                    if not (name.endswith(".so") or name.endswith(".dex")):
+                        continue
+                    data = z.read(info).lower()
+                    if any(m in data for m in RA_APK_MARKERS):
+                        return True
+        return False
+    except Exception as e:
+        print("  could not look inside %s: %s" % (asset.get("name"), e))
+        return None
 
 
 def ra_scan(repo, branch):
@@ -364,8 +414,9 @@ def main():
         # RetroAchievements: looked at again only when the repo has new commits since the last answer
         key = full.lower()
         pushed = meta.get("pushed_at", "")
-        if key in ra_by_hand:
-            ra_found[repo.lower()] = ra_by_hand[key]
+        hand = ra_by_hand.get(key)
+        if hand is not None:
+            ra_found[repo.lower()] = hand is not False
         elif ra_cache.get(key, {}).get("pushed") == pushed and "ra" in ra_cache[key]:
             ra_found[repo.lower()] = ra_cache[key]["ra"]
         else:
@@ -387,6 +438,20 @@ def main():
             built[repo.lower()] = built[key] = (rel.get("published_at") or rel.get("created_at") or "")[:10]
         build_found[repo.lower()] = has_build
         build_found[key] = has_build
+        # RetroAchievements in the code isn't enough: it has to be in the Android build too (some ports only turn it on
+        # for PC). Each build is looked inside once; a new release is looked at again.
+        if ra_found.get(repo.lower()) and hand != "force" and rel:
+            asset = android_asset(rel, pattern)
+            entry = ra_cache.setdefault(key, {})
+            if asset and entry.get("apk") == asset.get("id") and "apk_ra" in entry:
+                in_apk = entry["apk_ra"]
+            else:
+                in_apk = apk_has_ra(asset)
+                if in_apk is not None:
+                    entry["apk"] = asset.get("id")
+                    entry["apk_ra"] = in_apk
+            if in_apk is False:
+                ra_found[repo.lower()] = ra_found[key] = False
         # popularity: Android build downloads, used to pick which ports get ROM details first (and a Popular sort)
         downloads[repo.lower()] = downloads[key] = round_count(android_downloads(rels, pattern))
         if not has_build:
@@ -456,15 +521,6 @@ def main():
                 if day and p.get("updated") != day:
                     p["updated"] = day
                     changed += 1
-            # Your own say on RetroAchievements wins over the scan: data/ports-ra-override.txt, one "owner/repo no" (or
-            # "yes") per line, # for notes. For ports whose code has RetroAchievements only in their PC builds.
-            try:
-                for line in open("data/ports-ra-override.txt", encoding="utf-8"):
-                    parts = line.split("#")[0].split()
-                    if len(parts) == 2 and parts[1].lower() in ("yes", "no"):
-                        ra_found[parts[0].lower()] = parts[1].lower() == "yes"
-            except OSError:
-                pass
             # RetroAchievements: "ra": true on ports that have it, and none on the others
             ra_new = []
             for p in ports:

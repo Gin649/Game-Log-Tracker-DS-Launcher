@@ -1,5 +1,0 @@
-# RetroAchievements tags you set yourself. The daily Ports check uses these instead of its own scan.
-# One port's GitHub repo per line, then yes or no. Anything after # is a note.
-# "no" is for ports whose code has RetroAchievements but only in their PC builds, not the Android one.
-
-MatyMeatBoy/ShiningSource no  # RetroAchievements only on PC and Linux
