@@ -433,7 +433,7 @@
     if(menuOpen() || topOverlay()) return;
     const panel = document.querySelector('.tab-panel.active');
     if(!panel) return;
-    const first = candidates(panel).find(i => i.el.matches('.cart, .lib-table tbody tr:not(.lib-sec), .year-item, .app-launch, .pt-row button'));
+    const first = candidates(panel).find(i => i.el.matches('.cart, .lib-table tbody tr:not(.lib-sec), .year-item, .app-launch, .pt-row .pt-btns button:not([disabled])'));
     if(first) setFocus(first.el);
     else if((panel.id === 'tab-apps' || panel.id === 'tab-ports') && (tries || 0) < 8) setTimeout(() => focusFirstGame((tries || 0) + 1), 250); // the app list fills in a moment after the tab opens
   }

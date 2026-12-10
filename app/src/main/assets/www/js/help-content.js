@@ -84,7 +84,7 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk sh">Select</span></td><td>Open or close the menu</td></tr>
         <tr><td><span class="hk sh">Start</span> + <span class="hk sh">Select</span> (hold 3 s)</td><td>Open safe mode</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh (the same as pulling down)</td></tr>
-        <tr><td><span class="hk">X</span></td><td>Jump to the search box of the Library, Backlog or Apps tab. In a game's profile, Play.</td></tr>
+        <tr><td><span class="hk">X</span></td><td>Jump to the search box of the Library, Backlog, Ports or Apps tab. In a game's profile, Play.</td></tr>
         <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span></td><td>Previous / next console</td></tr>
         <tr><td><span class="hk sh">L2</span> <span class="hk sh">R2</span></td><td>Previous / next tab</td></tr>
       </table>
@@ -233,6 +233,18 @@ window.HELP_GUIDE = {
       Pick a game to open its profile. One you don't have shows <b>+ Backlog</b> and is added first, including picks
       that aren't on RetroAchievements (mark those Now Playing and beaten in their profile). The club's join link opens
       in the Discord app.</p>` },
+    { h: 'Ports', html: `
+      <p>Every Android port the app knows about, on devices where the launcher runs. <b>All Ports</b> lists them all
+      and <b>Ports Installed</b> the ones on your device, each with how many there are. At the far right, <b>RA</b>
+      shows only ports with RetroAchievements and <b>ROM</b> only ports of games whose ROM is on your device for that
+      system (some ports need the ROM to set up). Use either or both, with either list. Search by game, port or
+      console (like <b>Switch 2</b> or <b>N64</b>), then press Enter.</p>
+      <p>A green <b>✓</b> before a title means the port is installed, and the gold <b>RA</b> badge that it has
+      RetroAchievements. <b>Download</b> installs a port. On an installed port, <b>▶</b> opens the game's profile
+      and starts the port from there, so its playtime and achievements are tracked. <b>Game profile</b> opens the
+      profile without starting it. The <b>↑</b> button turns teal when a newer version is out: press it to update.
+      Tap a port's name to open its GitHub page and read what it is (two ports can share a name).</p>
+      <p>Ports you install don't show on the Apps tab: they're played from their game's profile or the Ports tab.</p>` },
     { h: 'Apps', html: `
       <figure class="hp-shot"><img src="help/img/apps.webp" alt="The Apps tab showing your Favourites" loading="lazy"><figcaption>The Apps tab showing your Favourites</figcaption></figure>
       <p>Your installed Android apps, on devices where the launcher runs. Tap the star on an app to keep it in your
@@ -300,7 +312,17 @@ window.HELP_GUIDE = {
     { h: 'Android Ports Available', html: `
       <p>Some games have a native Android version (a recompilation or a reimplementation). When one can run on your
       device, the profile has an <b>Android Ports Available</b> section. Open it to download and play the port. When a
-      newer version of an installed port is out, an <b>Update available</b> button appears.</p>` },
+      newer version of an installed port is out, an <b>Update available</b> button appears. You can also find, install
+      and play ports from the <b>Ports</b> tab.</p>
+      <p>Each port says whether it has <b>RetroAchievements</b>. A port with RetroAchievements unlocks achievements
+      in the original game's set, in casual only (RetroAchievements' rule for ports). In hardcore view the port says
+      that new unlocks won't count toward hardcore.</p>
+      <p>A port belongs to one system's version of a game, the same way RetroAchievements has a set for each. A port
+      of the N64 game shows in your N64 profile. In the profile for another version (Ocarina of Time 3D, say) it shows
+      under <b>Port of the N64 version</b>, and installing or playing it from there goes to the N64 game.</p>
+      <p>Installing a port adds its game to your Backlog if you don't have it yet: as the RetroAchievements game when
+      RetroAchievements has it, otherwise as a game on the port's system (PC, Xbox, PlayStation and so on). Playing
+      the port moves the game to your Library, the same as Play does.</p>` },
     { h: 'Review score', html: `
       <p>The badge on the cover is an average review score from IGDB (critics and players), ScreenScraper, LaunchBox
       and, for PC games, Steam. Tap it to see each source's score and number of votes, with a <b>Look up again</b>
@@ -469,10 +491,16 @@ window.HELP_GUIDE = {
       <span class="hk sh">Right</span> on the game to reach it with the controller); on a tile it's for touch only.</p>` },
     { h: 'Casual and Hardcore', html: `
       <p>Open the menu, then <b>RetroAchievements</b>, then <b>Switch to Hardcore Mode</b> (or back to Casual). This
-      changes which points, awards and unlocks the tracker shows. It doesn't change how your emulators run.</p>` },
+      changes which points, awards and unlocks the tracker shows. It doesn't change how your emulators run.</p>
+      <p>Android ports can only unlock achievements in casual. So in hardcore view, a game you beat or mastered
+      through a port still shows as <b>Beaten (casual)</b> or <b>Mastered (casual)</b> in teal, but it doesn't count
+      toward your hardcore totals. Unlocks made while a port was running have a <b>PORT</b> tag in Recent unlocks.</p>` },
     { h: 'Playtime', html: `
       <p>For RetroAchievements games, playtime comes from RetroAchievements. For other games, the launcher counts the
-      time the emulator is open itself. Consoles with no emulator use the Play log.</p>` },
+      time the emulator is open itself. Consoles with no emulator use the Play log.</p>
+      <p>Time in an Android port started from the app is counted too. A port with RetroAchievements reports its time
+      to RetroAchievements, like an emulator. For a port without it, the app adds the time to the game's playtime, so
+      the total is everything you've played.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------

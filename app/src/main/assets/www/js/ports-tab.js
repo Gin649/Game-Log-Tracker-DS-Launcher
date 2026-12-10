@@ -111,8 +111,21 @@ async function portEnsureEntry(p, knownId){
   if(typeof addManualGameFromSearch !== 'function') return null;
   const title = (p.games || [])[0] || p.name;
   const sys = PORT_CUSTOM_CONSOLE[(p.consoles || [])[0]] || portConsoleLabel(p);
-  await addManualGameFromSearch({ name: title, cover: null, genres: [], released: null }, sys);
-  const added = libraryData.filter(g => g.customConsole && portTitleKey(g.Title) === portTitleKey(title)).pop();
+  // looked up the same way Add Game does (IGDB), so it comes in with its cover, genres and release date rather than
+  // as a blank tile: the same title, on the port's system when IGDB lists it there
+  let found = { name: title, cover: null, genres: [], released: null };
+  try{
+    if(typeof searchIgdbGames === 'function'){
+      const key = portTitleKey(title);
+      const results = (await searchIgdbGames(title)) || [];
+      const same = results.filter(g => portTitleKey(g.name) === key);
+      const onSystem = same.find(g => (g.platforms || []).some(pl => portConsoleMatches(p, pl)));
+      const hit = onSystem || same[0];
+      if(hit) found = Object.assign({}, hit, { name: hit.name || title });
+    }
+  }catch(e){ /* no match or no connection: added with its title alone, and art fills in when its profile opens */ }
+  await addManualGameFromSearch(found, sys);
+  const added = libraryData.filter(g => g.customConsole && (portTitleKey(g.Title) === portTitleKey(found.name) || portTitleKey(g.Title) === portTitleKey(title))).pop();
   return added ? added.GameID : null;
 }
 
@@ -194,6 +207,7 @@ function portsTabPassesOnly(p){
 function portsTabListable(p){
   const installed = !!portsTabInstalled[p.id];
   if(p.gone && !installed) return false;
+  if(p.nobuild && !installed) return false;          // no Android build out right now (the daily Ports check says)
   if(!installed && typeof portRunsHere === 'function' && !portRunsHere(p)) return false;
   return true;
 }

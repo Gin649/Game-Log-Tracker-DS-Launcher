@@ -318,6 +318,7 @@ def main():
         ra_cache = {}
     ra_by_hand = ra_overrides()
     ra_found = {}  # repo (lower case) -> True / False, for every repo looked at this run
+    build_found = {}  # repo (lower case) -> True / False: has an Android build in its latest releases
     alive = set()  # repos GitHub answered for, whatever they hold
     known = {r.lower() for r in by_repo}
     for repo in repos:
@@ -354,7 +355,10 @@ def main():
             errors.append(repo)
             continue
         pattern = next((p.get("pattern") for p in by_repo[repo] if p.get("pattern")), None)
-        if not has_android_build(rels, pattern):
+        has_build = has_android_build(rels, pattern)
+        build_found[repo.lower()] = has_build
+        build_found[key] = has_build
+        if not has_build:
             nobuild.append((repo, meta.get("pushed_at", "")[:10]))
 
 
@@ -396,6 +400,18 @@ def main():
                 ports.append(e)
                 added.append(x)
                 changed += 1
+            # "nobuild": true on ports with no Android build in their latest releases right now, so the Ports tab
+            # doesn't offer a Download that would fail; it goes again once a build is out
+            for p in ports:
+                has = build_found.get(p["repo"].lower())
+                if has is None:
+                    continue
+                if not has and not p.get("nobuild"):
+                    p["nobuild"] = True
+                    changed += 1
+                elif has and p.get("nobuild"):
+                    del p["nobuild"]
+                    changed += 1
             # RetroAchievements: "ra": true on ports that have it, and none on the others
             ra_new = []
             for p in ports:

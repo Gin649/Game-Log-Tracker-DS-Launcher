@@ -2,6 +2,26 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.0 (coming soon)
+
+### Added
+- A new Ports tab lists every Android port (native recompilations and reimplementations of games). All Ports and Ports Installed show how many there are, and the RA and ROM buttons narrow either list to ports with RetroAchievements, ports of games whose ROM is on your device, or both. Search by game, port or console (like Switch 2 or N64) and press Enter. Download installs a port, ▶ opens the game's profile and starts the port from there, and Game profile opens the profile without starting it. The ↑ button turns teal when a newer version is out. Tap a port's name to open its GitHub page.
+- Ports show whether they have RetroAchievements, on the Ports tab and in a game's Android Ports Available section. Ports can only unlock achievements in casual, so in hardcore view the profile says new unlocks won't count toward hardcore.
+- Installing a port adds its game to your Backlog if you don't have it yet: as the RetroAchievements game when it's on RetroAchievements, otherwise as a game on the port's system (PC, Xbox, PlayStation and so on) with its cover and details. Playing the port moves the game to your Library, the same as Play does.
+- Time played in a port without RetroAchievements is added to the game's playtime. Ports with RetroAchievements report their time to RetroAchievements, like an emulator.
+- While a port is running, Last Played says "Currently playing · Android port", and unlocks made in a port have a PORT tag in Recent unlocks.
+- In hardcore view, a game you beat or mastered through a port shows as Beaten (casual) or Mastered (casual) in teal. It doesn't count toward your hardcore totals.
+- Which ports you've played is saved in backups and cloud sync.
+
+### Changed
+- A port now belongs to one system's version of a game, the way RetroAchievements has a set for each. An N64 port shows in your N64 game's profile, and in the profile for another version (like Ocarina of Time 3D) it shows under "Port of the N64 version".
+- Installed ports no longer show on the Apps tab. Play them from their game's profile or the Ports tab, so their playtime and achievements are tracked.
+- The Help guide covers the Ports tab, ports and playtime.
+
+### Fixed
+- In Launcher Settings on two-screen devices, tapping a text box on the top screen could leave the bottom screen blank, or need a second tap before the keyboard came up. Tapping a box now opens the on-screen keys on the bottom screen straight away, with a Use Android keyboard button for Android's own keyboard.
+- In Launcher Settings, the controller couldn't always move down to the PC password, and the page didn't scroll to show it. Opening the PC section now scrolls so its fields are on screen, and the page follows the controller.
+
 ## v1.3.9
 
 ### Added
