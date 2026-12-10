@@ -1776,5 +1776,6 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 .pt-btns .pt-upd{color:var(--bg);background:var(--teal);border-color:var(--teal);font-weight:700;min-width:44px;}
 .pt-btns .pt-upd-none{min-width:44px;opacity:0.35;cursor:default;}
 .pt-filters-gap{flex:1 1 0;}
-.pt-toggle{min-width:52px;font-weight:700;}
-.pt-toggle.active{background:var(--gold);color:var(--bg);border-color:var(--gold);}
+/* RA and ROM on the Ports tab: white when off, filled gold when on */
+#ports-filters .pt-toggle{min-width:52px;font-weight:700;background:transparent;color:var(--text);border-color:var(--text);}
+#ports-filters .pt-toggle.active{background:var(--gold);color:var(--bg);border-color:var(--gold);}
