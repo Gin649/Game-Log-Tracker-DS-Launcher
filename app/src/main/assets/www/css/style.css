@@ -1406,7 +1406,7 @@ html.top-panel #profile-hero{display:none;}
 
 .patch-group-title{font-size:0.7188rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;}
 .patch-group-title:first-child{margin-top:4px;}
-.btn-line{background:transparent;border:1px solid currentColor;border-radius:var(--radius);font-family:var(--font-mono);font-weight:700;font-size:0.8125rem;cursor:pointer;padding:11px 20px;}
+.btn-line{background:transparent;border:1px solid currentColor;border-radius:var(--radius);font-family:var(--font-mono);font-weight:700;font-size:0.8125rem;cursor:pointer;padding:11px 20px;color:var(--text);} /* plain ones (Turn off) were left the browser's black */
 .btn-line.danger{color:var(--danger);}
 .btn-line.gold{color:var(--gold);}
 
