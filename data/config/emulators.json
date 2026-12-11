@@ -285,7 +285,8 @@
   "clearTask": true,
   "extras": {
    "game": "%ROM%"
-  }
+  },
+  "optIn": true
  },
  {
   "id": "eden_nightly",
@@ -466,6 +467,102 @@
   "dual": true,
   "extras": {
    "rom": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "kenji_nx",
+  "label": "Kenji-NX",
+  "packages": [
+   "org.kenjinx.android"
+  ],
+  "labels": [
+   "kenji"
+  ],
+  "activity": "org.kenjinx.android.MainActivity",
+  "action": "org.kenjinx.android.LAUNCH_GAME",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "bootPath": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "citron",
+  "label": "Citron",
+  "packages": [
+   "org.citron.citron_emu"
+  ],
+  "labels": [
+   "citron"
+  ],
+  "activity": "org.citron.citron_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "eden_duo",
+  "label": "Eden Duo",
+  "packages": [
+   "dev.igawa6.edenduo"
+  ],
+  "labels": [
+   "eden duo"
+  ],
+  "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "mame4droid",
+  "label": "MAME4droid",
+  "packages": [
+   "com.seleuco.mame4d2024",
+   "com.seleuco.mame4droid"
+  ],
+  "labels": [
+   "mame4droid"
+  ],
+  "activity": "com.seleuco.mame4droid.MAME4droid",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "redream",
+  "label": "Redream",
+  "packages": [
+   "io.recompiled.redream"
+  ],
+  "labels": [
+   "redream"
+  ],
+  "activity": "io.recompiled.redream.MainActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "yabasanshiro2",
+  "label": "Yaba Sanshiro 2",
+  "packages": [
+   "org.devmiyax.yabasanshioro2",
+   "org.devmiyax.yabasanshioro2.pro"
+  ],
+  "labels": [],
+  "activity": "org.uoyabause.android.Yabause",
+  "action": "android.intent.action.VIEW",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "org.uoyabause.android.FileNameUri": "%ROMSAF%"
   },
   "optIn": true
  }

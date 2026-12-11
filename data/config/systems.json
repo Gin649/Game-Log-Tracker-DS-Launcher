@@ -396,6 +396,9 @@
   "cores": [
    "mame2003_plus",
    "mame"
+  ],
+  "standalones": [
+   "mame4droid"
   ]
  },
  {
@@ -407,6 +410,9 @@
   "cores": [
    "mame2003_plus",
    "mame"
+  ],
+  "standalones": [
+   "mame4droid"
   ]
  },
  {
@@ -437,7 +443,11 @@
   ],
   "core": "flycast",
   "standalone": "flycast",
-  "media": "disc"
+  "media": "disc",
+  "standalones": [
+   "flycast",
+   "redream"
+  ]
  },
  {
   "folder": "naomi",
@@ -486,7 +496,10 @@
    "yabasanshiro",
    "kronos"
   ],
-  "media": "disc"
+  "media": "disc",
+  "standalones": [
+   "yabasanshiro2"
+  ]
  },
  {
   "folder": "3do",
@@ -577,7 +590,10 @@
   "standalones": [
    "eden",
    "eden_nightly",
-   "peanuts_native"
+   "peanuts_native",
+   "kenji_nx",
+   "citron",
+   "eden_duo"
   ]
  },
  {
