@@ -1,0 +1,775 @@
+[
+ {
+  "folder": "gb",
+  "ra": [
+   "Game Boy"
+  ],
+  "core": "gambatte",
+  "cores": [
+   "mgba"
+  ]
+ },
+ {
+  "folder": "gbh",
+  "ra": [
+   "Game Boy"
+  ],
+  "core": "gambatte",
+  "hack": true,
+  "cores": [
+   "mgba"
+  ]
+ },
+ {
+  "folder": "gbc",
+  "ra": [
+   "Game Boy Color"
+  ],
+  "core": "gambatte",
+  "cores": [
+   "mgba"
+  ]
+ },
+ {
+  "folder": "gbch",
+  "ra": [
+   "Game Boy Color"
+  ],
+  "core": "gambatte",
+  "hack": true,
+  "cores": [
+   "mgba"
+  ]
+ },
+ {
+  "folder": "gba",
+  "ra": [
+   "Game Boy Advance"
+  ],
+  "core": "mgba",
+  "standalones": [
+   "gbads"
+  ],
+  "cores": [
+   "vba_next"
+  ]
+ },
+ {
+  "folder": "gbah",
+  "ra": [
+   "Game Boy Advance"
+  ],
+  "core": "mgba",
+  "standalones": [
+   "gbads"
+  ],
+  "hack": true,
+  "cores": [
+   "vba_next"
+  ]
+ },
+ {
+  "folder": "nes",
+  "ra": [
+   "NES/Famicom"
+  ],
+  "core": "mesen",
+  "standalones": [
+   "zaxnes"
+  ],
+  "cores": [
+   "fceumm",
+   "nestopia"
+  ]
+ },
+ {
+  "folder": "famicom",
+  "ra": [
+   "NES/Famicom"
+  ],
+  "core": "mesen",
+  "standalones": [
+   "zaxnes"
+  ],
+  "cores": [
+   "fceumm",
+   "nestopia"
+  ]
+ },
+ {
+  "folder": "nesh",
+  "ra": [
+   "NES/Famicom"
+  ],
+  "core": "mesen",
+  "hack": true,
+  "cores": [
+   "fceumm",
+   "nestopia"
+  ]
+ },
+ {
+  "folder": "snes",
+  "ra": [
+   "SNES/Super Famicom"
+  ],
+  "core": "snes9x",
+  "cores": [
+   "bsnes",
+   "snes9x2010"
+  ]
+ },
+ {
+  "folder": "sfc",
+  "ra": [
+   "SNES/Super Famicom"
+  ],
+  "core": "snes9x",
+  "cores": [
+   "bsnes",
+   "snes9x2010"
+  ]
+ },
+ {
+  "folder": "snesh",
+  "ra": [
+   "SNES/Super Famicom"
+  ],
+  "core": "snes9x",
+  "hack": true,
+  "cores": [
+   "bsnes",
+   "snes9x2010"
+  ]
+ },
+ {
+  "folder": "genesis",
+  "ra": [
+   "Genesis/Mega Drive"
+  ],
+  "core": "genesis_plus_gx",
+  "cores": [
+   "picodrive"
+  ]
+ },
+ {
+  "folder": "megadrive",
+  "ra": [
+   "Genesis/Mega Drive"
+  ],
+  "core": "genesis_plus_gx",
+  "cores": [
+   "picodrive"
+  ]
+ },
+ {
+  "folder": "genh",
+  "ra": [
+   "Genesis/Mega Drive"
+  ],
+  "core": "genesis_plus_gx",
+  "hack": true,
+  "cores": [
+   "picodrive"
+  ]
+ },
+ {
+  "folder": "mastersystem",
+  "ra": [
+   "Master System"
+  ],
+  "core": "genesis_plus_gx",
+  "cores": [
+   "picodrive",
+   "smsplus"
+  ]
+ },
+ {
+  "folder": "gamegear",
+  "ra": [
+   "Game Gear"
+  ],
+  "core": "genesis_plus_gx",
+  "cores": [
+   "picodrive",
+   "smsplus"
+  ]
+ },
+ {
+  "folder": "segacd",
+  "ra": [
+   "Sega CD"
+  ],
+  "core": "genesis_plus_gx",
+  "cores": [
+   "picodrive"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "sega32x",
+  "ra": [
+   "32X"
+  ],
+  "core": "picodrive"
+ },
+ {
+  "folder": "sg-1000",
+  "ra": [
+   "SG-1000"
+  ],
+  "core": "genesis_plus_gx"
+ },
+ {
+  "folder": "n64",
+  "ra": [
+   "Nintendo 64"
+  ],
+  "core": "mupen64plus_next",
+  "standalone": "joey64",
+  "standalones": [
+   "joey64",
+   "mupen64plusae"
+  ],
+  "cores": [
+   "parallel_n64"
+  ]
+ },
+ {
+  "folder": "psx",
+  "ra": [
+   "PlayStation"
+  ],
+  "core": "pcsx_rearmed",
+  "standalone": "duckstation",
+  "cores": [
+   "swanstation",
+   "mednafen_psx_hw"
+  ],
+  "standalones": [
+   "duckstation",
+   "duckstation_new"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "nds",
+  "ra": [
+   "Nintendo DS",
+   "Nintendo DSi"
+  ],
+  "core": "melondsds",
+  "standalone": "watermelonds",
+  "standalones": [
+   "watermelonds",
+   "melonds"
+  ],
+  "cores": [
+   "melonds"
+  ]
+ },
+ {
+  "folder": "pcengine",
+  "ra": [
+   "PC Engine/TurboGrafx-16"
+  ],
+  "core": "mednafen_pce_fast",
+  "cores": [
+   "mednafen_pce"
+  ]
+ },
+ {
+  "folder": "pcenginecd",
+  "ra": [
+   "PC Engine CD/TurboGrafx-CD"
+  ],
+  "core": "mednafen_pce_fast",
+  "cores": [
+   "mednafen_pce"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "atari2600",
+  "ra": [
+   "Atari 2600"
+  ],
+  "core": "stella"
+ },
+ {
+  "folder": "atari5200",
+  "ra": [
+   "Atari 5200"
+  ],
+  "core": "atari800"
+ },
+ {
+  "folder": "atari7800",
+  "ra": [
+   "Atari 7800"
+  ],
+  "core": "prosystem"
+ },
+ {
+  "folder": "atarilynx",
+  "ra": [
+   "Atari Lynx"
+  ],
+  "core": "handy"
+ },
+ {
+  "folder": "atarijaguar",
+  "ra": [
+   "Atari Jaguar"
+  ],
+  "core": "virtualjaguar"
+ },
+ {
+  "folder": "ngp",
+  "ra": [
+   "Neo Geo Pocket"
+  ],
+  "core": "mednafen_ngp"
+ },
+ {
+  "folder": "ngpc",
+  "ra": [
+   "Neo Geo Pocket"
+  ],
+  "core": "mednafen_ngp"
+ },
+ {
+  "folder": "wonderswan",
+  "ra": [
+   "WonderSwan"
+  ],
+  "core": "mednafen_wswan"
+ },
+ {
+  "folder": "wonderswancolor",
+  "ra": [
+   "WonderSwan"
+  ],
+  "core": "mednafen_wswan"
+ },
+ {
+  "folder": "virtualboy",
+  "ra": [
+   "Virtual Boy"
+  ],
+  "core": "mednafen_vb"
+ },
+ {
+  "folder": "pokemini",
+  "ra": [
+   "Pokemon Mini"
+  ],
+  "core": "pokemini"
+ },
+ {
+  "folder": "colecovision",
+  "ra": [
+   "ColecoVision"
+  ],
+  "core": "gearcoleco"
+ },
+ {
+  "folder": "intellivision",
+  "ra": [
+   "Intellivision"
+  ],
+  "core": "freeintv"
+ },
+ {
+  "folder": "vectrex",
+  "ra": [
+   "Vectrex"
+  ],
+  "core": "vecx"
+ },
+ {
+  "folder": "arcade",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "fbneo",
+  "cores": [
+   "mame2003_plus",
+   "mame"
+  ],
+  "standalones": [
+   "mame4droid"
+  ]
+ },
+ {
+  "folder": "neogeo",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "fbneo",
+  "cores": [
+   "mame2003_plus",
+   "mame"
+  ],
+  "standalones": [
+   "mame4droid"
+  ]
+ },
+ {
+  "folder": "msx",
+  "ra": [
+   "MSX"
+  ],
+  "core": "bluemsx"
+ },
+ {
+  "folder": "channelf",
+  "ra": [
+   "Fairchild Channel F"
+  ],
+  "core": "freechaf"
+ },
+ {
+  "folder": "odyssey2",
+  "ra": [
+   "Magnavox Odyssey 2"
+  ],
+  "core": "o2em"
+ },
+ {
+  "folder": "dreamcast",
+  "ra": [
+   "Dreamcast"
+  ],
+  "core": "flycast",
+  "standalone": "flycast",
+  "media": "disc",
+  "standalones": [
+   "flycast",
+   "redream"
+  ]
+ },
+ {
+  "folder": "naomi",
+  "name": "NAOMI",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
+  "folder": "naomi2",
+  "name": "NAOMI 2",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
+  "folder": "atomiswave",
+  "name": "Atomiswave",
+  "ra": [
+   "Arcade"
+  ],
+  "core": "flycast",
+  "standalone": "flycast"
+ },
+ {
+  "folder": "psp",
+  "ra": [
+   "PlayStation Portable"
+  ],
+  "core": "ppsspp",
+  "standalone": "ppsspp",
+  "media": "disc"
+ },
+ {
+  "folder": "saturn",
+  "ra": [
+   "Saturn",
+   "Sega Saturn"
+  ],
+  "core": "mednafen_saturn",
+  "cores": [
+   "yabasanshiro",
+   "kronos"
+  ],
+  "media": "disc",
+  "standalones": [
+   "yabasanshiro2"
+  ]
+ },
+ {
+  "folder": "3do",
+  "ra": [
+   "3DO Interactive Multiplayer"
+  ],
+  "core": "opera",
+  "media": "disc"
+ },
+ {
+  "folder": "gc",
+  "ra": [
+   "GameCube"
+  ],
+  "core": "dolphin",
+  "standalone": "dolphin",
+  "standalones": [
+   "dolphin",
+   "dolphincs"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "wii",
+  "ra": [
+   "Wii"
+  ],
+  "core": "dolphin",
+  "standalone": "dolphin",
+  "standalones": [
+   "dolphin",
+   "dolphincs"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "msu-md",
+  "ra": [],
+  "core": "genesis_plus_gx",
+  "hack": true,
+  "cores": [
+   "picodrive"
+  ]
+ },
+ {
+  "folder": "snes-msu1",
+  "ra": [],
+  "core": "snes9x",
+  "hack": true,
+  "cores": [
+   "bsnes",
+   "snes9x2010"
+  ]
+ },
+ {
+  "folder": "ps2",
+  "ra": [
+   "PlayStation 2"
+  ],
+  "core": "",
+  "standalone": "armsx2",
+  "standalones": [
+   "armsx2",
+   "armsx2_nightly",
+   "nethersx2"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "n3ds",
+  "ra": [
+   "Nintendo 3DS"
+  ],
+  "core": "azahar",
+  "standalone": "azahar",
+  "standalones": [
+   "azahar",
+   "azahar_rf"
+  ]
+ },
+ {
+  "folder": "switch",
+  "ra": [
+   "Nintendo Switch"
+  ],
+  "core": "",
+  "standalone": "eden",
+  "standalones": [
+   "eden",
+   "eden_nightly",
+   "peanuts_native",
+   "kenji_nx",
+   "citron",
+   "eden_duo"
+  ]
+ },
+ {
+  "folder": "wiiu",
+  "ra": [
+   "Wii U"
+  ],
+  "core": "",
+  "standalones": [
+   "cemu"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "psvita",
+  "ra": [
+   "PlayStation Vita"
+  ],
+  "core": "",
+  "standalones": [
+   "vita3k",
+   "vita3kplus"
+  ]
+ },
+ {
+  "folder": "xbox",
+  "ra": [
+   "Xbox",
+   "Original Xbox"
+  ],
+  "core": "",
+  "standalones": [
+   "hakux"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "xbox360",
+  "ra": [
+   "Xbox 360"
+  ],
+  "core": "",
+  "standalones": [
+   "xendroid"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "ps3",
+  "ra": [
+   "PlayStation 3"
+  ],
+  "core": "",
+  "standalones": [
+   "armsx3",
+   "aps3e"
+  ],
+  "media": "disc"
+ },
+ {
+  "folder": "fds",
+  "ra": [
+   "Famicom Disk System"
+  ],
+  "core": "mesen",
+  "cores": [
+   "nestopia",
+   "fceumm"
+  ]
+ },
+ {
+  "folder": "amstradcpc",
+  "ra": [
+   "Amstrad CPC"
+  ],
+  "core": "cap32"
+ },
+ {
+  "folder": "apple2",
+  "ra": [
+   "Apple II"
+  ],
+  "core": ""
+ },
+ {
+  "folder": "arduboy",
+  "ra": [
+   "Arduboy"
+  ],
+  "core": "arduous"
+ },
+ {
+  "folder": "megaduck",
+  "ra": [
+   "Mega Duck"
+  ],
+  "core": "sameduck"
+ },
+ {
+  "folder": "uzebox",
+  "ra": [
+   "Uzebox"
+  ],
+  "core": "uzem"
+ },
+ {
+  "folder": "wasm4",
+  "ra": [
+   "WASM-4"
+  ],
+  "core": "wasm4"
+ },
+ {
+  "folder": "supervision",
+  "ra": [
+   "Watara Supervision"
+  ],
+  "core": "potator"
+ },
+ {
+  "folder": "neogeocd",
+  "ra": [
+   "Neo Geo CD"
+  ],
+  "core": "neocd",
+  "media": "disc"
+ },
+ {
+  "folder": "pcfx",
+  "ra": [
+   "PC-FX"
+  ],
+  "core": "mednafen_pcfx",
+  "media": "disc"
+ },
+ {
+  "folder": "amiga",
+  "ra": [
+   "Amiga"
+  ],
+  "core": "puae"
+ },
+ {
+  "folder": "atarijaguarcd",
+  "ra": [
+   "Atari Jaguar CD"
+  ],
+  "core": "",
+  "media": "disc"
+ },
+ {
+  "folder": "arcadia",
+  "ra": [
+   "Arcadia 2001"
+  ],
+  "core": ""
+ },
+ {
+  "folder": "vc4000",
+  "ra": [
+   "Interton VC 4000"
+  ],
+  "core": ""
+ },
+ {
+  "folder": "elektor",
+  "ra": [
+   "Elektor TV Games Computer"
+  ],
+  "core": ""
+ },
+ {
+  "folder": "pc8800",
+  "ra": [
+   "PC-8000/8800"
+  ],
+  "core": ""
+ }
+]

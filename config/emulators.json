@@ -1,0 +1,569 @@
+[
+ {
+  "id": "dolphin",
+  "label": "Dolphin",
+  "packages": [
+   "org.dolphinemu.dolphinemu",
+   "org.mm.j"
+  ],
+  "labels": [
+   "dolphin"
+  ],
+  "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
+  "action": "android.intent.action.MAIN",
+  "category": "android.intent.category.LEANBACK_LAUNCHER",
+  "data": "none",
+  "extras": {
+   "AutoStartFile": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "dolphincs",
+  "label": "Dolphin CS",
+  "packages": [
+   "com.joeyos.dolphinemu",
+   "com.joeyos.dolphinemu.debug"
+  ],
+  "labels": [
+   "dolphincs",
+   "dolphin cs"
+  ],
+  "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
+  "action": "android.intent.action.MAIN",
+  "category": "android.intent.category.LEANBACK_LAUNCHER",
+  "data": "none",
+  "extras": {
+   "AutoStartFile": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "duckstation",
+  "label": "DuckStation",
+  "packages": [
+   "com.github.stenzek.duckstation"
+  ],
+  "labels": [
+   "duckstation"
+  ],
+  "activity": "com.github.stenzek.duckstation.EmulationActivity",
+  "data": "none",
+  "extras": {
+   "bootPath": "%ROMSAF%"
+  },
+  "boolExtras": {
+   "resumeState": false
+  }
+ },
+ {
+  "id": "ppsspp",
+  "label": "PPSSPP",
+  "packages": [
+   "org.ppsspp.ppsspp",
+   "org.ppsspp.ppssppgold"
+  ],
+  "labels": [
+   "ppsspp"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "org.ppsspp.ppsspp.PpssppActivity"
+ },
+ {
+  "id": "mupen64plusae",
+  "label": "Mupen64Plus AE",
+  "packages": [
+   "org.mupen64plusae.v3.fzurita",
+   "paulscode.android.mupen64plusae"
+  ],
+  "labels": [
+   "mupen64plus",
+   "m64plus"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "safsystem",
+  "activity": "paulscode.android.mupen64plusae.SplashActivity"
+ },
+ {
+  "id": "joey64",
+  "label": "Joey64",
+  "packages": [
+   "com.joeysretro.joey64"
+  ],
+  "labels": [
+   "joey64"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "activity": "com.joeysretro.joey64.MainActivity"
+ },
+ {
+  "id": "zaxnes",
+  "label": "Xnes3D+",
+  "packages": [
+   "io.github.gin649.zaxnes"
+  ],
+  "labels": [
+   "zaxnes"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "activity": "io.github.nixxou.zaxnes.ZaxnesActivity",
+  "optIn": true
+ },
+ {
+  "id": "armsx2",
+  "label": "ARMSX2",
+  "packages": [
+   "com.armsx2"
+  ],
+  "labels": [
+   "armsx2"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "com.armsx2.MainActivity",
+  "activities": [
+   "com.armsx2.Main",
+   "kr.co.iefriends.pcsx2.MainActivity"
+  ]
+ },
+ {
+  "id": "armsx2_nightly",
+  "label": "ARMSX2 Nightly",
+  "packages": [
+   "com.armsx2.nightly"
+  ],
+  "labels": [
+   "armsx2 nightly"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "com.armsx2.MainActivity",
+  "activities": [
+   "com.armsx2.Main",
+   "com.armsx2.BootSplashActivity",
+   "kr.co.iefriends.pcsx2.MainActivity"
+  ]
+ },
+ {
+  "id": "nethersx2",
+  "label": "NetherSX2 / AetherSX2",
+  "packages": [
+   "xyz.aethersx2.android"
+  ],
+  "labels": [
+   "nethersx2",
+   "aethersx2"
+  ],
+  "activity": "xyz.aethersx2.android.EmulationActivity",
+  "action": "android.intent.action.MAIN",
+  "data": "none",
+  "extras": {
+   "bootPath": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "watermelonds",
+  "label": "WatermelonDS",
+  "packages": [
+   "me.magnum.melondualds",
+   "me.magnum.melondualds.nightly"
+  ],
+  "labels": [
+   "watermelonds",
+   "melondualds"
+  ],
+  "activities": [
+   "",
+   "me.magnum.melonds.ui.emulator.EmulatorActivity"
+  ],
+  "actions": [
+   "%PKG%.LAUNCH_ROM",
+   "me.magnum.melonds.LAUNCH_ROM",
+   "me.magnum.melonds.dev.LAUNCH_ROM",
+   "me.magnum.melonds.nightly.LAUNCH_ROM",
+   "android.intent.action.VIEW"
+  ],
+  "data": "saf",
+  "extras": {
+   "uri": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "melonds",
+  "label": "melonDS",
+  "packages": [
+   "me.magnum.melonds",
+   "me.magnum.melonds.nightly"
+  ],
+  "labels": [],
+  "activities": [
+   "",
+   "me.magnum.melonds.ui.emulator.EmulatorActivity"
+  ],
+  "actions": [
+   "%PKG%.LAUNCH_ROM",
+   "me.magnum.melonds.LAUNCH_ROM",
+   "android.intent.action.VIEW"
+  ],
+  "data": "saf",
+  "extras": {
+   "uri": "%ROMSAF%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "azahar",
+  "label": "Azahar",
+  "packages": [
+   "org.azahar_emu.azahar",
+   "io.github.azahar_emu.azahar"
+  ],
+  "labels": [
+   "azahar"
+  ],
+  "activity": "org.citra.citra_emu.activities.EmulationActivity",
+  "activities": [
+   "org.azahar_emu.azahar.activities.EmulationActivity"
+  ],
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "extras": {
+   "SelectedGame": "%ROM%"
+  }
+ },
+ {
+  "id": "azahar_rf",
+  "label": "Azahar RF",
+  "packages": [
+   "io.github.rfandango.azahar"
+  ],
+  "labels": [
+   "azahar rf"
+  ],
+  "activity": "org.citra.citra_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "extras": {
+   "SelectedGame": "%ROM%"
+  }
+ },
+ {
+  "id": "eden",
+  "label": "Eden",
+  "packages": [
+   "dev.eden.eden_emulator"
+  ],
+  "labels": [],
+  "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+  "activities": [
+   "org.eden.emu.activities.EmulationActivity"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true
+ },
+ {
+  "id": "peanuts_native",
+  "label": "Peanuts Native",
+  "packages": [
+   "dev.nxnative.android.peanuts"
+  ],
+  "labels": [
+   "peanuts native"
+  ],
+  "activity": "dev.nxnative.android.peanuts.Launch",
+  "activities": [
+   "dev.peanuts.launch.LaunchActivity"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "game": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "eden_nightly",
+  "label": "Eden Nightly",
+  "packages": [
+   "dev.eden.eden_emulator.nightly",
+   "dev.eden.eden_nightly"
+  ],
+  "labels": [
+   "eden nightly"
+  ],
+  "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+  "activities": [
+   "org.eden.emu.activities.EmulationActivity"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true
+ },
+ {
+  "id": "cemu",
+  "label": "Cemu",
+  "packages": [
+   "info.cemu.cemu"
+  ],
+  "labels": [
+   "cemu"
+  ],
+  "activity": "info.cemu.cemu.emulation.EmulationActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf"
+ },
+ {
+  "id": "vita3k",
+  "label": "Vita3K",
+  "packages": [
+   "org.vita3k.emulator"
+  ],
+  "labels": [],
+  "activity": "org.vita3k.emulator.Emulator",
+  "clearTask": true,
+  "data": "none",
+  "arrayExtras": {
+   "AppStartParameters": [
+    "-r",
+    "%ROMID%"
+   ]
+  }
+ },
+ {
+  "id": "hakux",
+  "label": "hakuX",
+  "packages": [
+   "com.rfandango.haku_x",
+   "com.rfandango.hakux",
+   "com.hakux"
+  ],
+  "labels": [
+   "hakux"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "com.rfandango.haku_x.LauncherActivity",
+  "activities": [
+   ""
+  ]
+ },
+ {
+  "id": "armsx3",
+  "label": "ARMSX3",
+  "packages": [
+   "com.armsx3",
+   "com.armsx3.play"
+  ],
+  "labels": [
+   "armsx3"
+  ],
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "activity": "com.armsx2.MainActivity",
+  "activities": [
+   "com.armsx2.Main"
+  ]
+ },
+ {
+  "id": "xendroid",
+  "label": "XenDroid",
+  "packages": [
+   "xendroid.compose",
+   "xendroid.compose.debug"
+  ],
+  "labels": [
+   "xendroid"
+  ],
+  "activity": "xendroid.compose.EmulatorHostActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "none",
+  "extras": {
+   "game_uri": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "duckstation_new",
+  "label": "DuckStation (new)",
+  "packages": [
+   "com.duckstation.app",
+   "com.duckstation"
+  ],
+  "labels": [],
+  "activity": "%PKG%.EmulationActivity",
+  "data": "none",
+  "extras": {
+   "bootPath": "%ROM%"
+  }
+ },
+ {
+  "id": "vita3kplus",
+  "label": "Vita3K+",
+  "packages": [
+   "org.vita3kplus.emulator"
+  ],
+  "labels": [
+   "vita3k+",
+   "vita3kplus"
+  ],
+  "activity": "org.vita3k.emulator.Emulator",
+  "clearTask": true,
+  "data": "none",
+  "arrayExtras": {
+   "AppStartParameters": [
+    "-r",
+    "%ROMID%"
+   ]
+  }
+ },
+ {
+  "id": "aps3e",
+  "label": "aPS3e",
+  "packages": [
+   "aenu.aps3e"
+  ],
+  "labels": [
+   "aps3e"
+  ],
+  "activity": "aenu.aps3e.EmulatorActivity",
+  "action": "aenu.intent.action.APS3E",
+  "data": "none",
+  "extras": {
+   "iso_uri": "%ROMSAF%"
+  }
+ },
+ {
+  "id": "flycast",
+  "label": "Flycast",
+  "packages": [
+   "com.flycast.emulator"
+  ],
+  "labels": [
+   "flycast"
+  ],
+  "activity": "com.flycast.emulator.MainActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf"
+ },
+ {
+  "id": "gbads",
+  "label": "GBA DS",
+  "packages": [
+   "io.github.kyannon.gbads"
+  ],
+  "labels": [
+   "gba ds",
+   "gbads"
+  ],
+  "activity": "io.github.kyannon.gbads.LauncherActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "dual": true,
+  "extras": {
+   "rom": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "kenji_nx",
+  "label": "Kenji-NX",
+  "packages": [
+   "org.kenjinx.android"
+  ],
+  "labels": [
+   "kenji"
+  ],
+  "activity": "org.kenjinx.android.MainActivity",
+  "action": "org.kenjinx.android.LAUNCH_GAME",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "bootPath": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
+  "id": "citron",
+  "label": "Citron",
+  "packages": [
+   "org.citron.citron_emu"
+  ],
+  "labels": [
+   "citron"
+  ],
+  "activity": "org.citron.citron_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "eden_duo",
+  "label": "Eden Duo",
+  "packages": [
+   "dev.igawa6.edenduo"
+  ],
+  "labels": [
+   "eden duo"
+  ],
+  "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "mame4droid",
+  "label": "MAME4droid",
+  "packages": [
+   "com.seleuco.mame4d2024",
+   "com.seleuco.mame4droid"
+  ],
+  "labels": [
+   "mame4droid"
+  ],
+  "activity": "com.seleuco.mame4droid.MAME4droid",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "redream",
+  "label": "Redream",
+  "packages": [
+   "io.recompiled.redream"
+  ],
+  "labels": [
+   "redream"
+  ],
+  "activity": "io.recompiled.redream.MainActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "yabasanshiro2",
+  "label": "Yaba Sanshiro 2",
+  "packages": [
+   "org.devmiyax.yabasanshioro2",
+   "org.devmiyax.yabasanshioro2.pro"
+  ],
+  "labels": [],
+  "activity": "org.uoyabause.android.Yabause",
+  "action": "android.intent.action.VIEW",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "org.uoyabause.android.FileNameUri": "%ROMSAF%"
+  },
+  "optIn": true
+ }
+]
