@@ -576,7 +576,8 @@
   "standalone": "eden",
   "standalones": [
    "eden",
-   "eden_nightly"
+   "eden_nightly",
+   "peanuts_native"
   ]
  },
  {
