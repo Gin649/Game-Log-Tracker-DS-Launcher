@@ -417,7 +417,7 @@ window.HELP_GUIDE = {
     { h: 'Save Manager', html: `
       <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
       game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b>,
-      <b>Azahar</b>, <b>PPSSPP</b> and <b>ARMSX2</b> (and ARMSX2 Nightly and NetherSX2). For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
+      <b>Azahar</b> (and Azahar RF), <b>PPSSPP</b> and <b>ARMSX2</b> (and ARMSX2 Nightly and NetherSX2). For RetroArch it also looks after the <b>auto save state</b> (the one RetroArch makes when you
       close a game with Auto Save State on, and loads when the game starts). Other save states are left alone.</p>
       <ul>
         <li><b>Back up</b> keeps a copy in GameLogTracker/Backup saves on the device, and in Google Drive when cloud sync
@@ -531,7 +531,7 @@ window.HELP_GUIDE = {
     { h: 'Supported emulators', html: `
       <p>RetroArch and its cores cover most systems. These standalone emulators are supported as well:</p>
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
-      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
+      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Cemu · Vita3K · Vita3K+ · hakuX · ARMSX3 ·
       XenDroid · aPS3e · Flycast · GBA DS</p>
       <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
       emulators and RetroArch cores that are installed.</p>

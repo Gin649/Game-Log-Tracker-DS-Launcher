@@ -6,6 +6,7 @@
 // back to the old save. The work is done by the app (SaveManager.java); nothing
 // loads until the section is opened, and nothing can be changed while a game is running.
 const SM_DISCORD = 'https://discord.gg/Ebe4EVKQFR';
+const SM_3DS = ['azahar', 'azahar_rf'];
 const SM_PS2 = ['armsx2', 'armsx2_nightly', 'nethersx2'];
 
 function saveManagerHtml(){
@@ -59,7 +60,7 @@ function smHtml(s, importOpen){
       configured for it. Use the emulator's own export and ask for it to be added on the <a href="${SM_DISCORD}" target="_blank" rel="noopener">Discord</a>.</div>`;
   }
   if(s.needFolder){
-    return where + `<div class="sm-note">${s.emu === 'azahar'
+    return where + `<div class="sm-note">${SM_3DS.includes(s.emu)
       ? 'Where is Azahar\'s user folder? Choose the folder you picked when you first set up Azahar (it has an sdmc folder in it).'
       : s.emu === 'ppsspp'
       ? 'Where is PPSSPP\'s memory stick folder? Choose the folder set in PPSSPP\'s settings (it has a PSP folder with SAVEDATA in it).'
@@ -127,7 +128,7 @@ function smHtml(s, importOpen){
   }
   h += `<div class="sm-warn">Unlocking achievements with someone else's save goes against RetroAchievements rules.</div>`;
   if(s.pickable){
-    const label = s.emu === 'azahar' ? 'Azahar folder: ' : s.emu === 'ppsspp' ? 'PPSSPP folder: ' : SM_PS2.includes(s.emu) ? 'Memory card folder: ' : 'Save folder: ';
+    const label = SM_3DS.includes(s.emu) ? 'Azahar folder: ' : s.emu === 'ppsspp' ? 'PPSSPP folder: ' : SM_PS2.includes(s.emu) ? 'Memory card folder: ' : 'Save folder: ';
     h += `<div class="sm-folder">${s.folder ? label + e(s.folder) : (['watermelonds', 'melonds'].includes(s.emu) ? 'Saves next to the game' : '')}
       <button class="sm-link" data-sm="folder">${s.folder ? 'Change' : 'Choose a save folder'}</button></div>`;
   }

@@ -236,6 +236,23 @@
   }
  },
  {
+  "id": "azahar_rf",
+  "label": "Azahar RF",
+  "packages": [
+   "io.github.rfandango.azahar"
+  ],
+  "labels": [
+   "azahar rf"
+  ],
+  "activity": "org.citra.citra_emu.activities.EmulationActivity",
+  "action": "android.nfc.action.TECH_DISCOVERED",
+  "data": "saf",
+  "clearTask": true,
+  "extras": {
+   "SelectedGame": "%ROM%"
+  }
+ },
+ {
   "id": "eden",
   "label": "Eden",
   "packages": [

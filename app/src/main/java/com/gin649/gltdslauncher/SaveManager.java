@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Save Manager: a game's in-game save for the emulators whose saves another app can reach: RetroArch, WatermelonDS,
- * melonDS, Joey64, Azahar, PPSSPP, and ARMSX2 (and the PS2 emulators like it) with folder memory cards. For
+ * melonDS, Joey64, Azahar (and Azahar RF), PPSSPP, and ARMSX2 (and the PS2 emulators like it) with folder memory cards. For
  * RetroArch it also looks after the auto save state (Little Nemo.state.auto, the state RetroArch writes when a game
  * closes and loads when it starts); other save states are never touched. It backs them up
  * (one copy per game, in GameLogTracker/Backup saves and on Google Drive when cloud sync is on), shares the save,
@@ -43,7 +43,7 @@ final class SaveManager {
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     /** Emulators a folder has to be picked for (Android doesn't tell other apps where they keep their saves). */
-    private static final String[] PICKED = {"watermelonds", "melonds", "joey64", "azahar", "ppsspp", "armsx2", "armsx2_nightly", "nethersx2"};
+    private static final String[] PICKED = {"watermelonds", "melonds", "joey64", "azahar", "azahar_rf", "ppsspp", "armsx2", "armsx2_nightly", "nethersx2"};
     private static final String[] N64_EXT = {"eep", "sra", "fla", "mpk", "srm", "sav", "eeprom", "sram", "flash"};
     private static final long MAX_BYTES = 64L * 1024 * 1024;
     static final String BEFORE_IMPORT = " (before import)";
@@ -135,6 +135,7 @@ final class SaveManager {
                     findN64(w, rom);
                     break;
                 case "azahar":
+                case "azahar_rf":
                     find3ds(w, rom);
                     break;
                 case "ppsspp":

@@ -561,7 +561,11 @@
    "Nintendo 3DS"
   ],
   "core": "azahar",
-  "standalone": "azahar"
+  "standalone": "azahar",
+  "standalones": [
+   "azahar",
+   "azahar_rf"
+  ]
  },
  {
   "folder": "switch",
