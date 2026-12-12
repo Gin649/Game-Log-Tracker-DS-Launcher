@@ -273,6 +273,10 @@
         if(it.el === cur || cur.contains(it.el)) continue; // up and down leave the row, never step inside it
         if(chipRow && chipRow.contains(it.el)) continue;
         if(dir === 'down' ? it.r.top <= c0.top + 12 : it.r.top >= c0.top - 12) continue; // same row, or behind
+        // Something beside this that is shorter (Resume next to the last-played game, whose text runs to two lines)
+        // starts lower down but isn't below it. Taken as the next row, nothing was found and the page scrolled instead.
+        const mid = it.r.top + it.r.height / 2, mid0 = c0.top + c0.height / 2;
+        if(dir === 'down' ? mid <= mid0 + 1 : mid >= mid0 - 1) continue;
         ahead.push(it);
         rowTop = dir === 'down' ? Math.min(rowTop, it.r.top) : Math.max(rowTop, it.r.top);
       }
