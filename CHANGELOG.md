@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Fixed
 - Cloud sync no longer asks which copy to keep every time the app opens. Closing the app while it was syncing made it mistake its own upload for a change from another device.
+- With a controller, pressing down from the last-played game at the top of Last Played moves to Recently played again, instead of scrolling the page.
 
 ## v1.4.2
 
