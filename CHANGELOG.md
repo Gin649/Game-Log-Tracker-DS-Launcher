@@ -2,7 +2,12 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.2 (coming soon)
+## v1.4.3 (coming soon)
+
+### Fixed
+- Cloud sync no longer asks which copy to keep every time the app opens. Closing the app while it was syncing made it mistake its own upload for a change from another device.
+
+## v1.4.2
 
 ### Added
 - New emulator choices in Launcher Settings (Choose Default Emulator per System): Azahar RF for 3DS, Peanuts Native, Kenji-NX, Citron and Eden Duo for Switch, MAME4droid for Arcade and Neo Geo, Redream for Dreamcast, and Yaba Sanshiro 2 for Saturn. Your current defaults don't change; pick one to use it. Peanuts Native only plays games you've already built in Peanuts Native.
