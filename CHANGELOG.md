@@ -4,6 +4,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.4.3 (coming soon)
 
+### Added
+- Remove a game from Recently played, for one opened by mistake: hold its card (or hold the confirm button on it with a controller) and choose Remove. It stays off the list, and off the Last played card, until you play it again. Its progress and playtime stay, and nothing changes on RetroAchievements.
+
 ### Fixed
 - Cloud sync no longer asks which copy to keep every time the app opens. Closing the app while it was syncing made it mistake its own upload for a change from another device.
 - With a controller, pressing down from the last-played game at the top of Last Played moves to Recently played again, instead of scrolling the page.
