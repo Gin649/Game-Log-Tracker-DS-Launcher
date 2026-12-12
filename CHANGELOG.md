@@ -4,7 +4,14 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.4.2 (coming soon)
 
+### Added
+- New emulator choices in Launcher Settings (Choose Default Emulator per System): Azahar RF for 3DS, Peanuts Native, Kenji-NX, Citron and Eden Duo for Switch, MAME4droid for Arcade and Neo Geo, Redream for Dreamcast, and Yaba Sanshiro 2 for Saturn. Your current defaults don't change; pick one to use it. Peanuts Native only plays games you've already built in Peanuts Native.
+- Save Manager works with Azahar RF, the same way as Azahar.
+
 ### Changed
+- The app starts faster: your ROM list shows straight away instead of waiting for your ROM folders to be checked, which now happens in the background. ROMs added or removed while the app was closed show up a few seconds later.
+- Help and the ROM patcher load the first time you use them, so they don't slow down starting the app.
+- Achievement lists, Social, Add Game results, club cards and Recent unlocks load their pictures as you scroll, so long lists scroll more smoothly.
 - New ports and port changes show up the morning they're added: the app looks for the updated ports list the first time it's opened after the daily check, and whenever you open the Ports tab or a game's ports (only downloading it when something changed).
 
 ## v1.4.1
