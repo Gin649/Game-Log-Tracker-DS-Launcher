@@ -161,9 +161,74 @@ function customPlaytimeHtml(g){
   return '';
 }
 
+// Taking a game off Recently played by hand, for one opened by mistake. Hold its card (touch, or the controller's
+// confirm button). The game is kept off with the time it was taken off, so it comes back by itself once it is played
+// again. Nothing changes on RetroAchievements, and the game's progress and playtime stay.
+const RECENT_HIDDEN_KEY = 'glt-recent-hidden';
+let recentShownIds = null; // the games on Recently played now, newest first (the Last played card uses it)
+function recentHiddenMap(){
+  try{ return JSON.parse(localStorage.getItem(RECENT_HIDDEN_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function isHiddenFromRecent(g, map){
+  const at = map[String(g.GameID)];
+  if(!at) return false;
+  const d = parseRADate(g.LastPlayed);
+  return !d || d.getTime() <= at;
+}
+function hideFromRecent(gameId){
+  const map = recentHiddenMap();
+  map[String(gameId)] = Date.now();
+  const keep = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 200);
+  try{ localStorage.setItem(RECENT_HIDDEN_KEY, JSON.stringify(Object.fromEntries(keep))); }catch(e){}
+  if(typeof recentGamesData !== 'undefined') renderRecentGames(recentGamesData);
+}
+function askHideFromRecent(gameId, title){
+  const old = document.getElementById('recent-hide-pop'); if(old) old.remove();
+  const pop = document.createElement('div');
+  pop.id = 'recent-hide-pop';
+  pop.className = 'app-pop';
+  pop.innerHTML = `<div class="app-pop-card">
+    <div class="app-pop-title">Remove from Recently played?</div>
+    <div class="app-pop-sub">${esc(title || 'This game')} comes back here the next time you play it. Its progress and playtime stay, and nothing changes on RetroAchievements.</div>
+    <button class="btn-primary" id="recent-hide-yes">Remove</button>
+    <button class="btn-ghost" id="recent-hide-no">Cancel</button>
+  </div>`;
+  document.body.appendChild(pop);
+  const yes = pop.querySelector('#recent-hide-yes');
+  yes.addEventListener('click', () => { pop.remove(); hideFromRecent(gameId); });
+  pop.querySelector('#recent-hide-no').addEventListener('click', () => pop.remove());
+  pop.addEventListener('click', (e) => { if(e.target === pop) pop.remove(); });
+  if(document.body.classList.contains('pad-mode') && window.GLTPad) window.GLTPad.focus(yes);
+}
+// A long press on a card asks; a tap still opens the game. Moving the finger (scrolling) cancels the press.
+function wireRecentHold(card){
+  const ask = () => {
+    const t = card.querySelector('.title');
+    askHideFromRecent(card.getAttribute('data-game-id'), t ? t.textContent : '');
+  };
+  card.addEventListener('padhold', ask); // the controller's confirm button held (gamepad.js)
+  let timer = 0, x = 0, y = 0, fired = false;
+  const stop = () => clearTimeout(timer);
+  card.addEventListener('pointerdown', (e) => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    fired = false; x = e.clientX; y = e.clientY;
+    stop();
+    timer = setTimeout(() => { fired = true; ask(); }, 600);
+  });
+  card.addEventListener('pointermove', (e) => { if(Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) stop(); });
+  card.addEventListener('pointerup', stop);
+  card.addEventListener('pointercancel', stop);
+  card.addEventListener('pointerleave', stop);
+  card.addEventListener('contextmenu', (e) => e.preventDefault());
+  // the tap that ends a long press doesn't open the game as well
+  card.addEventListener('click', (e) => { if(fired){ fired = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
+
 function renderRecentGames(games){
   const el = $('#recent-games');
-  const shown = recentWithCustom(games).filter(g => !isSubsetGame(g)); // subsets live in their base game's profile
+  const hidden = recentHiddenMap();
+  const shown = recentWithCustom(games).filter(g => !isSubsetGame(g) && !isHiddenFromRecent(g, hidden)); // subsets live in their base game's profile
+  recentShownIds = shown.slice(0, 12).map(g => String(g.GameID));
   if(shown.length === 0){ el.recentHtml = ''; el.innerHTML = '<div class="empty">No recently played games found.</div>'; return; }
   const libById = new Map(libraryData.map(x => [x.GameID, x]));
   const html = shown.slice(0, 12).map(g => {
@@ -179,7 +244,7 @@ function renderRecentGames(games){
     const award = lib && isGameAwarded(lib) ? awardInfo(lib.HighestAwardKind, lib.GameID) : null;
     const badge = award ? `<span class="pill pill-corner ${award.cls}">${award.label}</span>` : '';
     return `
-        <div class="cart" data-game-id="${g.GameID}">
+        <div class="cart" data-hold data-game-id="${g.GameID}">
           <div class="art-wrap"><img loading="lazy" decoding="async" class="art" src="${artSrc}" alt="${esc(g.Title)}">${badge}</div>
           <div class="body">
             <p class="title">${esc(g.Title)}</p>
@@ -198,6 +263,7 @@ function renderRecentGames(games){
   el.recentHtml = html;
   el.innerHTML = html;
   el.querySelectorAll('.cart').forEach(card => {
+    wireRecentHold(card);
     card.addEventListener('click', () => openGameModal(Number(card.getAttribute('data-game-id'))));
   });
   if(typeof window.thorPatchLiveCard === 'function') window.thorPatchLiveCard(); // the playing game's time, as it is now
