@@ -77,7 +77,7 @@ const clubs = (function(){
     const badge = me && me.BadgeName ? `https://media.retroachievements.org/Badge/${me.BadgeName}.png` : '';
     const pill = me ? (earned ? '<span class="pill pill-gold">Earned</span>' : '<span class="pill pill-teal">Not yet</span>') : '';
     return `<div class="club-ach">
-        <div class="club-art">${badge ? `<img src="${esc(badge)}" alt="">` : ''}</div>
+        <div class="club-art">${badge ? `<img loading="lazy" decoding="async" src="${esc(badge)}" alt="">` : ''}</div>
         <div class="club-info"><p class="club-title">${esc(a.title)}${a.points ? ` \u00b7 ${a.points} pts` : ''}</p><p class="club-ach-desc">${esc(a.description)}</p></div>
         <div class="club-right">${pill}</div>
       </div>`;
@@ -241,7 +241,7 @@ const clubs = (function(){
     const art = coverFor(g);
     const openId = local ? local.GameID : g.raId; // the version you have opens, or the club's one
     return `<div class="club-card" role="button" data-i="${i}"${openId ? ` data-game-id="${openId}"` : ''}>
-        <div class="club-art">${art ? `<img src="${esc(art)}" alt="">` : ''}</div>
+        <div class="club-art">${art ? `<img loading="lazy" decoding="async" src="${esc(art)}" alt="">` : ''}</div>
         <div class="club-info"><p class="club-title">${esc(g.title)}</p><p class="club-sub">${esc(sub)}</p>${bar}</div>
         <div class="club-right">${right}</div>
       </div>`;

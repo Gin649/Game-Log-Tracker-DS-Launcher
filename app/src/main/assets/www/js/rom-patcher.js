@@ -800,30 +800,6 @@ function consoleFolderCandidates(files, consoleName){
   return files.filter(f => dirs.has(f.path.slice(0, f.path.indexOf('/'))));
 }
 
-// A denylist on purpose: hiding the button from a cartridge system by mistake is worse than showing it somewhere odd.
-function isCartridgeConsole(consoleName){
-  const denylist = [
-    'playstation', 'ps2', 'psp', 'vita', 'saturn', 'dreamcast', 'sega cd', 'mega cd',
-    'pc-fx', '3do', 'neo geo cd', 'pc engine cd', 'turbografx-cd', 'turbografx cd',
-    'jaguar cd', 'cd-i', 'wii', 'gamecube', 'xbox', 'dos', 'windows', 'arcade',
-    'pc-8000', 'pc-9800', 'msx', 'apple ii', 'commodore', 'colecovision', 'amiga',
-  ];
-  const n = String(consoleName || '').toLowerCase();
-  return !denylist.some(d => n.includes(d));
-}
-
-// CD and DVD systems, patched by the app on storage (the images are too big for the page).
-function isDiscConsole(consoleName){
-  if(!thorBridge || typeof thorBridge.discPatchStart !== 'function') return false;
-  const n = String(consoleName || '').toLowerCase();
-  if(n.includes('vita') || n.includes('wii u')) return false;
-  return ['playstation', 'ps2', 'psp', 'saturn', 'dreamcast', 'sega cd', 'mega cd', 'pc-fx', '3do', 'neo geo cd',
-    'pc engine cd', 'turbografx-cd', 'turbografx cd', 'jaguar cd', 'cd-i', 'wii', 'gamecube'].some(d => n.includes(d));
-}
-function canPatchConsole(consoleName){
-  return isCartridgeConsole(consoleName) || isDiscConsole(consoleName);
-}
-
 // "What does it do?"
 
 // A hack's name from its file name, for a search: brackets dropped, "-Hack" removed, squashed words

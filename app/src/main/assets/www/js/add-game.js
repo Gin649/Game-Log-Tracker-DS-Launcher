@@ -96,7 +96,7 @@ async function runAddGameSearch(){
           : `<option value="">Unknown platform</option>`;
         return `
             <div class="ag-result ag-result-custom" data-game-id="${g.id}">
-              <img src="${g.cover || ''}" alt="">
+              <img loading="lazy" decoding="async" src="${g.cover || ''}" alt="">
               <span class="t">${g.name}</span>
               <span class="n">${g.released ? g.released.slice(0,4) : ''}</span>
               <span class="ag-ra-tag" title="On RetroAchievements on this console" hidden>RA</span>
@@ -156,7 +156,7 @@ async function runAddGameSearch(){
       if(where) return `
           <div class="ag-result added" data-game-id="${id}" aria-disabled="true">
             <input type="checkbox" class="ag-checkbox" checked disabled tabindex="-1">
-            <img src="${imgUrl(icon)}" alt="">
+            <img loading="lazy" decoding="async" src="${imgUrl(icon)}" alt="">
             <span class="t">${title}</span>
             <span class="ag-where">in ${where}</span>
           </div>
@@ -164,7 +164,7 @@ async function runAddGameSearch(){
       return `
           <div class="ag-result ${checked ? 'selected' : ''}" data-game-id="${id}">
             <input type="checkbox" class="ag-checkbox" ${checked ? 'checked' : ''} aria-label="Select ${title}">
-            <img src="${imgUrl(icon)}" alt="">
+            <img loading="lazy" decoding="async" src="${imgUrl(icon)}" alt="">
             <span class="t">${title}</span>
             <span class="n">${numAch} ach.</span>
           </div>

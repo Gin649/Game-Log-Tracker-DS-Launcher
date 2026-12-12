@@ -121,7 +121,7 @@ function socialStatusHtml(info){
   return `<span class="soc-status"><span class="soc-dot" style="background:${recent ? 'var(--gold)' : 'var(--muted)'}"></span>${esc(socialAgo(info.date))}</span>`;
 }
 function socialAvatarHtml(name, cls){
-  return `<span class="soc-av-wrap ${cls || ''}"><img class="soc-av" src="${MEDIA}/UserPic/${encodeURIComponent(name)}.png" alt=""><span class="soc-av-fallback">${esc(socialInitials(name))}</span></span>`;
+  return `<span class="soc-av-wrap ${cls || ''}"><img loading="lazy" decoding="async" class="soc-av" src="${MEDIA}/UserPic/${encodeURIComponent(name)}.png" alt=""><span class="soc-av-fallback">${esc(socialInitials(name))}</span></span>`;
 }
 function socialWireAvatars(root){
   root.querySelectorAll('img.soc-av').forEach(img => {
@@ -295,7 +295,7 @@ function renderSocialDetail(f, unlocks, unlocksError, awards, awardsError, keepS
       const hc = Number(a.HardcoreMode) === 1;
       return `<div class="unlock">
           <div class="unlock-row">
-            <img src="${esc(imgUrl('/Badge/' + a.BadgeName + '.png'))}" alt="">
+            <img loading="lazy" decoding="async" src="${esc(imgUrl('/Badge/' + a.BadgeName + '.png'))}" alt="">
             <div class="info"><p class="t">${esc(a.Title)}</p><p class="g">${esc(a.GameTitle)}</p></div>
             ${hc ? '<span class="pill pill-muted">HC</span>' : ''}
             <div class="pts" style="color:${hc ? 'var(--muted)' : 'var(--teal)'}">${esc(a.Points)}</div>
@@ -319,7 +319,7 @@ function renderSocialDetail(f, unlocks, unlocksError, awards, awardsError, keepS
         const d = parseRADate(g.HighestAwardDate);
         return `<div class="unlock">
           <div class="unlock-row">
-            <img src="${esc(imgUrl(g.ImageIcon))}" alt="">
+            <img loading="lazy" decoding="async" src="${esc(imgUrl(g.ImageIcon))}" alt="">
             <div class="info"><p class="t">${esc(g.Title)}</p><p class="g">${esc(g.ConsoleName || '')}</p></div>
             ${awardPill(g.HighestAwardKind)}
             <div class="when">${d ? esc(timeAgo(g.HighestAwardDate)) : ''}</div>

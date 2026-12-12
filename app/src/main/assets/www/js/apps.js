@@ -82,7 +82,7 @@ function renderAppsList(){
   }
   wrap.innerHTML = note + '<div class="apps-grid">' + list.map(a => `
     <div class="app-tile">
-      <button class="app-launch" data-pkg="${esc(a.pkg)}"><img src="/appicon/${encodeURIComponent(a.pkg)}" alt="" loading="lazy"><span>${esc(a.label)}</span></button>
+      <button class="app-launch" data-pkg="${esc(a.pkg)}"><img src="/appicon/${encodeURIComponent(a.pkg)}" alt="" loading="lazy" decoding="async"><span>${esc(a.label)}</span></button>
       <button class="app-star" data-star="${esc(a.pkg)}" aria-label="${favSet.has(a.pkg) ? 'Remove from favourites' : 'Add to favourites'}">${favSet.has(a.pkg) ? '\u2605' : '\u2606'}</button>
     </div>`).join('') + '</div>';
 }

@@ -67,7 +67,7 @@ function subsetRowHtml(s){
   return `<div class="subset-item" data-subset-id="${s.id}">
       <button class="subset-head" type="button">
         <span class="arrow">▸</span>
-        <img class="subset-icon" src="${imgUrl(s.icon)}" alt="">
+        <img loading="lazy" decoding="async" class="subset-icon" src="${imgUrl(s.icon)}" alt="">
         <span class="subset-text">
           <span class="subset-name">${esc(s.name)}</span>
           <span class="subset-meta">${subsetMetaText(s, achievementsListCache[s.id])}</span>

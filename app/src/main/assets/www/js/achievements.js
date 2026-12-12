@@ -47,7 +47,7 @@ function achRowHtml(a, isLocked, isHardcoreMode, reorderMode){
   return `
       <div class="ach-row ${isLocked ? 'locked' : ''}" data-id="${esc(a.ID ?? a.id)}">
         ${reorderControls}
-        <img src="${esc(badge)}" alt="">
+        <img loading="lazy" decoding="async" src="${esc(badge)}" alt="">
         <div class="info">
           <p class="t">${esc(a.Title || 'Untitled')}</p>
           <p class="d">${esc(a.Description || '')}</p>
@@ -134,7 +134,7 @@ function achTileHtml(a, isLocked, isHardcoreMode){
       <button type="button" class="ach-tile ${isLocked ? 'locked' : ''}${frame}" data-id="${esc(id)}"
         data-title="${esc(a.Title || 'Untitled')}" data-desc="${esc(a.Description || '')}" data-pts="${esc(a.Points ?? '')}"
         data-when="${isLocked ? '' : esc(timeAgo(earnedDate))}"${isMissable(a) ? ' data-missable="1"' : ''} aria-label="${esc(a.Title || 'Achievement')}">
-        <img src="${esc(badge)}" alt="" draggable="false">
+        <img loading="lazy" decoding="async" src="${esc(badge)}" alt="" draggable="false">
         ${isMissable(a) ? '<span class="ach-missable-badge ach-tile-miss" aria-hidden="true">!</span>' : ''}
         <span class="ach-tile-name">${esc(a.Title || 'Untitled')}</span>
         <span class="ach-tile-pts">${esc(a.Points ?? '')}</span>

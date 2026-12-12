@@ -356,7 +356,7 @@ function renderCustomGameModal(gameId, local, card){
   setupCheatsUI(gameId, local.Title, card, local.ConsoleName);
   setupWalkthroughUI(gameId, local.Title, card, local.ConsoleName);
   setupLinkRaUI(gameId, local, card);
-  if(canPatchConsole(local.ConsoleName)) setupRomPatchUI(gameId, local.Title, card, local.ConsoleName);
+  if(canPatchConsole(local.ConsoleName)) openRomPatchUI(gameId, local.Title, card, local.ConsoleName);
 }
 
 // "Link to RetroAchievements": find a non-RA game on RA and convert it.
@@ -422,7 +422,7 @@ function setupLinkRaUI(gameId, local, card){
           const numAch = g.NumAchievements ?? g.numAchievements ?? 0;
           return `
               <div class="ag-result" data-game-id="${id}">
-                <img src="${imgUrl(icon)}" alt="">
+                <img loading="lazy" decoding="async" src="${imgUrl(icon)}" alt="">
                 <span class="t">${esc(title)}</span>
                 <span class="n">${numAch} ach.</span>
               </div>
@@ -659,7 +659,7 @@ async function openGameModal(gameId, opts){
   setupGameGuideUI(gameId, title, card, ext.ConsoleID || (local && local.ConsoleID));
   setupCheatsUI(gameId, title, card, console_);
   setupWalkthroughUI(gameId, title, card, console_);
-  if(canPatchConsole(console_)) setupRomPatchUI(gameId, title, card, console_);
+  if(canPatchConsole(console_)) openRomPatchUI(gameId, title, card, console_);
   if(typeof setupGameSocial === 'function') setupGameSocial(card, gameId);
 
   const achBtn = card.querySelector('#modal-view-ach-btn');
@@ -998,3 +998,34 @@ document.addEventListener('click', (ev) => {
   if(!btn || btn.classList.contains('open') || btn.classList.contains('btn-play-thor') || btn.id === 'modal-cheats-btn') return;
   $('#modal-card').querySelectorAll('.btn-view-achievements.open').forEach(other => { if(other !== btn) other.click(); });
 }, true);
+
+// A denylist on purpose: hiding the button from a cartridge system by mistake is worse than showing it somewhere odd.
+function isCartridgeConsole(consoleName){
+  const denylist = [
+    'playstation', 'ps2', 'psp', 'vita', 'saturn', 'dreamcast', 'sega cd', 'mega cd',
+    'pc-fx', '3do', 'neo geo cd', 'pc engine cd', 'turbografx-cd', 'turbografx cd',
+    'jaguar cd', 'cd-i', 'wii', 'gamecube', 'xbox', 'dos', 'windows', 'arcade',
+    'pc-8000', 'pc-9800', 'msx', 'apple ii', 'commodore', 'colecovision', 'amiga',
+  ];
+  const n = String(consoleName || '').toLowerCase();
+  return !denylist.some(d => n.includes(d));
+}
+
+// CD and DVD systems, patched by the app on storage (the images are too big for the page).
+function isDiscConsole(consoleName){
+  if(!thorBridge || typeof thorBridge.discPatchStart !== 'function') return false;
+  const n = String(consoleName || '').toLowerCase();
+  if(n.includes('vita') || n.includes('wii u')) return false;
+  return ['playstation', 'ps2', 'psp', 'saturn', 'dreamcast', 'sega cd', 'mega cd', 'pc-fx', '3do', 'neo geo cd',
+    'pc engine cd', 'turbografx-cd', 'turbografx cd', 'jaguar cd', 'cd-i', 'wii', 'gamecube'].some(d => n.includes(d));
+}
+function canPatchConsole(consoleName){
+  return isCartridgeConsole(consoleName) || isDiscConsole(consoleName);
+}
+
+// The patcher itself (rom-patcher.js) is only read in when a profile that can use it is opened.
+function openRomPatchUI(gameId, title, card, consoleName){
+  loadScriptOnce('js/rom-patcher.js')
+    .then(() => { if(card.isConnected) setupRomPatchUI(gameId, title, card, consoleName); })
+    .catch(() => {});
+}

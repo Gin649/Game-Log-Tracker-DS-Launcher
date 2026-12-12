@@ -65,9 +65,9 @@
     const legend = PARTS.map(([name, what], i) =>
       `<li><span class="hm-no">${i + 1}</span><span><b>${escHtml(name)}</b> ${escHtml(what)}</span></li>`).join('');
     return `<figure class="hp-thor">
-      <div class="hp-photo"><img src="help/img/thor-shoulders.webp" alt="The top edge of the Thor with the L1, L2, R1 and R2 buttons" loading="lazy">
+      <div class="hp-photo"><img src="help/img/thor-shoulders.webp" alt="The top edge of the Thor with the L1, L2, R1 and R2 buttons" loading="lazy" decoding="async">
         <svg viewBox="0 0 2576 620" aria-hidden="true">${marks(SHOULDER_MARKS, 56)}</svg></div>
-      <div class="hp-photo"><img src="help/img/thor.webp" alt="The AYN Thor, open, with every button numbered" loading="lazy">
+      <div class="hp-photo"><img src="help/img/thor.webp" alt="The AYN Thor, open, with every button numbered" loading="lazy" decoding="async">
         <svg viewBox="0 0 1666 2212" aria-hidden="true">${marks(THOR_MARKS, 44)}</svg></div>
       <figcaption>Names of parts</figcaption>
       <ol class="hp-parts">${legend}</ol>

@@ -136,7 +136,7 @@ function setupWalkthroughUI(gameId, title, card, consoleName){
     els.list.innerHTML = items.map(it => `
         <div class="yt-item ${it.id === playingId ? 'playing' : ''}" data-id="${esc(it.id)}">
           <button class="yt-item-main" type="button">
-            ${it.vid ? `<img class="yt-thumb" src="https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg" alt="" loading="lazy">` : '<span class="yt-thumb yt-thumb-list">☰</span>'}
+            ${it.vid ? `<img class="yt-thumb" src="https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg" alt="" loading="lazy" decoding="async">` : '<span class="yt-thumb yt-thumb-list">☰</span>'}
             <span class="yt-item-title">${esc(it.title)}</span>
           </button>
           <button class="yt-item-del" type="button" aria-label="Remove link">✕</button>
