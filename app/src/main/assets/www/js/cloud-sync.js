@@ -81,6 +81,10 @@ async function cloudUpload(payload, hash, fileId){
   const piece = 256 * 1024;
   for(let i = 0; i < text.length; i += piece) b.cloudPut(text.slice(i, i + piece));
   const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  // Note what is about to be sent before sending it. When the app is closed, the upload can finish after this page
+  // has stopped, so the line below never runs; the next start then finds this note and knows the copy is its own.
+  const before = cloudState();
+  cloudSetState({ rev: before.rev || '', hash: before.hash || '', rebase: before.rebase, at: before.at, sendingRev: rev, sendingHash: hash });
   const res = await cloudCall('cloudPutEnd', fileId || '', rev);
   if(!res.ok) throw new Error(res.message || 'Upload failed.');
   cloudSetState({ rev, hash, at: Date.now() });
@@ -133,11 +137,17 @@ async function cloudSync(ask){
     const hash = await cloudFingerprint(local);
     if(state.rebase){
       // just put in a cloud copy: what is here now counts as that copy
-      state = { rev: state.rev, hash, at: state.at };
+      state = { rev: state.rev, hash, at: state.at, sendingRev: state.sendingRev, sendingHash: state.sendingHash };
       cloudSetState(state);
     }
     const meta = await cloudCall('cloudMeta');
     if(!meta.ok){ cloudLastNote = meta.message || 'Sync failed.'; return; }
+
+    // the cloud copy is the one this device was sending when it last closed: it counts as synced
+    if(meta.exists && state.sendingRev && meta.rev === state.sendingRev){
+      state = { rev: state.sendingRev, hash: state.sendingHash || '', at: Date.now() };
+      cloudSetState(state);
+    }
 
     const changedHere = hash !== state.hash;
     const changedThere = meta.exists && meta.rev !== state.rev;
