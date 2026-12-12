@@ -24,6 +24,7 @@ final class Shared {
         DiscInfo.init(appCtx);
         PatchedRoms.load(appCtx); // before the first match, so a patched copy is never taken for the original
         systems = SystemMap.load(ctx.getApplicationContext());
+        loadSavedList(systems);
         rescan();
         PcRoms.refreshIfOld(appCtx); // does nothing unless a PC is set up
     }
@@ -62,6 +63,25 @@ final class Shared {
         if (android.os.SystemClock.elapsedRealtime() - lastScanAsked > millis) rescan();
     }
 
+    /**
+     * Puts the list saved by the last scan in use at once, before the folders are walked again, so screens don't wait
+     * on the scan. Runs on the scan thread ahead of the first scan. A saved list that matches the files the scan then
+     * finds also stands in for the database catch-up, which already happened when it was saved.
+     */
+    private static void loadSavedList(final SystemMap map) {
+        if (appCtx == null || map == null) return;
+        IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                RomIndex.Saved saved = RomIndex.load(appCtx.getFilesDir(), map);
+                if (saved == null || INDEX.isReady()) return;
+                INDEX.install(map, saved.roms);
+                syncedOnce = true;
+                lastFound = saved.fingerprint;
+            }
+        });
+    }
+
     static void rescan() {
         final SystemMap map = systems();
         if (map == null) return;
@@ -72,21 +92,30 @@ final class Shared {
             @Override
             public void run() {
                 RESCAN_QUEUED.set(false);
-                INDEX.rebuild(systems() != null ? systems() : map);
+                SystemMap now = systems() != null ? systems() : map;
+                java.util.List<RomIndex.Rom> scanned = INDEX.scanAll(now);
                 // The database only needs bringing in step when the ROMs found are not the ones found last time (or
-                // the wizard changed something). Coming back to the app with nothing new skips it.
-                int found = 17;
-                for (RomIndex.Rom r : INDEX.all()) found = 31 * found + r.file.getPath().hashCode();
-                found = 31 * found + INDEX.all().size();
-                if (!syncWanted && syncedOnce && found == lastFound) return;
+                // the wizard changed something). Coming back to the app with nothing new skips it. "Last time" can be
+                // the saved list from the last time the app was open, so an unchanged start skips it too.
+                int found = RomIndex.fingerprint(scanned);
+                boolean same = syncedOnce && found == lastFound;
+                boolean wanted = syncWanted;
+                // the same files as the list in use: keep that list, so nothing looked up from it has to be redone
+                // (after a wizard change the list is always replaced, since the systems themselves were read again)
+                if (!same || wanted || !INDEX.isReady()) INDEX.install(now, scanned);
+                if (same && !wanted) return;
                 syncWanted = false;
                 syncedOnce = true;
                 lastFound = found;
+                boolean synced = false;
                 try {
                     LibrarySync.syncAll(appCtx, INDEX, map);
+                    synced = true;
                 } catch (Exception ignored) {
                     // the database is a cache: a failed sync must never stop the app
                 }
+                // saved only once the database has caught up, so a start that finds these same files can skip it
+                if (synced && appCtx != null) RomIndex.save(appCtx.getFilesDir(), now, INDEX.all(), found);
             }
         });
     }

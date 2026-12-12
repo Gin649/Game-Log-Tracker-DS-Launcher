@@ -62,6 +62,11 @@ final class RomIndex {
     }
 
     synchronized void rebuild(SystemMap map) {
+        install(map, scanAll(map));
+    }
+
+    /** Walks every ROM folder and returns what it found, without touching the list in use. */
+    List<Rom> scanAll(SystemMap map) {
         List<Rom> out = new ArrayList<Rom>();
         // the same folder can be reached twice (a single console's folder that is also inside a ROMs folder): scan it once
         Set<String> scanned = new HashSet<String>();
@@ -81,6 +86,11 @@ final class RomIndex {
                 for (int j = from; j < out.size(); j++) out.get(j).rank = s.ranks.get(i);
             }
         }
+        return out;
+    }
+
+    /** Puts a list of ROMs in use: sorted, grouped by system and by game, then marked ready. */
+    synchronized void install(SystemMap map, List<Rom> out) {
         // preferred folder first everywhere, so a lookup that takes the first good match takes the preferred copy
         java.util.Collections.sort(out, new java.util.Comparator<Rom>() {
             @Override
@@ -175,6 +185,113 @@ final class RomIndex {
         java.util.Map<SystemMap.Sys, Integer> out = new java.util.LinkedHashMap<SystemMap.Sys, Integer>();
         for (java.util.Map.Entry<SystemMap.Sys, List<Rom>> e : bySys.entrySet()) out.put(e.getKey(), e.getValue().size());
         return out;
+    }
+
+    // The list as it was at the end of the last scan, kept in the app's own folder so the next start can use it
+    // straight away while the folders are walked again in the background.
+    private static final int SAVED_VERSION = 1;
+    private static final String SAVED_FILE = "rom-list.bin";
+
+    /** What the list depends on: every system's folders and their order. A different setup means a different value. */
+    static String setupKey(SystemMap map) {
+        StringBuilder b = new StringBuilder();
+        for (SystemMap.Sys s : map.all) {
+            b.append(s.folder).append('|');
+            for (int i = 0; i < s.dirs.size(); i++) b.append(s.dirs.get(i).getPath()).append('#').append(s.ranks.get(i)).append(';');
+            b.append('\n');
+        }
+        return Integer.toHexString(b.toString().hashCode()) + ":" + b.length();
+    }
+
+    /** A short value that changes whenever a file is added, removed or renamed. */
+    static int fingerprint(List<Rom> list) {
+        int found = 17;
+        for (Rom r : list) found = 31 * found + r.file.getPath().hashCode();
+        return 31 * found + list.size();
+    }
+
+    /** Writes the list. A failed write only means the next start scans before showing ROMs, as it always did. */
+    static void save(java.io.File dir, SystemMap map, List<Rom> list, int fingerprint) {
+        java.io.File tmp = new java.io.File(dir, SAVED_FILE + ".tmp");
+        java.io.DataOutputStream out = null;
+        try {
+            out = new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(tmp), 65536));
+            out.writeInt(SAVED_VERSION);
+            out.writeUTF(setupKey(map));
+            out.writeInt(fingerprint);
+            out.writeInt(list.size());
+            for (Rom r : list) {
+                out.writeUTF(r.sys.folder);
+                out.writeUTF(r.file.getPath());
+                out.writeUTF(r.name);
+                out.writeUTF(r.rel);
+                out.writeInt(r.rank);
+                int n = r.discs == null ? 0 : r.discs.size();
+                out.writeInt(n);
+                for (int i = 0; i < n; i++) out.writeUTF(r.discs.get(i).getPath());
+            }
+            out.close();
+            out = null;
+            if (!tmp.renameTo(new java.io.File(dir, SAVED_FILE))) tmp.delete();
+        } catch (Exception e) {
+            tmp.delete();
+        } finally {
+            if (out != null) try {
+                out.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** What load() read back. */
+    static final class Saved {
+        List<Rom> roms;
+        int fingerprint;
+    }
+
+    /** Reads the saved list, or null when there is none, it is from another setup, or it can't be read. */
+    static Saved load(java.io.File dir, SystemMap map) {
+        java.io.File f = new java.io.File(dir, SAVED_FILE);
+        if (!f.isFile()) return null;
+        java.io.DataInputStream in = null;
+        try {
+            in = new java.io.DataInputStream(new java.io.BufferedInputStream(new java.io.FileInputStream(f), 65536));
+            if (in.readInt() != SAVED_VERSION) return null;
+            if (!setupKey(map).equals(in.readUTF())) return null;
+            Saved saved = new Saved();
+            saved.fingerprint = in.readInt();
+            int count = in.readInt();
+            if (count < 0 || count > 2000000) return null;
+            List<Rom> list = new ArrayList<Rom>(count);
+            for (int k = 0; k < count; k++) {
+                SystemMap.Sys sys = map.byFolder(in.readUTF());
+                File file = new File(in.readUTF());
+                String name = in.readUTF();
+                String rel = in.readUTF();
+                int rank = in.readInt();
+                int n = in.readInt();
+                if (n < 0 || n > 1000) return null;
+                List<File> discs = null;
+                if (n > 0) {
+                    discs = new ArrayList<File>(n);
+                    for (int i = 0; i < n; i++) discs.add(new File(in.readUTF()));
+                }
+                if (sys == null) return null; // the systems changed: scan instead
+                Rom r = new Rom(sys, file, name, rel);
+                r.rank = rank;
+                r.discs = discs;
+                list.add(r);
+            }
+            saved.roms = list;
+            return saved;
+        } catch (Exception e) {
+            return null; // damaged or cut short: scan instead
+        } finally {
+            if (in != null) try {
+                in.close();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void scan(SystemMap.Sys s, File root, File dir, int depth, List<Rom> out) {
