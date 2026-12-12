@@ -21,10 +21,13 @@ WWW = ROOT / "app/src/main/assets/www"
 OUT = ROOT / "docs/user-guide.html"
 
 
+GOOGLE_FONTS = "@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Metal+Mania&family=Rubik+Distressed&family=Comic+Neue:wght@700&family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Exo+2:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap');"
+
+
 def theme_css():
     """The fonts, the default colours (:root) and the three other themes, taken from the app's stylesheet."""
     css = (WWW / "css/style.css").read_text(encoding="utf-8")
-    fonts = re.search(r"@import url\([^)]*\);", css).group(0)
+    fonts = GOOGLE_FONTS  # the web guide loads them from Google; the app has its own copies (fonts/)
     root = re.search(r":root\{.*?\n  \}", css, re.S).group(0)
     themes = re.findall(r'html\[data-theme="(?:nintendo|playstation|xbox)"\]\{[^}]*\}', css)
     return "\n".join([fonts, root] + themes)

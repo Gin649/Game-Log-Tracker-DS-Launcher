@@ -1,6 +1,24 @@
 /* Game Log Tracker styles */
 
-  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Metal+Mania&family=Rubik+Distressed&family=Comic+Neue:wght@700&family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Exo+2:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap');
+  /* The fonts are in the app (fonts/, SIL Open Font License, see fonts/OFL.txt), so nothing is fetched at start. */
+  @font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/SpaceMono-400.woff') format('woff');}
+  @font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/SpaceMono-700.woff') format('woff');}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/Inter-400.woff') format('woff');}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/Inter-500.woff') format('woff');}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/Inter-600.woff') format('woff');}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/Inter-700.woff') format('woff');}
+  @font-face{font-family:'Rubik Distressed';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/RubikDistressed-400.woff') format('woff');}
+  @font-face{font-family:'Comic Neue';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/ComicNeue-700.woff') format('woff');}
+  @font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/PixelifySans-400.woff') format('woff');}
+  @font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/PixelifySans-500.woff') format('woff');}
+  @font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/PixelifySans-600.woff') format('woff');}
+  @font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/PixelifySans-700.woff') format('woff');}
+  @font-face{font-family:'Exo 2';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/Exo2-400.woff') format('woff');}
+  @font-face{font-family:'Exo 2';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/Exo2-600.woff') format('woff');}
+  @font-face{font-family:'Exo 2';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/Exo2-700.woff') format('woff');}
+  @font-face{font-family:'Open Sans';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/OpenSans-400.woff') format('woff');}
+  @font-face{font-family:'Open Sans';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/OpenSans-600.woff') format('woff');}
+  @font-face{font-family:'Open Sans';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/OpenSans-700.woff') format('woff');}
 
   :root{
     --bg:#15121f;
