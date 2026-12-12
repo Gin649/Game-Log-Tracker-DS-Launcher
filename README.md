@@ -23,6 +23,8 @@ Game Log Tracker for Android is the Android app version you've been waiting for.
 
 Everything you add is saved on your own device, in your choice of local or default system folder.
 
+watch the YouTube video: https://youtu.be/otaYztIxna0?si=hNA07y1o5WbBMUNJ
+
 Join **Gin649's Retro Game Hub** on Discord for all app related discussion and my Game of the Month competition. Play some games with us: https://discord.gg/Ebe4EVKQFR
 
 ## Screenshots
