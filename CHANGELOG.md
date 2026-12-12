@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.3 (coming soon)
+## v1.4.3
 
 ### Added
 - Remove a game from Recently played, for one opened by mistake: hold its card (or hold the confirm button on it with a controller) and choose Remove. It stays off the list, and off the Last played card, until you play it again. Its progress and playtime stay, and nothing changes on RetroAchievements.
