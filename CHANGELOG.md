@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.4 (coming soon)
+## v1.4.4
 
 ### Added
 - PlayStation 4 and Xbox One games now have the Play log, like PS5, Xbox Series X|S, Switch 2 and PC: add each session's date and time by hand, and the total becomes the game's playtime.
