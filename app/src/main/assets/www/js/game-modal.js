@@ -282,7 +282,7 @@ function renderCustomGameModal(gameId, local, card){
   };
 
   // Unticking Now Playing on a game that isn't beaten moves it back to the Backlog; a beaten game stays in the library.
-  // Play log (PS5, Xbox Series X|S, Switch 2): the total is the game's Playtime and the newest session is when it was last played.
+  // Play log (PS4, PS5, Xbox One, Xbox Series X|S, Switch 2, PC): the total is the game's Playtime and the newest session is when it was last played.
   const showPlayLog = () => {
     if(!usesPlayLog(local.ConsoleName)) return;
     const fresh = libraryData.find(g => g.GameID === gameId) || local;

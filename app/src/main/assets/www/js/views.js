@@ -150,7 +150,7 @@ window.addEventListener('focus', () => devicePtMemo.clear());
 
 function customPlaytimeHtml(g){
   const portSec = typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0; // time in its Android ports
-  if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)){ // PS5, Xbox Series X|S, Switch 2: the hand-kept play log
+  if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)){ // PS4, PS5, Xbox One, Xbox Series X|S, Switch 2, PC: the hand-kept play log
     const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID)) + Math.floor(portSec / 60);
     return mins ? `<span class="val" style="color:var(--gold)">${playLogTime(mins)}</span>` : '';
   }
