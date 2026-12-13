@@ -734,11 +734,26 @@ public class MainActivity extends Activity {
 
     // Set when the tracker was out of sight (another app covered it) and is coming back, see onResume
     private boolean cameBackFromHidden;
+    // False when the tracker was stopped because the screen went off. Sleeping and waking the device mid-game also
+    // stops and restarts it, and that must not count as coming back from another app, or the controller left the game.
+    private boolean stoppedWithScreenOn;
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        boolean on = true;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) on = pm.isInteractive();
+        } catch (Exception ignored) {
+        }
+        stoppedWithScreenOn = on;
+    }
 
     @Override
     protected void onRestart() {
         super.onRestart();
-        cameBackFromHidden = true;
+        cameBackFromHidden = stoppedWithScreenOn;
     }
 
     @Override
