@@ -269,6 +269,10 @@ function formatDuration(entry, short){
 
 const CACHE_TTL_ACTIVE = 12 * 60 * 60 * 1000;
 const CACHE_TTL_IDLE = 7 * 24 * 60 * 60 * 1000;
+// A game that hasn't been played since its playtime was saved can't have gained any, so for a game left alone for a
+// few days the saved playtime stands until its last-played date changes. It is still checked again after 90 days, in
+// case it was played without RetroAchievements updating that date.
+const CACHE_TTL_UNPLAYED = 90 * 24 * 60 * 60 * 1000;
 const IDLE_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 function findLibraryGame(gameId){
@@ -441,7 +445,10 @@ async function getEstimatedHours(gameId, force, background, savedOnly){
         const ttl = parsed.hours == null && playedLately(gameId) ? 5 * 60 * 1000 : cachedDataTtl(gameId);
         // An estimate saved while the game counted as unbeaten (or the other way round) was worked out the other way.
         const sameMethod = !!parsed.real || (parsed.beaten === undefined ? !beaten : parsed.beaten === beaten);
-        const upToDate = Date.now() - parsed.ts < ttl && !awardedCountChanged(parsed, gameId) && missingSlots.length === 0 && sameMethod;
+        const lp = localGame ? (localGame.lastPlayed || null) : null;
+        const notPlayedSince = parsed.hours != null && parsed.lp !== undefined && parsed.lp === lp
+          && ttl === CACHE_TTL_IDLE && Date.now() - parsed.ts < CACHE_TTL_UNPLAYED;
+        const upToDate = (Date.now() - parsed.ts < ttl || notPlayedSince) && !awardedCountChanged(parsed, gameId) && missingSlots.length === 0 && sameMethod;
         if(upToDate || savedOnly){
           // stale: shown for now, and looked up again when its profile is opened or the Library is sorted by playtime
           estHoursCache[gameId] = { hours: parsed.hours, beaten, real: !!parsed.real, stale: !upToDate };
@@ -504,7 +511,7 @@ async function getEstimatedHours(gameId, force, background, savedOnly){
   }
 
   estHoursCache[gameId] = { hours, beaten, real };
-  try{ await window.storage.set(cacheKey, JSON.stringify({ hours, real, beaten, ts: Date.now(), libAwarded: libraryAwardedFor(gameId) }), false); }catch(e){}
+  try{ await window.storage.set(cacheKey, JSON.stringify({ hours, real, beaten, ts: Date.now(), libAwarded: libraryAwardedFor(gameId), lp: (localGame && localGame.lastPlayed) || null }), false); }catch(e){}
   return estHoursCache[gameId];
 }
 
