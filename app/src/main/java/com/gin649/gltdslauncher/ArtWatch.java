@@ -42,6 +42,8 @@ final class ArtWatch {
     private static boolean sawEmulator;
     private static boolean game;        // false when what is being watched is an app from the Apps tab
     private static final long LOOK_BACK_MS = 10L * 60 * 1000;
+    // Android 10 and up report an activity being stopped; older versions only say paused
+    private static final boolean HAS_STOP_EVENTS = android.os.Build.VERSION.SDK_INT >= 29;
 
     private ArtWatch() {}
 
@@ -253,7 +255,10 @@ final class ArtWatch {
                 if (t == 1) {                         // activity resumed (moved to foreground)
                     shown.put(cls, Boolean.TRUE);
                     any = true;
-                } else if (t == 2 || t == 23 || t == 24) { // paused, stopped, destroyed
+                } else if (t == 23 || t == 24 || (t == 2 && !HAS_STOP_EVENTS)) { // stopped, destroyed
+                    // Paused alone doesn't mean gone: a paused game is still on the screen. Some emulators (ARMSX2 a lot)
+                    // get paused when you use the tracker by touch, and counting that as closed let the controller go
+                    // to the bottom screen a few seconds later. A game that really closes is always stopped too.
                     shown.put(cls, Boolean.FALSE);
                 }
             }
