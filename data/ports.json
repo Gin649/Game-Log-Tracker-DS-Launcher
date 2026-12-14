@@ -29525,6 +29525,109 @@
    },
    "ra": true,
    "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-metroid-dual",
+   "name": "Metroid Dual",
+   "repo": "Nihilspire/Metroid-Dual",
+   "games": [
+    "Metroid"
+   ],
+   "consoles": [
+    "nes"
+   ],
+   "package": "com.jack.metroiddual",
+   "pattern": "(?i)dual[ ._-]v?\\d[\\d.]*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 23
+   },
+   "ra": true,
+   "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-super-mario-advance-dual",
+   "name": "Super Mario Advance Dual",
+   "repo": "Nihilspire/SMBA-Dual-Screen-Mods",
+   "games": [
+    "Super Mario Advance"
+   ],
+   "consoles": [
+    "gba"
+   ],
+   "package": "com.jack.smadual",
+   "pattern": "(?i)dual[ ._-]v?\\d[\\d.]*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 23
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-shantae-dual",
+   "name": "Shantae Dual",
+   "repo": "Nihilspire/Shantae-Dual-Screen-Mods",
+   "games": [
+    "Shantae"
+   ],
+   "consoles": [
+    "gbc"
+   ],
+   "package": "com.jack.shantaedual",
+   "pattern": "(?i)dual[ ._-]v?\\d[\\d.]*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 23
+   },
+   "ra": true,
+   "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-secret-of-mana-dual",
+   "name": "Secret of Mana Dual",
+   "repo": "Nihilspire/Secret-of-Mana-Dual",
+   "games": [
+    "Secret of Mana"
+   ],
+   "consoles": [
+    "snes"
+   ],
+   "package": "com.jack.somdual",
+   "pattern": "(?i)dual[ ._-]v?\\d[\\d.]*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 28
+   },
+   "ra": true,
+   "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-xenogears-dual",
+   "name": "Xenogears Dual",
+   "repo": "Nihilspire/Xenogears-Link",
+   "games": [
+    "Xenogears"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "package": "com.jack.xenogears",
+   "pattern": "(?i)dual[ ._-]v?\\d[\\d.]*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 23
+   },
+   "added": "2026-12-14"
   }
  ]
 }
