@@ -29504,6 +29504,27 @@
     "mobile"
    ],
    "added": "2026-12-14"
+  },
+  {
+   "id": "nihilspire-warioland-ii-dual",
+   "name": "Wario Land 2 Dual",
+   "repo": "Nihilspire/Warioland-II-Dual",
+   "games": [
+    "Wario Land II"
+   ],
+   "consoles": [
+    "gbc",
+    "gb"
+   ],
+   "package": "com.jack.wl2dual",
+   "pattern": "(?i)dual.*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ]
+   },
+   "ra": true,
+   "added": "2026-12-14"
   }
  ]
 }
