@@ -23611,7 +23611,7 @@
    "name": "EarthboundDS (dylosama)",
    "repo": "dylosama/EarthboundDS",
    "games": [
-    "EarthBound Companion"
+    "EarthBound"
    ],
    "consoles": [
     "snes"
@@ -23621,7 +23621,7 @@
     "abi": [
      "arm64-v8a"
     ],
-    "min_sdk": 24
+    "min_sdk": 26
    },
    "ra": true,
    "added": "2026-12-07",
