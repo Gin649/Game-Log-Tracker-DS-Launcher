@@ -35,3 +35,10 @@ zeranemesis/sms-port yes
 
 # only libretro's network code matched, no RetroAchievements
 rsigristc/DW3-DS-Android no
+# Nihilspire's dual-screen apps (2026-12-14): RetroAchievements softcore built into each app
+Nihilspire/Warioland-II-Dual force
+Nihilspire/Metroid-Dual force
+Nihilspire/SMBA-Dual-Screen-Mods force
+Nihilspire/Shantae-Dual-Screen-Mods force
+Nihilspire/Secret-of-Mana-Dual force
+Nihilspire/Xenogears-Link force

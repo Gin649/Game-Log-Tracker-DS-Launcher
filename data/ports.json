@@ -29687,6 +29687,7 @@
     ],
     "min_sdk": 23
    },
+   "ra": true,
    "added": "2026-12-14",
    "downloads": 2,
    "updated": "2026-11-05"
