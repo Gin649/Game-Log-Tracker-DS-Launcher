@@ -30158,6 +30158,7 @@
     "wii",
     "gcn"
    ],
+   "package": "io.github.maddex712.wiids",
    "pattern": "(?i)arm64.*\\.apk$",
    "requirements": {
     "abi": [
