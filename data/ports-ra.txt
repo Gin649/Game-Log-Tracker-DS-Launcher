@@ -42,3 +42,4 @@ Nihilspire/SMBA-Dual-Screen-Mods force
 Nihilspire/Shantae-Dual-Screen-Mods force
 Nihilspire/Secret-of-Mana-Dual force
 Nihilspire/Xenogears-Link force
+dylosama/EarthboundDS force
