@@ -45,6 +45,14 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Log Tracker: Instruction Booklet</title>
+<meta name="description" content="User guide for Game Log Tracker, the RetroAchievements launcher for Android handhelds: setup, controller shortcuts, adding games, emulators, ROM hacks, backups and more.">
+<link rel="canonical" href="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Game Log Tracker: Instruction Booklet">
+<meta property="og:description" content="User guide for Game Log Tracker, the RetroAchievements launcher for Android handhelds: setup, controller shortcuts, adding games, emulators, ROM hacks, backups and more.">
+<meta property="og:url" content="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html">
+<meta property="og:image" content="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/webp;base64,{logo}">
 <style>
 {theme_css()}
