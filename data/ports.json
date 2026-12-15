@@ -30083,6 +30083,127 @@
     "min_sdk": 24
    },
    "added": "2026-12-15"
+  },
+  {
+   "id": "chadalak1-ffx-dual",
+   "name": "FFX-Dual",
+   "repo": "CHADALAK1/FFX-Dual",
+   "games": [
+    "Final Fantasy X"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "com.ps2native.ffx",
+   "pattern": "(?i)disc-only.*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ]
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "highdrexler-racit",
+   "name": "RACiT",
+   "repo": "HighDrexler/RACiT",
+   "games": [
+    "Ratchet & Clank Future: A Crack in Time"
+   ],
+   "consoles": [
+    "ps3"
+   ],
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ]
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "plus-cloud-omorids",
+   "name": "OmoriDS",
+   "repo": "Plus-Cloud/OmoriDS",
+   "games": [
+    "Omori"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.omorids",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 29
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "maddex712-wiids",
+   "name": "WiiDS",
+   "repo": "Maddex712/WiiDS",
+   "games": [
+    "Mario Kart Wii",
+    "New Super Mario Bros. Wii",
+    "Super Mario Sunshine",
+    "Super Mario Galaxy",
+    "Mario Kart: Double Dash!!",
+    "Super Smash Bros. Brawl",
+    "Pokémon XD: Gale of Darkness",
+    "Pokémon Colosseum",
+    "Animal Crossing: City Folk"
+   ],
+   "consoles": [
+    "wii",
+    "gcn"
+   ],
+   "pattern": "(?i)arm64.*\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 30
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "sirtobygirl-chronicle-dual-screen",
+   "name": "Chronicle Dual Screen",
+   "repo": "SirTobyGirl/Chronicle-Dual-Screen",
+   "games": [
+    "Dark Cloud"
+   ],
+   "consoles": [
+    "ps2"
+   ],
+   "package": "org.themoonpeople.chronicle",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 29
+   },
+   "added": "2026-12-14"
+  },
+  {
+   "id": "simonbrtrnd-augustus-thor",
+   "name": "Augustus-Thor",
+   "repo": "simonbrtrnd/augustus-thor",
+   "games": [
+    "Caesar III"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.simonbrtrnd.augustusthor",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 23
+   },
+   "added": "2026-12-14"
   }
  ]
 }
