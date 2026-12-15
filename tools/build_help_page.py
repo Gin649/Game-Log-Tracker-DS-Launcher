@@ -73,7 +73,8 @@ body{{background-image:radial-gradient(circle at 20% 0%, rgba(var(--gold-rgb),0.
   <div class="web-themes" aria-label="Theme">
     <button data-t="retro" class="on">Retro</button><button data-t="nintendo">Nintendo</button><button data-t="playstation">Playstation</button><button data-t="xbox">Xbox</button>
   </div>
-  <p><a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases" target="_blank" rel="noopener">Download the launcher</a>
+  <p><a href="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/">Game Log Tracker home page</a>
+  · <a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases" target="_blank" rel="noopener">Download the launcher</a>
   · <a href="https://discord.gg/Ebe4EVKQFR" target="_blank" rel="noopener">Community Discord</a></p>
 </footer>
 <script>
