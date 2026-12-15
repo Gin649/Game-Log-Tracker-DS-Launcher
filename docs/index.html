@@ -1,19 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Log Tracker — DS Launcher & RetroAchievements Frontend</title>
-  <meta name="description" content="Dual-screen Android frontend launcher and Game Log Tracker for RetroAchievements, AYN Thor, and Retroid Pocket Duo. Track achievements on one screen and play your games on the other.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Log Tracker: RetroAchievements Tracker and Launcher for Android</title>
+<meta name="description" content="Free dual-screen launcher and RetroAchievements tracker for Android handhelds like the AYN Thor and Retroid Pocket Duo. Track your games on one screen, play on the other.">
+<link rel="canonical" href="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#15121f">
+
+<!-- What Discord and social sites show when the link is shared -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Game Log Tracker">
+<meta property="og:title" content="Game Log Tracker for Android">
+<meta property="og:description" content="Track your RetroAchievements on one screen. Play your games on the other.">
+<meta property="og:url" content="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/">
+<meta property="og:image" content="https://gin649.github.io/Game-Log-Tracker-DS-Launcher/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Game Log Tracker running on both screens of an AYN Thor">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Tells Google this page is about an app -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Game Log Tracker",
+  "alternateName": "Game Log Tracker DS Launcher",
+  "description": "Dual-screen launcher and RetroAchievements tracker for Android handhelds.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Android",
+  "url": "https://gin649.github.io/Game-Log-Tracker-DS-Launcher/",
+  "downloadUrl": "https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases/latest",
+  "image": "https://gin649.github.io/Game-Log-Tracker-DS-Launcher/share.jpg",
+  "author": { "@type": "Person", "name": "Gin649", "url": "https://github.com/Gin649" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<style>
+@font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(fonts/SpaceMono-700.woff) format("woff")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/Inter-400.woff) format("woff")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/Inter-600.woff) format("woff")}
+
+:root{
+  --lilac:#b7a6fb; --ink:#1a1130; --night:#15121f; --panel:#251e3a; --line:#3b3160;
+  --gold:#e4a93f; --teal:#59c9a5; --text:#ece8f7; --muted:#b3acd0; --shell:#d9d6d8;
+  --side:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--text);font:400 1.0625rem/1.6 Inter,system-ui,sans-serif}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:"Space Mono",ui-monospace,monospace;font-weight:700;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--teal);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:var(--side)}
+
+/* Top screen: the photo's own lilac paper carries on across the page */
+.top{background:linear-gradient(#b9a9fd,#a78fec 55%,#8d62c4);color:var(--ink);overflow:hidden}
+.top :focus-visible{outline-color:var(--ink)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px}
+.intro{padding-block:48px}
+.intro h1{font-size:clamp(2.75rem,6.4vw,5rem);line-height:1;letter-spacing:-.045em}
+.intro .tag{font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.4;font-weight:600;margin-top:24px;max-width:24em}
+.intro .fits{margin-top:14px;max-width:34em}
+.photo{align-self:end;margin-right:calc(var(--side) * -.6)}
+.photo img{width:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 96%,#0000),linear-gradient(#0000,#000 8%,#000 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5%,#000 96%,#0000) intersect,linear-gradient(#0000,#000 8%,#000 91%,#0000)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:14px 22px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.main{background:var(--ink);color:#fff}
+.btn:hover{background:#fff;color:var(--ink)}
+
+/* The hinge between the two screens */
+.hinge{height:44px;background:linear-gradient(#f3f1f2,var(--shell) 45%,#a9a5ab);display:flex;justify-content:space-between}
+.hinge::before,.hinge::after{content:"";width:13%;border:solid #8b878e;border-width:0 2px 0 0}
+.hinge::after{border-width:0 0 0 2px}
+
+/* Bottom screen */
+section{padding-block:72px 0}
+h2{font-size:clamp(1.6rem,3.2vw,2.25rem);line-height:1.2;letter-spacing:-.03em}
+h3{font-size:1.15rem;line-height:1.35;color:var(--gold)}
+.lead{color:var(--muted);margin-top:14px;max-width:62ch}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:48px 36px;margin-top:40px}
+.shots figure{margin:0}
+.shots img{width:100%;border:1px solid var(--line);border-radius:6px}
+.shots figcaption{margin-top:16px}
+.shots p{color:var(--muted);margin-top:6px;max-width:56ch}
+.more{columns:2;column-gap:36px;margin:28px 0 0;padding:0;list-style:none}
+.more li{break-inside:avoid;padding:14px 0;border-top:1px solid var(--line);color:var(--muted)}
+.more b{color:var(--text);font-weight:600}
+.steps{margin:28px 0 0;padding-left:1.4em;max-width:66ch}
+.steps li{padding:6px 0 6px 6px}
+.steps li::marker{color:var(--gold);font-weight:600}
+.bottom .btn{border-color:var(--gold);color:var(--gold)}
+.bottom .btn.main{background:var(--gold);color:var(--ink)}
+.bottom .btn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 40px;color:var(--muted);font-size:.95rem}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}
+footer nav a{padding-block:4px}
+
+@media (max-width:760px){
+  .top .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .intro{padding-block:40px 8px}
+  .photo{margin-inline:calc(var(--side) * -.7)}
+  .hinge{height:30px}
+  section{padding-top:52px}
+  .shots{grid-template-columns:minmax(0,1fr);gap:36px}
+  .more{columns:1}
+}
+</style>
 </head>
 <body>
-  <h1>Game Log Tracker — DS Launcher</h1>
-  <p>Frontend Launcher and Game Log Tracker for Android handhelds. Track your RetroAchievements on one screen and play your games on the other.</p>
-  <ul>
-    <li><a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher">View Project on GitHub</a></li>
-    <li><a href="https://github.com">Download Latest APK Release</a></li>
-    <li><a href="https://github.io">Read the User Guide</a></li>
-    <li><a href="https://discord.gg">Join Gin649's Retro Game Hub on Discord</a></li>
-  </ul>
+
+<header class="top">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Game Log Tracker</h1>
+      <p class="tag">Track your RetroAchievements on one screen. Play your games on the other.</p>
+      <p class="fits">A free Android launcher built for two-screen handhelds like the AYN Thor and Retroid Pocket Duo. It works on single-screen devices and phones too.</p>
+      <div class="go">
+        <a class="btn main" href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases/latest">Download for Android</a>
+        <a class="btn" href="user-guide.html">Read the user guide</a>
+      </div>
+    </div>
+    <div class="photo">
+      <img src="help/img/thor.webp" width="1000" height="1328" fetchpriority="high" alt="Game Log Tracker on an AYN Thor, with a RetroAchievements profile on the top screen and recently played games on the bottom screen">
+    </div>
+  </div>
+</header>
+<div class="hinge" aria-hidden="true"></div>
+
+<main class="bottom">
+  <section class="wrap">
+    <h2>Pick a game, play it, log it</h2>
+    <p class="lead">Choose a game from your ROMs and add it to your backlog. Press Play and it moves to your library, with your achievements and playtime kept up to date while you play.</p>
+    <div class="shots">
+      <figure>
+        <img src="help/img/library-tiles.webp" width="900" height="784" loading="lazy" alt="Game Library showing NES games as cartridges, with progress and playtime under each one">
+        <figcaption><h3>Your library, as cartridges</h3><p>Browse by console in a list or in tiles, with your progress and playtime on every game.</p></figcaption>
+      </figure>
+      <figure>
+        <img src="help/img/achievements.webp" width="900" height="784" loading="lazy" alt="Achievement badges for Rocket Knight Adventures, unlocked ones in colour and locked ones in grey">
+        <figcaption><h3>Achievements that update as you play</h3><p>New unlocks show up while the game is running. Missable ones are marked, and you can put the list in your own order.</p></figcaption>
+      </figure>
+      <figure>
+        <img src="help/img/profile.webp" width="900" height="624" loading="lazy" alt="Game profile for RoboCop on NES, marked as beaten, with achievements, playtime and release details">
+        <figcaption><h3>A profile for every game</h3><p>Box art, review score, playtime and the date you beat it, all on one screen. Manuals and walkthroughs are there too.</p></figcaption>
+      </figure>
+      <figure>
+        <img src="help/img/beaten.webp" width="900" height="784" loading="lazy" alt="Beaten tab with a grid of games completed in 2026">
+        <figcaption><h3>Everything you've beaten</h3><p>Your beaten and mastered games, grouped by the year you finished them.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Also in the app</h2>
+    <ul class="more">
+      <li><b>RetroArch and standalone emulators.</b> Choose one for each system, or a different one for a single game.</li>
+      <li><b>ROM hacks and translations.</b> Find a patch, apply it to your own ROM and play it. Disc games work too.</li>
+      <li><b>Android ports.</b> Find, install and launch native Android versions of classic games.</li>
+      <li><b>Save Manager.</b> Back up, share and import in-game saves from supported emulators.</li>
+      <li><b>Game of the Month clubs.</b> See what each club is playing and how far along you are.</li>
+      <li><b>Cloud sync.</b> Keep your launcher data the same on all your devices through your own Google Drive.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Getting started</h2>
+    <ol class="steps">
+      <li>Download the latest APK and install it. Android asks you to allow installs from your browser the first time.</li>
+      <li>Open the app and follow the setup wizard.</li>
+      <li>Enter your RetroAchievements username and Web API key. You can find the key in your RetroAchievements settings.</li>
+      <li>Choose your ROMs folder and the emulator you want for each system.</li>
+    </ol>
+    <p class="lead">You need your own games. The app doesn't include or supply any ROMs.</p>
+    <div class="go">
+      <a class="btn main" href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/releases/latest">Download for Android</a>
+      <a class="btn" href="https://youtu.be/otaYztIxna0">Watch the video</a>
+      <a class="btn" href="https://discord.gg/Ebe4EVKQFR">Join the Discord</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="More links">
+      <a href="user-guide.html">User guide</a>
+      <a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher">GitHub project</a>
+      <a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/blob/main/CHANGELOG.md">What's new</a>
+      <a href="https://gin649.github.io/Game-Log-Tracker/">Web version</a>
+      <a href="https://github.com/Gin649/Game-Log-Tracker-DS-Launcher/blob/main/PRIVACY.md">Privacy</a>
+    </nav>
+    <p>Made by Gin649. Not affiliated with RetroAchievements, AYN, Retroid or any console maker. Game artwork belongs to its owners.</p>
+  </div>
+</footer>
 </body>
 </html>
