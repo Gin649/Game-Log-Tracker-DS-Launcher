@@ -1359,7 +1359,6 @@ public class SetupActivity extends Activity {
     private void stepAccounts() {
         raSec = openSection("ra", "RetroAchievements", "", MUTED, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
-        pasteButton(etUser);
         etKey = field("Web API key", raKey, false);
         pasteButton(etKey);
         raNote = text("", 13, MUTED);
@@ -1406,7 +1405,7 @@ public class SetupActivity extends Activity {
         bg.addState(new int[]{}, rounded(0x14FFFFFF, (MUTED & 0x00FFFFFF) | 0x66000000, 1));
         b.setBackground(bg);
         b.setOnClickListener(v -> {
-            String copied = SetupInfo.copied(this).replaceAll("\\s+", ""); // no name or key has spaces in it
+            String copied = SetupInfo.copied(this).replaceAll("\\s+", ""); // no key has spaces in it
             if (copied.isEmpty()) {
                 Toast.makeText(this, "Nothing to paste. Copy it first.", Toast.LENGTH_LONG).show();
                 return;
