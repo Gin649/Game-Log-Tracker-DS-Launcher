@@ -157,7 +157,8 @@
   const cls = (el) => el.className.replace(/\bpad-focus\b/, '').trim();
   // key: what else names an element that is drawn again in place. A column heading has its column, an app its package.
   const keyOf = (el) => el.getAttribute('data-key') || el.getAttribute('data-pkg') || '';
-  const signature = (el) => ({ id: el.id, gid: el.getAttribute('data-game-id'), key: keyOf(el), tag: el.tagName, cls: cls(el) });
+  const signature = (el) => ({ id: el.id, gid: el.getAttribute('data-game-id'), key: keyOf(el), tag: el.tagName, cls: cls(el),
+    inSection: !!el.closest('.mm-main') });
 
   function refind(list, sig){
     if(sig.id){
@@ -213,6 +214,9 @@
 
   function initialFocus(list){
     if(menuOpen()){
+      // what it was on is gone (a list drawn again): stay in the section instead of jumping back to its tab
+      const inside = focusSig && focusSig.inSection ? list.filter(i => i.el.closest('.mm-body')) : [];
+      if(inside.length) return inside.sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].el;
       const on = list.find(i => i.el.classList.contains('mm-tab') && i.el.classList.contains('on'));
       if(on) return on.el;
     }

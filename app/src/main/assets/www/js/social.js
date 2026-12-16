@@ -157,7 +157,7 @@ function renderSocialList(){
       const sub = f.failed ? '<p class="soc-rp">Couldn\u2019t load activity</p>'
         : !f.summary ? '<p class="soc-rp">Loading…</p>'
         : `<p class="soc-game">${esc(info.game || 'No recent games')}${socialProgressText(f) ? ` <span class="soc-console">\u00b7 ${esc(socialProgressText(f))}</span>` : ''}</p>${info.presence ? `<p class="soc-rp">${esc(info.presence)}</p>` : ''}`;
-      return `<button class="soc-row" type="button" data-name="${esc(f.name)}">
+      return `<button class="soc-row" type="button" data-name="${esc(f.name)}" data-key="${esc(f.name)}">
           ${socialAvatarHtml(f.name)}
           <span class="soc-main"><span class="soc-name">${esc(f.name)}</span>${sub}</span>
           ${f.summary ? socialStatusHtml(info) : ''}
