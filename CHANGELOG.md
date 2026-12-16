@@ -5,12 +5,19 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ## v1.4.5 (coming soon)
 
 ### Added
+- A new menu. It fills the screen, with its sections on the left (Launcher Settings, Display, RetroAchievements, Controller, Data and Sync, Social, Help and About) and the one you pick on the right. L1 and R1 step through them and the right stick scrolls. On two screens it opens on the top screen, or on the bottom one while a game is running. On a phone the sections are a list, and each one opens from there.
+- Launcher Settings in the menu lists the setup pages and shows whether each is all set. Pick one to go straight to it.
+- About has a Credits and licences page with every source the app uses and the licences of its open-source parts.
 - Setup now checks your RetroAchievements login. Press Next on the Accounts page and it says who you're connected as, or whether it's the username or the Web API key that's wrong. A login that works is saved right away, even if you leave setup before the end.
 - Without a RetroAchievements account connected, the tabs now show with a note on how to connect one and a button that opens Launcher Settings on the Accounts page. The same note shows if RetroAchievements doesn't accept your login. Apps works without an account.
 - Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
 - New emulator choices in Launcher Settings (Choose Default Emulator per System): X1 BOX for Xbox, X360 Mobile for Xbox 360, Cidemu for Wii U and ARMSX1 for PlayStation. Your current defaults don't change; pick one to use it.
 
 ### Changed
+- Display Options is now Display. Game view is called Game Library View, and Tile View Options is called Tile Display, greyed out unless Tiles is picked. Clock/Battery Display and Game Start Animation can still be switched off.
+- The console bar always shows logos. Names show while you arrange your consoles.
+- The floating cartridge, the new port dot and smooth motion are always on and no longer have settings. To stop the motion, turn on Remove animations in Android's accessibility settings.
+- Social, Data and About open inside the menu instead of in their own windows, and Help lists its chapters there so you can go straight to one.
 - Clearer messages under Play when a game can't start: RetroArch isn't installed, the game's file was moved or deleted, or the SD card or USB drive with your ROMs isn't connected. If the RetroArch core looks like it's missing, a note says how to download it, and the game still tries to open.
 - Resume on Last Played now shows why a game couldn't start. Before, it only opened the game's profile.
 
