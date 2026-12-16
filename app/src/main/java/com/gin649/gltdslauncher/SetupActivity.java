@@ -139,7 +139,7 @@ public class SetupActivity extends Activity {
     private static volatile boolean loginSaved;
     private Button backBtn;
     private Button nextBtn;
-    private int step;
+    private volatile int step; // read by the thread that waits for the ROM scan (stepEmulators)
     private boolean firstRun;
     private boolean finished;
 
@@ -2103,11 +2103,11 @@ public class SetupActivity extends Activity {
         boolean coresRead;
     }
 
-    private int emuGen;
+    private volatile int emuGen;
 
     private void stepEmulators() {
         final int gen = ++emuGen;
-        text(Shared.indexReady() ? "Looking for your emulators..." : "Scanning ROMs...", 14, MUTED);
+        text(Shared.indexCurrent() ? "Looking for your emulators..." : "Scanning ROMs...", 14, MUTED);
         final String raPkgNow = raPackage;
         final Map<String, String> choices = new HashMap<String, String>(emuChoice);
         new Thread(new Runnable() {
@@ -2148,10 +2148,11 @@ public class SetupActivity extends Activity {
                     String raUse = d.found.isEmpty() ? "" : (raPkgNow.isEmpty() || !d.found.contains(raPkgNow) ? d.found.get(0) : raPkgNow);
                     d.coresRead = !raUse.isEmpty() && RaCores.installed(SetupActivity.this, raUse) != null;
                     // only systems you actually have ROMs for (ES-DE makes an empty folder for every system)
-                    // a fresh install may still be scanning: wait for it (up to a minute) so every system isn't listed
-                    for (int i = 0; i < 120 && !Shared.indexReady(); i++) {
+                    // folders added on the page before may still be scanning: wait for them (up to five minutes for a very
+                    // big collection), unless you have left this page
+                    for (int i = 0; i < 1500 && !Shared.indexCurrent() && gen == emuGen && step == 4; i++) {
                         try {
-                            Thread.sleep(500);
+                            Thread.sleep(200);
                         } catch (InterruptedException ignored) {
                             break;
                         }
@@ -2162,7 +2163,7 @@ public class SetupActivity extends Activity {
                     } catch (Exception ignored) {
                     }
                     for (SystemMap.Sys sys : Shared.systems().all) {
-                        if (withRoms.isEmpty() ? !sys.present() : !withRoms.contains(sys.folder)) continue;
+                        if (!withRoms.contains(sys.folder)) continue;
                         List<String> st = new ArrayList<String>();
                         for (String id : sys.standalones) {
                             String p = d.pkgs.get(id);
@@ -2342,8 +2343,9 @@ public class SetupActivity extends Activity {
             systemsShown++;
         }
         if (!any) {
-            text("No systems with an installed emulator were found yet. Add your ROM folders on the previous page and "
-                    + "install the emulators you use.", 13, MUTED);
+            text(d.systems.isEmpty() ? "No games were found in your ROM folders. Check the folders on the previous page."
+                    : "None of the emulators installed here play the games in your ROM folders. Install the ones you use, then "
+                    + "come back to this page.", 13, MUTED);
         }
         per.status.setText(systemsShown + (systemsShown == 1 ? " system" : " systems"));
         endSection();

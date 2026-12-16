@@ -46,6 +46,11 @@ final class Shared {
         return INDEX.isReady();
     }
 
+    /** True once the folders chosen now have been scanned. Just after they change, the list is still the old one. */
+    static boolean indexCurrent() {
+        return INDEX.isFor(systems());
+    }
+
     static RomIndex index() {
         INDEX.awaitReady(4000);
         return INDEX;
@@ -102,7 +107,7 @@ final class Shared {
                 boolean wanted = syncWanted;
                 // the same files as the list in use: keep that list, so nothing looked up from it has to be redone
                 // (after a wizard change the list is always replaced, since the systems themselves were read again)
-                if (!same || wanted || !INDEX.isReady()) INDEX.install(now, scanned);
+                if (!same || wanted || !INDEX.isFor(now)) INDEX.install(now, scanned);
                 if (same && !wanted) return;
                 syncWanted = false;
                 syncedOnce = true;

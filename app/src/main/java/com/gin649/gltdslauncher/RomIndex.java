@@ -36,17 +36,25 @@ final class RomIndex {
 
     static final Set<String> SKIP_EXT = new HashSet<String>(Arrays.asList(
             "txt", "xml", "jpg", "jpeg", "png", "gif", "srm", "sav", "bak", "db", "ini", "cfg",
-            "nfo", "pdf", "log", "mp4", "mp3", "sub", "dat"));
+            "nfo", "pdf", "log", "mp4", "mp3", "sub", "dat", "webp", "bmp", "svg", "html", "htm", "url", "json", "md5", "sha1",
+            // saves, memory cards and ROM hack patches
+            "mcr", "mcd", "ps2", "eep", "sra", "fla", "rtc", "dsv", "ips", "bps", "ups", "ppf", "aps", "xdelta"));
     static final Set<String> SKIP_DIRS = new HashSet<String>(Arrays.asList(
-            "media", "images", "manuals", "saves", "states", "downloaded_media"));
+            "media", "images", "manuals", "saves", "states", "downloaded_media", "bios", "videos", "covers", "screenshots"));
 
     private volatile List<Rom> roms = new ArrayList<Rom>();
     // the same ROMs split up by system, in the order they were scanned, so a lookup needn't walk the whole list
     private volatile java.util.Map<SystemMap.Sys, List<Rom>> bySys = new java.util.LinkedHashMap<SystemMap.Sys, List<Rom>>();
     private volatile boolean ready;
+    private volatile String builtFor = "";
 
     boolean isReady() {
         return ready;
+    }
+
+    /** True when the list is of these folders, not of the ones from before the setup was changed. */
+    boolean isFor(SystemMap map) {
+        return ready && map != null && builtFor.equals(setupKey(map));
     }
 
     void awaitReady(long maxMillis) {
@@ -120,6 +128,7 @@ final class RomIndex {
         }
         bySys = split;
         roms = out;
+        builtFor = setupKey(map);
         ready = true;
     }
 
