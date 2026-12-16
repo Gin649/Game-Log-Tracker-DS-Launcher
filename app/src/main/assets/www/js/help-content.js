@@ -540,7 +540,8 @@ window.HELP_GUIDE = {
       NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
       XenDroid · X360 Mobile · aPS3e · Flycast · GBA DS</p>
       <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
-      emulators and RetroArch cores that are installed.</p>
+      emulators and RetroArch cores that are installed. If both the 64-bit and 32-bit RetroArch are installed, each
+      system can use either one.</p>
       <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
       for one that stopped starting, reaches you without an app update. It's used the next time the app opens.</p>` },
     { h: 'One emulator for one game', html: `

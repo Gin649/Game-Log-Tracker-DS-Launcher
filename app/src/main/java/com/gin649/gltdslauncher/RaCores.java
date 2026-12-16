@@ -20,6 +20,11 @@ final class RaCores {
     private RaCores() {
     }
 
+    /** A RetroArch's name in lists, so its versions can be told apart. */
+    static String versionName(String pkg) {
+        return "com.retroarch.aarch64".equals(pkg) ? "RetroArch 64-bit" : "com.retroarch.ra32".equals(pkg) ? "RetroArch 32-bit" : "RetroArch";
+    }
+
     private static JSONObject map;
 
     private static JSONObject map(Context ctx) {

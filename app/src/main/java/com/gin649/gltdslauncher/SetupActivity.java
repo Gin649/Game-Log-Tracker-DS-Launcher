@@ -824,6 +824,9 @@ public class SetupActivity extends Activity {
         if (item.startsWith("Your command: ")) return "Your command \u00b7 " + item.substring(14);
         if (item.startsWith("RetroArch: ")) {
             String core = item.substring(11);
+            int at = core.indexOf('@'); // a RetroArch other than the one in "RetroArch to use"
+            String pkg = at < 0 ? raInUse() : core.substring(at + 1);
+            if (at >= 0) core = core.substring(0, at);
             String name = CORE_NAMES.get(core);
             if (name == null) {
                 StringBuilder b = new StringBuilder();
@@ -834,11 +837,14 @@ public class SetupActivity extends Activity {
                 }
                 name = b.toString();
             }
-            String ra = "com.retroarch.ra32".equals(raPackage) ? "RetroArch 32-bit"
-                    : raFound.size() > 1 || "com.retroarch.aarch64".equals(raPackage) ? "RetroArch 64-bit" : "RetroArch";
-            return ra + " \u00b7 " + name;
+            return RaCores.versionName(pkg) + " \u00b7 " + name;
         }
         return item;
+    }
+
+    /** The RetroArch picked in "RetroArch to use", or the first one found when the picked one isn't installed. */
+    private String raInUse() {
+        return raFound.isEmpty() || raFound.contains(raPackage) ? raPackage : raFound.get(0);
     }
 
     /** One system: its name, and its emulator in green. Picking it opens the list of emulators for it. */
@@ -2175,6 +2181,14 @@ public class SetupActivity extends Activity {
                             curVal = RaCores.usableChoice(SetupActivity.this, curVal);
                             String curCore = curVal.startsWith("retroarch:") ? curVal.substring(10).split("@")[0] : "";
                             cores = RaCores.forSystem(SetupActivity.this, sys, raUse, curCore);
+                            // with another RetroArch installed as well (the 32-bit one, say), its cores are offered too
+                            cores = new ArrayList<String>(cores);
+                            for (String pkg : d.found) {
+                                if (pkg.equals(raUse)) continue;
+                                for (String c : RaCores.forSystem(SetupActivity.this, sys, pkg, curVal.endsWith("@" + pkg) ? curCore : "")) {
+                                    cores.add(c + "@" + pkg);
+                                }
+                            }
                         }
                         d.systems.add(sys);
                         d.standalone.put(sys.folder, st);
@@ -2243,9 +2257,22 @@ public class SetupActivity extends Activity {
             raFound = new ArrayList<String>(found);
             List<String> raLabels = new ArrayList<String>();
             for (String pkg : found) {
-                raLabels.add(pkg.equals("com.retroarch.aarch64") ? "RetroArch 64-bit" : pkg.equals("com.retroarch.ra32") ? "RetroArch 32-bit" : "RetroArch (" + pkg + ")");
+                raLabels.add(RaCores.versionName(pkg));
             }
             spRa = labeledSpinner("RetroArch to use", raLabels, sel);
+            final String shown = found.get(sel);
+            spRa.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                    if (step != 4 || position >= raFound.size() || raFound.get(position).equals(shown)) return;
+                    raPackage = raFound.get(position); // every row below is about this RetroArch now, so list them again
+                    render();
+                }
+
+                @Override
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                }
+            });
             View raRow = (View) spRa.getParent();
             content.removeView(raRow);
             installedBox.addView(raRow);
@@ -2305,6 +2332,7 @@ public class SetupActivity extends Activity {
             any = true;
             String cur = emuChoice.containsKey(sys.folder) ? emuChoice.get(sys.folder) : get("emu." + sys.folder, "");
             cur = RaCores.usableChoice(this, cur);
+            if (cur.endsWith("@" + raInUse())) cur = cur.substring(0, cur.indexOf('@')); // that one is the usual RetroArch now
             int sel = values.indexOf(cur);
             if (sel < 0 && cur.equals("retroarch")) { // an older install saved just "retroarch": the system's own core
                 for (int i = 0; i < values.size(); i++) {
@@ -2324,7 +2352,11 @@ public class SetupActivity extends Activity {
                     break;
                 }
             }
-            if (sel < 0) sel = recommended;
+            if (sel < 0) {
+                sel = recommended;
+                // it was set to a RetroArch that has been uninstalled: save the one shown instead
+                if (cur.indexOf('@') > 0) emuChoice.put(sys.folder, values.get(recommended));
+            }
             emuValues.put(sys.folder, values);
             List<String> pretty = new ArrayList<String>();
             for (String it : items) pretty.add(prettyEmu(it));
@@ -2362,9 +2394,11 @@ public class SetupActivity extends Activity {
     private final List<String> custAppValues = new ArrayList<String>();
 
     private static final String HELP_INSTALLED = "The emulators found on this device, and which RetroArch to use when "
-            + "both the 32-bit and 64-bit versions are installed. Install an emulator and come back here to use it.";
+            + "both the 32-bit and 64-bit versions are installed. A single system can still use the other one, below. Install "
+            + "an emulator and come back here to use it.";
     private static final String HELP_PER_SYSTEM = "Each system starts with the recommended emulator already picked. Change any "
-            + "you like: installed standalone emulators and RetroArch cores are offered. Only systems you have ROMs for are "
+            + "you like: installed standalone emulators and RetroArch cores are offered, from both the "
+            + "32-bit and 64-bit RetroArch if you have both. Only systems you have ROMs for are "
             + "listed. A single game can still use another emulator from its own profile.";
     private static final String HELP_CUSTOM = "For an emulator this app doesn't know, or to start a console a different way. "
             + "Commands use ES-DE's format, so you can copy one from ES-DE's es_find_rules.xml or es_systems.xml. Once added, "

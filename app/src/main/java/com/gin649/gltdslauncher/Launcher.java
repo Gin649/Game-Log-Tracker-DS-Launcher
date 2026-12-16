@@ -415,9 +415,9 @@ final class Launcher {
             }
             for (String pkg : pkgs) {
                 List<String> cores = RaCores.forSystem(act, sys, pkg, "");
-                String tag = pkgs.size() > 1 ? (pkg.equals("com.retroarch.aarch64") ? " (64-bit)" : pkg.equals("com.retroarch") ? " (32-bit)" : " (" + pkg + ")") : "";
+                String name = pkgs.size() > 1 ? RaCores.versionName(pkg) : "RetroArch";
                 for (String c : cores) {
-                    opts.put(new JSONObject().put("value", "retroarch:" + c + "@" + pkg).put("label", "RetroArch" + tag + ": " + c));
+                    opts.put(new JSONObject().put("value", "retroarch:" + c + "@" + pkg).put("label", name + ": " + c));
                 }
             }
             out.put("ok", true);
