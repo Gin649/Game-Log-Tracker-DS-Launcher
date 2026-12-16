@@ -60,8 +60,8 @@ window.HELP_GUIDE = {
     { h: 'Connecting RetroAchievements', html: `
       <p>Your username and <b>Web API key</b> let the tracker read your achievements, points and playtime. Enter them
       in the setup, or tap <b>Open Launcher Settings</b> in the tracker. The key is on the settings page of your
-      RetroAchievements account. Copy it there, then press <b>Paste key</b> under the Web API key box. While typing with
-      the on-screen keys, <b>Paste</b> does the same in any box.</p>
+      RetroAchievements account. Copy it there, then press the <b>paste button</b> at the right of the Web API key box.
+      The on-screen keys have the same button (<span class="hk sh">L2</span> on a controller).</p>
       <div class="hp-note">Your login and API keys stay on your device. They are never included in cloud sync or in
       exported backups.</div>` },
   ]},

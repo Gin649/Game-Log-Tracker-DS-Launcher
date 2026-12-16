@@ -506,6 +506,11 @@ public class SetupActivity extends Activity {
                     }
                     return true;
                 }
+                if (code == KeyEvent.KEYCODE_DPAD_RIGHT && e.getTag() instanceof android.widget.ImageButton
+                        && (typeElsewhere || e.getSelectionEnd() >= e.length())) {
+                    if (ev.getAction() == KeyEvent.ACTION_DOWN) ((View) e.getTag()).requestFocus();
+                    return true;
+                }
                 if (typeElsewhere && isConfirm(code)) {
                     if (ev.getAction() == KeyEvent.ACTION_UP) typeInto(hint, e, true);
                     return true;
@@ -1354,6 +1359,7 @@ public class SetupActivity extends Activity {
     private void stepAccounts() {
         raSec = openSection("ra", "RetroAchievements", "", MUTED, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
+        pasteButton(etUser);
         etKey = field("Web API key", raKey, false);
         pasteButton(etKey);
         raNote = text("", 13, MUTED);
@@ -1388,17 +1394,39 @@ public class SetupActivity extends Activity {
         endSection();
     }
 
-    /** Puts the copied key in its box, in place of what is there. One press, by touch or with the controller. */
+    /** A paste button at the right of a box: puts in what was copied, in place of what is there. */
     private void pasteButton(final EditText box) {
-        action("Paste key", v -> {
-            String key = SetupInfo.copied(this).replaceAll("\\s+", "");
-            if (key.isEmpty()) {
-                Toast.makeText(this, "Nothing to paste. Copy your key first.", Toast.LENGTH_LONG).show();
+        final android.widget.ImageButton b = new android.widget.ImageButton(this);
+        b.setImageResource(R.drawable.ic_paste);
+        b.setImageTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        b.setContentDescription("Paste");
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_focused}, rounded(0x33FFFFFF, GOLD, 3));
+        bg.addState(new int[]{android.R.attr.state_pressed}, rounded(0x33FFFFFF, GOLD, 1));
+        bg.addState(new int[]{}, rounded(0x14FFFFFF, (MUTED & 0x00FFFFFF) | 0x66000000, 1));
+        b.setBackground(bg);
+        b.setOnClickListener(v -> {
+            String copied = SetupInfo.copied(this).replaceAll("\\s+", ""); // no name or key has spaces in it
+            if (copied.isEmpty()) {
+                Toast.makeText(this, "Nothing to paste. Copy it first.", Toast.LENGTH_LONG).show();
                 return;
             }
             if (info != null) info.cancelEdit();
-            box.setText(key);
+            box.setText(copied);
+            box.setSelection(box.length());
         });
+        // the box moves into a row with the button beside it
+        int at = content.indexOfChild(box);
+        LinearLayout.LayoutParams old = (LinearLayout.LayoutParams) box.getLayoutParams();
+        content.removeView(box);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(box, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.MATCH_PARENT);
+        blp.setMargins(dp(8), 0, 0, 0);
+        row.addView(b, blp);
+        content.addView(row, at, old);
+        box.setTag(b); // right on the controller goes to it (see field)
     }
 
     private boolean raFilled() {

@@ -405,7 +405,7 @@ final class SetupInfo extends Presentation {
             case "{shift}": return caps ? "abc" : "ABC";
             case "{sym}": return sym ? "abc" : "#+=";
             case "{space}": return "Space";
-            case "{paste}": return "Paste";
+            case "{paste}": return ""; // an icon (buildKeys)
             case "{del}": return "⌫";
             case "{done}": return "Done";
             default: return caps ? k.toUpperCase(java.util.Locale.ROOT) : k;
@@ -426,6 +426,16 @@ final class SetupInfo extends Presentation {
                 TextView t = label(labelOf(k), 15, text, k.startsWith("{"));
                 t.setGravity(Gravity.CENTER);
                 t.setClickable(true);
+                if (k.equals("{paste}")) {
+                    android.graphics.drawable.Drawable icon = getContext().getDrawable(R.drawable.ic_paste);
+                    if (icon != null) {
+                        icon = icon.mutate();
+                        icon.setTint(gold);
+                        t.setForeground(icon);
+                        t.setForegroundGravity(Gravity.CENTER);
+                    }
+                    t.setContentDescription("Paste");
+                }
                 t.setOnClickListener(v -> {
                     row = rr;
                     col = cc;

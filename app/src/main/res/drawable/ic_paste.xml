@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The paste button: a clipboard with a page on it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8.5,5H6.5A1.5,1.5 0 0,0 5,6.5V19.5A1.5,1.5 0 0,0 6.5,21H9M15.5,5H17.5A1.5,1.5 0 0,1 19,6.5V8.5"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.5,3H14.5A1,1 0 0,1 15.5,4V6A1,1 0 0,1 14.5,7H9.5A1,1 0 0,1 8.5,6V4A1,1 0 0,1 9.5,3Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12,11.5H19.5V21H12ZM14,14.5H17.5M14,17.5H17.5"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

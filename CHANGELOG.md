@@ -13,7 +13,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
 - New emulator choices in Launcher Settings (Choose Default Emulator per System): X1 BOX for Xbox, X360 Mobile for Xbox 360, Cidemu for Wii U and ARMSX1 for PlayStation. Your current defaults don't change; pick one to use it.
 - If you have both the 64-bit and 32-bit RetroArch, each system can use either one: the Emulators page in Launcher Settings lists the cores of both. Before, only a single game could use the other one.
-- Paste your keys in setup. Paste key under the RetroAchievements and SteamGridDB key boxes fills in the key you copied, and the on-screen keys have a Paste key too (L2 on a controller).
+- Paste your keys in setup. The paste button beside each box on the Accounts page fills in what you copied, and the on-screen keys have one too (L2 on a controller).
 
 ### Changed
 - Display Options is now Display. Game view is called Game Library View, and Tile View Options is called Tile Display, greyed out unless Tiles is picked. Clock/Battery Display and Game Start Animation can still be switched off.
