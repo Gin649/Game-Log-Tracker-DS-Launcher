@@ -22,6 +22,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Resume on Last Played now shows why a game couldn't start. Before, it only opened the game's profile.
 
 ### Fixed
+- The Emulators page in Launcher Settings only lists systems you have ROMs for. Before, right after adding a ROM folder, it could list every folder, even empty ones. Saves, memory cards, patches and cover images left in a system's folder no longer count as games.
 - N64 games set to RetroArch now use the Mupen64Plus-Next core RetroArch has on Android (gles3). Before, the app asked for one that isn't there, so the game couldn't open. If you had picked it, you don't need to change anything.
 - Kronos is no longer offered for Saturn, since RetroArch doesn't have that core on Android. Games set to it use Beetle Saturn instead.
 - A game that fails to open is no longer counted as played. With the start-up animation or Tracker on top screen on, it could still move to the top of Recently played, or from the Backlog to the Library.
