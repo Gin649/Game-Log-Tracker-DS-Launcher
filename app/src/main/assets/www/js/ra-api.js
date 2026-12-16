@@ -97,6 +97,13 @@ async function raFetchOnce(endpoint, params, background){
       // RetroAchievements answers 422 when the username itself isn't valid, 401 for a wrong key.
       const err = new Error('RetroAchievements did not accept your login (HTTP ' + res.status + '). Check your RetroAchievements username and Web API key in Launcher Settings.');
       err.authFailure = true;
+      err.loginRefused = res.status !== 403; // a 403 can come from a filter in between, so it says nothing about the login
+      throw err;
+    }
+    if(res.status === 404 && endpoint === 'API_GetUserProfile.php'){
+      const err = new Error('RetroAchievements has no account with this username.');
+      err.authFailure = true;
+      err.loginRefused = true;
       throw err;
     }
     if(res.status === 429){

@@ -121,10 +121,17 @@ async function loadAll(opts){
     }
 
     try{
-      const profile = await raFetch('API_GetUserProfile.php', {});
+      // a refusal is asked about twice, so one odd answer doesn't hide your games
+      const profile = await raFetch('API_GetUserProfile.php', {}).catch(async e => {
+        if(!e.loginRefused) throw e;
+        if(!raLoginRefused) await new Promise(r => setTimeout(r, 1000));
+        return raFetch('API_GetUserProfile.php', {});
+      });
+      setRaLoginRefused(false);
       dash.profile = profile; gotFresh = true;
       renderProfile(profile);
     }catch(e){
+      if(e.loginRefused){ setRaLoginRefused(true); return; } // everything else would only be refused too
       if(fromCache.profile) console.error('Profile refresh failed:', e);
       else $('#profile-hero').innerHTML = `<div class="error-box">Could not load profile: ${e.message}</div>`;
     }
@@ -191,6 +198,8 @@ async function loadAll(opts){
     if(gotFresh) await saveDashCache(dash);
   });
 
+  if(raLoginRefused) return;
+
   // An explicit refresh fetches playtime again for recent games played in the last 24 hours.
   let forceIds;
   if(forcePlaytimeRefresh){
@@ -239,9 +248,19 @@ async function loadAll(opts){
 
 // Without an account the tabs are still there, with a note under them on how to connect one (see .no-ra in the
 // stylesheet). Nothing shows until the saved login has been looked for, so the note doesn't flash by at every start.
+// A login RetroAchievements refuses is treated the same way, with the reason in the note.
 let raLoginLookedFor = false;
+let raLoginRefused = false;
+function setRaLoginRefused(refused){
+  if(raLoginRefused === refused) return;
+  raLoginRefused = refused;
+  updateRaConnectionView();
+}
 function updateRaConnectionView(){
-  const hasRa = !!creds;
+  const hasRa = !!creds && !raLoginRefused;
+  $('#ra-note-sub').textContent = creds && raLoginRefused
+    ? "RetroAchievements didn't accept the username or Web API key you entered."
+    : 'Your games, progress and unlocks will show up here.';
   const el = $('#ra-content');
   el.classList.toggle('no-ra', !hasRa);
   el.style.display = hasRa || raLoginLookedFor ? 'block' : 'none';

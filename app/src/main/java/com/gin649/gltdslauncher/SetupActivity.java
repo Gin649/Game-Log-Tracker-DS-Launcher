@@ -574,6 +574,30 @@ public class SetupActivity extends Activity {
     }
 
     /** A card in the page's list. onClick runs when its name row is picked; null leaves that to the caller. */
+    /** Makes a heading smaller when its longest word is wider than the room it has, so a narrow phone doesn't split the word. */
+    private static void fitWords(final TextView t) {
+        final float full = t.getTextSize();
+        t.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int tp, int r, int b, int ol, int otp, int or, int ob) {
+                int room = r - l - t.getPaddingLeft() - t.getPaddingRight();
+                if (room <= 0) return;
+                android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+                p.setTextSize(full);
+                float widest = 0;
+                for (String word : t.getText().toString().split(" ")) widest = Math.max(widest, p.measureText(word));
+                final float size = widest <= room ? full : Math.max(full * 0.7f, full * (room - 1) / widest);
+                if (Math.abs(size - t.getTextSize()) < 0.5f) return;
+                t.post(new Runnable() { // the size can't be changed in the middle of a layout
+                    @Override
+                    public void run() {
+                        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+                    }
+                });
+            }
+        });
+    }
+
     private Sec card(final String key, String title, String status, int statusColor, String help, String tip) {
         final Sec s = new Sec();
         s.key = key;
@@ -593,9 +617,10 @@ public class SetupActivity extends Activity {
         s.header.setFocusable(true);
         s.header.setClickable(true);
         s.header.setBackground(focusable());
-        TextView t = new TextView(this);
+        final TextView t = new TextView(this);
         t.setText(title);
         t.setTextSize(15);
+        fitWords(t);
         t.setTextColor(TEXT);
         t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         s.header.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -1378,7 +1403,7 @@ public class SetupActivity extends Activity {
             color = TEAL;
             note = "Connected as " + r.name + (r.points > 0 ? ", " + String.format(java.util.Locale.getDefault(), "%,d", r.points) + " points." : ".");
         } else {
-            status = "Not accepted";
+            status = r.state == RaLogin.State.BAD_USER ? "No account" : "Wrong key";
             note = raRefusal(r);
         }
         raSec.status.setText(status);

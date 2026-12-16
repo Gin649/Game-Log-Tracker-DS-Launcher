@@ -6,7 +6,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Added
 - Setup now checks your RetroAchievements login. Press Next on the Accounts page and it says who you're connected as, or whether it's the username or the Web API key that's wrong. A login that works is saved right away, even if you leave setup before the end.
-- Without a RetroAchievements account connected, the tabs now show with a note on how to connect one and a button that opens Launcher Settings on the Accounts page. Apps works without an account.
+- Without a RetroAchievements account connected, the tabs now show with a note on how to connect one and a button that opens Launcher Settings on the Accounts page. The same note shows if RetroAchievements doesn't accept your login. Apps works without an account.
 - Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
 - New emulator choices in Launcher Settings (Choose Default Emulator per System): X1 BOX for Xbox, X360 Mobile for Xbox 360, Cidemu for Wii U and ARMSX1 for PlayStation. Your current defaults don't change; pick one to use it.
 
