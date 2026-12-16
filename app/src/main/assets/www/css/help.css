@@ -1,10 +1,6 @@
 /* Help: the instruction booklet (help.js). Colours and fonts come from the theme, so it matches Retro, Nintendo,
    Playstation and Xbox. The web version of the guide uses this file too. */
 
-/* In the app it fills the screen, like Social. */
-#help-backdrop{padding:0;padding-top:var(--status-h);background:var(--bg);}
-#help-card{max-width:none;margin:0;min-height:calc(100vh - var(--status-h));border:none;border-radius:0;background:transparent;overflow:visible;}
-
 .hp-book{--hp-scale:1;font-size:calc(15px * var(--hp-scale));line-height:1.6;color:var(--text);}
 
 /* The search bar stays at the top while you scroll. */
@@ -13,7 +9,6 @@
   padding:10px 14px;background:rgba(var(--bg-rgb),0.94);border-bottom:2px solid var(--gold-dim);
   backdrop-filter:blur(6px);
 }
-.hp-book.hp-bar-hidden .hp-bar{display:none;}
 .hp-search{flex:1;display:flex;align-items:center;gap:8px;min-width:0;
   background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--muted);}
 .hp-search:focus-within{border-color:var(--gold);}
@@ -23,7 +18,6 @@
 .hp-search-clear{background:none;border:none;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;}
 .hp-book:not(.hp-searching) .hp-search-clear{visibility:hidden;}
 .hp-count{flex:0 0 auto;font-family:var(--font-mono);font-size:12px;color:var(--gold);white-space:nowrap;}
-.hp-bar .hp-close{position:static;flex:0 0 auto;}
 
 .hp-pages{max-width:760px;margin:0 auto;padding:18px 14px 60px;}
 
@@ -119,6 +113,3 @@
 
 .hp-empty{text-align:center;color:var(--muted);padding:40px 10px;}
 .hp-book.hp-searching .hp-cover,.hp-book.hp-searching .hp-contents,.hp-book.hp-searching .hp-folio{display:none;}
-
-/* The controller's highlight on the booklet's links */
-body.pad-mode .hp-contents a.pad-focus{background:var(--panel-2);}

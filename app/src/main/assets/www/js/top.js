@@ -89,7 +89,7 @@
       if(link.id) try{ window.TopBridge.tap(link.id); }catch(err){ /* not inside the app */ }
       return;
     }
-    const withId = openMenu() ? e.target.closest('button[id]') : e.target.closest('[id]');
+    const withId = openMenu() ? e.target.closest('button[id], input[id]') : e.target.closest('[id]');
     if(withId ? withId.disabled : openMenu()) return;
     const id = withId && !/^(stage|menu-wrap|profile-hero)$/.test(withId.id) ? withId.id : '';
     try{ window.TopBridge.tap(id); }catch(err){ /* not inside the app */ }

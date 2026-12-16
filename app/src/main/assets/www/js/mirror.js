@@ -58,7 +58,9 @@
       if(id !== '' && !/^[\w-]+$/.test(id)) return;
       const el = id ? document.getElementById(id) : document.body;
       if(window.GLTPad) window.GLTPad.touched(); // a touch there hides the controller's highlight, like one here
-      if(el) el.click();
+      // a text box tapped there is typed into here, with the app's own keys
+      if(el && el.tagName === 'INPUT' && window.PadKeyboard && window.PadKeyboard.canType(el)) window.PadKeyboard.open(el);
+      else if(el) el.click();
     },
   };
 

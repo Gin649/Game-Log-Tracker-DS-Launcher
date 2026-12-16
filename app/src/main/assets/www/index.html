@@ -327,8 +327,16 @@
       <section class="mm-panel" id="mm-panel-social" data-sec="social">
 <div id="social-body"></div>      </section>
       <section class="mm-panel" id="mm-panel-help" data-sec="help">
-<button class="mm-find" id="mm-help-search" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search the guide</span></button>
+<div id="mm-help-list">
+<div class="mm-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mm-help-q" type="text" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><span id="mm-help-count" aria-live="polite"></span><button id="mm-help-clear" type="button" aria-label="Clear the search" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="mm-cols mm-chapters" id="mm-help-chapters"></div>
+<div id="mm-help-found"></div>
+</div>
+<div id="mm-help-page" style="display:none;">
+<button class="soc-back" id="mm-help-back" type="button">‹ All chapters</button>
+<div id="mm-help-chapter"></div>
+<div class="mm-btns mm-touch"><button class="mm-btn" id="mm-help-prev" type="button">‹ Previous</button><button class="mm-btn" id="mm-help-next" type="button">Next ›</button></div>
+</div>
       </section>
       <section class="mm-panel" id="mm-panel-about" data-sec="about">
 <div id="mm-about-main">
@@ -355,12 +363,8 @@
 </div>
       </section>
     </div>
-    <div class="mm-legend" aria-hidden="true"><kbd>L1 R1</kbd>Change section<kbd class="mm-ok">B</kbd>Select<kbd class="mm-no">A</kbd>Back</div>
+    <div class="mm-legend" aria-hidden="true"><kbd>L1 R1</kbd><span id="mm-legend-step">Change section</span><kbd class="mm-ok">B</kbd>Select<kbd class="mm-no">A</kbd>Back</div>
   </div>
-</div>
-
-<div id="help-backdrop" class="modal-backdrop">
-  <div class="modal-card" id="help-card"></div>
 </div>
 
 <div class="device-status" id="device-status" aria-hidden="true"><span class="ds-hearts" id="status-hearts"></span><span id="status-time"></span></div>

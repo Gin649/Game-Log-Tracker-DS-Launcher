@@ -3,7 +3,7 @@
 //   D-pad / left stick  move the highlight      confirm / back: the Thor's bottom button (labelled B) confirms,
 //                                               the right one (labelled A) goes back; Android names them the other way round
 //   Right stick         scroll quickly          Select  the menu (L1 / R1 change section in it)
-//   In a guide: L2 / R2 text size, X search, Y full screen (Help works the same, and L1 / R1 change chapter)
+//   In a guide: L2 / R2 text size, X search, Y full screen (in Help, L1 / R1 change chapter and the rest is the same)
 //   Y (labelled on the Thor; Android calls it X)   refresh    X (Android's Y)  play / search
 //                   L1 / R1  previous / next console (on the GotM tab, club)
 //                                                       L2 / R2  previous / next tab
@@ -140,6 +140,7 @@
       if(el.tagName === 'INPUT' && /^(hidden|file)$/.test(el.type)) return;
       if(el.closest('.mo-closing')) return; // a window fading away as it closes (motion.js)
       if(el.matches('.tile-remove, .app-star')) return; // a tile's ✕ and an app's star are for touch only
+      if(el.closest('#main-menu .hp-book, .mm-touch')) return; // the guide is scrolled, its links are for touch
       if(el.matches('.ag-result .ag-checkbox')) return; // a search result's tick box: B on the row ticks it
       const r = el.getBoundingClientRect();
       if(r.width <= 0 || r.height <= 0) return;
@@ -466,6 +467,10 @@
       return true;
     }
     const c = cur.getBoundingClientRect();
+    if(helpChapter() && (dir === 'up' || dir === 'down')){ // reading: the page moves, not the highlight
+      scrollBy(getScroller(), dir === 'down' ? STEP_SCROLL : -STEP_SCROLL, true);
+      return true;
+    }
     const here = candidates($('.mm-main'));
     if(dir === 'left' || dir === 'right'){
       const row = here.filter(i => i.el !== cur && i.r.top < c.bottom - 4 && i.r.bottom > c.top + 4);
@@ -484,10 +489,24 @@
     const list = candidates($('#mm-panel-' + menuSection()));
     if(list.length) setFocus(list.sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].el);
   }
+  // Help in the menu: L2 / R2 text size and X to search, as in a game guide. (Android calls the labelled X "y".)
+  function helpKey(name){
+    if(!menuOpen() || menuSection() !== 'help' || !window.HelpBook) return false;
+    if(menuIsNarrow() && !mainMenu.classList.contains('in')) return false;
+    if(name === 'l2' || name === 'r2'){ window.HelpBook.textSize($('#mm-panel-help'), name === 'r2' ? 1 : -1); return true; }
+    if(name === 'y'){
+      if(helpChapter()) showHelpList();
+      setFocus(helpQ);
+      typeInto(helpQ);
+      return true;
+    }
+    return false;
+  }
   // L1 / R1 step through the sections, from anywhere in the menu.
   function stepMenu(delta){
     if(!menuOpen()) return false;
     if(menuIsNarrow() && !mainMenu.classList.contains('in')) return true;
+    if(helpChapter()){ stepHelp(delta); focusMenuSection(); return true; }
     const all = MENU_SECTIONS;
     showMenuSection(all[(all.indexOf(menuSection()) + delta + all.length) % all.length]);
     if(menuIsNarrow()) focusMenuSection();
@@ -573,7 +592,6 @@
         $('#guide-reader-close').click();
         return true;
       }
-      if(top.el.id === 'help-backdrop' && window.HelpBook && window.HelpBook.back()) return true;
       if(top.el.id === 'modal-backdrop'){
         // in a game profile, Back first leaves a section shown full screen, then closes the open section
         // (achievements, guides, ROM hacks...), then the profile
@@ -762,7 +780,7 @@
     const confirmKey = swapAB ? 'b' : 'a';
     if(window.PadKeyboard && window.PadKeyboard.key(name, confirmKey)) return; // the controller keyboard is open
     if(!menuOpen() && guideKey(name)) return;
-    if(!menuOpen() && window.HelpBook && window.HelpBook.key(name)) return; // Help's own keys (help.js)
+    if(helpKey(name)) return;
     if(!menuOpen() && window.RomPick && window.RomPick.key(name)) return; // L1/R1 change console in the ROM picker
     if(!menuOpen() && window.ArrangeConsoles && window.ArrangeConsoles.key(name, confirmKey)) return; // Arrange Consoles (views.js)
     if(zoomKey(name, confirmKey)) return;
@@ -846,7 +864,6 @@
   }
   function setRightStick(v){
     rs = v;
-    if(rs && window.HelpBook) window.HelpBook.key('stick'); // scrolling by hand: Help stops lining up the chapter it opened at
     if(rs && !raf){ lastT = performance.now(); raf = requestAnimationFrame(tick); }
   }
 

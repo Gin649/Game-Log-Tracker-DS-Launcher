@@ -27,6 +27,7 @@ function showMenuSection(name){
   mainMenu.querySelectorAll('.mm-tab[data-sec]').forEach(t => t.classList.toggle('on', t.dataset.sec === name));
   mainMenu.querySelectorAll('.mm-panel').forEach(p => p.classList.toggle('on', p.dataset.sec === name));
   $('#mm-title').textContent = $('#mm-tab-' + name + ' .mm-tab-name').textContent;
+  $('#mm-legend-step').textContent = 'Change section';
   (menuOnShow[name] || []).forEach(fn => { try{ fn(); }catch(e){} });
 }
 
@@ -46,6 +47,7 @@ function menuBack(){
   const back = $('#mm-panel-' + menuSection() + ' .soc-back');
   const inSection = !menuIsNarrow() || mainMenu.classList.contains('in');
   if(back && inSection && back.getClientRects().length){ back.click(); return; }
+  if(inSection && menuSection() === 'help' && helpQ.value){ clearHelpSearch(); return; }
   if(menuIsNarrow() && mainMenu.classList.contains('in')){ mainMenu.classList.remove('in'); return; }
   closeMenu();
 }
@@ -118,18 +120,65 @@ function renderMenuRa(){
 onMenuSection('ra', renderMenuRa);
 $('#mm-ra-login').addEventListener('click', () => { closeMenu(); $('#btn-ra-note').click(); });
 
-// Help: the guide's chapters. Picking one opens the booklet there, on the tracker's screen.
-onMenuSection('help', () => loadHelp().then(() => {
+// Help: the guide, a chapter at a time, in the menu itself, so it is on whichever screen the menu is on.
+const helpQ = $('#mm-help-q');
+const helpChapter = () => menuSection() === 'help' ? (mainMenu.dataset.view.split(':')[1] || '') : '';
+function showHelpList(){
   const box = $('#mm-help-chapters');
   const html = window.HelpBook.chapters().map((c, i) =>
     `<button id="mm-ch-${esc(c.id)}" data-ch="${esc(c.id)}" type="button"><i>${i + 1}</i>${esc(c.title)}</button>`).join('');
   if(box.innerHTML !== html) box.innerHTML = html;
-}).catch(() => {}));
+  $('#mm-help-page').style.display = 'none';
+  $('#mm-help-list').style.display = '';
+  $('#mm-help-chapter').replaceChildren();
+  $('#mm-legend-step').textContent = 'Change section';
+  setMenuView('help');
+}
+function showHelpChapter(id){
+  if(!window.HelpBook.chapter($('#mm-help-chapter'), id)) return;
+  const all = window.HelpBook.chapters(), at = all.findIndex(c => c.id === id);
+  $('#mm-help-prev').disabled = at === 0;
+  $('#mm-help-next').disabled = at === all.length - 1;
+  $('#mm-help-list').style.display = 'none';
+  $('#mm-help-page').style.display = '';
+  $('#mm-legend-step').textContent = 'Change chapter';
+  setMenuView('help:' + id);
+}
+function stepHelp(delta){
+  const all = window.HelpBook.chapters(), to = all[all.findIndex(c => c.id === helpChapter()) + delta];
+  if(to) showHelpChapter(to.id);
+}
+function searchHelp(){
+  const q = helpQ.value.trim();
+  if(helpQ.getAttribute('value') !== helpQ.value) helpQ.setAttribute('value', helpQ.value); // the top screen's copy shows this
+  const hits = window.HelpBook.search($('#mm-help-found'), q);
+  $('#mm-help-chapters').style.display = q ? 'none' : '';
+  $('#mm-help-clear').style.display = q ? '' : 'none';
+  $('#mm-help-count').textContent = !q ? '' : hits ? hits + (hits === 1 ? ' topic' : ' topics') : 'Nothing found';
+  $('#mm-body').scrollTop = 0;
+}
+function clearHelpSearch(){ helpQ.value = ''; searchHelp(); }
+let helpTimer = 0;
+helpQ.addEventListener('input', () => { clearTimeout(helpTimer); helpTimer = setTimeout(() => loadHelp().then(searchHelp).catch(() => {}), 200); });
+helpQ.addEventListener('keydown', (e) => { if(e.key === 'Enter') helpQ.blur(); });
+$('#mm-help-clear').addEventListener('click', clearHelpSearch);
+$('#mm-help-back').addEventListener('click', showHelpList);
+$('#mm-help-prev').addEventListener('click', () => stepHelp(-1));
+$('#mm-help-next').addEventListener('click', () => stepHelp(1));
 $('#mm-help-chapters').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if(b) window.HelpBook.open({ chapter: b.dataset.ch });
+  if(b) showHelpChapter(b.dataset.ch);
 });
-$('#mm-help-search').addEventListener('click', () => loadHelp().then(() => window.HelpBook.open({ search: true })).catch(() => {}));
+// links between chapters
+$('#mm-panel-help').addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#hp-"]');
+  if(!a) return;
+  e.preventDefault();
+  showHelpChapter(a.getAttribute('href').slice(4));
+});
+onMenuSection('help', () => {
+  loadHelp().then(() => { if(menuSection() === 'help') showHelpList(); }).catch(() => {});
+});
 
 onMenuSection('data', showData);
 onMenuSection('social', showSocial);

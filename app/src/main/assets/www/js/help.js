@@ -1,8 +1,8 @@
-// Help: the instruction booklet (words in help-content.js). It opens from the menu's Help item in the app, and the
-// same code draws the web version of the guide (tools/build-help-page.py), which has no app around it.
+// Help: the instruction booklet (words in help-content.js). In the app the menu's Help section shows it a chapter at a
+// time, and the same code draws the web version of the guide as one page (tools/build_help_page.py).
 //
 // The booklet has a cover, a contents page and one "page" per chapter. Typing in the search box keeps only the
-// sections that have every word typed, with the words highlighted. The controller keys are in HelpBook.key below.
+// sections that have every word typed, with the words highlighted.
 (function(){
   let G = window.HELP_GUIDE;
   if(!G) return;
@@ -84,7 +84,24 @@
       </section>`;
   }
 
-  // Draws the whole booklet into `root`. opts.logo is the cover picture, opts.closeBtn adds a ✕ to the search bar.
+  // Wraps every place a word appears in <mark>, inside the text only (never inside tags or the drawing).
+  function highlight(sec, words){
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentNode.closest('svg, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    nodes.forEach(n => {
+      if(!re.test(n.nodeValue)) return;
+      re.lastIndex = 0;
+      const span = document.createElement('span');
+      span.innerHTML = escHtml(n.nodeValue).replace(re, '<mark>$1</mark>');
+      n.replaceWith(...span.childNodes);
+    });
+  }
+
+  // Draws the whole booklet into `root`. opts.logo is the cover picture. (The web guide; the app's menu shows it a chapter at a time, below.)
   function render(root, opts){
     opts = opts || {};
     const contents = G.chapters.map((ch, i) =>
@@ -97,7 +114,6 @@
           <button class="hp-search-clear" type="button" aria-label="Clear search">×</button>
         </div>
         <span class="hp-count" aria-live="polite"></span>
-        ${opts.closeBtn ? '<button class="modal-close hp-close" type="button" aria-label="Close Help">✕</button>' : ''}
       </div>
       <div class="hp-pages">
         <section class="hp-cover">
@@ -125,8 +141,6 @@
     const empty = root.querySelector('.hp-empty');
     const secs = Array.from(root.querySelectorAll('.hp-sec'));
     const original = new Map(secs.map(s => [s, s.innerHTML]));
-    const scroller = opts.scroller || (() => window);
-    let jumpOff = () => {};
 
     // Jumps inside the booklet (the contents and links between chapters) scroll to the chapter and leave the address alone.
     root.addEventListener('click', (e) => {
@@ -139,31 +153,8 @@
 
     function goTo(el){
       if(!el) return;
-      const sc = scroller();
       const bar = root.querySelector('.hp-bar');
-      const barH = bar && !book.classList.contains('hp-bar-hidden') ? bar.offsetHeight : 0;
-      if(sc === window){
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - barH - 8 });
-      }else{
-        sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - barH - 8;
-      }
-    }
-
-    // Wraps every place a word appears in <mark>, inside the text only (never inside tags or the drawing).
-    function highlight(sec, words){
-      const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
-        acceptNode: n => n.parentNode.closest('svg, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-      });
-      const nodes = [];
-      while(walker.nextNode()) nodes.push(walker.currentNode);
-      const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
-      nodes.forEach(n => {
-        if(!re.test(n.nodeValue)) return;
-        re.lastIndex = 0;
-        const span = document.createElement('span');
-        span.innerHTML = escHtml(n.nodeValue).replace(re, '<mark>$1</mark>');
-        n.replaceWith(...span.childNodes);
-      });
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8 });
     }
 
     function setQuery(q){
@@ -195,86 +186,18 @@
       });
       count.textContent = hits ? hits + (hits === 1 ? ' topic' : ' topics') : '';
       empty.hidden = hits > 0;
-      const sc = scroller();
-      if(sc === window) window.scrollTo(0, 0); else sc.scrollTop = 0;
+      window.scrollTo(0, 0);
     }
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 150); });
     input.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ search(); input.blur(); } });
     root.querySelector('.hp-search-clear').addEventListener('click', () => { setQuery(''); input.focus(); });
-
-    // Text size, kept between visits.
-    let size = 2;
-    try{
-      const saved = localStorage.getItem(SIZE_KEY);
-      if(saved !== null && Number(saved) >= 0 && Number(saved) < SIZES.length) size = Number(saved);
-    }catch(e){}
-    const applySize = () => { book.style.setProperty('--hp-scale', SIZES[size]); };
-    applySize();
-
-    return {
-      book,
-      input,
-      stopJump: () => jumpOff(),
-      hasQuery: () => !!input.value,
-      clear: () => setQuery(''),
-      show(id){
-        if(input.value) setQuery('');
-        // Pictures above it load as they come near, which moves the chapter, so it is lined up again for a moment,
-        // until you touch the page or press a button.
-        const el = root.querySelector('#hp-' + CSS.escape(id));
-        const until = Date.now() + 1800;
-        let moved = false;
-        const stop = () => { moved = true; };
-        ['touchstart', 'wheel', 'mousedown'].forEach(t => root.addEventListener(t, stop, { once: true, passive: true }));
-        jumpOff = stop;
-        (function line(){
-          if(moved || !book.isConnected) return;
-          goTo(el);
-          if(Date.now() < until) setTimeout(line, 90);
-        })();
-      },
-      textSize(dir){
-        size = Math.max(0, Math.min(SIZES.length - 1, size + dir));
-        applySize();
-        try{ localStorage.setItem(SIZE_KEY, String(size)); }catch(e){}
-      },
-      toggleBar(){ book.classList.toggle('hp-bar-hidden'); },
-      // The chapter at the top of the screen, then the one before or after it.
-      chapter(dir){
-        const chs = Array.from(root.querySelectorAll('.hp-chapter:not([hidden])'));
-        if(!chs.length) return;
-        const sc = scroller();
-        const top = sc === window ? 0 : sc.getBoundingClientRect().top;
-        const barH = book.classList.contains('hp-bar-hidden') ? 0 : root.querySelector('.hp-bar').offsetHeight;
-        const offset = c => c.getBoundingClientRect().top - top - barH;
-        let at = -1; // the last chapter that starts at or above the top of the screen
-        chs.forEach((c, i) => { if(offset(c) <= 20) at = i; });
-        if(dir > 0){
-          // a chapter that is already nearly at the top counts as the one you are on
-          let next = at + 1;
-          if(next < chs.length - 1 && offset(chs[next]) < 150) next++;
-          goTo(chs[Math.min(chs.length - 1, next)]);
-          return;
-        }
-        if(at < 0 || (at === 0 && offset(chs[0]) >= -20)){ // on the cover or the contents, or at the start of chapter 1
-          if(sc === window) window.scrollTo(0, 0); else sc.scrollTop = 0;
-          return;
-        }
-        // part way into a chapter: back to its start; already at its start: the chapter before
-        goTo(offset(chs[at]) < -20 ? chs[at] : chs[at - 1]);
-      },
-    };
   }
-
-  // ---------- In the app: the Help window ----------
-  let view = null;
-  const backdrop = document.getElementById('help-backdrop');
 
   // ---------- The latest guide from the web ----------
   // The guide inside the app is the one it was released with. The online user guide is updated whenever the guide
   // changes, and publishes its words as help-guide.json too: the app fetches that a little after it opens, keeps the
   // last copy it got, and shows it from then on (the built-in guide is used until then, and whenever there's no
-  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (openHelp).
+  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (fill).
   // Only words and pictures are taken from it: anything that could run is removed, and it must have the
   // guide's shape or it's ignored.
   const SITE = 'https://gin649.github.io/Game-Log-Tracker-DS-Launcher/';
@@ -302,11 +225,10 @@
   }
   function useLatest(g){
     if((g.rev || 0) < (G.rev || 0)) return false; // written for an older version of the app than this one
-    if(view) return false; // Help is already drawn: the newer words show next time the app opens
     G = g;
     return true;
   }
-  if(backdrop){
+  if(document.getElementById('main-menu')){ // in the app
     try{
       const saved = fromWeb(JSON.parse(localStorage.getItem(LATEST_KEY) || 'null'));
       if(saved) useLatest(saved);
@@ -329,58 +251,63 @@
     }, 20000); // after the app's own start-up work
   }
 
-  // Opens the booklet, at a chapter ({ chapter: id }) or ready to type a search ({ search: true }).
-  function openHelp(at){
-    if(!backdrop) return;
-    if(!view){
-      view = render(document.getElementById('help-card'), {
-        logo: 'logos/app.webp',
-        closeBtn: true,
-        scroller: () => backdrop,
-      });
-      view.book.querySelector('.hp-close').addEventListener('click', closeHelp);
+  // ---------- In the app: the menu's Help section (menu.js) ----------
+  let size = 2; // the guide's own text size, kept between visits
+  try{
+    const saved = localStorage.getItem(SIZE_KEY);
+    if(saved !== null && Number(saved) >= 0 && Number(saved) < SIZES.length) size = Number(saved);
+  }catch(e){}
+
+  function fill(box, html){
+    const page = document.createElement('div');
+    page.className = 'hp-book';
+    page.style.setProperty('--hp-scale', SIZES[size]);
+    page.innerHTML = html;
+    page.querySelectorAll('[data-diagram="thor"]').forEach(el => { el.outerHTML = diagram(); });
+    page.querySelectorAll('img').forEach(img => {
+      img.removeAttribute('loading');
       // Pictures come from the app. One added to the guide after this release isn't in the app yet: load it from the
       // website instead (the next release builds it in).
-      view.book.querySelectorAll('img[src^="help/img/"]').forEach(img => img.addEventListener('error', () => {
-        img.src = SITE + img.getAttribute('src');
-      }, { once: true }));
-    }
-    if(typeof closeMenu === 'function') closeMenu();
-    backdrop.classList.add('open');
-    if(at && at.chapter) view.show(at.chapter);
-    if(at && at.search) key('y');
-  }
-  function closeHelp(){
-    if(view) view.stopJump();
-    if(backdrop) backdrop.classList.remove('open');
-  }
-
-  // Controller keys while Help is open. Names are Android's: "y" is the button labelled X on the Thor and "x" the one
-  // labelled Y. Returns true when the key was used here.
-  function key(name){
-    if(!view || !backdrop || !backdrop.classList.contains('open')) return false;
-    view.stopJump();
-    if(name === 'y'){
-      if(view.book.classList.contains('hp-bar-hidden')) view.toggleBar();
-      if(window.PadKeyboard) window.PadKeyboard.open(view.input);
-      else{
-        view.input.focus();
-        try{ if(window.PadNative) window.PadNative.showKeyboard(); }catch(e){}
+      if(/^help\/img\//.test(img.getAttribute('src'))){
+        img.addEventListener('error', () => { img.src = SITE + img.getAttribute('src'); }, { once: true });
       }
-      return true;
-    }
-    if(name === 'x'){ view.toggleBar(); return true; }
-    if(name === 'l1' || name === 'r1'){ view.chapter(name === 'r1' ? 1 : -1); return true; }
-    if(name === 'l2' || name === 'r2'){ view.textSize(name === 'r2' ? 1 : -1); return true; }
-    return false;
-  }
-  // The back button: a search is cleared first, then Help closes (gamepad.js does the closing).
-  function back(){
-    if(!view || !backdrop || !backdrop.classList.contains('open')) return false;
-    if(view.book.classList.contains('hp-bar-hidden')){ view.toggleBar(); return true; }
-    if(view.hasQuery()){ view.clear(); return true; }
-    return false;
+    });
+    box.replaceChildren(page);
+    return page;
   }
 
-  window.HelpBook = { render, chapters: () => G.chapters.map(c => ({ id: c.id, title: c.title })), open: openHelp, close: closeHelp, key, back };
+  window.HelpBook = {
+    render,
+    chapters: () => G.chapters.map(c => ({ id: c.id, title: c.title })),
+    // Draws one chapter. False when there is no chapter of that name.
+    chapter(box, id){
+      const i = G.chapters.findIndex(c => c.id === id);
+      if(i < 0) return false;
+      fill(box, chapterHtml(G.chapters[i], i + 1));
+      return true;
+    },
+    // Draws the topics that have every word typed, with the words marked, and returns how many there are.
+    search(box, text){
+      const words = fold(text.trim()).split(/\s+/).filter(Boolean);
+      if(!words.length){ box.replaceChildren(); return 0; }
+      const page = fill(box, G.chapters.map((ch, i) => chapterHtml(ch, i + 1)).join(''));
+      let hits = 0;
+      page.querySelectorAll('.hp-chapter').forEach(ch => {
+        const title = fold(ch.querySelector('.hp-ch-head').textContent);
+        ch.querySelectorAll('.hp-folio').forEach(x => x.remove());
+        ch.querySelectorAll('.hp-sec').forEach(s => {
+          const words2 = fold(s.textContent) + ' ' + title;
+          if(words.every(w => words2.includes(w))){ hits++; highlight(s, words); }
+          else s.remove();
+        });
+        if(!ch.querySelector('.hp-sec')) ch.remove();
+      });
+      return hits;
+    },
+    textSize(box, dir){
+      size = Math.max(0, Math.min(SIZES.length - 1, size + dir));
+      box.querySelectorAll('.hp-book').forEach(b => b.style.setProperty('--hp-scale', SIZES[size]));
+      try{ localStorage.setItem(SIZE_KEY, String(size)); }catch(e){}
+    },
+  };
 })();

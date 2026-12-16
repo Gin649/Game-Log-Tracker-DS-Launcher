@@ -19,7 +19,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Display Options is now Display. Game view is called Game Library View, and Tile View Options is called Tile Display, greyed out unless Tiles is picked. Clock/Battery Display and Game Start Animation can still be switched off.
 - The console bar always shows logos. Names show while you arrange your consoles.
 - The floating cartridge, the new port dot and smooth motion are always on and no longer have settings. To stop the motion, turn on Remove animations in Android's accessibility settings.
-- Social, Data and About open inside the menu instead of in their own windows, and Help lists its chapters there so you can go straight to one.
+- Social, Data, Help and About open inside the menu instead of in their own windows, on the same screen as the menu. Help shows one chapter at a time, and its search is there too.
 - Clearer messages under Play when a game can't start: RetroArch isn't installed, the game's file was moved or deleted, or the SD card or USB drive with your ROMs isn't connected. If the RetroArch core looks like it's missing, a note says how to download it, and the game still tries to open.
 - Resume on Last Played now shows why a game couldn't start. Before, it only opened the game's profile.
 
