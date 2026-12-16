@@ -12,6 +12,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Without a RetroAchievements account connected, the tabs now show with a note on how to connect one and a button that opens Launcher Settings on the Accounts page. The same note shows if RetroAchievements doesn't accept your login. Apps works without an account.
 - Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
 - New emulator choices in Launcher Settings (Choose Default Emulator per System): X1 BOX for Xbox, X360 Mobile for Xbox 360, Cidemu for Wii U and ARMSX1 for PlayStation. Your current defaults don't change; pick one to use it.
+- If you have both the 64-bit and 32-bit RetroArch, each system can use either one: the Emulators page in Launcher Settings lists the cores of both. Before, only a single game could use the other one.
 
 ### Changed
 - Display Options is now Display. Game view is called Game Library View, and Tile View Options is called Tile Display, greyed out unless Tiles is picked. Clock/Battery Display and Game Start Animation can still be switched off.
