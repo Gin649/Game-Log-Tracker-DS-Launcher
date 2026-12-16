@@ -58,7 +58,7 @@ async function thorPromoteLaunched(){
         try{
           const data = await raFetch('API_GetGameInfoAndUserProgress.php', { g: id, a: 1 });
           if(data && (data.Title || data.ID)) addLaunchedRealGame(id, data);
-        }catch(e){}
+        }catch(e){ thorLaunched.add(id); } // RetroAchievements couldn't be reached: tried again next time
       }
       continue;
     }
@@ -66,8 +66,21 @@ async function thorPromoteLaunched(){
     try{
       const data = await raFetch('API_GetGameInfoAndUserProgress.php', { g: id, a: 1 });
       if(data && (data.Title || data.ID)) await promoteManualGameToReal(id, data);
-    }catch(e){}
+    }catch(e){ thorLaunched.add(id); }
   }
+}
+
+// After a full load: games started from here that still aren't in the Library, because RetroAchievements couldn't be
+// reached when they were started. One still in the Backlog, or on RA's recently played list, is looked up again.
+function thorRetryMissing(){
+  const launched = thorLaunchTimes();
+  const recent = new Set(recentGamesData.map(g => String(g.GameID)));
+  Object.keys(launched).forEach(id => {
+    if(!(Number(id) > 0)) return;
+    const entry = libraryData.find(g => String(g.GameID) === id);
+    if(entry ? (entry.manual && !entry.customConsole) : recent.has(id)) thorLaunched.add(Number(id));
+  });
+  if(thorLaunched.size) thorPromoteLaunched();
 }
 
 // A game has just started from here: move it out of the Backlog now, without waiting for it to close.
@@ -84,6 +97,8 @@ function thorRecordLaunch(gameId){
     localStorage.setItem('glt-launch-times', JSON.stringify(Object.fromEntries(keep)));
   }catch(e){}
   try{ if(typeof recentGamesData !== 'undefined') renderRecentGames(recentGamesData); }catch(e){}
+  // the Library's recently played games too
+  try{ updateLastPlayedDates(); if(libraryData.length) renderLibrary(); }catch(e){}
 }
 
 function thorStarted(card, gameId){

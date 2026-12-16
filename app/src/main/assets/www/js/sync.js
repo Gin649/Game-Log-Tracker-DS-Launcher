@@ -23,16 +23,6 @@ async function buildLibraryFromProgress(results){
     lastPlayed: g.LastPlayed || g.MostRecentAwardedDate || null,
   }));
 
-  // The progress list only knows the last unlock, not the last session; the recently played list
-  // has the real time, so use whichever is newer (as ISO strings, so the column sorts right).
-  const recentPlayed = new Map(recentGamesData.map(r => [String(r.GameID), r.LastPlayed]));
-  libraryData.forEach(g => {
-    const a = parseRADate(g.lastPlayed);
-    const b = parseRADate(recentPlayed.get(String(g.GameID)));
-    const best = (a && b) ? (b.getTime() > a.getTime() ? b : a) : (a || b);
-    g.lastPlayed = best ? best.toISOString() : null;
-  });
-
   // Manually added games not played yet; ones RA now lists are dropped.
   const realIds = new Set(libraryData.map(g => g.GameID));
   const manual = await loadManualGames();
@@ -52,8 +42,26 @@ async function buildLibraryFromProgress(results){
 
   // Games promoteManualGameToReal() saw progress on that this list doesn't have yet.
   const stillPending = pendingReal.filter(g => !realIds.has(g.GameID));
-  if(stillPending.length !== pendingReal.length) await savePendingRealGames(stillPending);
+  const pendingDates = stillPending.map(g => g.lastPlayed);
   libraryData = [...libraryData, ...stillPending];
+  updateLastPlayedDates();
+  // these only have the date saved with them, so a newer one is saved too
+  const datesChanged = stillPending.some((g, i) => g.lastPlayed !== pendingDates[i]);
+  if(stillPending.length !== pendingReal.length || datesChanged) await savePendingRealGames(stillPending);
+}
+
+// When each Library game was last played: the newest of the date it has (RA's progress list only knows the last
+// unlock), RA's recently played list, and the last time it was started from here. Without the last two, a game
+// played with no unlocks stayed where it was. Saved as ISO strings, so the column sorts right.
+function updateLastPlayedDates(){
+  const recentPlayed = new Map(recentGamesData.map(r => [String(r.GameID), r.LastPlayed]));
+  const launched = (typeof thorLaunchTimes === 'function') ? thorLaunchTimes() : {};
+  libraryData.forEach(g => {
+    const id = String(g.GameID);
+    const times = [g.lastPlayed, recentPlayed.get(id), launched[id]]
+      .map(parseRADate).filter(Boolean).map(d => d.getTime());
+    g.lastPlayed = times.length ? new Date(Math.max(...times)).toISOString() : null;
+  });
 }
 
 // Redraws everything that depends on the library. One view failing doesn't stop the others.
@@ -179,6 +187,7 @@ async function loadAll(opts){
     }
 
     renderLibraryViews();
+    if(typeof thorRetryMissing === 'function') thorRetryMissing();
     if(gotFresh) await saveDashCache(dash);
   });
 

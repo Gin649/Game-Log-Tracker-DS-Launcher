@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.5 (coming soon)
+
+### Fixed
+- A game you play now goes to the top of the Library's recently played games as soon as you start it, the same as on Last Played. Before, a game with no achievements unlocked yet could stay where it was, even after a refresh.
+
 ## v1.4.4
 
 ### Added
