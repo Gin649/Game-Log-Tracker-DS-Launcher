@@ -60,10 +60,6 @@ body{background-image:radial-gradient(circle at 20% 0%, rgba(var(--gold-rgb),0.0
 /* Help: the instruction booklet (help.js). Colours and fonts come from the theme, so it matches Retro, Nintendo,
    Playstation and Xbox. The web version of the guide uses this file too. */
 
-/* In the app it fills the screen, like Social. */
-#help-backdrop{padding:0;padding-top:var(--status-h);background:var(--bg);}
-#help-card{max-width:none;margin:0;min-height:calc(100vh - var(--status-h));border:none;border-radius:0;background:transparent;overflow:visible;}
-
 .hp-book{--hp-scale:1;font-size:calc(15px * var(--hp-scale));line-height:1.6;color:var(--text);}
 
 /* The search bar stays at the top while you scroll. */
@@ -72,7 +68,6 @@ body{background-image:radial-gradient(circle at 20% 0%, rgba(var(--gold-rgb),0.0
   padding:10px 14px;background:rgba(var(--bg-rgb),0.94);border-bottom:2px solid var(--gold-dim);
   backdrop-filter:blur(6px);
 }
-.hp-book.hp-bar-hidden .hp-bar{display:none;}
 .hp-search{flex:1;display:flex;align-items:center;gap:8px;min-width:0;
   background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--muted);}
 .hp-search:focus-within{border-color:var(--gold);}
@@ -82,7 +77,6 @@ body{background-image:radial-gradient(circle at 20% 0%, rgba(var(--gold-rgb),0.0
 .hp-search-clear{background:none;border:none;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;}
 .hp-book:not(.hp-searching) .hp-search-clear{visibility:hidden;}
 .hp-count{flex:0 0 auto;font-family:var(--font-mono);font-size:12px;color:var(--gold);white-space:nowrap;}
-.hp-bar .hp-close{position:static;flex:0 0 auto;}
 
 .hp-pages{max-width:760px;margin:0 auto;padding:18px 14px 60px;}
 
@@ -179,9 +173,6 @@ body{background-image:radial-gradient(circle at 20% 0%, rgba(var(--gold-rgb),0.0
 .hp-empty{text-align:center;color:var(--muted);padding:40px 10px;}
 .hp-book.hp-searching .hp-cover,.hp-book.hp-searching .hp-contents,.hp-book.hp-searching .hp-folio{display:none;}
 
-/* The controller's highlight on the booklet's links */
-body.pad-mode .hp-contents a.pad-focus{background:var(--panel-2);}
-
 .web-foot{max-width:760px;margin:0 auto;padding:0 14px 48px;text-align:center;color:var(--muted);font-size:14px;}
 .web-foot a{color:var(--gold);}
 .web-themes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px;}
@@ -201,7 +192,7 @@ body.pad-mode .hp-contents a.pad-focus{background:var(--panel-2);}
 </footer>
 <script>
 // The words of the Help guide. Help (help.js) shows them in the app, and the same file builds the web version
-// (tools/build-help-page.py), so there is only one copy to keep up to date.
+// (tools/build_help_page.py), so there is only one copy to keep up to date.
 //
 // Each chapter is a list of sections. A section's html can use:
 //   <span class="hk">B</span>       a face button (round)        <span class="hk sh">L1</span>  a shoulder or other button
@@ -209,6 +200,9 @@ body.pad-mode .hp-contents a.pad-focus{background:var(--panel-2);}
 //   <table class="hp-keys">          a button table (first column buttons, second what they do)
 //   <div data-diagram="thor"></div>  the drawing of the controller
 window.HELP_GUIDE = {
+  // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
+  // website with a lower number than its own (help.js).
+  rev: 1,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -258,8 +252,11 @@ window.HELP_GUIDE = {
       fetched game by game as you browse, so nothing has to be downloaded all at once.</p>` },
     { h: 'Connecting RetroAchievements', html: `
       <p>Your username and <b>Web API key</b> let the tracker read your achievements, points and playtime. Enter them
-      in the wizard, or tap <b>Connect</b> in the tracker. The key is on the settings page of your RetroAchievements
-      account.</p>
+      in the setup, or tap <b>Open Launcher Settings</b> in the tracker. The key is on the settings page of your
+      RetroAchievements account. Copy it there, then press the <b>paste button</b> at the right of the Web API key box.
+      The on-screen keys have the same button (<span class="hk sh">L2</span> on a controller).</p>
+      <p>Press <b>Next</b> and the setup checks your login. It says who you're connected as, or whether it's the
+      username or the key that's wrong.</p>
       <div class="hp-note">Your login and API keys stay on your device. They are never included in cloud sync or in
       exported backups.</div>` },
   ]},
@@ -276,7 +273,7 @@ window.HELP_GUIDE = {
         <li><span class="hk">Y</span> is the left button.</li>
       </ul>
       <div class="hp-note">Android itself names these the other way round. If you'd rather confirm with
-      <span class="hk">A</span>, open the menu, then <b>Gamepad Config</b>, and switch on <b>Swap A and B</b>.</div>` },
+      <span class="hk">A</span>, open the menu, then <b>Controller</b>, and switch on <b>Swap A and B</b>.</div>` },
     { h: 'Everywhere', html: `
       <table class="hp-keys">
         <tr><td><span class="hk sh">D-pad</span> <span class="hk sh">Left stick</span></td><td>Move the highlight. The first press only shows where the highlight is.</td></tr>
@@ -284,6 +281,7 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">B</span></td><td>Confirm: open, press or pick what is highlighted</td></tr>
         <tr><td><span class="hk">A</span></td><td>Go back: close the window, panel or menu that is open</td></tr>
         <tr><td><span class="hk sh">Select</span></td><td>Open or close the menu</td></tr>
+        <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span> in the menu</td><td>Go to the previous or next section</td></tr>
         <tr><td><span class="hk sh">Start</span> + <span class="hk sh">Select</span> (hold 3 s)</td><td>Open safe mode</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh (the same as pulling down)</td></tr>
         <tr><td><span class="hk">X</span></td><td>Jump to the search box of the Library, Backlog, Ports or Apps tab. In a game's profile, Play.</td></tr>
@@ -346,12 +344,13 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">A</span></td><td>Close the viewer</td></tr>
       </table>` },
     { h: 'In this Help booklet', html: `
+      <p>The booklet opens in the menu, a chapter at a time, on whichever screen the menu is on.</p>
       <table class="hp-keys">
         <tr><td><span class="hk">X</span></td><td>Search the booklet</td></tr>
         <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span></td><td>Previous / next chapter</td></tr>
         <tr><td><span class="hk sh">L2</span> <span class="hk sh">R2</span></td><td>Smaller / larger text</td></tr>
-        <tr><td><span class="hk">Y</span></td><td>Hide or show the top bar for a full-screen read</td></tr>
-        <tr><td><span class="hk">A</span></td><td>Close the search, then Help</td></tr>
+        <tr><td><span class="hk sh">D-pad</span> or right stick</td><td>Scroll</td></tr>
+        <tr><td><span class="hk">A</span></td><td>Back to the chapters, or clear the search</td></tr>
       </table>` },
     { h: 'Typing with the controller', html: `
       <p>Press <span class="hk">B</span> on any text box, or <span class="hk">X</span> to jump to a search box, and a
@@ -395,8 +394,9 @@ window.HELP_GUIDE = {
       <p>The top of the tracker shows your RetroAchievements profile: your points, the achievements you've unlocked and
       how many of your started games you've beaten. These follow the mode you're in (Casual or Hardcore).</p>
       <p>On devices without an Android status bar, the clock and a battery made of hearts sit at the top. You can turn
-      them off in Display Options.</p>
-      <p>On a two-screen device the header and the menu are shown on the top screen while it shows no game art.</p>` },
+      them off in the menu, under <b>Display</b>.</p>
+      <p>On a two-screen device the header is shown on the top screen while it shows no game art. The menu opens on the
+      top screen, or on the bottom one while a game is running.</p>` },
     { h: 'Last Played', html: `
       <ul>
         <li><b>Currently playing:</b> the game you're playing (or last played) with RetroAchievements' live status for
@@ -467,8 +467,8 @@ window.HELP_GUIDE = {
       <p>Apps open on the top screen when there are two. Hold an app to choose its screen, and the choice is remembered.
       While a game is running, apps open on the bottom screen instead.</p>` },
     { h: 'The console bar', html: `
-      <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. It can show
-      console <b>Logos</b> or <b>Names</b> (Display Options, Console bar).</p>
+      <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. The <b>L</b> and
+      <b>R</b> at its ends are the shoulder buttons that change console; you can tap them too.</p>
       <p>Hold a console to open <b>Arrange Consoles</b>, one full-screen list of every console in your Library and
       Backlog (a console that is only in one of them says so). Drag one up
       or down to move it (the dotted handle on the left picks it up straight away) and tap the pencil to rename it.
@@ -482,7 +482,8 @@ window.HELP_GUIDE = {
       for the game and swipe to choose one. When you leave the game, the picture on show is kept and the rest are
       deleted to save space.</p>
       <p>With a profile open, the game's <b>cartridge or disc floats</b> in the corner. When you press Play it goes in,
-      an old TV switches on, and the game starts. Both can be turned off in Display Options.</p>` },
+      an old TV switches on, and the game starts. <b>Game Start Animation</b>
+      in the menu, under <b>Display</b>, turns that off.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
@@ -541,8 +542,7 @@ window.HELP_GUIDE = {
       uninstalled. If it's the wrong version, use <b>Pick another ROM</b>.</p>
       <p>When a port with RetroAchievements comes out for one of your games, its profile shows a <b>NEW</b> line under
       Play for a week, with <b>See port</b> to open the section. It goes away once you've opened it. In Library and
-      Backlog the game has a small gold dot (on its cover, or after its name in list view) until you open it. Turn the
-      dots off with <b>New port dot</b> in Display Options.</p>
+      Backlog the game has a small gold dot (on its cover, or after its name in list view) until you open it.</p>
       <p>A port belongs to one system's version of a game, the same way RetroAchievements has a set for each. A port
       of the N64 game shows in your N64 profile. In the profile for another version (Ocarina of Time 3D, say) it shows
       under <b>Port of the N64 version</b>, and installing or playing it from there goes to the N64 game.</p>
@@ -716,7 +716,7 @@ window.HELP_GUIDE = {
       <p>Games you added by hand have a small <b>✕</b>. In a list it's at the end of the game's row (press
       <span class="hk sh">Right</span> on the game to reach it with the controller); on a tile it's for touch only.</p>` },
     { h: 'Casual and Hardcore', html: `
-      <p>Open the menu, then <b>RetroAchievements</b>, then <b>Switch to Hardcore Mode</b> (or back to Casual). This
+      <p>Open the menu, then <b>RetroAchievements</b>, and choose <b>Casual</b> or <b>Hardcore</b>. This
       changes which points, awards and unlocks the tracker shows. It doesn't change how your emulators run.</p>
       <p>Android ports can only unlock achievements in casual. So in hardcore view, a game you beat or mastered
       through a port still shows as <b>Beaten (casual)</b> or <b>Mastered (casual)</b> in teal, but it doesn't count
@@ -736,62 +736,60 @@ window.HELP_GUIDE = {
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · ARMSX1 · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
       NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
       XenDroid · X360 Mobile · aPS3e · Flycast · GBA DS</p>
-      <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
-      emulators and RetroArch cores that are installed.</p>
+      <p>The <b>Emulators</b> page in Launcher Settings only lists the systems you have ROMs for, each with the
+      emulators and RetroArch cores that are installed. If both the 64-bit and 32-bit RetroArch are installed, each
+      system can use either one.</p>
       <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
       for one that stopped starting, reaches you without an app update. It's used the next time the app opens.</p>` },
     { h: 'One emulator for one game', html: `
       <p>Press the controller button next to Play in a game's profile and pick an emulator. Only that game uses it.
       Choose <b>Default</b> to go back to the system's setting.</p>` },
     { h: 'Your own launch commands', html: `
-      <p>For an emulator the app doesn't know, or to start a console a different way, add a launch command in
-      <b>Your Emulators</b>. Commands use ES-DE's format. Tick <b>Shows both screens itself</b> for emulators that draw
+      <p>For an emulator the app doesn't know, or to start a console a different way, add a launch command on
+      the <b>Emulators</b> page in Launcher Settings. Commands use ES-DE's format. Tick <b>Shows both screens itself</b> for emulators that draw
       on both screens.</p>` },
     { h: 'Xnes3D+', html: `
       <p>Xnes3D+ plays NES games in 3D, and the launcher can start games in it directly. Many games have a 3D profile,
       and Smart 3D works out the 3D for games without one. For 3D profiles, ask on the community Discord.</p>` },
     { h: 'After a game closes', html: `
-      <p>With <b>Back to tracker after a game</b> on, the top screen goes back to the tracker's art when you quit the
-      emulator, and your playtime and progress are brought up to date. This needs <b>usage access</b>, which is only
-      used to see whether the emulator is still open. Turn it on in Launcher Settings.</p>
-      <p>On AYN consoles (Thor, Odin), <b>Close emulators after a game</b> (Launcher Settings) also closes the emulator
+      <p>With <b>Usage Access</b> on, the top screen goes back to the tracker's art when you quit the
+      emulator, and your playtime and progress are brought up to date. It's only used to see
+      whether the emulator is still open. Turn it on in Launcher Settings, under <b>Your Data</b>.</p>
+      <p>On AYN consoles (Thor, Odin), it also closes the emulator
       when you leave its game for the launcher or the home screen, instead of leaving it paused in the background. The
       next game then starts fresh, and the save is finished before Save Manager backs it up. Progress that isn't saved
       in the game or in a save state is lost when it closes. Switching to another app doesn't close it.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
-  { id: 'display', title: 'Display Options', sections: [
-    { h: 'Text size and theme', html: `
-      <figure class="hp-shot"><img src="help/img/display-options.webp" alt="Display Options, opened from the menu" loading="lazy" decoding="async"><figcaption>Display Options, opened from the menu</figcaption></figure>
-      <p><b>Text size</b> makes all the text smaller or larger (A− and A+), and Reset puts it back to 100%.</p>
-      <p><b>Theme</b> changes the colours and fonts: <b>Retro</b> (the default), <b>Nintendo</b>, <b>Playstation</b> or
-      <b>Xbox</b>.</p>` },
-    { h: 'Console bar and game view', html: `
+  { id: 'display', title: 'The Menu and Display', sections: [
+    { h: 'The menu', html: `
+      <p>Press <span class="hk sh">Select</span> or tap the menu button. The sections are on the left: Launcher Settings,
+      Display, RetroAchievements, Controller, Data and Sync, Social, Help and About. <span class="hk sh">L1</span> and
+      <span class="hk sh">R1</span> step through them, <span class="hk sh">Right</span> goes into the one you're on and
+      <span class="hk sh">Left</span> comes back. The right stick scrolls a long list.</p>
+      <p>On a phone the sections are a list of their own. Tap one to open it.</p>` },
+    { h: 'Display', html: `
+      <figure class="hp-shot"><img src="help/img/menu-display.webp" alt="The menu, with Display open" loading="lazy" decoding="async"><figcaption>The menu, with Display open</figcaption></figure>
       <ul>
-        <li><b>Console bar:</b> show console <b>Logos</b> or <b>Names</b>. The <b>L</b> and <b>R</b> at its ends are the
-        shoulder buttons that change console; you can tap them too.</li>
-        <li><b>Motion:</b> <b>Smooth</b> slides tabs and lists in, and a game's profile zooms in as the page behind it zooms away.
-        <b>Reduced</b> turns that off.</li>
-        <li><b>Game view:</b> <b>List View</b> (a sortable table) or <b>Tile View</b> (covers).</li>
-        <li><b>Tile View Options</b> (Tile View only): <b>Art view</b> shows the cover, <b>Cart view</b> shows the game's
-        real cartridge or disc. Games without a cartridge picture get one made from the console's blank shell and the
-        cover.</li>
-      </ul>` },
-    { h: 'Switches', html: `
-      <ul>
-        <li><b>Clock and battery:</b> the time and a battery of hearts at the top of the screen.</li>
-        <li><b>New port dot:</b> a small gold dot on a game in Library and Backlog when a port with RetroAchievements came
-        out for it this week. Opening the game clears it. On by default.</li>
-        <li><b>Floating cartridge:</b> the game's cartridge or disc floats on the top screen while its profile is open.</li>
-        <li><b>Start-up animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
-      </ul>` },
+        <li><b>Theme:</b> changes the colours and fonts: <b>Retro</b> (the default), <b>Nintendo</b>, <b>Playstation</b> or
+        <b>Xbox</b>.</li>
+        <li><b>Text size:</b> makes all the text smaller or larger (A− and A+).</li>
+        <li><b>Game Library View:</b> <b>List</b> (a sortable table) or <b>Tiles</b> (covers).</li>
+        <li><b>Tile Display</b> (with Tiles only): <b>Art</b> shows the cover, <b>Cart</b> shows the game's real cartridge
+        or disc. Games without a cartridge picture get one made from the console's blank shell and the cover.</li>
+        <li><b>Clock/Battery Display:</b> the time and a battery of hearts at the top of the screen.</li>
+        <li><b>Game Start Animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
+      </ul>
+      <p>Screens slide and zoom as you move around. To stop that, turn on <b>Remove animations</b> in Android's
+      accessibility settings.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
   { id: 'settings', title: 'Launcher Settings', sections: [
     { h: 'Opening Launcher Settings', html: `
-      <p>Open the menu and choose <b>Launcher Settings</b>. It has seven pages: Welcome, Your Data, Accounts, Your
+      <p>Open the menu and choose <b>Launcher Settings</b>. It lists the setup's pages and says whether each one is all
+      set. Pick one to open it there. The setup has seven pages: Welcome, Your Data, Accounts, Your
       Folders, Emulators, Screens and Finish. Each setting shows how it stands; pick it to open or change it.</p>
       <p>On a two-screen device the settings are on one screen and the other explains the highlighted setting. On one
       screen, tap <b>?</b> next to a setting for its explanation. <b>L</b> and <b>R</b> go to the previous and next
@@ -800,7 +798,7 @@ window.HELP_GUIDE = {
       <p>On two screens, typing happens on the bottom screen. Tap a text box, or press <b>B</b> on it, and keys open
       there: tap them or use the controller, then <b>Done</b>. Tapping opens a <b>Use Android keyboard</b> button too,
       for Android's own keyboard.</p>` },
-    { h: 'Welcome', html: `
+    { h: 'Your Data', html: `
       <ul>
         <li><b>File Access:</b> needed to find your games and artwork.</li>
         <li><b>Usage Access:</b> lets the tracker come back after a game, closes the emulator so the next game starts
@@ -808,7 +806,7 @@ window.HELP_GUIDE = {
         <li><b>Back Up Saves Automatically:</b> Save Manager backs up a game's save each time you close it (see
         <a href="#hp-profile">Game Profiles</a>).</li>
         <li><b>Google Drive Sync:</b> sign in to keep your devices in step and to back up and import saves across them.
-        The same setting is in the Data window.</li>
+        The same setting is in the menu, under <b>Data and Sync</b>.</li>
         <li><b>Always Send Crash Reports:</b> if the app ever closes unexpectedly, Last Played asks whether to send a
         report of what went wrong. Turn this on to send them without asking. Reports never include your username, keys
         or game files.</li>
@@ -835,16 +833,16 @@ window.HELP_GUIDE = {
   // ------------------------------------------------------------------------------------------------------------
   { id: 'data', title: 'Data and Cloud Sync', sections: [
     { h: 'Cloud sync', html: `
-      <figure class="hp-shot"><img src="help/img/data.webp" alt="The Data window" loading="lazy" decoding="async"><figcaption>The Data window</figcaption></figure>
-      <p>Open the menu, then <b>Data</b>. <b>Cloud sync</b> keeps the launcher the same on every device signed in to
+      <figure class="hp-shot"><img src="help/img/menu-data.webp" alt="The menu, with Data and Sync open" loading="lazy" decoding="async"><figcaption>The menu, with Data and Sync open</figcaption></figure>
+      <p>Open the menu, then <b>Data and Sync</b>. <b>Google Drive Sync</b> keeps the launcher the same on every device signed in to
       the same Google account. Your games are kept in a hidden folder in your own Google Drive that only this app can
       see.</p>
       <p>If both devices have changed, you're asked which copy to keep, and a safety backup is made first.</p>
       <div class="hp-note">Logins and API keys are never synced, and neither are settings that belong to one device,
       such as Tracker Screen.</div>` },
     { h: 'Saved guides and manuals', html: `
-      <p>Guides you import and manuals you download stay on the device until you delete them. <b>Saved guides and
-      manuals</b> lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove
+      <p>Guides you import and manuals you download stay on the device until you delete them. <b>Manage</b>,
+      beside Saved guides and manuals, lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove
       one.</p>` },
     { h: 'Backups on this device', html: `
       <p>A backup is made automatically each day you use the app, and the last 3 days are kept. <b>Back up now</b>
@@ -852,9 +850,9 @@ window.HELP_GUIDE = {
       settings too (ROM folders, emulator picks, launch commands and picked art), but never your logins or keys.</p>
       <div class="hp-note">Backups and cloud sync leave out imported guides, downloaded manuals and anything the app
       can fetch again, so they stay small and quick. To sync, both devices need the same version of the app.</div>` },
-    { h: 'Import and export', html: `
-      <p><b>Download backup (.json)</b> saves everything the app stores to a file, to keep or move to another device.
-      <b>Choose backup file…</b> loads one. Anything already on the device with the same name is replaced.</p>` },
+    { h: 'Backup file', html: `
+      <p><b>Download</b> saves everything the app stores to a file, to keep or move to another device.
+      <b>Load a file</b> loads one. Anything already on the device with the same name is replaced.</p>` },
     { h: 'Moving from the web app', html: `
       <p>Using the web app on an Android phone or tablet? In its <b>About</b>, <b>Move to the Android app</b> saves your
       data to Downloads (as <code>GameLogTracker-move.json</code>, without your RetroAchievements key) and downloads
@@ -866,14 +864,15 @@ window.HELP_GUIDE = {
   // ------------------------------------------------------------------------------------------------------------
   { id: 'more', title: 'Social, About and Troubleshooting', sections: [
     { h: 'Social', html: `
-      <p>The people you follow on RetroAchievements, with what they're playing now. Tap someone to see their recent
-      unlocks.</p>
+      <p>The people you follow on RetroAchievements, with what they're playing now. Tap someone to see their points, recent
+      unlocks and the games they've beaten, with a button to their RetroAchievements page.</p>
       <p>A game's profile has its own <b>Social</b> button, under ROM Hacks: how far each person you follow is in that
       game next to you, and who has beaten or mastered it and when.</p>` },
     { h: 'About', html: `
-      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and credits.
+      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and
+      <b>Credits and licences</b>.
       <b>What's new</b> opens the changelog, the list of changes in each version.</p>
-      <p>For a week after an update, the menu also has a gold <b>What's new in vX</b> link, above About. It goes once
+      <p>For a week after an update, the menu also has a gold <b>What's new in vX</b> link, above Close App. It goes once
       you tap it.</p>` },
     { h: 'Play says "Not located on this device"', html: `
       <p>The game's ROM wasn't found. Check that its ROM folder is added in Launcher Settings, that the system folder
@@ -899,7 +898,7 @@ window.HELP_GUIDE = {
       <p>In RetroArch they go in its <b>system</b> folder, with the exact names the core asks for. Standalone emulators
       have you choose the file or folder in their own settings.</p>` },
     { h: 'The top screen doesn’t come back after a game', html: `
-      <p>Allow usage access in Launcher Settings (<b>Back to tracker after a game</b>).</p>` },
+      <p>Turn on <b>Usage Access</b> in Launcher Settings, under <b>Your Data</b>.</p>` },
     { h: 'A game has no art', html: `
       <p>Art is fetched game by game as you open profiles. With ES-DE, check that its data folder is chosen and that
       the game was scraped there. Tap the top screen to look for more fan art.</p>` },
@@ -914,7 +913,7 @@ window.HELP_GUIDE = {
       (safe mode has <b>Send crash report</b> too). A report has the error, the app version, the device model, the
       Android version and which screen was open. It never has your username, keys, emails or game files.</p>` },
     { h: 'Text is too small or too large', html: `
-      <p>Use <b>Text size</b> in Display Options, or <b>Display size</b> in Launcher Settings.</p>` },
+      <p>Use <b>Text size</b> in the menu, under <b>Display</b>, or <b>Display Size</b> in Launcher Settings.</p>` },
     { h: 'Getting more help', html: `
       <p>Ask in the community Discord (<a href="https://discord.gg/Ebe4EVKQFR" target="_blank" rel="noopener">discord.gg/Ebe4EVKQFR</a>)
       or email <a href="mailto:ginsretrogamehub@gmail.com">ginsretrogamehub@gmail.com</a>.</p>` },
@@ -925,11 +924,11 @@ window.HELP_GUIDE = {
 
 </script>
 <script>
-// Help: the instruction booklet (words in help-content.js). It opens from the menu's Help item in the app, and the
-// same code draws the web version of the guide (tools/build-help-page.py), which has no app around it.
+// Help: the instruction booklet (words in help-content.js). In the app the menu's Help section shows it a chapter at a
+// time, and the same code draws the web version of the guide as one page (tools/build_help_page.py).
 //
 // The booklet has a cover, a contents page and one "page" per chapter. Typing in the search box keeps only the
-// sections that have every word typed, with the words highlighted. The controller keys are in HelpBook.key below.
+// sections that have every word typed, with the words highlighted.
 (function(){
   let G = window.HELP_GUIDE;
   if(!G) return;
@@ -1011,7 +1010,24 @@ window.HELP_GUIDE = {
       </section>`;
   }
 
-  // Draws the whole booklet into `root`. opts.logo is the cover picture, opts.closeBtn adds a ✕ to the search bar.
+  // Wraps every place a word appears in <mark>, inside the text only (never inside tags or the drawing).
+  function highlight(sec, words){
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentNode.closest('svg, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    nodes.forEach(n => {
+      if(!re.test(n.nodeValue)) return;
+      re.lastIndex = 0;
+      const span = document.createElement('span');
+      span.innerHTML = escHtml(n.nodeValue).replace(re, '<mark>$1</mark>');
+      n.replaceWith(...span.childNodes);
+    });
+  }
+
+  // Draws the whole booklet into `root`. opts.logo is the cover picture. (The web guide; the app's menu shows it a chapter at a time, below.)
   function render(root, opts){
     opts = opts || {};
     const contents = G.chapters.map((ch, i) =>
@@ -1024,7 +1040,6 @@ window.HELP_GUIDE = {
           <button class="hp-search-clear" type="button" aria-label="Clear search">×</button>
         </div>
         <span class="hp-count" aria-live="polite"></span>
-        ${opts.closeBtn ? '<button class="modal-close hp-close" type="button" aria-label="Close Help">✕</button>' : ''}
       </div>
       <div class="hp-pages">
         <section class="hp-cover">
@@ -1052,7 +1067,6 @@ window.HELP_GUIDE = {
     const empty = root.querySelector('.hp-empty');
     const secs = Array.from(root.querySelectorAll('.hp-sec'));
     const original = new Map(secs.map(s => [s, s.innerHTML]));
-    const scroller = opts.scroller || (() => window);
 
     // Jumps inside the booklet (the contents and links between chapters) scroll to the chapter and leave the address alone.
     root.addEventListener('click', (e) => {
@@ -1065,31 +1079,8 @@ window.HELP_GUIDE = {
 
     function goTo(el){
       if(!el) return;
-      const sc = scroller();
       const bar = root.querySelector('.hp-bar');
-      const barH = bar && !book.classList.contains('hp-bar-hidden') ? bar.offsetHeight : 0;
-      if(sc === window){
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - barH - 8 });
-      }else{
-        sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - barH - 8;
-      }
-    }
-
-    // Wraps every place a word appears in <mark>, inside the text only (never inside tags or the drawing).
-    function highlight(sec, words){
-      const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
-        acceptNode: n => n.parentNode.closest('svg, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
-      });
-      const nodes = [];
-      while(walker.nextNode()) nodes.push(walker.currentNode);
-      const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
-      nodes.forEach(n => {
-        if(!re.test(n.nodeValue)) return;
-        re.lastIndex = 0;
-        const span = document.createElement('span');
-        span.innerHTML = escHtml(n.nodeValue).replace(re, '<mark>$1</mark>');
-        n.replaceWith(...span.childNodes);
-      });
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8 });
     }
 
     function setQuery(q){
@@ -1121,69 +1112,18 @@ window.HELP_GUIDE = {
       });
       count.textContent = hits ? hits + (hits === 1 ? ' topic' : ' topics') : '';
       empty.hidden = hits > 0;
-      const sc = scroller();
-      if(sc === window) window.scrollTo(0, 0); else sc.scrollTop = 0;
+      window.scrollTo(0, 0);
     }
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 150); });
     input.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ search(); input.blur(); } });
     root.querySelector('.hp-search-clear').addEventListener('click', () => { setQuery(''); input.focus(); });
-
-    // Text size, kept between visits.
-    let size = 2;
-    try{
-      const saved = localStorage.getItem(SIZE_KEY);
-      if(saved !== null && Number(saved) >= 0 && Number(saved) < SIZES.length) size = Number(saved);
-    }catch(e){}
-    const applySize = () => { book.style.setProperty('--hp-scale', SIZES[size]); };
-    applySize();
-
-    return {
-      book,
-      input,
-      hasQuery: () => !!input.value,
-      clear: () => setQuery(''),
-      textSize(dir){
-        size = Math.max(0, Math.min(SIZES.length - 1, size + dir));
-        applySize();
-        try{ localStorage.setItem(SIZE_KEY, String(size)); }catch(e){}
-      },
-      toggleBar(){ book.classList.toggle('hp-bar-hidden'); },
-      // The chapter at the top of the screen, then the one before or after it.
-      chapter(dir){
-        const chs = Array.from(root.querySelectorAll('.hp-chapter:not([hidden])'));
-        if(!chs.length) return;
-        const sc = scroller();
-        const top = sc === window ? 0 : sc.getBoundingClientRect().top;
-        const barH = book.classList.contains('hp-bar-hidden') ? 0 : root.querySelector('.hp-bar').offsetHeight;
-        const offset = c => c.getBoundingClientRect().top - top - barH;
-        let at = -1; // the last chapter that starts at or above the top of the screen
-        chs.forEach((c, i) => { if(offset(c) <= 20) at = i; });
-        if(dir > 0){
-          // a chapter that is already nearly at the top counts as the one you are on
-          let next = at + 1;
-          if(next < chs.length - 1 && offset(chs[next]) < 150) next++;
-          goTo(chs[Math.min(chs.length - 1, next)]);
-          return;
-        }
-        if(at < 0 || (at === 0 && offset(chs[0]) >= -20)){ // on the cover or the contents, or at the start of chapter 1
-          if(sc === window) window.scrollTo(0, 0); else sc.scrollTop = 0;
-          return;
-        }
-        // part way into a chapter: back to its start; already at its start: the chapter before
-        goTo(offset(chs[at]) < -20 ? chs[at] : chs[at - 1]);
-      },
-    };
   }
-
-  // ---------- In the app: the Help window ----------
-  let view = null;
-  const backdrop = document.getElementById('help-backdrop');
 
   // ---------- The latest guide from the web ----------
   // The guide inside the app is the one it was released with. The online user guide is updated whenever the guide
   // changes, and publishes its words as help-guide.json too: the app fetches that a little after it opens, keeps the
   // last copy it got, and shows it from then on (the built-in guide is used until then, and whenever there's no
-  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (openHelp).
+  // copy). Pictures still come from the app, and only one it doesn't have yet is loaded from the website (fill).
   // Only words and pictures are taken from it: anything that could run is removed, and it must have the
   // guide's shape or it's ignored.
   const SITE = 'https://gin649.github.io/Game-Log-Tracker-DS-Launcher/';
@@ -1203,17 +1143,18 @@ window.HELP_GUIDE = {
       && ch.sections.every(sec => sec && str(sec.h) && str(sec.html)));
     if(!ok) return null;
     return {
+      rev: Number(g.rev) || 0,
       title: g.title,
       subtitle: str(g.subtitle) ? g.subtitle : (G.subtitle || ''),
       chapters: g.chapters.map(ch => ({ id: ch.id, title: ch.title, sections: ch.sections.map(sec => ({ h: sec.h, html: cleanHtml(sec.html) })) })),
     };
   }
   function useLatest(g){
-    if(view) return false; // Help is already drawn: the newer words show next time the app opens
+    if((g.rev || 0) < (G.rev || 0)) return false; // written for an older version of the app than this one
     G = g;
     return true;
   }
-  if(backdrop){
+  if(document.getElementById('main-menu')){ // in the app
     try{
       const saved = fromWeb(JSON.parse(localStorage.getItem(LATEST_KEY) || 'null'));
       if(saved) useLatest(saved);
@@ -1236,58 +1177,65 @@ window.HELP_GUIDE = {
     }, 20000); // after the app's own start-up work
   }
 
-  function openHelp(){
-    if(!backdrop) return;
-    if(!view){
-      view = render(document.getElementById('help-card'), {
-        logo: 'logos/app.webp',
-        closeBtn: true,
-        scroller: () => backdrop,
-      });
-      view.book.querySelector('.hp-close').addEventListener('click', closeHelp);
+  // ---------- In the app: the menu's Help section (menu.js) ----------
+  let size = 2; // the guide's own text size, kept between visits
+  try{
+    const saved = localStorage.getItem(SIZE_KEY);
+    if(saved !== null && Number(saved) >= 0 && Number(saved) < SIZES.length) size = Number(saved);
+  }catch(e){}
+
+  function fill(box, html){
+    const page = document.createElement('div');
+    page.className = 'hp-book';
+    page.style.setProperty('--hp-scale', SIZES[size]);
+    page.innerHTML = html;
+    page.querySelectorAll('[data-diagram="thor"]').forEach(el => { el.outerHTML = diagram(); });
+    page.querySelectorAll('img').forEach(img => {
+      img.removeAttribute('loading');
       // Pictures come from the app. One added to the guide after this release isn't in the app yet: load it from the
       // website instead (the next release builds it in).
-      view.book.querySelectorAll('img[src^="help/img/"]').forEach(img => img.addEventListener('error', () => {
-        img.src = SITE + img.getAttribute('src');
-      }, { once: true }));
-    }
-    backdrop.classList.add('open');
-    if(typeof closeDropdownMenu === 'function') closeDropdownMenu();
-  }
-  function closeHelp(){
-    if(backdrop) backdrop.classList.remove('open');
-  }
-
-  const openBtn = document.getElementById('btn-help-open');
-  if(openBtn) openBtn.addEventListener('click', openHelp);
-
-  // Controller keys while Help is open. Names are Android's: "y" is the button labelled X on the Thor and "x" the one
-  // labelled Y. Returns true when the key was used here.
-  function key(name){
-    if(!view || !backdrop || !backdrop.classList.contains('open')) return false;
-    if(name === 'y'){
-      if(view.book.classList.contains('hp-bar-hidden')) view.toggleBar();
-      if(window.PadKeyboard) window.PadKeyboard.open(view.input);
-      else{
-        view.input.focus();
-        try{ if(window.PadNative) window.PadNative.showKeyboard(); }catch(e){}
+      if(/^help\/img\//.test(img.getAttribute('src'))){
+        img.addEventListener('error', () => { img.src = SITE + img.getAttribute('src'); }, { once: true });
       }
-      return true;
-    }
-    if(name === 'x'){ view.toggleBar(); return true; }
-    if(name === 'l1' || name === 'r1'){ view.chapter(name === 'r1' ? 1 : -1); return true; }
-    if(name === 'l2' || name === 'r2'){ view.textSize(name === 'r2' ? 1 : -1); return true; }
-    return false;
-  }
-  // The back button: a search is cleared first, then Help closes (gamepad.js does the closing).
-  function back(){
-    if(!view || !backdrop || !backdrop.classList.contains('open')) return false;
-    if(view.book.classList.contains('hp-bar-hidden')){ view.toggleBar(); return true; }
-    if(view.hasQuery()){ view.clear(); return true; }
-    return false;
+    });
+    box.replaceChildren(page);
+    return page;
   }
 
-  window.HelpBook = { render, open: openHelp, close: closeHelp, key, back };
+  window.HelpBook = {
+    render,
+    chapters: () => G.chapters.map(c => ({ id: c.id, title: c.title })),
+    // Draws one chapter. False when there is no chapter of that name.
+    chapter(box, id){
+      const i = G.chapters.findIndex(c => c.id === id);
+      if(i < 0) return false;
+      fill(box, chapterHtml(G.chapters[i], i + 1));
+      return true;
+    },
+    // Draws the topics that have every word typed, with the words marked, and returns how many there are.
+    search(box, text){
+      const words = fold(text.trim()).split(/\s+/).filter(Boolean);
+      if(!words.length){ box.replaceChildren(); return 0; }
+      const page = fill(box, G.chapters.map((ch, i) => chapterHtml(ch, i + 1)).join(''));
+      let hits = 0;
+      page.querySelectorAll('.hp-chapter').forEach(ch => {
+        const title = fold(ch.querySelector('.hp-ch-head').textContent);
+        ch.querySelectorAll('.hp-folio').forEach(x => x.remove());
+        ch.querySelectorAll('.hp-sec').forEach(s => {
+          const words2 = fold(s.textContent) + ' ' + title;
+          if(words.every(w => words2.includes(w))){ hits++; highlight(s, words); }
+          else s.remove();
+        });
+        if(!ch.querySelector('.hp-sec')) ch.remove();
+      });
+      return hits;
+    },
+    textSize(box, dir){
+      size = Math.max(0, Math.min(SIZES.length - 1, size + dir));
+      box.querySelectorAll('.hp-book').forEach(b => b.style.setProperty('--hp-scale', SIZES[size]));
+      try{ localStorage.setItem(SIZE_KEY, String(size)); }catch(e){}
+    },
+  };
 })();
 
 </script>

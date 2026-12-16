@@ -1,5 +1,5 @@
 // The words of the Help guide. Help (help.js) shows them in the app, and the same file builds the web version
-// (tools/build-help-page.py), so there is only one copy to keep up to date.
+// (tools/build_help_page.py), so there is only one copy to keep up to date.
 //
 // Each chapter is a list of sections. A section's html can use:
 //   <span class="hk">B</span>       a face button (round)        <span class="hk sh">L1</span>  a shoulder or other button
@@ -62,6 +62,8 @@ window.HELP_GUIDE = {
       in the setup, or tap <b>Open Launcher Settings</b> in the tracker. The key is on the settings page of your
       RetroAchievements account. Copy it there, then press the <b>paste button</b> at the right of the Web API key box.
       The on-screen keys have the same button (<span class="hk sh">L2</span> on a controller).</p>
+      <p>Press <b>Next</b> and the setup checks your login. It says who you're connected as, or whether it's the
+      username or the key that's wrong.</p>
       <div class="hp-note">Your login and API keys stay on your device. They are never included in cloud sync or in
       exported backups.</div>` },
   ]},
@@ -149,12 +151,13 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">A</span></td><td>Close the viewer</td></tr>
       </table>` },
     { h: 'In this Help booklet', html: `
+      <p>The booklet opens in the menu, a chapter at a time, on whichever screen the menu is on.</p>
       <table class="hp-keys">
         <tr><td><span class="hk">X</span></td><td>Search the booklet</td></tr>
         <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span></td><td>Previous / next chapter</td></tr>
         <tr><td><span class="hk sh">L2</span> <span class="hk sh">R2</span></td><td>Smaller / larger text</td></tr>
-        <tr><td><span class="hk">Y</span></td><td>Hide or show the top bar for a full-screen read</td></tr>
-        <tr><td><span class="hk">A</span></td><td>Close the search, then Help</td></tr>
+        <tr><td><span class="hk sh">D-pad</span> or right stick</td><td>Scroll</td></tr>
+        <tr><td><span class="hk">A</span></td><td>Back to the chapters, or clear the search</td></tr>
       </table>` },
     { h: 'Typing with the controller', html: `
       <p>Press <span class="hk">B</span> on any text box, or <span class="hk">X</span> to jump to a search box, and a
@@ -540,7 +543,7 @@ window.HELP_GUIDE = {
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · ARMSX1 · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
       NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
       XenDroid · X360 Mobile · aPS3e · Flycast · GBA DS</p>
-      <p>The setup wizard (step 4, <b>Your Emulators</b>) only lists the systems you have ROMs for, each with the
+      <p>The <b>Emulators</b> page in Launcher Settings only lists the systems you have ROMs for, each with the
       emulators and RetroArch cores that are installed. If both the 64-bit and 32-bit RetroArch are installed, each
       system can use either one.</p>
       <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
@@ -549,17 +552,17 @@ window.HELP_GUIDE = {
       <p>Press the controller button next to Play in a game's profile and pick an emulator. Only that game uses it.
       Choose <b>Default</b> to go back to the system's setting.</p>` },
     { h: 'Your own launch commands', html: `
-      <p>For an emulator the app doesn't know, or to start a console a different way, add a launch command in
-      <b>Your Emulators</b>. Commands use ES-DE's format. Tick <b>Shows both screens itself</b> for emulators that draw
+      <p>For an emulator the app doesn't know, or to start a console a different way, add a launch command on
+      the <b>Emulators</b> page in Launcher Settings. Commands use ES-DE's format. Tick <b>Shows both screens itself</b> for emulators that draw
       on both screens.</p>` },
     { h: 'Xnes3D+', html: `
       <p>Xnes3D+ plays NES games in 3D, and the launcher can start games in it directly. Many games have a 3D profile,
       and Smart 3D works out the 3D for games without one. For 3D profiles, ask on the community Discord.</p>` },
     { h: 'After a game closes', html: `
-      <p>With <b>Back to tracker after a game</b> on, the top screen goes back to the tracker's art when you quit the
-      emulator, and your playtime and progress are brought up to date. This needs <b>usage access</b>, which is only
-      used to see whether the emulator is still open. Turn it on in Launcher Settings.</p>
-      <p>On AYN consoles (Thor, Odin), <b>Close emulators after a game</b> (Launcher Settings) also closes the emulator
+      <p>With <b>Usage Access</b> on, the top screen goes back to the tracker's art when you quit the
+      emulator, and your playtime and progress are brought up to date. It's only used to see
+      whether the emulator is still open. Turn it on in Launcher Settings, under <b>Your Data</b>.</p>
+      <p>On AYN consoles (Thor, Odin), it also closes the emulator
       when you leave its game for the launcher or the home screen, instead of leaving it paused in the background. The
       next game then starts fresh, and the save is finished before Save Manager backs it up. Progress that isn't saved
       in the game or in a save state is lost when it closes. Switching to another app doesn't close it.</p>` },
@@ -602,7 +605,7 @@ window.HELP_GUIDE = {
       <p>On two screens, typing happens on the bottom screen. Tap a text box, or press <b>B</b> on it, and keys open
       there: tap them or use the controller, then <b>Done</b>. Tapping opens a <b>Use Android keyboard</b> button too,
       for Android's own keyboard.</p>` },
-    { h: 'Welcome', html: `
+    { h: 'Your Data', html: `
       <ul>
         <li><b>File Access:</b> needed to find your games and artwork.</li>
         <li><b>Usage Access:</b> lets the tracker come back after a game, closes the emulator so the next game starts
@@ -610,7 +613,7 @@ window.HELP_GUIDE = {
         <li><b>Back Up Saves Automatically:</b> Save Manager backs up a game's save each time you close it (see
         <a href="#hp-profile">Game Profiles</a>).</li>
         <li><b>Google Drive Sync:</b> sign in to keep your devices in step and to back up and import saves across them.
-        The same setting is in the Data window.</li>
+        The same setting is in the menu, under <b>Data and Sync</b>.</li>
         <li><b>Always Send Crash Reports:</b> if the app ever closes unexpectedly, Last Played asks whether to send a
         report of what went wrong. Turn this on to send them without asking. Reports never include your username, keys
         or game files.</li>
@@ -702,7 +705,7 @@ window.HELP_GUIDE = {
       <p>In RetroArch they go in its <b>system</b> folder, with the exact names the core asks for. Standalone emulators
       have you choose the file or folder in their own settings.</p>` },
     { h: 'The top screen doesn’t come back after a game', html: `
-      <p>Allow usage access in Launcher Settings (<b>Back to tracker after a game</b>).</p>` },
+      <p>Turn on <b>Usage Access</b> in Launcher Settings, under <b>Your Data</b>.</p>` },
     { h: 'A game has no art', html: `
       <p>Art is fetched game by game as you open profiles. With ES-DE, check that its data folder is chosen and that
       the game was scraped there. Tap the top screen to look for more fan art.</p>` },

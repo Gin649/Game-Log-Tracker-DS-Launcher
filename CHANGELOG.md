@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.5 (coming soon)
+## v1.4.5
 
 ### Added
 - A new menu. It fills the screen, with its sections on the left (Launcher Settings, Display, RetroAchievements, Controller, Data and Sync, Social, Help and About) and the one you pick on the right. L1 and R1 step through them and the right stick scrolls. On two screens it opens on the top screen, or on the bottom one while a game is running. On a phone the sections are a list, and each one opens from there.
