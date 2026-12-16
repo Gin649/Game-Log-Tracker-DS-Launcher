@@ -72,6 +72,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     $('#in-user').value = saved.username;
     loadAll();
   }
+  raLoginLookedFor = true;
   updateRaConnectionView();
 })();
 

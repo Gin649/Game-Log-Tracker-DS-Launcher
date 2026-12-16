@@ -134,6 +134,8 @@ public class SetupActivity extends Activity {
     private final java.util.Set<String> helpOpen = new java.util.HashSet<String>();
     /** Tracker Screen: "auto", "top" or "bottom". Top is what Display Options called "Tracker on top screen". */
     private String trackerScreen = "auto";
+    /** Set just before opening the wizard to have it start on the accounts page, this once. */
+    static volatile boolean openAtAccounts;
     private Button backBtn;
     private Button nextBtn;
     private int step;
@@ -215,6 +217,8 @@ public class SetupActivity extends Activity {
         singleScreen = DisplayPicker.singleScreen(this);
         singleWhich = DisplayPicker.singleWhich(this);
         restoreDraft();
+        if (openAtAccounts && !firstRun) step = 2;
+        openAtAccounts = false;
 
         trackerScreen = get("trackerScreen", "1".equals(get("trackerOnTop", "0")) ? "top" : "bottom");
         if (!"top".equals(trackerScreen)) trackerScreen = "bottom"; // "auto" from the first test build meant the bottom screen

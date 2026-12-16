@@ -1021,6 +1021,13 @@ final class ThorBridge {
         });
     }
 
+    /** Launcher Settings, straight on the page with the RetroAchievements login. */
+    @JavascriptInterface
+    public void openAccountSettings() {
+        SetupActivity.openAtAccounts = true;
+        openSettings();
+    }
+
     @JavascriptInterface
     public void openSettings() {
         act.runOnUiThread(new Runnable() {

@@ -237,11 +237,21 @@ async function loadAll(opts){
   });
 }
 
+// Without an account the tabs are still there, with a note under them on how to connect one (see .no-ra in the
+// stylesheet). Nothing shows until the saved login has been looked for, so the note doesn't flash by at every start.
+let raLoginLookedFor = false;
 function updateRaConnectionView(){
   const hasRa = !!creds;
-  $('#ra-placeholder').style.display = hasRa ? 'none' : 'block';
-  $('#ra-content').style.display = hasRa ? 'block' : 'none';
+  const el = $('#ra-content');
+  el.classList.toggle('no-ra', !hasRa);
+  el.style.display = hasRa || raLoginLookedFor ? 'block' : 'none';
 }
+$('#btn-ra-note').addEventListener('click', () => {
+  if(thorBridge && typeof thorBridge.openAccountSettings === 'function'){
+    try{ thorBridge.openAccountSettings(); return; }catch(e){}
+  }
+  openRaConnectModal();
+});
 function showDashboard(){
   $('#dashboard').style.display = 'block';
   $('#menu-wrap').style.display = 'block';

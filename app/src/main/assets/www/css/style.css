@@ -227,6 +227,15 @@
   #dashboard{display:none;}
 
 
+  /* No RetroAchievements account yet: the tabs stay, with a note under them instead of their pages. Apps still works. */
+  .ra-note{display:none;text-align:center;max-width:560px;margin:48px auto;padding:0 20px;text-wrap:balance;}
+  .ra-note p{margin:0 0 8px;font-size:0.9375rem;line-height:1.5;color:var(--text);}
+  .ra-note .ra-note-sub{font-size:0.8125rem;color:var(--muted);margin-bottom:20px;}
+  .ra-note .btn-primary{width:auto;min-height:44px;}
+  #ra-content.no-ra .ra-note{display:block;}
+  #ra-content.no-ra #profile-hero,#ra-content.no-ra #system-chips,#ra-content.no-ra .tab-panel:not(#tab-apps){display:none;}
+  #ra-content.no-ra #tab-apps.active ~ .ra-note{display:none;}
+
   .profile-hero{
     background:linear-gradient(135deg, var(--panel-2), var(--panel));
     border:1px solid var(--border);

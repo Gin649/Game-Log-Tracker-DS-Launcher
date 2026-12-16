@@ -118,11 +118,6 @@
 
   <div id="dashboard">
 
-    <div id="ra-placeholder" style="display:none; text-align:center; max-width: 440px; margin: 60px auto; padding: 0 20px;">
-      <p style="font-size:0.875rem; color: var(--text); line-height: 1.6;">Please click the settings menu to connect your RetroAchievements account and start tracking your gaming.</p>
-      <p style="font-size:0.75rem; color: var(--muted); margin-top: 8px;">Tap the <strong style="color: var(--gold);">☰</strong> menu above → <strong style="color: var(--gold);">Connect RetroAchievements</strong>.</p>
-    </div>
-
     <div id="ra-content" style="display:none;">
     <div class="profile-hero" id="profile-hero"></div>
 
@@ -214,6 +209,14 @@
       </div>
       </div>
       <div id="backlog-table-wrap"><div class="loading">Loading</div></div>
+    </div>
+
+    <!-- Shown under the tabs in place of their pages until a RetroAchievements account is connected. It has to stay
+         after #tab-apps: Apps works without an account, and the stylesheet hides this while that tab is open. -->
+    <div id="ra-placeholder" class="ra-note">
+      <p>Connect your RetroAchievements account in Launcher Settings.</p>
+      <p class="ra-note-sub">Your games, progress and unlocks will show up here.</p>
+      <button class="btn-primary" id="btn-ra-note">Open Launcher Settings</button>
     </div>
     </div>
   </div>

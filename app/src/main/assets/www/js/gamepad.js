@@ -641,7 +641,7 @@
       if(lib) lib.click();
       input = find();
     }
-    if(!input) return;
+    if(!input || !isVisible(input)) return; // hidden until an account is connected
     input.scrollIntoView({ block: 'center' });
     typeInto(input);
   }
