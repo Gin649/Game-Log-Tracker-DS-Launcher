@@ -1355,6 +1355,7 @@ public class SetupActivity extends Activity {
         raSec = openSection("ra", "RetroAchievements", "", MUTED, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
         etKey = field("Web API key", raKey, false);
+        pasteButton(etKey);
         raNote = text("", 13, MUTED);
         link("Find your RetroAchievements key here \u2197", "https://retroachievements.org/settings");
         endSection();
@@ -1382,8 +1383,22 @@ public class SetupActivity extends Activity {
 
         openSection("sgdb", "SteamGridDB (Optional)", sgdbKey.isEmpty() ? "Not set" : "Key Set", sgdbKey.isEmpty() ? MUTED : TEAL, HELP_SGDB, null, false);
         etSgdb = field("SteamGridDB API key", sgdbKey, false);
+        pasteButton(etSgdb);
         link("Find your SteamGridDB key here \u2197", "https://www.steamgriddb.com/profile/preferences/api");
         endSection();
+    }
+
+    /** Puts the copied key in its box, in place of what is there. One press, by touch or with the controller. */
+    private void pasteButton(final EditText box) {
+        action("Paste key", v -> {
+            String key = SetupInfo.copied(this).replaceAll("\\s+", "");
+            if (key.isEmpty()) {
+                Toast.makeText(this, "Nothing to paste. Copy your key first.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (info != null) info.cancelEdit();
+            box.setText(key);
+        });
     }
 
     private boolean raFilled() {

@@ -59,9 +59,9 @@ final class SetupInfo extends Presentation {
             {"+", "=", "*", "%", "$", "~", "\"", ",", "<", ">"},
             {"[", "]", "{", "}", "|", "\\", "^", "`", "-", "."},
     };
-    private static final String[] BOTTOM = {"{shift}", "{sym}", "{space}", "{del}", "{done}"};
-    private static final String PAD_HELP = "B type   A delete   X space   Y capitals   R2 symbols   L1 / R1 cursor   Start done";
-    private static final String TOUCH_HELP = "Tap the keys to type, then Done.";
+    private static final String[] BOTTOM = {"{shift}", "{sym}", "{space}", "{paste}", "{del}", "{done}"};
+    private static final String PAD_HELP = "B type   A delete   X space   Y capitals   R2 symbols   L2 paste   L1 / R1 cursor   Start done";
+    private static final String TOUCH_HELP = "Tap the keys to type, or Paste what you copied, then Done.";
     private LinearLayout keyboard;
     private TextView preview;
     private TextView padHelp;
@@ -71,6 +71,7 @@ final class SetupInfo extends Presentation {
     private int row = 1, col = 0;
     private int caret;
     private String typed = "";
+    private boolean untouched;     // nothing changed since the box opened: a paste replaces what was there
     private boolean masked;
     private int swallowUp = -1;    // the button that closed the box: its release must not reopen it
 
@@ -281,6 +282,7 @@ final class SetupInfo extends Presentation {
         editLabel.setText(what);
         typed = value == null ? "" : value;
         caret = typed.length();
+        untouched = true;
         caps = false;
         sym = false;
         row = 1;
@@ -403,6 +405,7 @@ final class SetupInfo extends Presentation {
             case "{shift}": return caps ? "abc" : "ABC";
             case "{sym}": return sym ? "abc" : "#+=";
             case "{space}": return "Space";
+            case "{paste}": return "Paste";
             case "{del}": return "⌫";
             case "{done}": return "Done";
             default: return caps ? k.toUpperCase(java.util.Locale.ROOT) : k;
@@ -461,13 +464,41 @@ final class SetupInfo extends Presentation {
         preview.setText(b.toString());
     }
 
+    /** The text copied last, without the spaces and line breaks copying can bring along at its ends, or "". */
+    static String copied(android.content.Context c) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            android.content.ClipData clip = cm == null ? null : cm.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) return "";
+            CharSequence s = clip.getItemAt(0).coerceToText(c);
+            return s == null ? "" : s.toString().replaceAll("[\\r\\n]+", " ").trim();
+        } catch (Exception e) {
+            return ""; // Android only lets the app in front read it
+        }
+    }
+
+    private void paste() {
+        String s = copied(getContext());
+        if (s.isEmpty()) {
+            android.widget.Toast.makeText(getContext(), "Nothing to paste. Copy it first.", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (untouched) { // an old key, say: the new one goes in its place, not after it
+            typed = "";
+            caret = 0;
+        }
+        type(s);
+    }
+
     private void type(String s) {
+        untouched = false;
         typed = typed.substring(0, caret) + s + typed.substring(caret);
         caret += s.length();
         drawPreview();
     }
 
     private void backspace() {
+        untouched = false;
         if (caret == 0) return;
         typed = typed.substring(0, caret - 1) + typed.substring(caret);
         caret--;
@@ -481,6 +512,7 @@ final class SetupInfo extends Presentation {
             case "{shift}": caps = !caps; buildKeys(); break;
             case "{sym}": sym = !sym; buildKeys(); break;
             case "{space}": type(" "); break;
+            case "{paste}": paste(); break;
             case "{del}": backspace(); break;
             case "{done}": finishEdit(true); break;
             default: type(caps ? k.toUpperCase(java.util.Locale.ROOT) : k);
@@ -545,8 +577,9 @@ final class SetupInfo extends Presentation {
             case KeyEvent.KEYCODE_BUTTON_Y: if (e.getRepeatCount() == 0) type(" "); break;
             case KeyEvent.KEYCODE_BUTTON_X: if (e.getRepeatCount() == 0) { caps = !caps; buildKeys(); } break;
             case KeyEvent.KEYCODE_BUTTON_R2: if (e.getRepeatCount() == 0) { sym = !sym; buildKeys(); } break;
-            case KeyEvent.KEYCODE_BUTTON_L1: if (caret > 0) { caret--; drawPreview(); } break;
-            case KeyEvent.KEYCODE_BUTTON_R1: if (caret < typed.length()) { caret++; drawPreview(); } break;
+            case KeyEvent.KEYCODE_BUTTON_L2: if (e.getRepeatCount() == 0) paste(); break;
+            case KeyEvent.KEYCODE_BUTTON_L1: untouched = false; if (caret > 0) { caret--; drawPreview(); } break;
+            case KeyEvent.KEYCODE_BUTTON_R1: untouched = false; if (caret < typed.length()) { caret++; drawPreview(); } break;
             case KeyEvent.KEYCODE_BUTTON_START: if (e.getRepeatCount() == 0) closeBy(code, true); break;
             default: break;
         }
