@@ -12,6 +12,6 @@ convert a CHD or RVZ first.
 
 `build-chdman.sh` and `build-dolphin-tool.sh` are Joey's (JoeyOS) scripts for producing those two
 binaries from the official MAME and Dolphin sources, used with his permission. Both programs are
-GPL-2.0 (texts in `/licences`). They run as separate programs, so they don't change the licence of
+GPL-2.0 (texts in `/app/src/main/assets/www/licences`). They run as separate programs, so they don't change the licence of
 the rest of the app, but if you ship them, keep the licence texts and a pointer to the source
 (the official MAME and Dolphin repositories, at the commits named in the scripts).

@@ -202,19 +202,7 @@ final class ThorBridge {
         Prefs.put(act, "startupAnim", on ? "1" : "0");
     }
 
-    /** The game's cartridge or disc floating on the top screen while its profile is open (on unless switched off). */
-    @JavascriptInterface
-    public boolean floatCart() {
-        return !"0".equals(Prefs.get(act, "floatCart", "1"));
-    }
-
-    @JavascriptInterface
-    public void setFloatCart(boolean on) {
-        Prefs.put(act, "floatCart", on ? "1" : "0");
-        ArtBus.set(ArtBus.get()); // the top screen draws again, with or without the cartridge
-    }
-
-    /** "Tracker on top screen" (Display Options). */
+    /** The tracker is on the top screen (Launcher Settings, Screens). */
     @JavascriptInterface
     public boolean trackerOnTop() {
         return "1".equals(Prefs.get(act, "trackerOnTop", "0"));
@@ -1021,11 +1009,23 @@ final class ThorBridge {
         });
     }
 
+    /** Launcher Settings, straight on one of its pages (1 Your Data, 2 Accounts, 3 Folders, 4 Emulators, 5 Screens). */
+    @JavascriptInterface
+    public void openSettingsAt(int page) {
+        SetupActivity.openAtPage = page;
+        openSettings();
+    }
+
     /** Launcher Settings, straight on the page with the RetroAchievements login. */
     @JavascriptInterface
     public void openAccountSettings() {
-        SetupActivity.openAtAccounts = true;
-        openSettings();
+        openSettingsAt(2);
+    }
+
+    /** What the menu's Launcher Settings list needs to know: whether each page still has something to do. */
+    @JavascriptInterface
+    public String setupStatus() {
+        return SetupActivity.status(act).toString();
     }
 
     @JavascriptInterface

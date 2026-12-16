@@ -196,13 +196,8 @@ function markPortNewSeen(id){
   try{ localStorage.setItem(PORT_NEW_SEEN_KEY, JSON.stringify(seen)); }catch(e){}
 }
 // The little gold dot on a Library or Backlog game (tile, cart or list view) when a port with RetroAchievements came
-// out for it in the last week. Same ports as the profile's NEW line. Opening the game clears its dot, and Display
-// Options can turn the dots off ("New port dot", on by default).
-const NEW_PORT_DOT_KEY = 'new-port-dot';
+// out for it in the last week. Same ports as the profile's NEW line. Opening the game clears its dot.
 const NEW_PORT_DOT_SEEN_KEY = 'new-port-dot-seen';
-function newPortDotOn(){
-  try{ return localStorage.getItem(NEW_PORT_DOT_KEY) !== '0'; }catch(e){ return true; }
-}
 let newPortIdx = null, newPortIdxOf = null, newPortIdxAt = 0;
 // title key -> the new RA ports for it, worked out again at most once a minute (or when the list changes)
 function newPortGameIndex(){
@@ -229,7 +224,7 @@ function newPortDotSeen(){
   try{ return JSON.parse(localStorage.getItem(NEW_PORT_DOT_SEEN_KEY) || '{}') || {}; }catch(e){ return {}; }
 }
 function newPortsForDot(g){
-  if(!g || !newPortDotOn() || isHackTitle(g.Title)) return [];
+  if(!g || isHackTitle(g.Title)) return [];
   const idx = newPortGameIndex();
   if(!idx || !idx.size) return [];
   const ports = idx.get(portTitleKey(g.Title));
@@ -810,22 +805,6 @@ function withPortTime(gameId, est){
   if(est && est.real && est.hours != null) return Object.assign({}, est, { hours: Number(est.hours) + hours });
   return { hours, real: true, beaten: false };
 }
-
-// Display Options: New port dot (launcher only, since ports are only here).
-(function(){
-  const row = document.getElementById('new-port-dot-row'), sw = document.getElementById('new-port-dot-switch');
-  if(!row || !sw || !window.ThorBridge || typeof window.ThorBridge.portState !== 'function') return;
-  row.style.display = '';
-  const show = on => { sw.classList.toggle('on', on); sw.setAttribute('aria-checked', String(on)); };
-  show(newPortDotOn());
-  sw.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const on = !newPortDotOn();
-    try{ localStorage.setItem(NEW_PORT_DOT_KEY, on ? '1' : '0'); }catch(err){}
-    show(on);
-    if(typeof renderLibraryViews === 'function') renderLibraryViews();
-  });
-})();
 
 // Coming back to the app (after a game, or the next morning): look for the day's new list if it's due.
 document.addEventListener('visibilitychange', () => {

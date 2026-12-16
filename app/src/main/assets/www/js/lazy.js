@@ -21,11 +21,6 @@ function loadHelp(){
   return loadScriptOnce('js/help-content.js').then(() => loadScriptOnce('js/help.js'));
 }
 document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('btn-help-open');
-  if(btn) btn.addEventListener('click', () => {
-    if(window.HelpBook) return; // help.js has its own click handler once it is in
-    loadHelp().then(() => { if(window.HelpBook) window.HelpBook.open(); }).catch(() => {});
-  });
   // Help also checks the website for a newer guide about 20 seconds after start, so it is read in quietly
   // once the app has settled, rather than at start.
   setTimeout(() => { loadHelp().catch(() => {}); }, 15000);

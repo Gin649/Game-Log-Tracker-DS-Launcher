@@ -264,6 +264,7 @@ function updateRaConnectionView(){
   const el = $('#ra-content');
   el.classList.toggle('no-ra', !hasRa);
   el.style.display = hasRa || raLoginLookedFor ? 'block' : 'none';
+  if(typeof renderMenuRa === 'function') renderMenuRa();
 }
 $('#btn-ra-note').addEventListener('click', () => {
   if(thorBridge && typeof thorBridge.openAccountSettings === 'function'){
@@ -322,8 +323,10 @@ $('#btn-connect').addEventListener('click', async () => {
   }
 });
 
-$('#btn-hardcore-toggle').addEventListener('click', () => {
-  statsMode = statsMode === 'hardcore' ? 'casual' : 'hardcore';
+// Menu, RetroAchievements: casual or hardcore progress
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+  if(statsMode === b.dataset.mode) return;
+  statsMode = b.dataset.mode;
   applyStatsModeLabel();
   saveStatsMode(statsMode);
   if(lastProfile) renderProfile(lastProfile);
@@ -340,7 +343,7 @@ $('#btn-hardcore-toggle').addEventListener('click', () => {
     if(beatenAchWrap && list) beatenAchWrap.innerHTML = renderBeatenAchievementsList(list, statsMode === 'hardcore');
   }
   refreshOpenSubsetPanels();
-});
+}));
 // Searching redraws the list a moment after the last key, not once for every letter typed.
 function afterTyping(fn){
   let timer = 0;

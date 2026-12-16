@@ -6,8 +6,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 /**
- * The "Tracker on top screen" setting (Display Options). With it on, the tracker sits on the top screen and the fan art
- * and cartridge on the bottom one while you are in the menus. When a game starts the two swap back to the usual layout
+ * Tracker Screen set to Top Screen (Launcher Settings, Screens). The tracker then sits on the top screen and the fan
+ * art and cartridge on the bottom one while you are in the menus. When a game starts the two swap back to the usual layout
  * (game on top, tracker underneath), and when the game closes they swap again.
  *
  * While a game runs everything is the normal layout, so the rest of the app only has to ask DisplayPicker where the

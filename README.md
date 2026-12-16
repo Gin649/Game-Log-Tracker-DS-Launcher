@@ -63,7 +63,7 @@ On the Thor, with the fan art and title on the top screen and the tracker on the
 
 ## What it does
 
-**Two screens, one app.** The bottom screen is the Game Log Tracker. The top screen shows art for the game you have open, or the logo on the main menu. Open a game, press Play, and it starts on the top screen, every emulator included, with a short old-TV start-up animation you can turn off in Display Options. The tracker remains on the bottom screen to keep track of your game. When the game closes, the top screen returns to showing fan art and menus etc.
+**Two screens, one app.** The bottom screen is the Game Log Tracker. The top screen shows art for the game you have open, or the logo on the main menu. Open a game, press Play, and it starts on the top screen, every emulator included, with a short old-TV start-up animation you can turn off in the menu, under Display. The tracker remains on the bottom screen to keep track of your game. When the game closes, the top screen returns to showing fan art and menus etc.
 
 **One screen only.** On a two-screen device, the setup wizard can run the app on just the top or the bottom screen, with the tracker and the game art together. Games and apps then open on the other screen.
 
@@ -72,7 +72,7 @@ On the Thor, with the fan art and title on the top screen and the tracker on the
 - **Last Played** with your RetroAchievements profile, recently played games and your latest unlocks. It keeps up while you play: every 15 seconds it checks for new unlocks, and the game's card, Recent unlocks, the Achievement Tracker and your points update by themselves, with BEATEN or MASTERED as soon as you get there.
 - **Currently playing** sits at the top of Last Played: the game you're playing (or last played) with RetroAchievements' live status, and a **Resume** button that takes you back into a running game or starts it again.
 - **Game of the Month clubs** at the bottom of Last Played: a tab for each club (Gin649's GotM, PRGC, RH GotX, Club Retro and RA's Achievement of the Week) with the games it's playing, when each ends, and where you are with each one (Backlog, In progress, Beaten or Mastered). Pick a game to open it, or to add it to your Backlog first if you don't have it, including picks that aren't on RetroAchievements, like PC games. Join links open in the Discord app.
-- **Game Library** with every game you've played on RA. Search it, filter by system, and see progress, awards and playtime. The three games you played most recently sit at the top under a Recently Played heading, then everything else is listed by name under All Games A–Z. All stays pinned at the left of the console row while the other consoles scroll beside it. Tap a column heading to sort by anything else. Pick a console and the top three are the last ones you played on that console. Game Library and Backlog can also be shown as tiles instead of a list: turn on Tile View under Display Options, Game view, then pinch to choose from 1 to 6 tiles per row. With one game per row, left and right go to the previous or next game, the top screen shows the highlighted game's art, and X starts it straight away.
+- **Game Library** with every game you've played on RA. Search it, filter by system, and see progress, awards and playtime. The three games you played most recently sit at the top under a Recently Played heading, then everything else is listed by name under All Games A–Z. All stays pinned at the left of the console row while the other consoles scroll beside it. Tap a column heading to sort by anything else. Pick a console and the top three are the last ones you played on that console. Game Library and Backlog can also be shown as tiles instead of a list: choose Tiles for Game Library View in the menu, under Display, then pinch to choose from 1 to 6 tiles per row. With one game per row, left and right go to the previous or next game, the top screen shows the highlighted game's art, and X starts it straight away.
 - **Console tabs** can be put in your own order and renamed. Hold a tab in Game Library or Backlog, drag a tab to move it, tap it to rename it, and press the teal OK button to finish. Game Library and Backlog share one order, Beaten uses your names, and the app remembers them.
 - **Backlog** is for games you plan to play, including games from systems RA doesn't track. It's sorted by name. Besides searching by title, Add game can pick games straight from your ROM files (several at once), or add every game in a system folder. Each is matched to its RetroAchievements entry by name, and one RA doesn't list is added as a plain entry, and its picture is filled in from your frontend's media, then LaunchBox, SteamGridDB (with a key), then IGDB. A game leaves the Backlog and goes to the Library as soon as you press Play. A game RA doesn't list gets Now Playing ticked for you at that moment. Games RA doesn't list, or that have no achievements, show in Recently played too, with their playtime counted by the app while the game is on screen (this uses the same usage access as the top-screen watcher).
 - **Play log** for games on PlayStation 5, Xbox Series X|S, Nintendo Switch 2 and PC, which have no emulator to count your time. In the game's profile, open Play log (collapsed by default) and add each session with the date and the time in hours and minutes. Edit or delete one later. The total is kept as the game's Playtime, the newest session date decides where it sits in Last Played, and your first session ticks Now Playing.
@@ -145,12 +145,12 @@ A game's profile opens at the top with the highlight on Play on this device, and
 
 ### Other things
 
-- **Smooth motion.** Tabs and lists slide in from the side you moved to, and a game's profile zooms in as the library zooms away behind it. Display Options, Motion, Reduced turns it off.
+- **Smooth motion.** Tabs and lists slide in from the side you moved to, and a game's profile zooms in as the library zooms away behind it. Android's Remove animations setting turns it off.
 - **Safe mode.** Hold Start and Select for three seconds, or it opens by itself if the app closes unexpectedly three times in a row. From there you can start the launcher again, choose another home app, open Launcher settings or App info, or get help on Discord. Nothing is changed or deleted.
-- Themes under Display Options: Retro (the original look), Nintendo, Playstation and Xbox. Each changes the colours, the font and the header logo, on both screens and in Launcher settings.
-- **Help**, at the bottom of the menu: a full instruction booklet with pictures of every screen, also online as the [user guide](https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html).
-- Text size controls and the List / Tile view choice under Display Options in the menu, and a tracker size setting for the bottom screen in Launcher settings.
-- An optional clock and battery readout, with the battery shown as pixel hearts. Turn it on under Display in the menu.
+- Themes in the menu, under Display: Retro (the original look), Nintendo, Playstation and Xbox. Each changes the colours, the font and the header logo, on both screens and in Launcher settings.
+- **Help**, in the menu: a full instruction booklet with pictures of every screen, also online as the [user guide](https://gin649.github.io/Game-Log-Tracker-DS-Launcher/user-guide.html).
+- Text size and the List / Tiles choice in the menu, under Display, and a tracker size setting for the bottom screen in Launcher settings.
+- An optional clock and battery readout, with the battery shown as pixel hearts. Turn it on or off in the menu, under Display.
 - The app checks for new versions and offers to download and install them. The prompt shows the new version and points to GitHub or Discord for details.
 - About, at the bottom of the menu, shows the app version and links to GitHub and Discord.
 
@@ -169,16 +169,16 @@ A game's profile opens at the top with the highlight on Play on this device, and
    - On a two-screen device, whether to use one screen only (top or bottom), which screen is the top screen, and how big the text on the tracker should be on the bottom screen. This is automatically configured. For single screen just leave it on automatic. 
 5. Tap Finish. You can change any of it later from the tracker's menu, under Launcher settings.
 
-**Coming from the web version?** The app keeps its own data, so move yours over once. In the web version choose Menu, then Data, then Export. In the app choose Menu, then Data, then Import.
+**Coming from the web version?** The app keeps its own data, so move yours over once. In the web version choose Menu, then Data, then Export. In the app choose Menu, then Data and Sync, then Load a file.
 
 ## Your data
 
 Everything is stored on your device: your RA login, keys, added games, playtime, custom achievement orders, guides, manuals and saved videos.
 
-- **Cloud sync** (optional, in Menu, then Data) keeps your launcher data the same on every device signed in to the same Google account. The copy goes in a hidden app folder in your own Google Drive, and your logins and keys are never included. When both devices have changed, the app asks which copy to keep and makes a safety backup first.
+- **Cloud sync** (optional, in Menu, then Data and Sync) keeps your launcher data the same on every device signed in to the same Google account. The copy goes in a hidden app folder in your own Google Drive, and your logins and keys are never included. When both devices have changed, the app asks which copy to keep and makes a safety backup first.
 - **Backups on this device** are made automatically each day you use the app, and backups from the last 3 days you used it are kept. Back up now makes one straight away. Backups and cloud sync leave out imported guides, downloaded manuals and anything the app can fetch again, so they stay small and quick. Both devices need the same version of the app to sync with each other.
-- **Saved guides and manuals** (in Data) lists every guide you imported and manual you downloaded, biggest first, so you can delete the ones you don't need any more.
-- **Import and export** saves everything to a file or loads it from one.
+- **Saved guides and manuals** (in Data and Sync) lists every guide you imported and manual you downloaded, biggest first, so you can delete the ones you don't need any more.
+- **Backup file** saves everything to a file or loads it from one.
 
 The app keeps its own files (that saved data, plus fetched game art) in a folder you choose in the setup wizard, under Your folders. The default is a GameLogTracker folder in shared storage, so it survives uninstalling the app and switching between debug and release builds. Changing the folder moves what is already saved. Without file access the app falls back to its private folder.
 
@@ -205,6 +205,8 @@ Other sites the app contacts, and why:
 Insert-coin sound by [Free Sounds Library](https://www.freesoundslibrary.com), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Fonts (Space Mono, Inter, Rubik Distressed, Comic Neue, Pixelify Sans, Exo 2 and Open Sans) are from [Google Fonts](https://fonts.google.com), used under the [SIL Open Font License](app/src/main/assets/www/fonts/OFL.txt), which covers them separately from this app's licence.
+
+The full list of sources, and the licences of the open-source parts, is in the app under Menu, About, Credits and licences. The licence texts are in [licences](app/src/main/assets/www/licences).
 
 ## Licence
 

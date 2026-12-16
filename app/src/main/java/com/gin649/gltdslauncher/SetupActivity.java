@@ -75,7 +75,7 @@ public class SetupActivity extends Activity {
     private static final int REQ_DATA = 13;
     private static final int REQ_HOME = 14;
 
-    // The colours of the theme chosen in Display Options (RETRO's until the theme is read in onCreate)
+    // The colours of the theme chosen in the menu (RETRO's until the theme is read in onCreate)
     private static int BG = Color.rgb(21, 18, 31);
     private static int GOLD = Color.rgb(228, 169, 63);
     private static int TEAL = Color.rgb(89, 201, 165);
@@ -134,8 +134,8 @@ public class SetupActivity extends Activity {
     private final java.util.Set<String> helpOpen = new java.util.HashSet<String>();
     /** Tracker Screen: "auto", "top" or "bottom". Top is what Display Options called "Tracker on top screen". */
     private String trackerScreen = "auto";
-    /** Set just before opening the wizard to have it start on the accounts page, this once. */
-    static volatile boolean openAtAccounts;
+    /** Set just before opening the wizard to have it start on one of its pages, this once. -1 for the usual start. */
+    static volatile int openAtPage = -1;
     private static volatile boolean loginSaved;
     private Button backBtn;
     private Button nextBtn;
@@ -218,8 +218,9 @@ public class SetupActivity extends Activity {
         singleScreen = DisplayPicker.singleScreen(this);
         singleWhich = DisplayPicker.singleWhich(this);
         restoreDraft();
-        if (openAtAccounts && !firstRun) step = 2;
-        openAtAccounts = false;
+        int at = openAtPage;
+        openAtPage = -1;
+        if (at >= 0 && at <= LAST_STEP && !firstRun) step = at;
 
         trackerScreen = get("trackerScreen", "1".equals(get("trackerOnTop", "0")) ? "top" : "bottom");
         if (!"top".equals(trackerScreen)) trackerScreen = "bottom"; // "auto" from the first test build meant the bottom screen
@@ -1159,6 +1160,20 @@ public class SetupActivity extends Activity {
             t.setPadding(dp(8), dp(7), dp(8), dp(7));
             rail.addView(t);
         }
+    }
+
+    /** How each page stands, for the tracker's menu. The same checks as the last page here (stepFinish). */
+    static JSONObject status(Context c) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("files", Environment.isExternalStorageManager());
+            o.put("usage", ArtWatch.hasUsageAccess(c));
+            o.put("roms", Config.parseRomFolders(Prefs.get(c, "romsFolders", ""), Prefs.get(c, "romsRoot", ""),
+                    Prefs.get(c, "romsTree", "")).size());
+            o.put("esMissing", "esde".equals(Prefs.get(c, "frontend", "")) && Prefs.get(c, "esRoot", "").isEmpty());
+        } catch (Exception ignored) {
+        }
+        return o;
     }
 
     private boolean hasFileAccess() {
@@ -2559,8 +2574,8 @@ public class SetupActivity extends Activity {
             + "the screens swap back so the game plays on the game screen.";
     private static final String HELP_GAME = "The screen that shows game art and runs your games. Top Screen is the default.";
     private static final String HELP_SIZE = "Compact shows the most on screen. Pick a larger size if text is too small. You "
-            + "can also change the text size in Display Options in the tracker's menu, along with the theme, tile view, "
-            + "console bar and other display settings.";
+            + "can also change the text size in the tracker's menu, under Display, along with the theme, tile view "
+            + "and other display settings.";
     private static final List<String> SCREEN_CHOICES = java.util.Arrays.asList("Top Screen", "Bottom Screen");
 
     private void stepScreens() {

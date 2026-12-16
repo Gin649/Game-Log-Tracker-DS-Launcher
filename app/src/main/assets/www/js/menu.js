@@ -1,50 +1,172 @@
-// Hamburger menu and text size.
+// The menu: full screen, with its sections on the left and the chosen one on the right. On a narrow screen the
+// sections are a list, and a section opens over it. On two screens the top screen draws it (mirror.js).
 
-function closeDropdownMenu(){
-  $('#dropdown-menu').classList.remove('open');
+const MENU_SECTIONS = ['launcher', 'display', 'ra', 'pad', 'data', 'social', 'help', 'about'];
+const mainMenu = $('#main-menu');
+const menuIsOpen = () => mainMenu.classList.contains('open');
+const menuSection = () => mainMenu.dataset.sec;
+// The real menu is out of sight and the top screen is showing its copy
+const menuIsAway = () => document.documentElement.classList.contains('menu-away');
+const menuIsNarrow = () => !menuIsAway() && window.innerWidth < 640; // the same width as in menu.css
+
+// What a section does each time it is shown, such as loading its list.
+const menuOnShow = {};
+function onMenuSection(name, fn){ (menuOnShow[name] = menuOnShow[name] || []).push(fn); }
+
+// What the section is showing: its own page, or a page inside it (a friend in Social). A new page starts at its top.
+function setMenuView(view){
+  if(view.split(':')[0] !== menuSection() || mainMenu.dataset.view === view) return;
+  mainMenu.dataset.view = view;
+  $('#mm-body').scrollTop = 0;
 }
-$('#btn-menu').addEventListener('click', (e) => {
-  e.stopPropagation();
-  $('#dropdown-menu').classList.toggle('open');
-});
+
+function showMenuSection(name){
+  if(!MENU_SECTIONS.includes(name)) return;
+  mainMenu.dataset.sec = name;
+  setMenuView(name);
+  mainMenu.querySelectorAll('.mm-tab[data-sec]').forEach(t => t.classList.toggle('on', t.dataset.sec === name));
+  mainMenu.querySelectorAll('.mm-panel').forEach(p => p.classList.toggle('on', p.dataset.sec === name));
+  $('#mm-title').textContent = $('#mm-tab-' + name + ' .mm-tab-name').textContent;
+  (menuOnShow[name] || []).forEach(fn => { try{ fn(); }catch(e){} });
+}
+
+function openMenu(){
+  if(menuIsOpen()) return;
+  mainMenu.classList.remove('in'); // a narrow screen starts on the list of sections
+  mainMenu.classList.add('open');
+  menuListValues();
+  if(menuIsNarrow()) return;       // and only loads a section once it is picked
+  showMenuSection(menuSection());  // the section you were on last time
+}
+function closeMenu(){
+  mainMenu.classList.remove('open', 'in');
+}
+// One step back: from a friend's page to the list, from a section to the list of sections (narrow screens), or out.
+function menuBack(){
+  const back = $('#mm-panel-' + menuSection() + ' .soc-back');
+  const inSection = !menuIsNarrow() || mainMenu.classList.contains('in');
+  if(back && inSection && back.getClientRects().length){ back.click(); return; }
+  if(menuIsNarrow() && mainMenu.classList.contains('in')){ mainMenu.classList.remove('in'); return; }
+  closeMenu();
+}
+
+// The values shown beside the sections in the narrow list.
+function menuListValues(){
+  const theme = document.querySelector('.theme-btn.on');
+  $('#mm-val-display').textContent = theme ? theme.textContent : '';
+  $('#mm-val-ra').textContent = typeof creds !== 'undefined' && creds && !raLoginRefused ? (statsMode === 'hardcore' ? 'Hardcore' : 'Casual') : 'Not connected';
+}
+
+$('#btn-menu').addEventListener('click', () => menuIsOpen() ? closeMenu() : openMenu());
+$('#mm-close').addEventListener('click', closeMenu);
+$('#mm-close-list').addEventListener('click', closeMenu);
+$('#mm-back').addEventListener('click', menuBack);
+mainMenu.querySelectorAll('.mm-tab[data-sec]').forEach(t => t.addEventListener('click', () => {
+  mainMenu.classList.add('in');
+  showMenuSection(t.dataset.sec);
+}));
+// With the menu on the top screen, touching the tracker underneath closes it. Only a real touch counts: presses passed
+// on from the top screen and the controller are sent by the app.
 document.addEventListener('click', (e) => {
-  const wrap = $('#menu-wrap');
-  if(wrap && !wrap.contains(e.target)) closeDropdownMenu();
-});
-document.querySelectorAll('.dropdown-item:not(.dropdown-heading)').forEach(item => {
-  item.addEventListener('click', closeDropdownMenu);
+  if(!e.isTrusted || !menuIsAway() || !menuIsOpen()) return;
+  if(!e.target.closest('#main-menu, #btn-menu, .app-pop, .modal-backdrop, #pad-kb')) closeMenu();
 });
 
-// Only one menu section is open at a time. Called with the section that is opening (or none) to close the rest.
-const MENU_SECTIONS = ['ra', 'display', 'pad'];
-function collapseMenuSections(except){
-  MENU_SECTIONS.forEach(n => {
-    if(n === except) return;
-    const sub = $('#' + n + '-submenu'), arrow = $('#' + n + '-heading-arrow');
-    if(sub) sub.style.display = 'none';
-    if(arrow) arrow.textContent = '▸';
-  });
+// Launcher Settings: each page of the setup, and whether anything in it still needs doing.
+function renderMenuSetup(){
+  const tb = window.ThorBridge;
+  if(!tb || typeof tb.setupStatus !== 'function') return;
+  let st = {};
+  try{ st = JSON.parse(tb.setupStatus()); }catch(e){}
+  const hasRa = typeof creds !== 'undefined' && !!creds;
+  const pages = [
+    [1, 'Your Data', 'File access, save backups, crash reports, Google Drive, home app', !st.files ? 'File Access needed' : !st.usage ? 'Usage Access needed' : ''],
+    [2, 'Accounts', 'RetroAchievements and SteamGridDB', !hasRa ? 'Not connected' : raLoginRefused ? 'Login not accepted' : ''],
+    [3, 'Folders', 'ROMs, ES-DE, app data, PC shared folder', !st.roms ? 'No ROM folder' : st.esMissing ? 'ES-DE folder not chosen' : ''],
+    [4, 'Emulators', 'Default emulator for each system', ''],
+    [5, 'Screens', 'Tracker screen, game screen, display size', ''],
+  ];
+  const icons = {
+    1: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+    2: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
+    3: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    4: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+    5: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  };
+  $('#mm-setup').innerHTML = pages.map(([n, name, what, needs]) =>
+    `<button class="mm-go" id="mm-setup-${n}" data-page="${n}" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>
+      <span><b>${name}</b><span class="mm-note">${what}</span></span><span class="mm-state${needs ? ' warn' : ''}">${needs || 'All Set'}</span></button>`).join('');
 }
-// Brings an opened section's heading to the top of the menu list, so the whole section shows without scrolling.
-function scrollMenuTo(name){
-  requestAnimationFrame(() => {
-    const menu = $('#dropdown-menu'), head = $('#btn-' + name + '-heading');
-    if(menu && head) menu.scrollTop = head.offsetTop - menu.offsetTop;
-  });
+onMenuSection('launcher', renderMenuSetup);
+$('#mm-setup').addEventListener('click', (e) => {
+  const b = e.target.closest('.mm-go');
+  if(!b) return;
+  closeMenu();
+  try{ window.ThorBridge.openSettingsAt(Number(b.dataset.page)); }catch(err){}
+});
+
+// RetroAchievements: who is connected.
+function renderMenuRa(){
+  const state = $('#mm-ra-state');
+  const on = typeof creds !== 'undefined' && !!creds;
+  $('#mm-ra-name').textContent = on ? creds.username : 'Not connected';
+  state.className = 'mm-note ' + (on && !raLoginRefused ? 'good' : 'warn');
+  state.textContent = !on ? 'Your games, progress and unlocks come from your RetroAchievements account.'
+    : raLoginRefused ? "RetroAchievements didn't accept this login" : 'Connected';
+  $('#mm-ra-login').textContent = on ? 'Change login' : 'Connect';
 }
-// A menu heading that opens and closes its submenu.
-function wireSubmenu(name){
-  $('#btn-' + name + '-heading').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const submenu = $('#' + name + '-submenu');
-    const isOpen = submenu.style.display === 'block';
-    if(!isOpen) collapseMenuSections(name);
-    submenu.style.display = isOpen ? 'none' : 'block';
-    $('#' + name + '-heading-arrow').textContent = isOpen ? '▸' : '▾';
-    if(!isOpen) scrollMenuTo(name);
-  });
+onMenuSection('ra', renderMenuRa);
+$('#mm-ra-login').addEventListener('click', () => { closeMenu(); $('#btn-ra-note').click(); });
+
+// Help: the guide's chapters. Picking one opens the booklet there, on the tracker's screen.
+onMenuSection('help', () => loadHelp().then(() => {
+  const box = $('#mm-help-chapters');
+  const html = window.HelpBook.chapters().map((c, i) =>
+    `<button id="mm-ch-${esc(c.id)}" data-ch="${esc(c.id)}" type="button"><i>${i + 1}</i>${esc(c.title)}</button>`).join('');
+  if(box.innerHTML !== html) box.innerHTML = html;
+}).catch(() => {}));
+$('#mm-help-chapters').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if(b) window.HelpBook.open({ chapter: b.dataset.ch });
+});
+$('#mm-help-search').addEventListener('click', () => loadHelp().then(() => window.HelpBook.open({ search: true })).catch(() => {}));
+
+onMenuSection('data', showData);
+onMenuSection('social', showSocial);
+onMenuSection('about', showAbout);
+
+// About: the credits are a page of their own, with a way back.
+function showCredits(on){
+  $('#mm-about-main').style.display = on ? 'none' : '';
+  $('#mm-about-credits').style.display = on ? '' : 'none';
+  setMenuView(on ? 'about:credits' : 'about');
 }
-['ra', 'display'].forEach(wireSubmenu);
+onMenuSection('about', () => showCredits(false));
+$('#mm-credits-open').addEventListener('click', () => showCredits(true));
+$('#mm-credits-back').addEventListener('click', () => showCredits(false));
+
+// The licences of the parts other people made. Their texts are in the app (licences/) and open under their line.
+const LICENCES = [
+  ['JoeyOS', 'MIT', 'mit-joeyos'], ['console-logos', 'MIT', 'mit-console-logos'], ['libarchive.js', 'MIT', 'mit-libarchivejs'],
+  ['libarchive', 'BSD', 'bsd-libarchive'], ['chdman (MAME)', 'GPL 2.0', 'gpl-2.0-chdman'], ['dolphin-tool (Dolphin)', 'GPL 2.0', 'gpl-2.0-dolphintool'],
+  ['AndroidX, OkHttp, Apache Commons Compress, smbj and PDF.js', 'Apache 2.0', 'apache-2.0'],
+  ['Fonts', 'SIL Open Font License', '../fonts/OFL'],
+];
+$('#mm-licences').innerHTML = LICENCES.map(([name, lic, file], i) =>
+  `<button class="mm-lic" id="mm-lic-${i}" type="button" aria-expanded="false"><b>${name}</b><span>${lic} \u25b8</span></button><pre class="mm-lic-text" id="mm-lic-text-${i}" style="display:none;"></pre>`).join('')
+  + '<p class="mm-note" style="padding:4px 12px 8px;">Also XZ for Java (public domain) and junrar (UnRar licence).</p>';
+$('#mm-licences').addEventListener('click', async (e) => {
+  const b = e.target.closest('.mm-lic');
+  if(!b) return;
+  const i = Number(b.id.slice(7)), box = $('#mm-lic-text-' + i), show = box.style.display === 'none';
+  box.style.display = show ? '' : 'none';
+  b.setAttribute('aria-expanded', String(show));
+  b.querySelector('span').textContent = LICENCES[i][1] + (show ? ' \u25be' : ' \u25b8');
+  if(show && !box.textContent){
+    try{ box.textContent = await (await fetch('licences/' + LICENCES[i][2] + '.txt')).text(); }
+    catch(err){ box.textContent = 'This licence could not be opened.'; }
+  }
+});
 
 // Text size: every font size is in rem, so the size on <html> scales them all (art keeps its size).
 const TEXTSIZE_MIN = 80, TEXTSIZE_MAX = 160, TEXTSIZE_STEP = 10, TEXTSIZE_DEFAULT = 100, TEXTSIZE_BASE_PX = 16;
@@ -84,39 +206,17 @@ $('#textsize-inc').addEventListener('click', (e) => {
   textSizePct = Math.min(TEXTSIZE_MAX, textSizePct + TEXTSIZE_STEP);
   applyTextSize(); saveTextSize();
 });
-$('#textsize-reset').addEventListener('click', (e) => {
-  e.stopPropagation();
-  textSizePct = TEXTSIZE_DEFAULT;
-  applyTextSize(); saveTextSize();
-});
 
-// The main menu entries alternate gold and white. Items that are hidden don't count, so the pattern stays unbroken.
-function colorMenuItems(){
-  const menu = $('#dropdown-menu');
-  if(!menu) return;
-  let n = 0;
-  Array.from(menu.children).forEach(el => {
-    if(!el.classList.contains('dropdown-item')) return;
-    if(getComputedStyle(el).display === 'none') return;
-    el.classList.toggle('menu-gold', n % 2 === 0);
-    el.classList.toggle('menu-white', n % 2 === 1);
-    n++;
-  });
-}
-$('#btn-menu').addEventListener('click', colorMenuItems);
-setTimeout(colorMenuItems, 300);
-
-
-// Game view: Game Library and Backlog as a list (default) or as tiles. A pinch sets the tiles per row, 2 to 6 (pinch-tiles.js).
-const GAMEVIEW_KEY = 'app-game-view', TILECOLS_KEY = 'app-tile-cols', CONSOLEBAR_KEY = 'app-console-bar', GAMEART_KEY = 'app-game-art';
+// Game Library View: Game Library and Backlog as a list (default) or as tiles. A pinch sets the tiles per row, 2 to 6 (pinch-tiles.js).
+const GAMEVIEW_KEY = 'app-game-view', TILECOLS_KEY = 'app-tile-cols', GAMEART_KEY = 'app-game-art';
 function applyGameViewButtons(){
   document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('on', b.dataset.view === gameView));
-  // Tile View Options only shows while Tile View is chosen (and only in the app, which finds the cart pictures)
+  // Tile Display is greyed out unless Tiles is picked (and only in the app, which finds the cart pictures)
+  const off = gameView !== 'tile';
   const row = $('#game-art-row');
-  if(row) row.style.display = (gameView === 'tile' && cartArtAvailable()) ? '' : 'none';
-}
-function applyConsoleBarButtons(){
-  document.querySelectorAll('.bar-btn').forEach(b => b.classList.toggle('on', b.dataset.bar === consoleBar));
+  row.style.display = cartArtAvailable() ? '' : 'none';
+  row.classList.toggle('off', off);
+  document.querySelectorAll('.art-btn').forEach(x => { x.disabled = off; });
 }
 function applyGameArtButtons(){
   document.querySelectorAll('.art-btn').forEach(b => b.classList.toggle('on', b.dataset.art === gameArt));
@@ -131,15 +231,12 @@ async function initGameView(){
     const c = await window.storage.get(TILECOLS_KEY, false);
     const n = c ? parseInt(c.value, 10) : NaN;
     if(n >= 1 && n <= 6) tileCols = n;
-    const bar = await window.storage.get(CONSOLEBAR_KEY, false);
-    if(bar && (bar.value === 'logos' || bar.value === 'names')) consoleBar = bar.value;
     const art = await window.storage.get(GAMEART_KEY, false);
     if(art && (art.value === 'art' || art.value === 'cart')) gameArt = art.value;
   }catch(e){}
   if(!cartArtAvailable()) gameArt = 'art'; // the cart pictures are found by the app itself, so there is nothing to choose in a browser
   applyGameArtButtons();
   applyGameViewButtons();
-  applyConsoleBarButtons();
   redrawGameViews();
 }
 initGameView();
@@ -149,24 +246,15 @@ document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', 
   applyGameViewButtons(); redrawGameViews();
   try{ window.storage.set(GAMEVIEW_KEY, gameView, false); }catch(err){}
 }));
-// Game art: the tiles show each game's icon, or its cartridge or disc where one is found (the rest keep their icon).
+// Tile Display: the tiles show each game's icon, or its cartridge or disc where one is found (the rest keep their icon).
 document.querySelectorAll('.art-btn').forEach(b => b.addEventListener('click', (e) => {
   e.stopPropagation();
   gameArt = b.dataset.art === 'cart' ? 'cart' : 'art';
   applyGameArtButtons(); redrawGameViews();
   try{ window.storage.set(GAMEART_KEY, gameArt, false); }catch(err){}
 }));
-// Console bar: the consoles by name, or by their logos.
-document.querySelectorAll('.bar-btn').forEach(b => b.addEventListener('click', (e) => {
-  e.stopPropagation();
-  consoleBar = b.dataset.bar === 'logos' ? 'logos' : 'names';
-  applyConsoleBarButtons();
-  try{ renderSystemChips(); }catch(err){}
-  try{ window.storage.set(CONSOLEBAR_KEY, consoleBar, false); }catch(err){}
-}));
 
-
-// Theme picker (Display Options). RETRO is the original look; the rest set CSS variables on <html>.
+// Theme picker (Display). RETRO is the original look; the rest set CSS variables on <html>.
 (function(){
   const buttons = document.querySelectorAll('.theme-btn');
   function mark(id){ buttons.forEach(b => b.classList.toggle('on', b.dataset.themeId === id)); }

@@ -332,6 +332,20 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         boolean usePanel = fallback && panelReady && !panelHtml.isEmpty();
         panel.setVisibility(usePanel ? View.VISIBLE : View.INVISIBLE);
         logo.setVisibility(fallback && !usePanel ? View.VISIBLE : View.GONE);
+        syncCaption();
+    }
+
+    /** The tracker's menu fills the screen, so the title bar makes room for it while it is open. */
+    private void syncCaption() {
+        if (startupOn) return; // the start-up animation has the screen
+        boolean menu = !artShown && panelHtml.startsWith("<div id=\"main-menu\"");
+        caption.setVisibility(menu ? View.GONE : View.VISIBLE);
+        if (!menu) return; // the bar's own layout moves the panel back above it
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) panel.getLayoutParams();
+        if (lp.bottomMargin != 0) {
+            lp.bottomMargin = 0;
+            panel.setLayoutParams(lp);
+        }
     }
 
     @Override
@@ -949,7 +963,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private void loadCart(ArtBus.State s) {
         final int mine = ++cartToken;
         final String[] v = Shared.viewingCart;
-        boolean wanted = s.game && v != null && !v[0].isEmpty() && !"0".equals(Prefs.get(this, "floatCart", "1"));
+        boolean wanted = s.game && v != null && !v[0].isEmpty();
         if (!wanted) {
             cart.setImageDrawable(null);
             lights = null;
@@ -1041,7 +1055,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             titleView.setText("Game Log Tracker");
             consoleView.setText("");
             consoleView.setVisibility(View.GONE);
-            caption.setVisibility(View.VISIBLE);
+            syncCaption();
             badge.setVisibility(View.GONE);
             lastGameId = 0;
             lastFanCount = 0;

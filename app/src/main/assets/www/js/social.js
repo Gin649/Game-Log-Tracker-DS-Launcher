@@ -141,9 +141,10 @@ const SOCIAL_FIND_HTML = `Want more people here? <a href="${SOCIAL_FRIENDS_URL}"
 
 function renderSocialList(){
   socialView = { mode: 'list', name: null };
+  setMenuView('social');
   const body = $('#social-body');
-  let html = `<h2 style="margin-bottom:4px;">Social</h2>
-      <p class="sub" style="margin-bottom:12px;">People you follow on RetroAchievements</p>`;
+  let html = `<div class="soc-top"><span>People you follow on RetroAchievements</span>
+      <button class="mm-btn" id="social-refresh-btn" type="button" ${socialLoading ? 'disabled' : ''}>${socialLoading ? 'Loading…' : 'Refresh'}</button></div>`;
   if(socialError){
     html += `<div class="error-box">Could not load your following list: ${esc(socialError)}${socialFriends.length ? ' Showing the last saved list.' : ''}</div>`;
   }
@@ -166,8 +167,7 @@ function renderSocialList(){
       html += `<p class="soc-note">Showing ${socialFriends.length} of ${socialTotal} people you follow.</p>`;
     }
   }
-  html += `<button class="btn-ghost soc-refresh" id="social-refresh-btn" type="button" ${socialLoading ? 'disabled' : ''}>${socialLoading ? 'Loading…' : 'Refresh'}</button>
-      <p class="soc-find">${SOCIAL_FIND_HTML}</p>`;
+  html += `<p class="soc-find">${SOCIAL_FIND_HTML}</p>`;
   body.innerHTML = html;
   socialWireAvatars(body);
   body.querySelectorAll('.soc-row').forEach(row => {
@@ -179,7 +179,7 @@ function renderSocialList(){
 
 async function loadSocial(force){
   if(!creds || !creds.username || !creds.apiKey){
-    $('#social-body').innerHTML = '<h2 style="margin-bottom:4px;">Social</h2><div class="empty">Connect RetroAchievements first (Menu → RetroAchievements) to see the people you follow.</div>';
+    $('#social-body').innerHTML = '<div class="empty">Connect RetroAchievements first to see the people you follow.</div>';
     return;
   }
   if(!force && socialFriends.length && (Date.now() - socialLoadedAt) < SOCIAL_CACHE_MS){
@@ -234,7 +234,7 @@ async function loadSocial(force){
           if(!f.summary) f.failed = true; // a failed refresh keeps the older status
         }
         done++;
-        if(token === socialToken && socialView.mode === 'list' && $('#social-backdrop').classList.contains('open')){
+        if(token === socialToken && socialView.mode === 'list' && menuIsOpen() && menuSection() === 'social'){
           if(done % 4 === 0 || done === queue.length) renderSocialList();
         }
       }
@@ -334,7 +334,7 @@ function renderSocialDetail(f, unlocks, unlocksError, awards, awardsError, keepS
   body.querySelectorAll('.unlock').forEach(row => {
     row.addEventListener('click', () => row.classList.toggle('expanded'));
   });
-  if(!keepScroll) $('#social-backdrop').scrollTop = 0; // a list that fills in later leaves the page where you scrolled it
+  if(!keepScroll) setMenuView('social:' + f.name); // a list that fills in later leaves the page where you scrolled it
 }
 
 async function openSocialDetail(name){
@@ -370,10 +370,10 @@ async function openSocialDetail(name){
   if(!entry.listErr && !entry.awardsErr) socialUnlocksCache[key] = entry;
 }
 
-function openSocialModal(){
-  $('#social-backdrop').classList.add('open');
-  loadSocial(false);
-}
-function closeSocialModal(){
-  $('#social-backdrop').classList.remove('open');
+// Menu, Social. Loading waits a moment, so stepping past it to another section with the controller asks for nothing.
+let socialTimer = 0;
+function showSocial(){
+  clearTimeout(socialTimer);
+  if(socialFriends.length) renderSocialList();
+  socialTimer = setTimeout(() => { if(menuIsOpen() && menuSection() === 'social' && socialView.mode === 'list') loadSocial(false); }, 250);
 }

@@ -126,6 +126,7 @@
     const secs = Array.from(root.querySelectorAll('.hp-sec'));
     const original = new Map(secs.map(s => [s, s.innerHTML]));
     const scroller = opts.scroller || (() => window);
+    let jumpOff = () => {};
 
     // Jumps inside the booklet (the contents and links between chapters) scroll to the chapter and leave the address alone.
     root.addEventListener('click', (e) => {
@@ -213,8 +214,25 @@
     return {
       book,
       input,
+      stopJump: () => jumpOff(),
       hasQuery: () => !!input.value,
       clear: () => setQuery(''),
+      show(id){
+        if(input.value) setQuery('');
+        // Pictures above it load as they come near, which moves the chapter, so it is lined up again for a moment,
+        // until you touch the page or press a button.
+        const el = root.querySelector('#hp-' + CSS.escape(id));
+        const until = Date.now() + 1800;
+        let moved = false;
+        const stop = () => { moved = true; };
+        ['touchstart', 'wheel', 'mousedown'].forEach(t => root.addEventListener(t, stop, { once: true, passive: true }));
+        jumpOff = stop;
+        (function line(){
+          if(moved || !book.isConnected) return;
+          goTo(el);
+          if(Date.now() < until) setTimeout(line, 90);
+        })();
+      },
       textSize(dir){
         size = Math.max(0, Math.min(SIZES.length - 1, size + dir));
         applySize();
@@ -276,12 +294,14 @@
       && ch.sections.every(sec => sec && str(sec.h) && str(sec.html)));
     if(!ok) return null;
     return {
+      rev: Number(g.rev) || 0,
       title: g.title,
       subtitle: str(g.subtitle) ? g.subtitle : (G.subtitle || ''),
       chapters: g.chapters.map(ch => ({ id: ch.id, title: ch.title, sections: ch.sections.map(sec => ({ h: sec.h, html: cleanHtml(sec.html) })) })),
     };
   }
   function useLatest(g){
+    if((g.rev || 0) < (G.rev || 0)) return false; // written for an older version of the app than this one
     if(view) return false; // Help is already drawn: the newer words show next time the app opens
     G = g;
     return true;
@@ -309,7 +329,8 @@
     }, 20000); // after the app's own start-up work
   }
 
-  function openHelp(){
+  // Opens the booklet, at a chapter ({ chapter: id }) or ready to type a search ({ search: true }).
+  function openHelp(at){
     if(!backdrop) return;
     if(!view){
       view = render(document.getElementById('help-card'), {
@@ -324,20 +345,21 @@
         img.src = SITE + img.getAttribute('src');
       }, { once: true }));
     }
+    if(typeof closeMenu === 'function') closeMenu();
     backdrop.classList.add('open');
-    if(typeof closeDropdownMenu === 'function') closeDropdownMenu();
+    if(at && at.chapter) view.show(at.chapter);
+    if(at && at.search) key('y');
   }
   function closeHelp(){
+    if(view) view.stopJump();
     if(backdrop) backdrop.classList.remove('open');
   }
-
-  const openBtn = document.getElementById('btn-help-open');
-  if(openBtn) openBtn.addEventListener('click', openHelp);
 
   // Controller keys while Help is open. Names are Android's: "y" is the button labelled X on the Thor and "x" the one
   // labelled Y. Returns true when the key was used here.
   function key(name){
     if(!view || !backdrop || !backdrop.classList.contains('open')) return false;
+    view.stopJump();
     if(name === 'y'){
       if(view.book.classList.contains('hp-bar-hidden')) view.toggleBar();
       if(window.PadKeyboard) window.PadKeyboard.open(view.input);
@@ -360,5 +382,5 @@
     return false;
   }
 
-  window.HelpBook = { render, open: openHelp, close: closeHelp, key, back };
+  window.HelpBook = { render, chapters: () => G.chapters.map(c => ({ id: c.id, title: c.title })), open: openHelp, close: closeHelp, key, back };
 })();

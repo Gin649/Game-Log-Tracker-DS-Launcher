@@ -1,27 +1,24 @@
 // Screen motion: tabs slide in from the side you moved to, a game's profile zooms in as the page behind zooms
 // through and fades, other windows fade and rise in and fade out, and the list slides over when you change console.
 // Everything moves with opacity and transform only, which the graphics chip does by itself, so nothing is laid out
-// or painted again while it moves. Display Options, Motion, Reduced turns it all off.
+// or painted again while it moves. Android's Remove animations setting turns it all off.
 (function(){
-  const KEY = 'app-motion';
   const root = document.documentElement;
   let reduced = false;
 
-  function apply(v){
-    reduced = v === 'reduced';
+  function apply(on){
+    reduced = on;
     root.classList.toggle('reduce-motion', reduced);
-    document.querySelectorAll('.motion-btn').forEach(b => b.classList.toggle('on', b.dataset.motion === (reduced ? 'reduced' : 'smooth')));
   }
-  apply(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'smooth');
-  (async () => {
-    try{ const v = await window.storage.get(KEY, false); if(v && (v.value === 'smooth' || v.value === 'reduced')) apply(v.value); }catch(e){}
-  })();
-  document.querySelectorAll('.motion-btn').forEach(b => b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    apply(b.dataset.motion === 'reduced' ? 'reduced' : 'smooth');
-    if(reduced && !document.getElementById('modal-backdrop').classList.contains('open')) pageBack();
-    try{ window.storage.set(KEY, reduced ? 'reduced' : 'smooth', false); }catch(err){}
-  }));
+  // Smooth, unless animations are turned off in Android's own settings
+  const still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if(still){
+    apply(still.matches);
+    still.addEventListener('change', () => {
+      apply(still.matches);
+      if(reduced && !document.getElementById('modal-backdrop').classList.contains('open')) pageBack();
+    });
+  }
 
   const IN = ['mo-in', 'mo-in-l', 'mo-in-r'];
   // Plays one of the slide-in animations on an element, starting over if one is already playing.

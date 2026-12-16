@@ -6,6 +6,7 @@
 <title>Game Log Tracker: top screen</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/float.css">
+<link rel="stylesheet" href="css/menu.css">
 <style>
   /* The top screen's copy of the tracker's header and profile card (see mirror.js and top.js). */
   /* The page itself never scrolls: the header, slogan and profile card stay put, and only the menu list scrolls. */
@@ -18,11 +19,10 @@
   /* Retro theme only: its logo is drawn larger than its box, so on this screen it must not reach down onto the profile card. */
   html:not([data-theme]) #stage .brand .mark{margin-bottom:-14px;}
   #stage .profile-hero{margin-bottom:0;}
-  /* The hamburger button is drawn at 70% on this screen and its menu at 84% (larger on the bottom screen, see top.js). top.js sizes the menu's
-     max-height so it always fits between the button and the bottom of the screen, and the list scrolls. */
-  #stage .about-top .modal-card{display:block;margin:10px auto;max-width:600px;}
   #stage .btn-hamburger{zoom:0.7;}
-  #stage .dropdown-menu{zoom:0.84;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;}
+  /* The open menu takes the whole screen (top.js sets its height). */
+  #stage.menu-on{width:960px;padding:0;}
+  #stage.menu-on .mm{position:relative;width:960px;}
   /* Start-up animation (see crt-start.js): full-screen static that waves into a dark picture. */
   #crt-root{display:none;position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;}
   #crt-full{position:absolute;left:50%;top:50%;width:960px;height:540px;margin:-270px 0 0 -480px;transform-origin:50% 50%;overflow:hidden;background:#000;}

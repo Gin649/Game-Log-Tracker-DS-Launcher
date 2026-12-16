@@ -887,14 +887,6 @@ function onDomReady(fn){
   else fn();
 }
 
-// "Launcher settings" reopens the app's setup wizard.
-onDomReady(() => {
-  const b = document.getElementById('btn-thor-settings');
-  if(!thorBridge || !b) return;
-  b.style.display = '';
-  b.addEventListener('click', () => { try{ thorBridge.openSettings(); }catch(e){} });
-});
-
 // Game art is found game by game as each profile opens (no "fetch all": it would use up the art sources'
 // daily limits).
 
@@ -912,13 +904,11 @@ onDomReady(() => {
     const want = home ? 'none' : '';
     if(b.style.display === want) return;
     b.style.display = want;
-    if(typeof colorMenuItems === 'function') colorMenuItems(); // keep the gold/white stripes in step
   };
   update();
   document.addEventListener('visibilitychange', () => { if(!document.hidden) update(); });
   window.addEventListener('focus', update);
   b.addEventListener('click', () => { try{ thorBridge.exitApp(); }catch(e){} });
-  if(typeof colorMenuItems === 'function') colorMenuItems();
 });
 
 // Safety net: if a selection ever does appear outside a text box, drop it so the page never stays tinted.
@@ -931,7 +921,7 @@ document.addEventListener('selectionchange', () => {
   sel.removeAllRanges();
 });
 
-// Display Options: the old-TV start-up animation on the top screen when a game starts.
+// Display: the old-TV start-up animation on the top screen when a game starts.
 (function(){
   const row = document.getElementById('startup-anim-row'), sw = document.getElementById('startup-anim-switch');
   if(!row || !sw || typeof thorBridge === 'undefined' || !thorBridge || typeof thorBridge.startupAnim !== 'function') return;
@@ -972,20 +962,3 @@ window.thorRestoreView = function(json){
   })();
 };
 
-// Display Options: the game's cartridge or disc floating on the top screen (devices with a top screen only).
-(function(){
-  const row = document.getElementById('float-cart-row'), sw = document.getElementById('float-cart-switch');
-  if(!row || !sw || typeof thorBridge === 'undefined' || !thorBridge || typeof thorBridge.floatCart !== 'function') return;
-  try{ if(typeof thorBridge.hasTopScreen === 'function' && !thorBridge.hasTopScreen()) return; }catch(e){}
-  row.style.display = '';
-  const show = on => { sw.classList.toggle('on', on); sw.setAttribute('aria-checked', String(on)); };
-  let on = true;
-  try{ on = !!thorBridge.floatCart(); }catch(e){}
-  show(on);
-  sw.addEventListener('click', (e) => {
-    e.stopPropagation();
-    on = !on;
-    show(on);
-    try{ thorBridge.setFloatCart(on); }catch(err){}
-  });
-})();

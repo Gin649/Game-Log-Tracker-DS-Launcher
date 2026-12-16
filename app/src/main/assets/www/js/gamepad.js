@@ -2,7 +2,7 @@
 //
 //   D-pad / left stick  move the highlight      confirm / back: the Thor's bottom button (labelled B) confirms,
 //                                               the right one (labelled A) goes back; Android names them the other way round
-//   Right stick         scroll quickly          Select  hamburger menu
+//   Right stick         scroll quickly          Select  the menu (L1 / R1 change section in it)
 //   In a guide: L2 / R2 text size, X search, Y full screen (Help works the same, and L1 / R1 change chapter)
 //   Y (labelled on the Thor; Android calls it X)   refresh    X (Android's Y)  play / search
 //                   L1 / R1  previous / next console (on the GotM tab, club)
@@ -10,7 +10,7 @@
 //
 // The Android app turns controller input into calls on window.GLTPad (see PadRouter.java).
 // This file decides what each button does on the page. A and B can be swapped from the
-// hamburger menu (Controller). Touch works exactly as before; touching the screen hides the
+// menu (Controller). Touch works exactly as before; touching the screen hides the
 // highlight again.
 (function(){
   const SWAP_KEY = 'pad-swap-ab';
@@ -62,7 +62,8 @@
   const isTextField = (el) => !!el && (el.tagName === 'TEXTAREA'
     || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|file|range|color)$/.test(el.type)));
 
-  function menuOpen(){ return $('#dropdown-menu').classList.contains('open'); }
+  // The menu has the controller while it's open, except under a small choice box (Turn off sync?, Restore?)
+  function menuOpen(){ return menuIsOpen() && !document.querySelector('.app-pop'); }
 
   // The topmost full-screen layer, if any. Later modals sit above earlier ones.
   function topOverlay(){
@@ -82,7 +83,7 @@
 
   // Where the highlight is allowed to move right now.
   function getRoot(){
-    if(menuOpen()) return $('#dropdown-menu');
+    if(menuOpen()) return menuIsNarrow() ? $(mainMenu.classList.contains('in') ? '.mm-main' : '#mm-nav') : mainMenu;
     const top = topOverlay();
     if(top && top.type === 'modal'){
       // a full-screen panel (Game Details, achievements) covers the profile: move among its own buttons only
@@ -99,7 +100,7 @@
 
   // What the right stick scrolls.
   function getScroller(){
-    if(menuOpen() && topPanelOn()) return TOP_MENU;
+    if(menuOpen()) return menuIsAway() ? TOP_MENU : $(menuIsNarrow() && !mainMenu.classList.contains('in') ? '#mm-nav' : '#mm-body');
     if(!menuOpen()){
       const top = topOverlay();
       if(top){
@@ -116,7 +117,7 @@
     }
     return window;
   }
-  // Glide instead of jump when the highlight moves the page (Display Options, Motion, Reduced keeps the jumps)
+  // Glide instead of jump when the highlight moves the page (not when animations are off in Android's settings)
   const glide = () => !(window.Motion && window.Motion.reduced());
   function scrollBy(sc, dy, smooth){
     if(!sc) return;
@@ -183,10 +184,10 @@
     el.classList.add('pad-focus');
     memory.set(getRoot(), el);
     const o = opts || {};
-    if(!o.noScroll){
+    if(!o.noScroll && !(menuIsAway() && mainMenu.contains(el))){ // the top screen scrolls its own copy of the menu (top.js)
       // Something taller than the room under the pinned heading (a big game tile) can be left with its top under the
       // search bar: line its top up just below the heading instead.
-      const inPage = !el.closest(PINNED) && !el.closest('.modal-backdrop, .fs-panel, #dropdown-menu') && el.closest('.tab-panel');
+      const inPage = !el.closest(PINNED) && !el.closest('.modal-backdrop, .fs-panel, #main-menu') && el.closest('.tab-panel');
       const under = inPage ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stk-all')) || 0) : 0;
       if(o.smooth && glide()){
         // the page can't be measured mid-glide, so the room under the heading is given as the margin to keep
@@ -210,6 +211,10 @@
   }
 
   function initialFocus(list){
+    if(menuOpen()){
+      const on = list.find(i => i.el.classList.contains('mm-tab') && i.el.classList.contains('on'));
+      if(on) return on.el;
+    }
     const tab = list.find(i => i.el.classList.contains('tab-btn') && i.el.classList.contains('active'));
     if(tab) return tab.el;
     const h = window.innerHeight;
@@ -414,6 +419,7 @@
       if(th) setFocus(th);
       return;
     }
+    if(menuOpen() && moveInMenu(cur, dir)) return;
     const list = candidates(getRoot()).filter(i => !i.el.matches('.manual-remove'));
     let next = pick(from, dir, list);
     if(next && (dir === 'up' || dir === 'down')){
@@ -442,6 +448,53 @@
     else if(dir === 'up' || dir === 'down') scrollBy(getScroller(), dir === 'down' ? STEP_SCROLL : -STEP_SCROLL, true);
   }
 
+  // The menu: up and down on the sections show each one as you reach it, right goes into it, and left comes back out.
+  function moveInMenu(cur, dir){
+    const narrow = menuIsNarrow();
+    const nav = $('#mm-nav');
+    if(nav.contains(cur)){
+      if(dir === 'left') return true;
+      if(dir === 'right'){
+        if(!narrow) focusMenuSection();
+        return true;
+      }
+      const tabs = candidates(nav).map(i => i.el);
+      const to = tabs[tabs.indexOf(cur) + (dir === 'down' ? 1 : -1)];
+      if(!to) return true;
+      if(!narrow && to.dataset.sec) showMenuSection(to.dataset.sec);
+      setFocus(to);
+      return true;
+    }
+    const c = cur.getBoundingClientRect();
+    const here = candidates($('.mm-main'));
+    if(dir === 'left' || dir === 'right'){
+      const row = here.filter(i => i.el !== cur && i.r.top < c.bottom - 4 && i.r.bottom > c.top + 4);
+      const next = pick(cur, dir, row);
+      if(next) setFocus(next);
+      else if(dir === 'left' && !narrow) setFocus($('#mm-tab-' + menuSection()));
+      return true;
+    }
+    const next = pick(cur, dir, here);
+    if(next) setFocus(next, { smooth: true });
+    else scrollBy(getScroller(), dir === 'down' ? STEP_SCROLL : -STEP_SCROLL, true);
+    return true;
+  }
+  // The first thing in the section that can be used.
+  function focusMenuSection(){
+    const list = candidates($('#mm-panel-' + menuSection()));
+    if(list.length) setFocus(list.sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].el);
+  }
+  // L1 / R1 step through the sections, from anywhere in the menu.
+  function stepMenu(delta){
+    if(!menuOpen()) return false;
+    if(menuIsNarrow() && !mainMenu.classList.contains('in')) return true;
+    const all = MENU_SECTIONS;
+    showMenuSection(all[(all.indexOf(menuSection()) + delta + all.length) % all.length]);
+    if(menuIsNarrow()) focusMenuSection();
+    else setFocus($('#mm-tab-' + menuSection()));
+    return true;
+  }
+
   // Puts the highlight on the first game of the tab that is showing: the first recently played
   // card, library or backlog row, or Beaten by Year tile. Does nothing if there is no game yet.
   function focusFirstGame(tries){
@@ -463,6 +516,17 @@
       return;
     }
     if(isTextField(el)){ typeInto(el); return; }
+    if(menuOpen() && el.classList.contains('mm-tab') && el.dataset.sec){
+      el.click(); // on a section: into it
+      focusMenuSection();
+      return;
+    }
+    if(menuOpen()){
+      const view = mainMenu.dataset.view;
+      el.click();
+      if(menuOpen() && mainMenu.dataset.view !== view) focusMenuSection(); // a page inside the section (a friend, Credits)
+      return;
+    }
     if(el.tagName === 'SELECT'){ // the native picker can't be opened from here, so step through the options
       if(!el.options.length) return;
       el.selectedIndex = (el.selectedIndex + 1) % el.options.length;
@@ -478,9 +542,18 @@
     if(window.PadKeyboard && window.PadKeyboard.isOpen()){ window.PadKeyboard.close(); return true; }
     const ae = document.activeElement;
     if(isTextField(ae)){ ae.blur(); showKeyboard(false); return true; }
+    if(menuOpen()){
+      const section = mainMenu.classList.contains('in') ? menuSection() : '';
+      const view = mainMenu.dataset.view;
+      menuBack();
+      if(menuIsOpen() && mainMenu.dataset.view !== view && padMode){ focusMenuSection(); return true; }
+      // back on the list of sections: the one you were in
+      if(section && menuIsOpen() && menuIsNarrow() && !mainMenu.classList.contains('in') && padMode) setFocus($('#mm-tab-' + section));
+      return true;
+    }
     const top = topOverlay();
     // After a search, Back first clears it (the words and what was found), then works as usual
-    if(!menuOpen() && clearSearch(top)) return true;
+    if(clearSearch(top)) return true;
     if(top){
       if(top.type === 'pop'){
         const cancel = top.el.querySelector('.btn-ghost');
@@ -518,7 +591,6 @@
       if(top.el.id === 'modal-backdrop'){ closeGameModal(); return true; }
       return false;
     }
-    if(menuOpen()){ closeDropdownMenu(); return true; }
     return false;
   }
 
@@ -543,11 +615,11 @@
   function toggleMenu(){
     const wrap = $('#menu-wrap');
     if(!wrap || !wrap.getClientRects().length) return; // not connected yet, no menu to open
-    if(menuOpen()){ closeDropdownMenu(); return; }
+    if(menuIsOpen()){ closeMenu(); return; }
     for(let i = 0; i < 8 && topOverlay(); i++) goBack(); // the menu lives on the main screen
-    if(!topPanelOn()) window.scrollTo(0, 0); // with the menu on the top screen, the bottom page stays put
-    $('#dropdown-menu').classList.add('open');
-    ensureFocus();
+    openMenu();
+    const tab = $('#mm-tab-' + menuSection());
+    if(tab) setFocus(tab);
   }
 
   function switchTab(delta){
@@ -719,9 +791,9 @@
     }else if(name === 'y'){
       searchOrPlay();
     }else if(name === 'l1'){
-      if(!manualPage(-1)) switchSystem(-1);
+      if(!stepMenu(-1) && !manualPage(-1)) switchSystem(-1);
     }else if(name === 'r1'){
-      if(!manualPage(1)) switchSystem(1);
+      if(!stepMenu(1) && !manualPage(1)) switchSystem(1);
     }else if(name === 'l2'){
       if(!manualZoom(-1)) switchTab(-1);
     }else if(name === 'r2'){
@@ -774,6 +846,7 @@
   }
   function setRightStick(v){
     rs = v;
+    if(rs && window.HelpBook) window.HelpBook.key('stick'); // scrolling by hand: Help stops lining up the chapter it opened at
     if(rs && !raf){ lastT = performance.now(); raf = requestAnimationFrame(tick); }
   }
 
@@ -783,7 +856,7 @@
     setRightStick(0);
   }
 
-  window.GLTPad = { b, rs: setRightStick, reset, back: goBack, focused: () => focusEl, focus: (el) => setFocus(el) };
+  window.GLTPad = { b, rs: setRightStick, reset, touched: () => touched(), back: goBack, focused: () => focusEl, focus: (el) => setFocus(el) };
 
   // A refresh redraws the game profile. These let it note where the highlight is, keep it from jumping to the
   // first button while the page is rebuilt, and put it back afterwards.
@@ -806,10 +879,11 @@
   };
 
   // Touching the screen hides the highlight; the controller brings it back.
-  ['touchstart', 'mousedown'].forEach(type => document.addEventListener(type, () => {
+  const touched = () => {
     padMode = false;
     document.body.classList.remove('pad-mode');
-  }, { passive: true, capture: true }));
+  };
+  ['touchstart', 'mousedown'].forEach(type => document.addEventListener(type, touched, { passive: true, capture: true }));
 
   // The page redraws often (refreshes, tab changes, pop-ups). Whenever that leaves the highlight
   // without an element, put it back on the nearest equivalent so it never just disappears.
@@ -833,22 +907,15 @@
     }, 120);
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 
-  // Controller settings in the hamburger menu
+  // Menu, Controller
   function syncSwapUi(){
     const sw = $('#pad-swap-switch');
     sw.classList.toggle('on', swapAB);
     sw.setAttribute('aria-checked', swapAB ? 'true' : 'false');
     $('#pad-swap-note').textContent = swapAB ? 'A (right) confirms, B (bottom) goes back' : 'B (bottom) confirms, A (right) goes back';
+    $('.mm-ok').textContent = swapAB ? 'A' : 'B';
+    $('.mm-no').textContent = swapAB ? 'B' : 'A';
   }
-  $('#btn-pad-heading').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const sub = $('#pad-submenu');
-    const isOpen = sub.style.display === 'block';
-    if(!isOpen) collapseMenuSections('pad');
-    sub.style.display = isOpen ? 'none' : 'block';
-    $('#pad-heading-arrow').textContent = isOpen ? '▸' : '▾';
-    if(!isOpen) scrollMenuTo('pad');
-  });
   $('#pad-swap-switch').addEventListener('click', async (e) => {
     e.stopPropagation();
     swapAB = !swapAB;

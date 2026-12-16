@@ -7,6 +7,9 @@
 //   <table class="hp-keys">          a button table (first column buttons, second what they do)
 //   <div data-diagram="thor"></div>  the drawing of the controller
 window.HELP_GUIDE = {
+  // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
+  // website with a lower number than its own (help.js).
+  rev: 1,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -74,7 +77,7 @@ window.HELP_GUIDE = {
         <li><span class="hk">Y</span> is the left button.</li>
       </ul>
       <div class="hp-note">Android itself names these the other way round. If you'd rather confirm with
-      <span class="hk">A</span>, open the menu, then <b>Gamepad Config</b>, and switch on <b>Swap A and B</b>.</div>` },
+      <span class="hk">A</span>, open the menu, then <b>Controller</b>, and switch on <b>Swap A and B</b>.</div>` },
     { h: 'Everywhere', html: `
       <table class="hp-keys">
         <tr><td><span class="hk sh">D-pad</span> <span class="hk sh">Left stick</span></td><td>Move the highlight. The first press only shows where the highlight is.</td></tr>
@@ -82,6 +85,7 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk">B</span></td><td>Confirm: open, press or pick what is highlighted</td></tr>
         <tr><td><span class="hk">A</span></td><td>Go back: close the window, panel or menu that is open</td></tr>
         <tr><td><span class="hk sh">Select</span></td><td>Open or close the menu</td></tr>
+        <tr><td><span class="hk sh">L1</span> <span class="hk sh">R1</span> in the menu</td><td>Go to the previous or next section</td></tr>
         <tr><td><span class="hk sh">Start</span> + <span class="hk sh">Select</span> (hold 3 s)</td><td>Open safe mode</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh (the same as pulling down)</td></tr>
         <tr><td><span class="hk">X</span></td><td>Jump to the search box of the Library, Backlog, Ports or Apps tab. In a game's profile, Play.</td></tr>
@@ -193,8 +197,9 @@ window.HELP_GUIDE = {
       <p>The top of the tracker shows your RetroAchievements profile: your points, the achievements you've unlocked and
       how many of your started games you've beaten. These follow the mode you're in (Casual or Hardcore).</p>
       <p>On devices without an Android status bar, the clock and a battery made of hearts sit at the top. You can turn
-      them off in Display Options.</p>
-      <p>On a two-screen device the header and the menu are shown on the top screen while it shows no game art.</p>` },
+      them off in the menu, under <b>Display</b>.</p>
+      <p>On a two-screen device the header is shown on the top screen while it shows no game art. The menu opens on the
+      top screen, or on the bottom one while a game is running.</p>` },
     { h: 'Last Played', html: `
       <ul>
         <li><b>Currently playing:</b> the game you're playing (or last played) with RetroAchievements' live status for
@@ -265,8 +270,8 @@ window.HELP_GUIDE = {
       <p>Apps open on the top screen when there are two. Hold an app to choose its screen, and the choice is remembered.
       While a game is running, apps open on the bottom screen instead.</p>` },
     { h: 'The console bar', html: `
-      <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. It can show
-      console <b>Logos</b> or <b>Names</b> (Display Options, Console bar).</p>
+      <p>The Library, Backlog and Beaten tabs share a console bar for showing one system at a time. The <b>L</b> and
+      <b>R</b> at its ends are the shoulder buttons that change console; you can tap them too.</p>
       <p>Hold a console to open <b>Arrange Consoles</b>, one full-screen list of every console in your Library and
       Backlog (a console that is only in one of them says so). Drag one up
       or down to move it (the dotted handle on the left picks it up straight away) and tap the pencil to rename it.
@@ -280,7 +285,8 @@ window.HELP_GUIDE = {
       for the game and swipe to choose one. When you leave the game, the picture on show is kept and the rest are
       deleted to save space.</p>
       <p>With a profile open, the game's <b>cartridge or disc floats</b> in the corner. When you press Play it goes in,
-      an old TV switches on, and the game starts. Both can be turned off in Display Options.</p>` },
+      an old TV switches on, and the game starts. <b>Game Start Animation</b>
+      in the menu, under <b>Display</b>, turns that off.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
@@ -339,8 +345,7 @@ window.HELP_GUIDE = {
       uninstalled. If it's the wrong version, use <b>Pick another ROM</b>.</p>
       <p>When a port with RetroAchievements comes out for one of your games, its profile shows a <b>NEW</b> line under
       Play for a week, with <b>See port</b> to open the section. It goes away once you've opened it. In Library and
-      Backlog the game has a small gold dot (on its cover, or after its name in list view) until you open it. Turn the
-      dots off with <b>New port dot</b> in Display Options.</p>
+      Backlog the game has a small gold dot (on its cover, or after its name in list view) until you open it.</p>
       <p>A port belongs to one system's version of a game, the same way RetroAchievements has a set for each. A port
       of the N64 game shows in your N64 profile. In the profile for another version (Ocarina of Time 3D, say) it shows
       under <b>Port of the N64 version</b>, and installing or playing it from there goes to the N64 game.</p>
@@ -514,7 +519,7 @@ window.HELP_GUIDE = {
       <p>Games you added by hand have a small <b>✕</b>. In a list it's at the end of the game's row (press
       <span class="hk sh">Right</span> on the game to reach it with the controller); on a tile it's for touch only.</p>` },
     { h: 'Casual and Hardcore', html: `
-      <p>Open the menu, then <b>RetroAchievements</b>, then <b>Switch to Hardcore Mode</b> (or back to Casual). This
+      <p>Open the menu, then <b>RetroAchievements</b>, and choose <b>Casual</b> or <b>Hardcore</b>. This
       changes which points, awards and unlocks the tracker shows. It doesn't change how your emulators run.</p>
       <p>Android ports can only unlock achievements in casual. So in hardcore view, a game you beat or mastered
       through a port still shows as <b>Beaten (casual)</b> or <b>Mastered (casual)</b> in teal, but it doesn't count
@@ -559,37 +564,34 @@ window.HELP_GUIDE = {
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
-  { id: 'display', title: 'Display Options', sections: [
-    { h: 'Text size and theme', html: `
-      <figure class="hp-shot"><img src="help/img/display-options.webp" alt="Display Options, opened from the menu" loading="lazy" decoding="async"><figcaption>Display Options, opened from the menu</figcaption></figure>
-      <p><b>Text size</b> makes all the text smaller or larger (A− and A+), and Reset puts it back to 100%.</p>
-      <p><b>Theme</b> changes the colours and fonts: <b>Retro</b> (the default), <b>Nintendo</b>, <b>Playstation</b> or
-      <b>Xbox</b>.</p>` },
-    { h: 'Console bar and game view', html: `
+  { id: 'display', title: 'The Menu and Display', sections: [
+    { h: 'The menu', html: `
+      <p>Press <span class="hk sh">Select</span> or tap the menu button. The sections are on the left: Launcher Settings,
+      Display, RetroAchievements, Controller, Data and Sync, Social, Help and About. <span class="hk sh">L1</span> and
+      <span class="hk sh">R1</span> step through them, <span class="hk sh">Right</span> goes into the one you're on and
+      <span class="hk sh">Left</span> comes back. The right stick scrolls a long list.</p>
+      <p>On a phone the sections are a list of their own. Tap one to open it.</p>` },
+    { h: 'Display', html: `
+      <figure class="hp-shot"><img src="help/img/menu-display.webp" alt="The menu, with Display open" loading="lazy" decoding="async"><figcaption>The menu, with Display open</figcaption></figure>
       <ul>
-        <li><b>Console bar:</b> show console <b>Logos</b> or <b>Names</b>. The <b>L</b> and <b>R</b> at its ends are the
-        shoulder buttons that change console; you can tap them too.</li>
-        <li><b>Motion:</b> <b>Smooth</b> slides tabs and lists in, and a game's profile zooms in as the page behind it zooms away.
-        <b>Reduced</b> turns that off.</li>
-        <li><b>Game view:</b> <b>List View</b> (a sortable table) or <b>Tile View</b> (covers).</li>
-        <li><b>Tile View Options</b> (Tile View only): <b>Art view</b> shows the cover, <b>Cart view</b> shows the game's
-        real cartridge or disc. Games without a cartridge picture get one made from the console's blank shell and the
-        cover.</li>
-      </ul>` },
-    { h: 'Switches', html: `
-      <ul>
-        <li><b>Clock and battery:</b> the time and a battery of hearts at the top of the screen.</li>
-        <li><b>New port dot:</b> a small gold dot on a game in Library and Backlog when a port with RetroAchievements came
-        out for it this week. Opening the game clears it. On by default.</li>
-        <li><b>Floating cartridge:</b> the game's cartridge or disc floats on the top screen while its profile is open.</li>
-        <li><b>Start-up animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
-      </ul>` },
+        <li><b>Theme:</b> changes the colours and fonts: <b>Retro</b> (the default), <b>Nintendo</b>, <b>Playstation</b> or
+        <b>Xbox</b>.</li>
+        <li><b>Text size:</b> makes all the text smaller or larger (A− and A+).</li>
+        <li><b>Game Library View:</b> <b>List</b> (a sortable table) or <b>Tiles</b> (covers).</li>
+        <li><b>Tile Display</b> (with Tiles only): <b>Art</b> shows the cover, <b>Cart</b> shows the game's real cartridge
+        or disc. Games without a cartridge picture get one made from the console's blank shell and the cover.</li>
+        <li><b>Clock/Battery Display:</b> the time and a battery of hearts at the top of the screen.</li>
+        <li><b>Game Start Animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
+      </ul>
+      <p>Screens slide and zoom as you move around. To stop that, turn on <b>Remove animations</b> in Android's
+      accessibility settings.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
   { id: 'settings', title: 'Launcher Settings', sections: [
     { h: 'Opening Launcher Settings', html: `
-      <p>Open the menu and choose <b>Launcher Settings</b>. It has seven pages: Welcome, Your Data, Accounts, Your
+      <p>Open the menu and choose <b>Launcher Settings</b>. It lists the setup's pages and says whether each one is all
+      set. Pick one to open it there. The setup has seven pages: Welcome, Your Data, Accounts, Your
       Folders, Emulators, Screens and Finish. Each setting shows how it stands; pick it to open or change it.</p>
       <p>On a two-screen device the settings are on one screen and the other explains the highlighted setting. On one
       screen, tap <b>?</b> next to a setting for its explanation. <b>L</b> and <b>R</b> go to the previous and next
@@ -633,16 +635,16 @@ window.HELP_GUIDE = {
   // ------------------------------------------------------------------------------------------------------------
   { id: 'data', title: 'Data and Cloud Sync', sections: [
     { h: 'Cloud sync', html: `
-      <figure class="hp-shot"><img src="help/img/data.webp" alt="The Data window" loading="lazy" decoding="async"><figcaption>The Data window</figcaption></figure>
-      <p>Open the menu, then <b>Data</b>. <b>Cloud sync</b> keeps the launcher the same on every device signed in to
+      <figure class="hp-shot"><img src="help/img/menu-data.webp" alt="The menu, with Data and Sync open" loading="lazy" decoding="async"><figcaption>The menu, with Data and Sync open</figcaption></figure>
+      <p>Open the menu, then <b>Data and Sync</b>. <b>Google Drive Sync</b> keeps the launcher the same on every device signed in to
       the same Google account. Your games are kept in a hidden folder in your own Google Drive that only this app can
       see.</p>
       <p>If both devices have changed, you're asked which copy to keep, and a safety backup is made first.</p>
       <div class="hp-note">Logins and API keys are never synced, and neither are settings that belong to one device,
       such as Tracker Screen.</div>` },
     { h: 'Saved guides and manuals', html: `
-      <p>Guides you import and manuals you download stay on the device until you delete them. <b>Saved guides and
-      manuals</b> lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove
+      <p>Guides you import and manuals you download stay on the device until you delete them. <b>Manage</b>,
+      beside Saved guides and manuals, lists them all with their sizes, biggest first. Press <b>Delete</b>, then <b>Delete?</b> to remove
       one.</p>` },
     { h: 'Backups on this device', html: `
       <p>A backup is made automatically each day you use the app, and the last 3 days are kept. <b>Back up now</b>
@@ -650,9 +652,9 @@ window.HELP_GUIDE = {
       settings too (ROM folders, emulator picks, launch commands and picked art), but never your logins or keys.</p>
       <div class="hp-note">Backups and cloud sync leave out imported guides, downloaded manuals and anything the app
       can fetch again, so they stay small and quick. To sync, both devices need the same version of the app.</div>` },
-    { h: 'Import and export', html: `
-      <p><b>Download backup (.json)</b> saves everything the app stores to a file, to keep or move to another device.
-      <b>Choose backup file…</b> loads one. Anything already on the device with the same name is replaced.</p>` },
+    { h: 'Backup file', html: `
+      <p><b>Download</b> saves everything the app stores to a file, to keep or move to another device.
+      <b>Load a file</b> loads one. Anything already on the device with the same name is replaced.</p>` },
     { h: 'Moving from the web app', html: `
       <p>Using the web app on an Android phone or tablet? In its <b>About</b>, <b>Move to the Android app</b> saves your
       data to Downloads (as <code>GameLogTracker-move.json</code>, without your RetroAchievements key) and downloads
@@ -664,14 +666,15 @@ window.HELP_GUIDE = {
   // ------------------------------------------------------------------------------------------------------------
   { id: 'more', title: 'Social, About and Troubleshooting', sections: [
     { h: 'Social', html: `
-      <p>The people you follow on RetroAchievements, with what they're playing now. Tap someone to see their recent
-      unlocks.</p>
+      <p>The people you follow on RetroAchievements, with what they're playing now. Tap someone to see their points, recent
+      unlocks and the games they've beaten, with a button to their RetroAchievements page.</p>
       <p>A game's profile has its own <b>Social</b> button, under ROM Hacks: how far each person you follow is in that
       game next to you, and who has beaten or mastered it and when.</p>` },
     { h: 'About', html: `
-      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and credits.
+      <p>The app's version, links to GitHub and the community Discord, an email address for questions, and
+      <b>Credits and licences</b>.
       <b>What's new</b> opens the changelog, the list of changes in each version.</p>
-      <p>For a week after an update, the menu also has a gold <b>What's new in vX</b> link, above About. It goes once
+      <p>For a week after an update, the menu also has a gold <b>What's new in vX</b> link, above Close App. It goes once
       you tap it.</p>` },
     { h: 'Play says "Not located on this device"', html: `
       <p>The game's ROM wasn't found. Check that its ROM folder is added in Launcher Settings, that the system folder
@@ -712,7 +715,7 @@ window.HELP_GUIDE = {
       (safe mode has <b>Send crash report</b> too). A report has the error, the app version, the device model, the
       Android version and which screen was open. It never has your username, keys, emails or game files.</p>` },
     { h: 'Text is too small or too large', html: `
-      <p>Use <b>Text size</b> in Display Options, or <b>Display size</b> in Launcher Settings.</p>` },
+      <p>Use <b>Text size</b> in the menu, under <b>Display</b>, or <b>Display Size</b> in Launcher Settings.</p>` },
     { h: 'Getting more help', html: `
       <p>Ask in the community Discord (<a href="https://discord.gg/Ebe4EVKQFR" target="_blank" rel="noopener">discord.gg/Ebe4EVKQFR</a>)
       or email <a href="mailto:ginsretrogamehub@gmail.com">ginsretrogamehub@gmail.com</a>.</p>` },

@@ -16,7 +16,7 @@
 #   Result         : ELF64 AArch64 PIE; deps are Android system libs only (libc, libm,
 #                    libdl, liblog, libandroid, libEGL, libOpenSLES). Stripped ~6 MB.
 #
-# dolphin-tool is GPL-2.0; see licences/gpl-2.0-dolphintool.txt.
+# dolphin-tool is GPL-2.0; see app/src/main/assets/www/licences/gpl-2.0-dolphintool.txt.
 #
 # Notes for a clean build on Windows: use a SHORT base path (e.g. C:\dt) and enable long
 # paths (git config --global core.longpaths true, plus the LongPathsEnabled registry key).

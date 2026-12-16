@@ -1,14 +1,11 @@
-// Settings modals: Data export / import, About.
+// The menu's Data and Sync section (backups, export, import) and About.
 
-function openDataModal(){
-  $('#data-backdrop').classList.add('open');
-  $('#data-backdrop').scrollTop = 0; // always opens at the top, on Cloud sync
+// Menu, Data and Sync
+function showData(){
   $('#data-status').innerHTML = '';
-  // The backup list and Import / Export stay folded until asked for.
+  // the lists stay folded until asked for
   $('#data-backup-list').style.display = 'none';
   $('#data-backup-list-btn').textContent = 'List all backups';
-  $('#data-io').style.display = 'none';
-  $('#data-io-btn').textContent = 'Import and export ▸';
   renderDeviceBackups();
 }
 $('#data-backup-list-btn').addEventListener('click', () => {
@@ -17,22 +14,12 @@ $('#data-backup-list-btn').addEventListener('click', () => {
   box.style.display = show ? '' : 'none';
   $('#data-backup-list-btn').textContent = show ? 'Hide backups' : 'List all backups';
 });
-$('#data-io-btn').addEventListener('click', () => {
-  const box = $('#data-io');
-  const show = box.style.display === 'none';
-  box.style.display = show ? '' : 'none';
-  $('#data-io-btn').textContent = show ? 'Import and export ▾' : 'Import and export ▸';
-});
-function closeDataModal(){
-  $('#data-backdrop').classList.remove('open');
-}
 
 const APP_VERSION = '2.1.2.3'; // the web app's version; the About box shows the APK's
-function openAboutModal(){
+function showAbout(){
   let shown = APP_VERSION;
   try{ if(thorBridge && thorBridge.appVersion) shown = thorBridge.appVersion() || shown; }catch(e){}
-  $('#about-version').textContent = shown;
-  $('#about-backdrop').classList.add('open');
+  $('#about-version').textContent = String(shown).replace(/^v/i, '');
 }
 // After an update, the menu shows a small "What's new in vX" link (no pop-up). It opens the changelog at that
 // version and goes away once tapped, or a week after the update if it's never tapped.
@@ -78,9 +65,6 @@ function setupWhatsNew(){
   });
 }
 setupWhatsNew();
-function closeAboutModal(){
-  $('#about-backdrop').classList.remove('open');
-}
 
 // Cached RA data is fetched again when needed, so backups leave it out.
 // (ra-snap: is not one of them: the playtime at the moment a game was beaten can't be fetched again.)
@@ -239,8 +223,8 @@ function renderDeviceBackups(){
     '<div class="backup-row" style="display:flex;align-items:center;gap:8px;margin-top:8px;">' +
       '<div style="flex:1;min-width:0;"><div>' + esc(new Date(b.time).toLocaleString()) + '</div>' +
       '<div class="hint" style="margin:0;">' + esc(kinds[b.kind] || '') + ' · ' + size(b.size) + '</div></div>' +
-      '<button class="btn-line gold" data-restore="' + i + '" type="button">Restore</button>' +
-      (b.kind === 'manual' ? '<button class="btn-line" data-delete="' + i + '" type="button">Delete</button>' : '') +
+      '<button class="mm-btn" data-restore="' + i + '" type="button">Restore</button>' +
+      (b.kind === 'manual' ? '<button class="mm-btn" data-delete="' + i + '" type="button">Delete</button>' : '') +
     '</div>').join('');
   box.querySelectorAll('[data-restore]').forEach(btn => btn.addEventListener('click', () => askRestore(list[+btn.dataset.restore])));
   box.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => {
@@ -281,33 +265,28 @@ setTimeout(() => {
   }catch(e){}
 }, 45000);
 
-// Opener button, close button, and a tap on the backdrop.
-function wireModal(openSel, closeSel, backdropId, open, close){
-  $(openSel).addEventListener('click', open);
-  $(closeSel).addEventListener('click', close);
-  $('#' + backdropId).addEventListener('click', (e) => { if(e.target.id === backdropId) close(); });
-}
-wireModal('#btn-social-open', '#social-close-btn', 'social-backdrop', openSocialModal, closeSocialModal);
-wireModal('#btn-about-open', '#about-close-btn', 'about-backdrop', openAboutModal, closeAboutModal);
-wireModal('#btn-data-settings-open', '#data-close-btn', 'data-backdrop', openDataModal, closeDataModal);
-
 const statusLine = (text, color) => `<p style="color:var(${color});font-size:0.7812rem;margin-top:10px;">${text}</p>`;
 
 $('#data-export-btn').addEventListener('click', async () => {
   const btn = $('#data-export-btn');
   const statusEl = $('#data-status');
   statusEl.innerHTML = '';
-  btn.disabled = true; btn.textContent = 'Preparing download…';
+  btn.disabled = true; btn.textContent = 'Preparing…';
   try{
     await exportLocalData();
     statusEl.innerHTML = statusLine('Backup downloaded.', '--teal');
   }catch(e){
     statusEl.innerHTML = `<div class="error-box">Export failed: ${e.message}</div>`;
   }finally{
-    btn.disabled = false; btn.textContent = 'Download backup (.json)';
+    btn.disabled = false; btn.textContent = 'Download';
   }
 });
-$('#data-import-btn').addEventListener('click', () => $('#data-import-file').click());
+$('#data-import-btn').addEventListener('click', () => {
+  const pick = () => $('#data-import-file').click();
+  // Android only opens its file list for a touch on this page, so with the menu on the top screen this asks here first
+  if(menuIsAway() && typeof thorChoice === 'function') thorChoice('Load a backup file?', "It replaces what's on this device now.", [['Choose the file', pick]]);
+  else pick();
+});
 $('#data-backup-now-btn').addEventListener('click', async () => {
   const btn = $('#data-backup-now-btn');
   const statusEl = $('#data-status');

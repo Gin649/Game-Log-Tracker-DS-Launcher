@@ -76,7 +76,7 @@
   // The tiles a pinch is for: the ones under the finger, or else the ones on the tab you are on. So a pinch that
   // lands above the tiles (on the tabs, the console bar or the search box) still counts. The menu is left alone.
   function gridFor(el){
-    if(!el || !el.closest || !el.closest('.wrap') || el.closest('#dropdown-menu, .modal-backdrop')) return null;
+    if(!el || !el.closest || !el.closest('.wrap') || el.closest('#main-menu, .modal-backdrop')) return null;
     return el.closest(GRIDS) || document.querySelector('.tab-panel.active ' + GRIDS.split(', ').join(', .tab-panel.active '));
   }
 

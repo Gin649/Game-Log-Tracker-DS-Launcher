@@ -223,8 +223,7 @@ async function loadStatsMode(){
   return 'casual';
 }
 function applyStatsModeLabel(){
-  const btn = document.getElementById('btn-hardcore-toggle');
-  if(btn) btn.textContent = statsMode === 'hardcore' ? 'Switch to Casual Mode' : 'Switch to Hardcore Mode';
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === statsMode));
 }
 
 // Playtime: RA reports UserTotalPlaytime (seconds) in GetGameInfoAndUserProgress, but some

@@ -1,5 +1,5 @@
 // Clock and battery (as pixel hearts) at the top of the screen, which has no Android status bar.
-// On by default; toggled under Display in the menu. thor.js provides navigator.getBattery().
+// On by default; switched off under Display in the menu. thor.js provides navigator.getBattery().
 
 const STATUS_KEY = 'device-status-on';
 const STATUS_SUPPORTED = typeof navigator.getBattery === 'function';

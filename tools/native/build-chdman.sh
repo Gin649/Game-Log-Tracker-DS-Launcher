@@ -13,7 +13,7 @@
 #   Result      : ELF64 AArch64 PIE, deps libc/libm/libdl only (libc++ static),
 #                 subcommands include createcd and createdvd.
 #
-# chdman is GPL-2.0; see licences/gpl-2.0-chdman.txt.
+# chdman is GPL-2.0; see app/src/main/assets/www/licences/gpl-2.0-chdman.txt.
 #
 # Usage: set NDK to your NDK path and run from an empty working directory.
 set -euo pipefail

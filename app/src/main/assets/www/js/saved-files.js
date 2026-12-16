@@ -40,7 +40,7 @@
 
   const rowHtml = it => `<div class="saved-row" data-kind="${it.kind}" data-game="${esc(it.gameId)}" data-id="${esc(it.id)}">
       <div class="saved-main"><div class="saved-game">${esc(it.game)}</div><div class="saved-file">${esc(it.name)} · ${sizeLabel(it.size)}</div></div>
-      <button class="btn-line saved-del" type="button">Delete</button>
+      <button class="mm-btn saved-del" type="button">Delete</button>
     </div>`;
   const section = (title, items, empty) => {
     const total = items.reduce((n, it) => n + it.size, 0);
@@ -57,7 +57,7 @@
   btn.addEventListener('click', () => {
     const show = box.style.display === 'none';
     box.style.display = show ? 'block' : 'none';
-    btn.textContent = show ? 'Saved guides and manuals ▾' : 'Saved guides and manuals ▸';
+    btn.textContent = show ? 'Hide' : 'Manage';
     if(show) render();
   });
 

@@ -248,7 +248,7 @@ function cloudStatusOn(){
   return cloudOnCache;
 }
 
-// Data Options section.
+// The Google Drive Sync line in the menu.
 function cloudRender(){
   const field = document.getElementById('cloud-field');
   if(!field) return;
@@ -256,23 +256,20 @@ function cloudRender(){
   const st = b ? cloudStatus() : { available: false };
   if(!st.available){ field.style.display = 'none'; return; }
   field.style.display = '';
-  const box = document.getElementById('cloud-box');
+  const box = document.getElementById('cloud-box'), note = document.getElementById('cloud-note');
   const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   if(!st.on){
-    box.innerHTML = '<button class="btn-primary" id="cloud-signin" type="button" style="width:100%;">Sign in with Google</button>'
-      + (cloudLastNote ? '<p class="cloud-note bad">' + e(cloudLastNote) + '</p>' : '');
+    box.innerHTML = '<button class="mm-btn main" id="cloud-signin" type="button">Sign in with Google</button>';
+    note.innerHTML = 'Keeps your games the same on every device signed in to the same Google account.' + (cloudLastNote ? '<br><span class="cloud-note bad">' + e(cloudLastNote) + '</span>' : '');
     document.getElementById('cloud-signin').addEventListener('click', cloudSignIn);
     return;
   }
   const s = cloudState();
   const last = s.at ? 'Last synced ' + new Date(s.at).toLocaleString() + '.' : 'Not synced yet.';
-  box.innerHTML = '<div class="cloud-account">Signed in' + (st.email ? ' as <b>' + e(st.email) + '</b>' : '') + '</div>'
-    + '<p class="cloud-note">' + e(last) + '</p>'
-    + (cloudLastNote ? '<p class="cloud-note bad">' + e(cloudLastNote) + '</p>' : '')
-    + '<div class="cloud-buttons">'
-    + (cloudLastNote && /sign in/i.test(cloudLastNote) ? '<button class="btn-line gold" id="cloud-signin" type="button">Sign in again</button>' : '')
-    + '<button class="btn-line gold" id="cloud-now" type="button">Sync now</button>'
-    + '<button class="btn-line" id="cloud-off" type="button">Turn off</button></div>';
+  note.innerHTML = 'Signed in' + (st.email ? ' as ' + e(st.email) : '') + '. ' + e(last) + (cloudLastNote ? '<br><span class="cloud-note bad">' + e(cloudLastNote) + '</span>' : '');
+  box.innerHTML = (cloudLastNote && /sign in/i.test(cloudLastNote) ? '<button class="mm-btn main" id="cloud-signin" type="button">Sign in again</button>' : '')
+    + '<button class="mm-btn main" id="cloud-now" type="button">Sync now</button>'
+    + '<button class="mm-btn" id="cloud-off" type="button">Turn off</button>';
   const again = document.getElementById('cloud-signin');
   if(again) again.addEventListener('click', cloudSignIn);
   document.getElementById('cloud-now').addEventListener('click', async () => {
@@ -305,9 +302,6 @@ async function cloudSignIn(){
   await cloudSync(true); // first sync: uploads, or asks if the account already has a copy
 }
 
-// Data Options opens: show the section as it is now.
-(function(){
-  const btn = document.getElementById('btn-data-settings-open');
-  if(btn) btn.addEventListener('click', () => setTimeout(cloudRender, 0));
-  cloudRender();
-})();
+// Menu, Data and Sync: show it as it is now.
+onMenuSection('data', cloudRender);
+cloudRender();

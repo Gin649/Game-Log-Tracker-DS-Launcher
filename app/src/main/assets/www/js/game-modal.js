@@ -988,7 +988,7 @@ $('#modal-backdrop').addEventListener('click', (e) => {
   if(e.target.id === 'modal-backdrop') closeGameModal();
 });
 document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape'){ closeGameModal(); closeAddGameModal(); closeRaConnectModal(); closeDataModal(); closeAboutModal(); closeSocialModal(); closeDropdownMenu(); }
+  if(e.key === 'Escape'){ closeGameModal(); closeAddGameModal(); closeRaConnectModal(); closeMenu(); }
 });
 
 // Only one section of a game profile is open at a time: opening one closes the one that was open.
