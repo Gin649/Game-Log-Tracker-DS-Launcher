@@ -187,7 +187,8 @@ public class MainActivity extends Activity {
 
     private void onSetupClosed(boolean completed) {
         if (isFinishing() || isDestroyed()) return;
-        if (completed) {
+        boolean newLogin = SetupActivity.takeLoginSaved();
+        if (completed || (newLogin && Prefs.setupDone(this))) {
             recreate();
         } else if (Prefs.setupDone(this)) {
             splash.setVisibility(View.GONE);

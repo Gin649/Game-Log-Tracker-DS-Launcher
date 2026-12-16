@@ -136,6 +136,7 @@ public class SetupActivity extends Activity {
     private String trackerScreen = "auto";
     /** Set just before opening the wizard to have it start on the accounts page, this once. */
     static volatile boolean openAtAccounts;
+    private static volatile boolean loginSaved;
     private Button backBtn;
     private Button nextBtn;
     private int step;
@@ -1422,8 +1423,27 @@ public class SetupActivity extends Activity {
         }).start();
     }
 
+    /** A login RetroAchievements accepted is kept right away, so leaving the wizard early doesn't lose it. */
+    private void keepRaLogin() {
+        if (raUser.equals(origUser) && raKey.equals(origKey)) return; // the one already saved
+        put("raUser", raUser);
+        put("raKey", raKey);
+        put("credsRev", String.valueOf(System.currentTimeMillis()));
+        origUser = raUser;
+        origKey = raKey;
+        loginSaved = true;
+    }
+
+    /** True, once, when a new login was saved since this was last asked: the tracker has to be opened again with it. */
+    static boolean takeLoginSaved() {
+        boolean saved = loginSaved;
+        loginSaved = false;
+        return saved;
+    }
+
     private void raAnswered() {
         collect();
+        if (raResult.state == RaLogin.State.OK && raLogin().equals(raCheckedFor)) keepRaLogin();
         boolean goOn = raNext && step == 2 && raLogin().equals(raCheckedFor);
         raNext = false;
         showRaLogin();
