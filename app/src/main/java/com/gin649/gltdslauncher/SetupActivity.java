@@ -163,6 +163,14 @@ public class SetupActivity extends Activity {
 
     // views of the step on screen
     private EditText etUser, etKey;
+    /** The RetroAchievements card while the accounts page is up, and the line in it that says how the login stands. */
+    private Sec raSec;
+    private TextView raNote;
+    /** The login the last answer (raResult) is about, the one being asked about now, and one already refused once. */
+    private String raCheckedFor = "", raChecking = "", raRefused = "";
+    private RaLogin.Result raResult;
+    /** Next was pressed and is waiting for the answer. */
+    private boolean raNext;
     private Spinner spRa, spDisplay, spZoom, spSingle;
     private CheckBox cbSingle;
     private boolean singleScreen;
@@ -1045,6 +1053,8 @@ public class SetupActivity extends Activity {
         listRoot.removeAllViews();
         etUser = null;
         etKey = null;
+        raSec = null;
+        raNote = null;
         etSgdb = null;
         spRa = null;
         spDisplay = null;
@@ -1286,22 +1296,167 @@ public class SetupActivity extends Activity {
     }
 
     private static final String HELP_RA = "Your username and Web API key. The key is on your RetroAchievements settings "
-            + "page. You can also skip this and connect inside the tracker.";
+            + "page. Both are checked when you press Next. You can also skip this and connect inside the tracker.";
     private static final String HELP_SGDB = "Fan art for games your frontend has none for. Needs your own free API key "
             + "from steamgriddb.com (Profile, Preferences, API). Leave it blank to use LaunchBox art.";
 
     private void stepAccounts() {
-        boolean ra = !raUser.isEmpty() && !raKey.isEmpty();
-        openSection("ra", "RetroAchievements", ra ? "RA Set" : "Not set", ra ? TEAL : GOLD, HELP_RA, null, true);
+        raSec = openSection("ra", "RetroAchievements", "", MUTED, HELP_RA, null, true);
         etUser = field("RetroAchievements username", raUser, false);
         etKey = field("Web API key", raKey, false);
+        raNote = text("", 13, MUTED);
         link("Find your RetroAchievements key here \u2197", "https://retroachievements.org/settings");
         endSection();
+        android.text.TextWatcher typed = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                raNext = false; // the answer Next was waiting for is about what was there before
+                collect();
+                showRaLogin();
+            }
+        };
+        etUser.addTextChangedListener(typed);
+        etKey.addTextChangedListener(typed);
+        // a login that is already filled in is checked straight away, so an old key that stopped working shows
+        if (raFilled() && raKnown() == null) checkRaLogin();
+        showRaLogin();
 
         openSection("sgdb", "SteamGridDB (Optional)", sgdbKey.isEmpty() ? "Not set" : "Key Set", sgdbKey.isEmpty() ? MUTED : TEAL, HELP_SGDB, null, false);
         etSgdb = field("SteamGridDB API key", sgdbKey, false);
         link("Find your SteamGridDB key here \u2197", "https://www.steamgriddb.com/profile/preferences/api");
         endSection();
+    }
+
+    private boolean raFilled() {
+        return !raUser.isEmpty() && !raKey.isEmpty();
+    }
+
+    private String raLogin() {
+        return raUser + "\n" + raKey;
+    }
+
+    /** What RetroAchievements said about the login as it is now, or null when it hasn't answered about this one. */
+    private RaLogin.Result raKnown() {
+        return raResult != null && raResult.state != RaLogin.State.NOT_CHECKED && raLogin().equals(raCheckedFor) ? raResult : null;
+    }
+
+    /** Shows on the accounts page how the login stands. */
+    private void showRaLogin() {
+        if (raSec == null || raNote == null) return;
+        RaLogin.Result r = raKnown();
+        String status, note;
+        int color = GOLD;
+        if (raUser.isEmpty() && raKey.isEmpty()) {
+            status = "Not set";
+            note = "Your library, progress and unlocks all come from your RetroAchievements account. It's free.";
+        } else if (!raFilled()) {
+            status = "Not finished";
+            note = raKey.isEmpty() ? "Now enter your Web API key." : "Now enter your username.";
+        } else if (raLogin().equals(raChecking)) {
+            status = "Checking...";
+            color = MUTED;
+            note = "Asking RetroAchievements...";
+        } else if (r == null) {
+            status = "Not checked";
+            color = MUTED;
+            note = raResult != null && raLogin().equals(raCheckedFor) ? raUnreachable() : "Press Next to check it.";
+        } else if (r.state == RaLogin.State.OK) {
+            status = "Connected";
+            color = TEAL;
+            note = "Connected as " + r.name + (r.points > 0 ? ", " + String.format(java.util.Locale.getDefault(), "%,d", r.points) + " points." : ".");
+        } else {
+            status = "Not accepted";
+            note = raRefusal(r);
+        }
+        raSec.status.setText(status);
+        raSec.status.setTextColor(color);
+        raNote.setText(note);
+        raNote.setTextColor(color);
+        if (step == 2) nextBtn.setText(raNext && raLogin().equals(raChecking) ? "CHECKING..." : "NEXT   R");
+    }
+
+    private String raRefusal(RaLogin.Result r) {
+        return r.state == RaLogin.State.BAD_USER
+                ? "RetroAchievements has no account called " + raUser + ". Check the spelling."
+                : "RetroAchievements didn't accept this Web API key. Copy it again from your settings page there. It isn't your password.";
+    }
+
+    private String raUnreachable() {
+        return raResult != null && raResult.busy ? "RetroAchievements is busy, so the login wasn't checked."
+                : "RetroAchievements couldn't be reached, so the login wasn't checked.";
+    }
+
+    /** Asks RetroAchievements about the login in the background. The page is brought up to date when it answers. */
+    private void checkRaLogin() {
+        final String login = raLogin();
+        if (login.equals(raChecking)) return;
+        raChecking = login;
+        final String user = raUser, key = raKey;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final RaLogin.Result r = RaLogin.check(user, key);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing() || isDestroyed() || !login.equals(raChecking)) return;
+                        raChecking = "";
+                        raCheckedFor = login;
+                        raResult = r;
+                        raAnswered();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void raAnswered() {
+        collect();
+        boolean goOn = raNext && step == 2 && raLogin().equals(raCheckedFor);
+        raNext = false;
+        showRaLogin();
+        if (!goOn) return;
+        if (raResult.refused()) {
+            refuseRaLogin();
+            return;
+        }
+        Toast.makeText(this, raResult.state == RaLogin.State.OK ? "Connected as " + raResult.name : raUnreachable(), Toast.LENGTH_LONG).show();
+        step++;
+        render();
+    }
+
+    private void refuseRaLogin() {
+        raRefused = raLogin();
+        showBody(raSec, true); // the reason is inside the card, which may have been closed
+        raNote.setText(raRefusal(raResult) + "\n\nFix it and press Next, or press Next again to go on without it.");
+    }
+
+    /** Next on the accounts page: true to go on now. Otherwise the page says why not, or it goes on once checked. */
+    private boolean raReady() {
+        if (raUser.isEmpty() && raKey.isEmpty()) return true; // skipped for now
+        if (!raFilled()) {
+            Toast.makeText(this, raKey.isEmpty() ? "Enter your Web API key too, or clear the username to skip this for now."
+                    : "Enter your username too, or clear the key to skip this for now.", Toast.LENGTH_LONG).show();
+            return false;
+        }
+        RaLogin.Result r = raKnown();
+        if (r != null) {
+            if (!r.refused() || raLogin().equals(raRefused)) return true;
+            refuseRaLogin();
+            return false;
+        }
+        raNext = true;
+        checkRaLogin();
+        showRaLogin();
+        return false;
     }
 
     private void frontendButton(String label, final String id) {
@@ -2391,7 +2546,10 @@ public class SetupActivity extends Activity {
         // each page says "All set" in green, or what still needs doing in gold
         boolean files = hasFileAccess(), usage = ArtWatch.hasUsageAccess(this);
         summary(1, "Your Data", !files ? "File Access needed" : !usage ? "Usage Access needed" : null);
-        summary(2, "Accounts", raUser.isEmpty() || raKey.isEmpty() ? "RetroAchievements not set" : null);
+        RaLogin.Result login = raKnown();
+        summary(2, "Accounts", !raFilled() ? "RetroAchievements not set"
+                : login != null && login.refused() ? "RetroAchievements login not accepted"
+                : login == null ? "RetroAchievements login not checked" : null);
         summary(3, "Folders", romFolders.isEmpty() ? "No ROM folder"
                 : frontend.equals("esde") && esRoot.isEmpty() ? "ES-DE folder not chosen" : null);
         summary(4, "Emulators", null);
@@ -2412,7 +2570,7 @@ public class SetupActivity extends Activity {
     // navigation
     private void collect() {
         if (etUser != null) raUser = etUser.getText().toString().trim();
-        if (etKey != null) raKey = etKey.getText().toString().trim();
+        if (etKey != null) raKey = etKey.getText().toString().replaceAll("\\s+", ""); // a pasted key can bring spaces along
         if (etSgdb != null) sgdbKey = etSgdb.getText().toString().trim();
         if (spRa != null) {
             int p = spRa.getSelectedItemPosition();
@@ -2453,6 +2611,7 @@ public class SetupActivity extends Activity {
             closeWizard();
             return;
         }
+        raNext = false;
         step--;
         render();
     }
@@ -2463,6 +2622,7 @@ public class SetupActivity extends Activity {
             Toast.makeText(this, "Save or cancel the launch command first.", Toast.LENGTH_LONG).show();
             return;
         }
+        if (step == 2 && !raReady()) return;
         if (step == 3) {
             if (romFolders.isEmpty()) {
                 Toast.makeText(this, "Add your ROMs folder first.", Toast.LENGTH_LONG).show();
