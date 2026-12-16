@@ -31,6 +31,98 @@ final class Launcher {
         return o;
     }
 
+    /**
+     * Games whose emulator is opened a moment after Play (the start-up animation or a screen swap comes first). The page
+     * is told "pending" with a ticket, then asks how it went with launchOutcome, so a game that never opened isn't
+     * counted as played. Kept here, not in the page, because a screen swap can open the page again.
+     */
+    private static final java.util.Map<String, JSONObject> OUTCOMES = new java.util.concurrent.ConcurrentHashMap<String, JSONObject>();
+    private static final java.util.concurrent.atomic.AtomicLong TICKETS =
+            new java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis());
+
+    private static String newTicket() {
+        String t = String.valueOf(TICKETS.incrementAndGet());
+        OUTCOMES.put(t, state("waiting", ""));
+        return t;
+    }
+
+    private static JSONObject state(String state, String message) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("state", state);
+            o.put("message", message);
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
+    private static void settle(String ticket, boolean ok, String message) {
+        OUTCOMES.put(ticket, state(ok ? "started" : "failed", message));
+        MainActivity.callPage("window.thorSettleLaunches&&window.thorSettleLaunches()");
+    }
+
+    /** How a pending start went: waiting, started, failed (with the reason), or unknown after the app was restarted. */
+    static JSONObject launchOutcome(String ticket) {
+        JSONObject o = ticket == null ? null : OUTCOMES.get(ticket);
+        return o == null ? state("unknown", "") : o;
+    }
+
+    /** "Starting..." with anything worth knowing if it doesn't open, and the ticket when it hasn't opened yet. */
+    private static JSONObject starting(RomIndex.Rom rom, String started, String hint, String ticket) {
+        JSONObject o = result(true, "Starting " + rom.name + " in " + started + "...");
+        try {
+            if (!hint.isEmpty()) o.put("hint", hint);
+            if (ticket != null) o.put("pending", ticket);
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
+    private static boolean isInstalled(Context c, String pkg) {
+        try {
+            c.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Why a game can't be started in this RetroArch, or null when it is installed. */
+    private static String retroArchMissing(Context c, String pkg, String system) {
+        if (isInstalled(c, pkg)) return null;
+        for (String other : RA_PACKAGES) {
+            if (!other.equals(pkg) && isInstalled(c, other)) {
+                return "The RetroArch version chosen for this game isn't installed, but another one is. Pick it with the "
+                        + "emulator button next to Play, or in Launcher Settings for every game.";
+            }
+        }
+        return "RetroArch isn't installed. Install it, or pick another emulator for " + system + " in Launcher Settings.";
+    }
+
+    /** Why the game's file can't be opened, or null when it is there. */
+    private static String fileMissing(File rom) {
+        if (rom.exists()) return null;
+        for (Config.RomFolder f : Config.ROM_FOLDERS) {
+            if (rom.getPath().startsWith(f.path + "/") && !new File(f.path).exists()) {
+                return "Your ROM folder can't be reached. If it's on an SD card or USB drive, check that it's connected.";
+            }
+        }
+        return "The game's file isn't there any more: " + rom.getName() + ". It may have been moved, renamed or deleted.";
+    }
+
+    /** What went wrong opening an emulator, in plain words instead of Android's own error. */
+    private static String startError(String started, Exception e) {
+        if (e instanceof android.content.ActivityNotFoundException) {
+            return "Could not start " + started + ". The installed version can't be opened from here. Update it, or pick "
+                    + "another emulator.";
+        }
+        if (e instanceof SecurityException) {
+            return "Could not start " + started + ". Android didn't allow it to be opened from here. Update it, or pick "
+                    + "another emulator.";
+        }
+        return "Could not start " + started + (e.getMessage() == null ? "." : ": " + e.getMessage());
+    }
+
     /** What a system will be played in: a standalone emulator, or a RetroArch core. */
     private static final class Plan {
         Recipes.Recipe recipe;
@@ -335,6 +427,9 @@ final class Launcher {
         String gameChoice = Prefs.get(act, gameKey(rom), "");
         Plan plan = plan(act, sys, gameChoice.isEmpty() ? Prefs.get(act, "emu." + sys.folder, "") : gameChoice);
         if (plan.error != null) return result(false, plan.error);
+        String missing = fileMissing(rom.file);
+        if (missing == null && plan.recipe == null) missing = retroArchMissing(act, plan.raPkg, sys.folder);
+        if (missing != null) return result(false, missing);
 
         boolean standalone = plan.recipe != null;
         List<Intent> intents = new ArrayList<Intent>();
@@ -357,7 +452,16 @@ final class Launcher {
         // stops at its own menu. That happens after a backup is put back on a new install, so say what to do.
         String hint = "";
         if (standalone && "saf".equals(plan.recipe.data) && !RomUri.isContent(RomUri.forRom(act, rom.file))) {
-            hint = " If it stops at the emulator's menu, open Setup and choose your ROM folder again.";
+            hint = "If it stops at the emulator's menu, open Setup and choose your ROM folder again.";
+        }
+        // Only said when the installed cores can be seen, and never a reason to stop: Android often hides the folder
+        // RetroArch really uses, so what can be seen may not be everything.
+        if (!standalone) {
+            java.util.Set<String> cores = RaCores.installed(act, plan.raPkg);
+            if (cores != null && !cores.contains(plan.core)) {
+                hint = "The " + plan.core + " core may not be installed. If the game doesn't open, download it in "
+                        + "RetroArch (Load Core, then Download a Core).";
+            }
         }
         final String fhint = hint;
 
@@ -375,22 +479,28 @@ final class Launcher {
             final RomIndex.Rom srom = rom;
             final boolean sdual = standalone && plan.recipe.dual;
             final String spkg = standalone ? plan.pkg : plan.raPkg;
+            final String ticket = newTicket();
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    JSONObject r = startGame(sact, sintents, sdisplay, sstarted, spkg, srom, sdual, fhint);
+                    JSONObject r = startGame(sact, sintents, sdisplay, sstarted, spkg, srom, sdual, fhint, ticket);
+                    if (r.has("pending")) return; // the animation is playing: it settles the ticket when it's done
                     if (!r.optBoolean("ok")) Toast.makeText(sact, r.optString("message"), Toast.LENGTH_LONG).show();
+                    settle(ticket, r.optBoolean("ok"), r.optString("message"));
                 }
             }, swapMs);
-            return result(true, "Starting " + rom.name + " in " + started + "..." + fhint);
+            return starting(rom, started, fhint, ticket);
         }
         return startGame(act, intents, display, started, standalone ? plan.pkg : plan.raPkg, rom,
-                standalone && plan.recipe.dual, fhint);
+                standalone && plan.recipe.dual, fhint, null);
     }
 
-    /** Plays the start-up animation if it is on, then starts the emulator and watches it. */
+    /**
+     * Plays the start-up animation if it is on, then starts the emulator and watches it. ticket is the one the page
+     * already has when a screen swap came first, otherwise null.
+     */
     private static JSONObject startGame(Activity act, List<Intent> intents, int display, String started, String emuPkg,
-                                        RomIndex.Rom rom, boolean dual, final String fhint) {
+                                        RomIndex.Rom rom, boolean dual, final String fhint, String ticket) {
         final Activity fact = act;
         final List<Intent> fintents = intents;
         final int fdisplay = display;
@@ -408,6 +518,7 @@ final class Launcher {
         boolean onHere = wantAnim && (dual || !DisplayPicker.topScreenInUse(act)) && MainActivity.playStartupHere();
         boolean animOn = onTop || onHere;
         if (animOn) {
+            final String fticket = ticket != null ? ticket : newTicket();
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
@@ -416,27 +527,30 @@ final class Launcher {
                         ArtActivity.stopStartup();
                         MainActivity.stopStartupHere();
                         ScreenSwap.toMenuLayout(fact);
-                        Toast.makeText(fact, "Could not start " + fstarted + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        String why = startError(fstarted, e);
+                        Toast.makeText(fact, why, Toast.LENGTH_LONG).show();
+                        settle(fticket, false, why);
                         return;
                     }
                     ArtWatch.start(fact, pkg, Playtime.key(fact, from));
                     SaveManager.gameStarted(from);
                     LibrarySync.markPlayed(fact, from);
+                    settle(fticket, true, "");
                 }
             }, START_DELAY_MS + (onTop ? cartMs : 0));
-            return result(true, "Starting " + rom.name + " in " + started + "..." + fhint);
+            return starting(rom, started, fhint, fticket);
         }
 
         Exception last = startIntents(act, intents, display);
         if (last != null) {
             ScreenSwap.toMenuLayout(act);
-            return result(false, "Could not start " + started + ": " + last.getMessage());
+            return result(false, startError(started, last));
         }
 
         ArtWatch.start(act, pkg, Playtime.key(act, rom));
         SaveManager.gameStarted(rom);
         LibrarySync.markPlayed(act, rom);
-        return result(true, "Starting " + rom.name + " in " + started + "..." + fhint);
+        return starting(rom, started, fhint, null);
     }
 
     /** When the emulator is started, so it opens over the end of the 2-second animation. */

@@ -73,6 +73,7 @@ async function thorPromoteLaunched(){
 // After a full load: games started from here that still aren't in the Library, because RetroAchievements couldn't be
 // reached when they were started. One still in the Backlog, or on RA's recently played list, is looked up again.
 function thorRetryMissing(){
+  window.thorSettleLaunches(true);
   const launched = thorLaunchTimes();
   const recent = new Set(recentGamesData.map(g => String(g.GameID)));
   Object.keys(launched).forEach(id => {
@@ -119,9 +120,79 @@ function thorStarted(card, gameId){
   }
 }
 
-// Coming back to the app (after quitting a game) clears the "Starting…" line under the Play button.
+// With the start-up animation or a screen swap, the emulator opens a moment after Play. Those games wait here until
+// the launcher says whether they really opened, so one that didn't isn't moved to the Library or Recently played.
+// Saved as well, because a screen swap can load this page again in between.
+const THOR_PENDING_KEY = 'glt-launch-pending';
+let thorPending = []; // { ticket, id, mark }: mark is true when the game is only noted as started (patched games)
+try{ thorPending = JSON.parse(localStorage.getItem(THOR_PENDING_KEY) || '[]') || []; }catch(e){}
+const thorPendingUi = new Map(); // ticket -> { card, msg }, for the ones started since this page opened
+function thorSavePending(){
+  try{ localStorage.setItem(THOR_PENDING_KEY, JSON.stringify(thorPending)); }catch(e){}
+}
+
+// Called with the answer to every Play. Counts the game as started now, or once it has really opened.
+function thorLaunchAnswered(res, gameId, card, msg, mark){
+  if(!res || !res.ok) return;
+  if(!res.pending){
+    if(mark) thorMarkLaunched(gameId); else thorStarted(card, gameId);
+    return;
+  }
+  thorPending.push({ ticket: res.pending, id: gameId, mark: !!mark });
+  thorPendingUi.set(res.pending, { card, msg });
+  thorSavePending();
+  thorSettleLaunches(); // in case it opened before this ran
+}
+
+// The launcher calls this when a pending game has opened or failed to. It is also checked on coming back to the app
+// and after a full load (loaded), which covers a page that was loaded again while the game was opening.
+window.thorSettleLaunches = function(loaded){
+  if(!thorPending.length) return;
+  const done = [];
+  thorPending = thorPending.filter(p => {
+    const ui = thorPendingUi.get(p.ticket);
+    if(!ui && loaded !== true) return true; // started before this page opened: the Library has to be loaded first
+    let o = { state: 'unknown' };
+    try{ o = JSON.parse(thorBridge.launchOutcome(p.ticket)); }catch(e){}
+    if(o.state === 'waiting') return true;
+    done.push([p, o, ui || {}]);
+    return false;
+  });
+  if(!done.length) return;
+  thorSavePending();
+  done.forEach(([p, o, ui]) => {
+    thorPendingUi.delete(p.ticket);
+    if(o.state === 'failed'){
+      if(ui.msg && ui.msg.isConnected) thorPlayMessage(ui.msg, { ok: false, message: o.message });
+      return;
+    }
+    // unknown: the app was closed while the game was opening, which only happens once the game is in front
+    if(p.mark){ thorMarkLaunched(p.id); return; }
+    const card = ui.card && ui.card.dataset.gameId === String(p.id) ? ui.card : null; // another game may be open by now
+    thorStarted(card, p.id);
+  });
+};
+
+// The line under Play: what is happening, or why the game didn't start.
+function thorPlayMessage(msg, res){
+  msg.style.display = 'block';
+  msg.classList.toggle('error', !res.ok);
+  msg.textContent = (res.message || (res.ok ? 'Starting the game…' : 'Could not start the game.')) + (res.hint ? ' ' + res.hint : '');
+  msg.thorSaid = { at: Date.now(), ok: !!res.ok, hint: res.hint || '' };
+}
+
+// Coming back to the app (after quitting a game) clears the "Starting…" line under the Play button. An error that was
+// only just shown stays (the screens swapping back also counts as coming back), and so does the advice for a game
+// that doesn't open, when you are back within half a minute.
 window.thorResumed = function(){
-  document.querySelectorAll('.thor-play-msg').forEach(m => { m.style.display = 'none'; m.textContent = ''; });
+  window.thorSettleLaunches();
+  document.querySelectorAll('.thor-play-msg').forEach(m => {
+    const said = m.thorSaid;
+    const age = said ? Date.now() - said.at : Infinity;
+    if(said && !said.ok && age < 5000) return;
+    if(said && said.ok && said.hint && age < 30000){ m.textContent = said.hint; return; }
+    m.style.display = 'none'; m.textContent = '';
+  });
   thorPromoteLaunched();
   thorRefreshPlayed();
   let running = false;
@@ -466,10 +537,8 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
       ]);
       return;
     }
-    if(res.ok) thorStarted(card, gameId);
-    msg.style.display = 'block';
-    msg.classList.toggle('error', !res.ok);
-    msg.textContent = res.message || (res.ok ? 'Starting the game…' : 'Could not start the game.');
+    thorPlayMessage(msg, res);
+    thorLaunchAnswered(res, gameId, card, msg);
   };
   // Play opens the original game, from the preferred ROM folder when it is in more than one. The other copies and
   // patched copies made in ROM Hacks are a choice: hold Play (by touch, or the confirm button) to pick one.
@@ -480,10 +549,8 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   const playFile = (path) => {
     let res;
     try{ res = JSON.parse(thorBridge.launchFile(path)); }catch(e){ res = { ok: false, message: 'Could not reach the launcher.' }; }
-    if(res.ok) thorStarted(card, gameId);
-    msg.style.display = 'block';
-    msg.classList.toggle('error', !res.ok);
-    msg.textContent = res.message || (res.ok ? 'Starting the game…' : 'Could not start the game.');
+    thorPlayMessage(msg, res);
+    thorLaunchAnswered(res, gameId, card, msg);
   };
   const chooseCopy = () => {
     const list = patchedCopies();

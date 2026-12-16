@@ -4,7 +4,15 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.4.5 (coming soon)
 
+### Added
+- Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
+
+### Changed
+- Clearer messages under Play when a game can't start: RetroArch isn't installed, the game's file was moved or deleted, or the SD card or USB drive with your ROMs isn't connected. If the RetroArch core looks like it's missing, a note says how to download it, and the game still tries to open.
+- Resume on Last Played now shows why a game couldn't start. Before, it only opened the game's profile.
+
 ### Fixed
+- A game that fails to open is no longer counted as played. With the start-up animation or Tracker on top screen on, it could still move to the top of Recently played, or from the Backlog to the Library.
 - A game you play now goes to the top of the Library's recently played games as soon as you start it, the same as on Last Played. Before, a game with no achievements unlocked yet could stay where it was, even after a refresh.
 
 ## v1.4.4

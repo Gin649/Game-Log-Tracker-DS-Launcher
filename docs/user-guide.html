@@ -879,6 +879,25 @@ window.HELP_GUIDE = {
       <p>The game's ROM wasn't found. Check that its ROM folder is added in Launcher Settings, that the system folder
       has a recognised name (like <code>snes</code> or "Super Nintendo"), and that the file name is close to the game's
       title.</p>` },
+    { h: 'A game won’t start', html: `
+      <p>If there's a message under Play, start there. If the emulator closes again, stays black or stops at its own
+      menu, check these in order:</p>
+      <ul>
+        <li><b>The emulator.</b> Try another one with the emulator button next to Play. It changes this game only.</li>
+        <li><b>The RetroArch core.</b> RetroArch needs the right core for each console. In RetroArch, choose
+        <b>Load Core</b>, then <b>Download a Core</b>.</li>
+        <li><b>BIOS files.</b> Some consoles need them (see below).</li>
+        <li><b>The game's file.</b> Open the same game from inside the emulator. If it doesn't open there either, the
+        emulator may not read that file type, or the file may be damaged. Many disc emulators can't open a zip.</li>
+        <li><b>The ROM folder.</b> If it stops at the emulator's menu, choose your ROM folder again in Launcher
+        Settings. Some emulators also need the folder added in their own settings.</li>
+      </ul>` },
+    { h: 'BIOS files', html: `
+      <p>A BIOS is a console's own start-up software. Some emulators can't start games without it, mostly for disc
+      consoles such as PlayStation, PlayStation 2, Saturn and Sega CD, and for some arcade boards. You supply these
+      files yourself. Game Log Tracker doesn't include them.</p>
+      <p>In RetroArch they go in its <b>system</b> folder, with the exact names the core asks for. Standalone emulators
+      have you choose the file or folder in their own settings.</p>` },
     { h: 'The top screen doesn’t come back after a game', html: `
       <p>Allow usage access in Launcher Settings (<b>Back to tracker after a game</b>).</p>` },
     { h: 'A game has no art', html: `

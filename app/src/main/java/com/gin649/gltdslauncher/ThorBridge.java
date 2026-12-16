@@ -319,6 +319,12 @@ final class ThorBridge {
         }
     }
 
+    /** How a start that launch or launchFile called "pending" went: {state, message} (see Launcher.launchOutcome). */
+    @JavascriptInterface
+    public String launchOutcome(String ticket) {
+        return Launcher.launchOutcome(ticket).toString();
+    }
+
     /** The description your frontend (ES-DE gamelist.xml) has for the game's ROM, or "" when it was never scraped. */
     @JavascriptInterface
     public String esdeDescription(String title, String console) {

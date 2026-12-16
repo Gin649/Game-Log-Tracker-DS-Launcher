@@ -1125,8 +1125,8 @@ function setupRomPatchUI(gameId, title, card, consoleName){
     patchWrap.querySelector('#patch-play-btn').addEventListener('click', () => {
       let res;
       try{ res = JSON.parse(deviceBridge.launchFile(playPath)); }catch(e){ res = { ok: false, message: 'Could not reach the launcher.' }; }
-      if(res.ok) thorMarkLaunched(backlogId || hackId || gameId);
-      afterMsg.textContent = res.message || (res.ok ? 'Starting the game…' : 'Could not start the game.');
+      afterMsg.textContent = (res.message || (res.ok ? 'Starting the game…' : 'Could not start the game.')) + (res.hint ? ' ' + res.hint : '');
+      thorLaunchAnswered(res, backlogId || hackId || gameId, null, afterMsg, true);
     });
     const blBtn = patchWrap.querySelector('#patch-backlog-btn');
     if(blBtn) blBtn.addEventListener('click', async () => {

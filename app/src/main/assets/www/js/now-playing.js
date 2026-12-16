@@ -60,13 +60,23 @@ const nowPlaying = (function(){
   }
 
   // Resume: back into the running game without starting it again, or start the game when it isn't running. Anything
-  // that needs a choice first (which disc, a playlist) goes through the game's profile, as Play does.
+  // that needs a choice first (which disc, a playlist) goes through the game's profile, as Play does. A game that
+  // can't start opens its profile too, with the reason under Play.
   function resume(g){
     if(g.running && typeof thorBridge.resumeGame === 'function' && thorBridge.resumeGame()) return;
     let res = null;
     try{ res = JSON.parse(thorBridge.launch(JSON.stringify({ gameId: g.id, title: g.title, console: g.console, art: '', file: '' }))); }catch(e){}
-    if(res && res.ok){ if(typeof thorStarted === 'function') thorStarted(null, g.id); return; }
+    if(res && res.ok){ thorLaunchAnswered(res, g.id, null, null); return; }
     openGameModal(/^\d+$/.test(g.id) ? Number(g.id) : g.id);
+    if(!res || res.needDisc || res.needM3u) return;
+    let tries = 0;
+    const say = () => {
+      const card = document.getElementById('modal-card');
+      const msg = document.getElementById('modal-play-msg');
+      if(msg && card && card.dataset.gameId === String(g.id)){ thorPlayMessage(msg, res); return; }
+      if(++tries < 40) setTimeout(say, 75);
+    };
+    say();
   }
 
   function render(){
