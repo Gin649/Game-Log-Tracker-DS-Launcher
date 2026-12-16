@@ -184,6 +184,14 @@ final class Launcher {
 
         String core = raCore.isEmpty() ? sys.core : raCore;
         if (core.isEmpty()) {
+            // one that is installed but is only used when picked: say so, rather than asking for it to be installed
+            for (String id : sys.standalones) {
+                Recipes.Recipe r = Recipes.byId(act, id);
+                if (r == null || !r.optIn || Recipes.installedPackage(act, r) == null) continue;
+                p.error = r.label + " is installed but hasn't been picked for " + sys.folder + " yet. Pick it with the "
+                        + "emulator button next to Play, or in Launcher Settings for every game.";
+                return p;
+            }
             if (!sys.standalones.isEmpty()) {
                 StringBuilder names = new StringBuilder();
                 for (String id : sys.standalones) {
@@ -197,7 +205,7 @@ final class Launcher {
             }
             return p;
         }
-        p.core = core;
+        p.core = RaCores.usable(act, p.raPkg, core);
         return p;
     }
 
@@ -414,7 +422,7 @@ final class Launcher {
             }
             out.put("ok", true);
             out.put("options", opts);
-            out.put("current", Prefs.get(act, gameKey(rom), ""));
+            out.put("current", RaCores.usableChoice(act, Prefs.get(act, gameKey(rom), "")));
             out.put("system", sys.folder);
         } catch (Exception e) {
             return result(false, "Could not list emulators.");

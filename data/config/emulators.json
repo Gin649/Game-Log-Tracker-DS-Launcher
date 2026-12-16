@@ -565,5 +565,67 @@
    "org.uoyabause.android.FileNameUri": "%ROMSAF%"
   },
   "optIn": true
+ },
+ {
+  "id": "x1box",
+  "label": "X1 BOX",
+  "packages": [
+   "com.izzy2lost.x1box"
+  ],
+  "labels": [
+   "x1 box"
+  ],
+  "activity": "com.izzy2lost.x1box.LauncherActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "optIn": true
+ },
+ {
+  "id": "x360mobile",
+  "label": "X360 Mobile",
+  "packages": [
+   "emu.x360mobile.com"
+  ],
+  "labels": [
+   "x360 mobile"
+  ],
+  "activity": "jp.xenia.emulator.FrontendLaunchActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "optIn": true
+ },
+ {
+  "id": "cidemu",
+  "label": "Cidemu",
+  "packages": [
+   "dev.cidix.cidemu"
+  ],
+  "labels": [
+   "cidemu"
+  ],
+  "activity": "info.cemu.cemu.emulation.EmulationActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "clearTask": true,
+  "optIn": true
+ },
+ {
+  "id": "armsx1",
+  "label": "ARMSX1",
+  "packages": [
+   "com.nanodata.armsx"
+  ],
+  "labels": [
+   "armsx1"
+  ],
+  "activity": "com.armsx2.MainActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "clearTask": true,
+  "optIn": true
  }
 ]

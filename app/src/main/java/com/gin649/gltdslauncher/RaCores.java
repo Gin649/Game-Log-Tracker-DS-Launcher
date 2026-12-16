@@ -39,6 +39,34 @@ final class RaCores {
     }
 
     /**
+     * Cores this app used to offer that RetroArch doesn't have on Android, and what to use instead. Choices saved with
+     * the old name (or brought back by a backup) still work this way.
+     */
+    private static String replacement(String core) {
+        if (core.equals("mupen64plus_next")) return "mupen64plus_next_gles3";
+        if (core.equals("kronos")) return "mednafen_saturn";
+        return null;
+    }
+
+    /** The core to use for this name in this RetroArch: the one asked for when it is really there, else its replacement. */
+    static String usable(Context ctx, String pkg, String core) {
+        String instead = core == null ? null : replacement(core);
+        if (instead == null) return core;
+        Set<String> have = installed(ctx, pkg);
+        return have != null && have.contains(core) ? core : instead;
+    }
+
+    /** A saved emulator choice ("retroarch:core" or "retroarch:core@package") with an old core name brought up to date. */
+    static String usableChoice(Context ctx, String choice) {
+        if (choice == null || !choice.startsWith("retroarch:")) return choice;
+        String rest = choice.substring("retroarch:".length());
+        int at = rest.indexOf('@');
+        String core = at < 0 ? rest : rest.substring(0, at);
+        String pkg = at < 0 ? Config.RA_PACKAGE : rest.substring(at + 1);
+        return "retroarch:" + usable(ctx, pkg, core) + (at < 0 ? "" : rest.substring(at));
+    }
+
+    /**
      * Names of the cores found in this RetroArch's cores folder, or null when the folder cannot be read
      * (Android keeps another app's private files closed, so it often cannot).
      */

@@ -6,12 +6,15 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Added
 - Help has two new topics under Troubleshooting: "A game won't start", with what to check in order, and "BIOS files".
+- New emulator choices in Launcher Settings (Choose Default Emulator per System): X1 BOX for Xbox, X360 Mobile for Xbox 360, Cidemu for Wii U and ARMSX1 for PlayStation. Your current defaults don't change; pick one to use it.
 
 ### Changed
 - Clearer messages under Play when a game can't start: RetroArch isn't installed, the game's file was moved or deleted, or the SD card or USB drive with your ROMs isn't connected. If the RetroArch core looks like it's missing, a note says how to download it, and the game still tries to open.
 - Resume on Last Played now shows why a game couldn't start. Before, it only opened the game's profile.
 
 ### Fixed
+- N64 games set to RetroArch now use the Mupen64Plus-Next core RetroArch has on Android (gles3). Before, the app asked for one that isn't there, so the game couldn't open. If you had picked it, you don't need to change anything.
+- Kronos is no longer offered for Saturn, since RetroArch doesn't have that core on Android. Games set to it use Beetle Saturn instead.
 - A game that fails to open is no longer counted as played. With the start-up animation or Tracker on top screen on, it could still move to the top of Recently played, or from the Backlog to the Library.
 - A game you play now goes to the top of the Library's recently played games as soon as you start it, the same as on Last Played. Before, a game with no achievements unlocked yet could stay where it was, even after a refresh.
 

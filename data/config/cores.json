@@ -198,9 +198,6 @@
   "megadrive",
   "genh"
  ],
- "mupen64plus_next": [
-  "n64"
- ],
  "mupen64plus_next_gles3": [
   "n64"
  ],
@@ -342,9 +339,6 @@
   "psp"
  ],
  "yabasanshiro": [
-  "saturn"
- ],
- "kronos": [
   "saturn"
  ],
  "yabause": [

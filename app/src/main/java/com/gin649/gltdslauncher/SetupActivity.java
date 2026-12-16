@@ -765,7 +765,7 @@ public class SetupActivity extends Activity {
                 {"mesen", "Mesen"}, {"nestopia", "Nestopia"}, {"fceumm", "FCEUmm"}, {"snes9x", "Snes9x"},
                 {"bsnes", "bsnes"}, {"genesis_plus_gx", "Genesis Plus GX"}, {"picodrive", "PicoDrive"},
                 {"swanstation", "SwanStation"}, {"pcsx_rearmed", "PCSX ReARMed"}, {"beetle_psx_hw", "Beetle PSX HW"},
-                {"mupen64plus_next", "Mupen64Plus-Next"}, {"parallel_n64", "ParaLLEl N64"}, {"mednafen_pce_fast", "Beetle PCE Fast"},
+                {"mupen64plus_next", "Mupen64Plus-Next"}, {"mupen64plus_next_gles3", "Mupen64Plus-Next"}, {"parallel_n64", "ParaLLEl N64"}, {"mednafen_pce_fast", "Beetle PCE Fast"},
                 {"mednafen_pce", "Beetle PCE"}, {"mednafen_supergrafx", "Beetle SuperGrafx"}, {"mednafen_saturn", "Beetle Saturn"},
                 {"yabasanshiro", "YabaSanshiro"}, {"kronos", "Kronos"}, {"flycast", "Flycast"}, {"melonds", "melonDS"}, {"desmume", "DeSmuME"},
                 {"ppsspp", "PPSSPP"}, {"dolphin", "Dolphin"}, {"citra", "Citra"}, {"fbneo", "FinalBurn Neo"},
@@ -1952,6 +1952,7 @@ public class SetupActivity extends Activity {
                         List<String> cores = new ArrayList<String>();
                         if (!raUse.isEmpty()) {
                             String curVal = choices.containsKey(sys.folder) ? choices.get(sys.folder) : get("emu." + sys.folder, "");
+                            curVal = RaCores.usableChoice(SetupActivity.this, curVal);
                             String curCore = curVal.startsWith("retroarch:") ? curVal.substring(10).split("@")[0] : "";
                             cores = RaCores.forSystem(SetupActivity.this, sys, raUse, curCore);
                         }
@@ -2083,6 +2084,7 @@ public class SetupActivity extends Activity {
 
             any = true;
             String cur = emuChoice.containsKey(sys.folder) ? emuChoice.get(sys.folder) : get("emu." + sys.folder, "");
+            cur = RaCores.usableChoice(this, cur);
             int sel = values.indexOf(cur);
             if (sel < 0 && cur.equals("retroarch")) { // an older install saved just "retroarch": the system's own core
                 for (int i = 0; i < values.size(); i++) {

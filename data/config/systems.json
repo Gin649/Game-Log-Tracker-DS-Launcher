@@ -225,7 +225,7 @@
   "ra": [
    "Nintendo 64"
   ],
-  "core": "mupen64plus_next",
+  "core": "mupen64plus_next_gles3",
   "standalone": "joey64",
   "standalones": [
    "joey64",
@@ -248,7 +248,8 @@
   ],
   "standalones": [
    "duckstation",
-   "duckstation_new"
+   "duckstation_new",
+   "armsx1"
   ],
   "media": "disc"
  },
@@ -493,8 +494,7 @@
   ],
   "core": "mednafen_saturn",
   "cores": [
-   "yabasanshiro",
-   "kronos"
+   "yabasanshiro"
   ],
   "media": "disc",
   "standalones": [
@@ -603,7 +603,8 @@
   ],
   "core": "",
   "standalones": [
-   "cemu"
+   "cemu",
+   "cidemu"
   ],
   "media": "disc"
  },
@@ -626,7 +627,8 @@
   ],
   "core": "",
   "standalones": [
-   "hakux"
+   "hakux",
+   "x1box"
   ],
   "media": "disc"
  },
@@ -637,7 +639,8 @@
   ],
   "core": "",
   "standalones": [
-   "xendroid"
+   "xendroid",
+   "x360mobile"
   ],
   "media": "disc"
  },
