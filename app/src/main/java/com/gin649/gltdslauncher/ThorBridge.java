@@ -1399,6 +1399,12 @@ final class ThorBridge {
         act.pickControlsFolder(emu);
     }
 
+    /** Forgets that folder again. */
+    @JavascriptInterface
+    public void controlsForgetFolder(String emu) {
+        ControlsReader.forgetTree(act, emu);
+    }
+
     /**
      * The emulator a game plays in and, when full, its button settings if they can be read, for the Controls card. The
      * answer goes to window.thorDescription(reqId, json) (see ControlsReader).

@@ -109,7 +109,8 @@ final class ControlsReader {
 
     /**
      * {ok, emu, emuLabel, core, coreLabel} and, when full, {pad, folder, shares, files} with files left out when they
-     * can't be read. "shares" is there when the emulator offers its folder in the picker and it hasn't been picked yet.
+     * can't be read. "shares": the emulator offers its folder in the picker. "linked": a folder has been picked there.
+     * "where" and "found" say which folder was looked in and what was there, so a wrong choice can be spotted.
      */
     static JSONObject info(Context c, RomIndex.Rom rom, boolean full) throws Exception {
         JSONObject o = new JSONObject();
@@ -120,9 +121,13 @@ final class ControlsReader {
         o.put("pad", sendsLetters() ? "label" : "position");
         Kind kind = Kind.of(emu[0]);
         if (kind != null && !kind.onStorage()) {
-            Map<String, String> found = treeFiles(c, kind, emu[0], rom);
+            o.put("shares", provider(c, emu[0]) != null);
+            String saved = Prefs.get(c, PREF_TREE + emu[0], "");
+            if (saved.isEmpty()) return o;
+            Tree t = new Tree(c, Uri.parse(saved));
+            Map<String, String> found = treeFiles(t, kind, rom);
+            o.put("linked", true).put("where", treeName(c, emu, Uri.parse(saved))).put("found", String.join(", ", t.found));
             if (!found.isEmpty()) o.put("files", new JSONObject(found));
-            else o.put("shares", provider(c, emu[0]) != null);
             return o;
         }
         if (!SaveManager.filesAccess()) return o;
@@ -131,11 +136,14 @@ final class ControlsReader {
             o.put("folder", picked);
             File zip = joeyZip(c, picked);
             Map<String, String> found = zip == null ? new HashMap<String, String>() : joeyFiles(zip, rom.file.getName());
+            if (zip != null) o.put("where", zip.getParent()).put("found", zip.getName());
             if (found.containsKey("all")) o.put("files", new JSONObject(found));
         } else if ("retroarch".equals(emu[0])) {
             File dir = rom.file.getParentFile();
             Map<String, String> found = raFiles(raConfigDirs(c), raCoreName(emu[2]), withoutExt(rom.file.getName()),
                     dir == null ? "" : dir.getName());
+            String where = found.remove("where");
+            if (where != null) o.put("where", where);
             if (!found.isEmpty()) o.put("files", new JSONObject(found));
         } else if (kind != null) {
             String picked = SaveManager.pickedFolder(c, emu[0]);
@@ -147,6 +155,7 @@ final class ControlsReader {
                 String id = kind == Kind.PPSSPP ? DiscInfo.gameId(rom.file, RaHash.folderOf(rom)) : titleId(rom.file);
                 if (!id.isEmpty()) first(found, "game", new File(root, String.format(Locale.ROOT, kind.game, id)));
             }
+            if (root != null) o.put("where", root.getPath()).put("found", found.isEmpty() ? "" : new File(kind.config).getName());
             if (found.containsKey("config")) o.put("files", new JSONObject(found));
         }
         return o;
@@ -204,15 +213,36 @@ final class ControlsReader {
     }
 
     static void setTree(Context c, String emu, Uri tree) {
+        String old = Prefs.get(c, PREF_TREE + emu, "");
+        if (!old.isEmpty() && !old.equals(tree.toString())) forgetTree(c, emu);
         Prefs.put(c, PREF_TREE + emu, tree.toString());
     }
 
+    /** Lets go of the folder picked for an emulator, and of the permission to look in it. The folder itself isn't touched. */
+    static void forgetTree(Context c, String emu) {
+        String old = Prefs.get(c, PREF_TREE + emu, "");
+        Prefs.put(c, PREF_TREE + emu, "");
+        if (old.isEmpty()) return;
+        try {
+            c.getContentResolver().releasePersistableUriPermission(Uri.parse(old), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) { // it was already gone
+        }
+    }
+
+    /** A picked folder in words: "Dolphin's own folder", a path on the storage, or the app it belongs to. */
+    private static String treeName(Context c, String[] emu, Uri tree) {
+        String from = tree.getAuthority(), id = DocumentsContract.getTreeDocumentId(tree);
+        if ("com.android.externalstorage.documents".equals(from)) return PathUtil.fromTree(tree);
+        String name = "a folder of another app (" + from + ")";
+        if (from != null && from.equals(provider(c, emu[0]))) name = emu[1] + "'s own folder";
+        int slash = id.indexOf('/');
+        String in = slash < 0 ? "" : id.substring(slash + 1);
+        return in.isEmpty() ? name : name + ", " + in;
+    }
+
     /** The emulator's button files from the folder picked for it, or nothing. */
-    private static Map<String, String> treeFiles(Context c, Kind kind, String emu, RomIndex.Rom rom) {
+    private static Map<String, String> treeFiles(Tree t, Kind kind, RomIndex.Rom rom) {
         Map<String, String> out = new HashMap<String, String>();
-        String saved = Prefs.get(c, PREF_TREE + emu, "");
-        if (saved.isEmpty()) return out;
-        Tree t = new Tree(c, Uri.parse(saved));
         if (kind != Kind.DOLPHIN) {
             put(out, "config", t.read(kind.config));
             return out;
@@ -241,6 +271,8 @@ final class ControlsReader {
     private static final class Tree {
         private final ContentResolver cr;
         private final Uri tree;
+        /** The names of the files that were there. */
+        final List<String> found = new ArrayList<String>();
         private final Map<String, Map<String, String>> lists = new HashMap<String, Map<String, String>>();
 
         Tree(Context c, Uri tree) {
@@ -260,6 +292,7 @@ final class ControlsReader {
                     InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id));
                     if (in == null) return null;
                     try {
+                        found.add(parts[parts.length - 1]);
                         return ControlsReader.read(in);
                     } finally {
                         in.close();
@@ -510,6 +543,7 @@ final class ControlsReader {
                 else if (!played) continue; // an empty folder says nothing
             }
             out.put("found", "1");
+            out.put("where", config.getPath());
             first(out, "remap", new File(dir, rom + ".rmp"), new File(dir, romDir + ".rmp"), new File(dir, core + ".rmp"));
             first(out, "remapAll", new File(dir, romDir + ".rmp"), new File(dir, core + ".rmp"));
             first(out, "opt", new File(opts, rom + ".opt"), new File(opts, romDir + ".opt"), new File(opts, core + ".opt"));

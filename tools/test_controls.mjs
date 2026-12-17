@@ -214,12 +214,18 @@ for(const text of ['controller-binds:\n' + binds.map(x => `  - ${x}`).join('\n')
 assert.equal(some(look('vita3k', 'vita', { config: 'a: 1\ncontroller-binds:\n  []\n' }), 'Cro'), 'B');
 
 // Dolphin: GameCube, with a saved profile for one game
-const pad = a => `Device = Android/0/Odin Controller\nButtons/A = ${a}\nButtons/B = \`Button A\`\nButtons/Z = \`Button R1\`\nTriggers/L = \`Axis 17+\`\nTriggers/L-Analog = \`Axis 17+\`\n`
+const pad = a => `Device = Android/0/Xbox Wireless Controller\nButtons/A = ${a}\nButtons/B = \`Button A\`\nButtons/Z = \`Button R1\`\nTriggers/L = \`Axis 17+\`\nTriggers/L-Analog = \`Axis 17+\`\n`
   + 'Main Stick/Up = `Axis 1-`\nMain Stick/Down = `Axis 1+`\nMain Stick/Left = `Axis 0-`\nMain Stick/Right = `Axis 0+`\nD-Pad/Up = Up\nD-Pad/Down = Down\nD-Pad/Left = Left\nD-Pad/Right = Right\n';
 m = look('dolphin', 'gc', { pad: '[GCPad1]\n' + pad('`Button B`') + '[GCPad2]\nButtons/A = `Button X`\n', padGame: '[Profile]\n' + pad('`Button B` | `Button L1`') });
 assert.equal(some(m, 'A B Z L S1 D Y'), 'A or L1 | B | R1 | L2 | Left stick | D-pad | Not set');
 assert.deepEqual(gold(m), ['A']);
 assert.ok(look('dolphin', 'gc', { pad: '[GCPad1]\nDevice = Android/0/Touchscreen\n' }).usual);
+// the controller named in Dolphin's file decides which letters are meant, and the card's own swap turns them round
+const named = (device, more) => some(look('dolphin', 'gc', { pad: `[GCPad1]\nDevice = Android/0/${device}\nButtons/A = \`Button A\`\nButtons/X = \`Button X\` | \`Button L1\`\n` }, more), 'A X');
+assert.equal(named('Odin Controller', { pad: 'position' }), 'A | X or L1');
+assert.equal(named('Xbox Wireless Controller', { pad: 'label' }), 'B | Y or L1');
+assert.equal(named('Something else', { pad: 'label' }), 'A | X or L1');
+assert.equal(named('Odin Controller', { swap: true }), 'B | Y or L1');
 // and the Wii: the tab follows what is plugged into the Wii Remote, and pointing is shown on the stick that does it
 const wii = more => `[Wiimote1]\nButtons/A = \`Button B\`\nButtons/- = \`Select\`\nIR/Up = \`Axis 14-\`\nIR/Down = \`Axis 14+\`\nIR/Left = \`Axis 11-\`\nIR/Right = \`Axis 11+\`\nShake/X = \`Button R2\`\nShake/Y = \`Button R2\`\n${more}`;
 const tab = more => pick({ emu: 'dolphin', files: { wii: wii(more) } }, 'wii');

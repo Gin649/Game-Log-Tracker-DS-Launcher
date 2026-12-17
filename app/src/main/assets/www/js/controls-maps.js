@@ -485,6 +485,11 @@
   };
   function dolphinRead(files, file, mode){
     const { own, all } = dolphinPad(files, file !== 'gc');
+    // The controller Dolphin was set up with is named in its file. The Thor's goes by "Odin" when it sends the printed
+    // letters and as an Xbox controller otherwise, which may not be how its switch is set at the moment.
+    const pad = ((own || all || {}).Device || '').toLowerCase();
+    if(pad.includes('odin')) mode = 'label';
+    else if(pad.includes('xbox') || pad.includes('x-box')) mode = 'position';
     const token = t => {
       const n = t.replace(/^.*:/, '').trim(), a = /^(?:Full )?Axis (\d+)([+-])/.exec(n);
       return a ? axis(a[1], a[2] === '-') : DOLPHIN_KEYS[n] ? keyId(DOLPHIN_KEYS[n], mode) : '';
@@ -545,6 +550,19 @@
     return { got: e.read && info.files ? e.read(info.files, file, mode) : null, start: () => startsWith(file, info.emu, mode), usual: !!e.usual, reads: !!e.read };
   }
 
+  // The same buttons with A and B, and X and Y, the other way round: for when the Thor's button switch was read wrong.
+  const OTHER = { A: 'B', B: 'A', X: 'Y', Y: 'X' };
+  function swapped(c){
+    const turn = l => l && l.map(x => OTHER[x] || x);
+    const slots = {};
+    Object.keys(c.slots).forEach(k => {
+      const s = c.slots[k];
+      slots[k] = { ...s, ids: turn(s.ids) };
+      ['four', 'more', 'added'].forEach(n => { if(s[n]) slots[k][n] = turn(s[n]); });
+    });
+    return { ...c, slots, busy: turn(c.busy) };
+  }
+
   // Everything the card shows, or null when this emulator isn't known. "file" is the controller (controllers/*.json).
   function model(info, file){
     const mode = info.pad === 'label' ? 'label' : 'position';
@@ -552,7 +570,7 @@
     if(!k) return null;
     const other = !!(k.got && k.got.other);
     const got = other ? null : k.got;
-    const c = got || k.start();
+    const c = info.swap ? swapped(got || k.start()) : got || k.start();
     const used = new Set(c.busy);
     Object.values(c.slots).forEach(s => {
       s.ids.concat(s.four || [], s.more || []).forEach(x => { if(x) used.add(x.includes(':') ? x.slice(0, 2) : x); });

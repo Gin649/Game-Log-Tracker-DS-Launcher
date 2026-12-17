@@ -195,9 +195,10 @@
       if(b.dataset.act === 'close') close();
       else if(b.dataset.act === 'folder') thorBridge.savesPickFolder(b.dataset.emu);
       else if(b.dataset.act === 'tree') thorBridge.controlsPickFolder(b.dataset.emu);
+      else if(b.dataset.act === 'options' && seen) options(seen.info);
       else if(b.dataset.act === 'tab' && seen) show(b.dataset.file, true);
     });
-    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && isOpen()) close(); });
+    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && isOpen() && !document.querySelector('.app-pop')) close(); });
     window.addEventListener('popstate', () => { if(isOpen()) close(); }); // Back closes the profile behind it, so close with it
     return el;
   }
@@ -205,6 +206,7 @@
     if(!el) return;
     el.classList.remove('open');
     el.innerHTML = '';
+    document.querySelectorAll('.ctl-pop').forEach(p => p.remove());
     reload = seen = null;
     document.documentElement.classList.remove('controls-open');
   }
@@ -222,6 +224,7 @@
       const why = info.folder ? `${emu}'s button settings aren't in the folder you chose.` : `${emu}'s button settings weren't found. Choose ${FOLDERS[info.emu]}.`;
       return `<p class="ctl-note">${usual}${info.files ? `No buttons are set in ${emu} yet.` : why + button('folder')}</p>`;
     }
+    if(m.reads && info.linked && !info.found) return `<p class="ctl-note">${usual}There are no ${emu} button settings in the folder you chose (${e(info.where)}).${button('tree')}</p>`;
     if(m.reads && info.files) return `<p class="ctl-note">${usual}No buttons for this controller are set in ${emu} yet.</p>`;
     if(m.reads && info.shares) return `<p class="ctl-note">${usual}To see your own, let this app read ${emu}'s folder once: pick ${emu} in the list, then Use this folder.${button('tree')}</p>`;
     return m.usual ? `<p class="ctl-note">${emu} doesn't let other apps see its buttons, so this is the usual layout.</p>` : '';
@@ -239,7 +242,7 @@
     el.innerHTML = `
       <div class="ctl-head${tabs ? ' tabbed' : ''}">
         <img class="ctl-logo" src="${e(logoSrc)}" alt="${e(L.name)}">
-        <div class="ctl-title"><h2>${m.title}</h2><p><span>${e(emu)}</span>${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
+        <div class="ctl-title"><h2>${m.title}</h2><p><span>${e(emu)}</span> <button type="button" class="ctl-options" data-act="options">Options</button>${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
         ${tabs}
         <button type="button" class="ctl-close" data-act="close" aria-label="Close">✕</button>
       </div>
@@ -255,6 +258,45 @@
       ${unused.length ? `<div class="ctl-unused"><h3>Unused Thor buttons</h3><ul>${unused.map(chip).join('')}</ul></div>` : ''}`;
   }
   const hasAny = s => !!(s && (s.ids.length || s.four));
+
+  // Whether A/B and X/Y are shown the other way round for an emulator, kept on this device.
+  const swapKey = emu => 'gltControlsSwap:' + emu;
+  function swapOn(emu){ try{ return localStorage.getItem(swapKey(emu)) === '1'; }catch(err){ return false; } }
+
+  // Where the buttons were read, with a way to choose again or let go of the folder, and the A/B swap.
+  function options(info){
+    const emu = info.emuLabel, id = info.emu;
+    const tree = !!(info.linked || info.shares) && typeof thorBridge.controlsForgetFolder === 'function';
+    const lines = [];
+    if(info.where) lines.push('Looking in: ' + info.where);
+    if(info.found) lines.push('Found: ' + info.found);
+    else if(info.linked) lines.push(`No ${emu} button settings are in this folder.`);
+    if(!lines.length) lines.push(tree ? 'No folder is connected.' : `${emu}'s own settings weren't read.`);
+    if(FOLDERS[id] && info.folder) lines.push('Save Manager uses the folder you choose too.');
+    const pop = document.createElement('div');
+    pop.className = 'app-pop ctl-pop';
+    pop.innerHTML = `<div class="app-pop-card" role="dialog" aria-label="Controls options">
+      <div class="app-pop-title">${e(emu)}</div>
+      ${lines.map(l => `<div class="app-pop-sub">${e(l)}</div>`).join('')}
+      ${tree || FOLDERS[id] ? `<button class="btn-primary" data-do="pick">${info.linked || info.folder ? 'Choose another folder' : 'Choose folder'}</button>` : ''}
+      ${info.linked && tree ? '<button class="btn-primary" data-do="forget">Disconnect folder</button>' : ''}
+      <button class="btn-primary" data-do="swap">${info.swap ? 'Undo the A/B and X/Y swap' : 'Swap A/B and X/Y on this card'}</button>
+      <div class="app-pop-sub">The swap only changes what the card shows for ${e(emu)}.</div>
+      <button class="btn-ghost" data-do="close">Close</button>
+    </div>`;
+    document.body.appendChild(pop);
+    pop.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-do]');
+      if(!b && ev.target !== pop) return;
+      pop.remove();
+      const act = b && b.dataset.do;
+      if(act === 'pick'){ if(tree) thorBridge.controlsPickFolder(id); else thorBridge.savesPickFolder(id); return; }
+      if(act === 'forget') thorBridge.controlsForgetFolder(id);
+      else if(act === 'swap'){ try{ if(info.swap) localStorage.removeItem(swapKey(id)); else localStorage.setItem(swapKey(id), '1'); }catch(err){} }
+      else return;
+      if(reload) reload();
+    });
+  }
 
   // Draws one controller from what was read; keepFocus when a tab was pressed, so a gamepad stays on it.
   async function show(file, keepFocus){
@@ -281,6 +323,7 @@
       let info = null;
       try{ info = await smAsk('controlsInfo', [args, true]); }catch(err){}
       if(!isOpen() || reload !== run) return;
+      if(info) info.swap = swapOn(info.emu);
       seen = { info, logo };
       show(info && info.ok ? pick(info, name) : name);
     };

@@ -20,6 +20,10 @@ html.controls-open{overflow:hidden;}
 .ctl-tabs{display:flex;gap:6px;flex-shrink:0;}
 .ctl-tabs button{height:44px;padding:0 9px;border:1px solid var(--border);border-radius:22px;background:none;color:var(--text);font:inherit;font-size:0.8rem;font-weight:600;cursor:pointer;}
 .ctl-tabs button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--bg);}
+/* a small word to look at, with a full-size place to press around it */
+.ctl-options{position:relative;background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer;}
+.ctl-options::after{content:"";position:absolute;inset:-14px -12px;}
+.ctl-pop .app-pop-sub{overflow-wrap:anywhere;}
 .ctl-close{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:rgba(0,0,0,0.5);color:var(--text);font-size:1.05rem;cursor:pointer;}
 .ctl-note{margin:0;flex-shrink:0;font-size:0.82rem;color:var(--muted);text-align:center;}
 .ctl-note button{background:none;border:0;padding:6px 4px;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
