@@ -41,7 +41,24 @@ html.controls-open{overflow:hidden;}
 .ctl-unused li{display:flex;align-items:center;gap:6px;font-size:0.85rem;font-weight:600;}
 .ctl-unused svg{width:34px;height:34px;font-family:var(--font-ui);}
 .ctl-unused svg.wide{width:46px;height:30px;}
-.btn-controls{color:var(--gold) !important;margin-top:10px !important;}
+/* The Play row: Play and its emulator arrow look like one button, then the console's controller */
+.play-row .btn-play-thor{min-width:0;}
+.play-row.split{min-height:52px;}
+.play-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.play-row.split .btn-play-thor{border-top-right-radius:0 !important;border-bottom-right-radius:0 !important;}
+.play-row.split .btn-emu{
+  margin-left:-8px;border:1px solid var(--teal);border-left:0;color:var(--teal);
+  border-radius:0 calc((var(--radius) + 8px) * var(--fr)) calc((var(--radius) + 8px) * var(--fr)) 0;
+  background:linear-gradient(180deg, rgba(var(--teal-rgb),0.28), rgba(var(--teal-rgb),0.08));
+  box-shadow:0 8px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-controls{
+  flex:0 0 84px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(80% 120% at 50% 40%, rgba(255,255,255,0.22), rgba(255,255,255,0.05));border:1px solid rgba(255,255,255,0.14);
+  border-radius:calc((var(--radius) + 8px) * var(--fr));box-shadow:0 7px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.16);
+}
+.btn-controls:active{border-color:var(--gold);}
+.btn-controls img{display:block;width:72px;height:42px;object-fit:contain;}
 
 @media (max-width:560px) and (orientation:portrait){
   .ctl-head{gap:12px;flex-wrap:wrap;}

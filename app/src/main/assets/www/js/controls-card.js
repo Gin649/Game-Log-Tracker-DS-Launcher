@@ -339,22 +339,39 @@
   };
   window.thorControlsFolder = () => { if(isOpen() && reload) reload(); };
 
-  // The button goes under Play, only for a console with a controller drawing and an emulator whose buttons are known.
+  // The row with Play: names the emulator on Play, and adds a button with the console's own controller, only for a
+  // console with a drawing and an emulator whose buttons are known. Done again when another emulator is chosen.
   async function setup(card, game){
+    if(!thorBridge || typeof thorBridge.controlsInfo !== 'function') return;
+    const row = card.querySelector('.play-row'), play = row && row.querySelector('#modal-play-btn');
+    if(!play || row.dataset.controls) return;
+    row.dataset.controls = '1';
     const file = fileFor(game.console);
-    if(!file || !thorBridge || typeof thorBridge.controlsInfo !== 'function') return;
-    const row = card.querySelector('.play-row');
-    if(!row) return;
-    const args = JSON.stringify({ gameId: Number(game.gameId) || 0, title: game.title || '', console: game.console || '', file: game.file || '' });
-    const info = await smAsk('controlsInfo', [args, false]);
-    if(card.dataset.gameId !== String(game.gameId) || !row.isConnected || card.querySelector('#modal-controls-btn')) return;
-    if(!info || !info.ok || !model(info, file.split(' ')[0])) return;
-    const btn = document.createElement('button');
-    btn.className = 'btn-view-achievements btn-controls';
-    btn.id = 'modal-controls-btn';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.2v.1M17.8 13.800v.1"/></svg> Controls';
-    btn.addEventListener('click', () => open(args, file));
-    row.insertAdjacentElement('afterend', btn);
+    let turn = 0;
+    const update = async about => {
+      const mine = ++turn;
+      const args = JSON.stringify({ gameId: Number(game.gameId) || 0, ...about });
+      const info = await smAsk('controlsInfo', [args, false]);
+      if(mine !== turn || !row.isConnected || card.dataset.gameId !== String(game.gameId)) return;
+      const ok = !!(info && info.ok);
+      const text = play.querySelector('.play-text');
+      if(text) text.textContent = ok && info.emuLabel ? 'Play in ' + info.emuLabel : 'Play on this device';
+      let btn = row.querySelector('#modal-controls-btn');
+      if(!ok || !file || !model(info, file.split(' ')[0])){ if(btn) btn.remove(); return; }
+      if(!btn){
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-controls';
+        btn.id = 'modal-controls-btn';
+        btn.title = 'Controls';
+        btn.setAttribute('aria-label', 'Controls');
+        btn.innerHTML = `<img src="controllers/${file.split(' ')[0]}.webp" alt="" decoding="async">`;
+        row.appendChild(btn);
+      }
+      btn.onclick = () => open(args, file);
+    };
+    row.addEventListener('emuchanged', ev => update(ev.detail));
+    update({ title: game.title || '', console: game.console || '', file: game.file || '' });
   }
   window.setupControlsCard = setup;
 })();
