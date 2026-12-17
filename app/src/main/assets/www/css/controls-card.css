@@ -1,0 +1,45 @@
+/* The Controls card (controls-card.js): the console's controller over the whole screen, with the Thor's buttons around it. */
+.controls-card{
+  position:fixed;inset:0;z-index:210;display:none;flex-direction:column;gap:6px;overflow:auto;color:var(--text);font-family:var(--font-ui);
+  padding:calc(env(safe-area-inset-top, 0px) + var(--status-h) + 8px) 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background:radial-gradient(circle at 50% 50%, var(--panel-2) 0%, var(--bg) 68%), var(--bg);
+}
+.controls-card.open{display:flex;}
+html.controls-open{overflow:hidden;}
+.ctl-wait{margin:auto;color:var(--muted);}
+.ctl-head{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+.ctl-logo{width:min(30vw, 180px);height:auto;flex-shrink:0;}
+.ctl-title{flex:1;min-width:0;}
+.ctl-title h2{margin:0;font-size:1.1rem;line-height:1.2;font-weight:700;}
+.ctl-title p{margin:0;font-size:0.85rem;font-weight:600;color:var(--teal);}
+.ctl-title b{margin-left:8px;color:var(--gold);}
+.ctl-close{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:rgba(0,0,0,0.5);color:var(--text);font-size:1.05rem;cursor:pointer;}
+.ctl-note{margin:0;flex-shrink:0;font-size:0.82rem;color:var(--muted);text-align:center;}
+.ctl-note button{background:none;border:0;padding:6px 4px;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+.ctl-pic{flex:1 1 0;min-height:0;}
+.ctl-pic svg{display:block;width:100%;height:100%;font-family:var(--font-ui);}
+/* The same thing as words: read out by a screen reader, and shown under the picture on a narrow screen, where the
+   picture's own text gets too small. */
+.ctl-list{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);}
+.ctl-unused{
+  display:flex;align-items:center;gap:8px 18px;flex-shrink:0;padding:6px 16px;background:var(--panel);
+  border:1px solid var(--border);border-radius:calc(var(--radius) + 11px);
+}
+.ctl-unused h3{margin:0;font-size:0.88rem;font-weight:600;color:var(--muted);flex-shrink:0;}
+.ctl-unused ul{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:0;padding:0;list-style:none;}
+.ctl-unused li{display:flex;align-items:center;gap:6px;font-size:0.85rem;font-weight:600;}
+.ctl-unused svg{width:42px;height:42px;font-family:var(--font-ui);}
+.ctl-unused svg.wide{width:58px;height:37px;}
+.btn-controls{color:var(--gold) !important;margin-top:10px !important;}
+
+@media (max-width:560px) and (orientation:portrait){
+  .ctl-head{gap:12px;}
+  .ctl-pic{flex:0 0 auto;}
+  .ctl-pic svg{height:auto;}
+  .ctl-list{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:6px 0;}
+  .ctl-list div{display:flex;justify-content:space-between;gap:14px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.95rem;}
+  .ctl-list dt{color:var(--muted);}
+  .ctl-list dd{margin:0;font-weight:600;text-align:right;}
+  .ctl-list .changed dd{color:var(--gold);}
+  .ctl-unused{flex-direction:column;align-items:stretch;}
+}

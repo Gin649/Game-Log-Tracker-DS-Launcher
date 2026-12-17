@@ -1393,6 +1393,27 @@ final class ThorBridge {
         act.pickSaveFolder(emu);
     }
 
+    /**
+     * The emulator a game plays in and, when full, its button settings if they can be read, for the Controls card. The
+     * answer goes to window.thorDescription(reqId, json) (see ControlsReader).
+     */
+    @JavascriptInterface
+    public void controlsInfo(final String reqId, final String json, final boolean full) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String out = "{\"ok\":false}";
+                try {
+                    JSONObject o = new JSONObject(json);
+                    RomIndex.Rom rom = SaveManager.findRom(matchTitle(o), o.optString("console"), o.optString("file"));
+                    if (rom != null) out = ControlsReader.info(act, rom, full).toString();
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out);
+            }
+        });
+    }
+
     /** The systems that have ROMs, as [{folder, ra:[names], count}]. */
     @JavascriptInterface
     public String romSystems() {

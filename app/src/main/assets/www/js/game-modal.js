@@ -341,6 +341,7 @@ function renderCustomGameModal(gameId, local, card){
 
   thorWirePlay(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
   setupSaveManager(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
+  setupControlsCard(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
   applyBoxPick(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
   if(typeof betterBoxArt === 'function' && !local.ImageIcon){
     betterBoxArt(gameId, local.Title, local.ConsoleName, local.romPath).then(url => {
@@ -692,6 +693,7 @@ async function openGameModal(gameId, opts){
   const beatenAchBtn = card.querySelector('#modal-view-beaten-ach-btn');
   thorWirePlay(card, gameId, title, console_, boxArt, local && local.romPath);
   setupSaveManager(card, { gameId, title, console: console_, file: local && local.romPath });
+  setupControlsCard(card, { gameId, title, console: console_, file: local && local.romPath });
   applyBoxPick(card, gameId, title, console_, boxArt, local && local.romPath);
   if(typeof betterBoxArt === 'function'){
     betterBoxArt(gameId, title, console_, local && local.romPath).then(url => {
