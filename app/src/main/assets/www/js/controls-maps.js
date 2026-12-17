@@ -315,10 +315,10 @@
   const YUZU = { read: edenRead };
   const EMUS = {
     ppsspp: { read: pspRead },
-    armsx2: {}, armsx2_nightly: {}, watermelonds: {}, melonds: {}, hakux: {},
+    armsx2: { usual: true }, armsx2_nightly: { usual: true }, watermelonds: {}, melonds: {}, hakux: {},
     flycast: { busy: ['Select'] },
     zaxnes: { busy: ['X', 'Y', 'L1', 'R1', 'L2', 'R2', 'RS'] },
-    aps3e: { start: { L3: [], R3: [] } },
+    aps3e: { start: { L3: [], R3: [] }, usual: true },
     vita3k: { read: vitaRead }, vita3kplus: { read: vitaRead },
     cemu: { read: cemuRead }, cidemu: { read: cemuRead, usual: true },
     eden: YUZU, eden_nightly: YUZU,
@@ -332,8 +332,9 @@
   function startsWith(file, emu, mode){
     const t = START[file] && Object.assign({}, START[file], EMUS[emu].start);
     if(!t) return RETRO[file] ? retroPad(file, '', '') : null; // GameCube, Wii, 3DS, Saturn: same names, same places
-    // a guess for a PlayStation pad goes by place, cross at the bottom, however the Thor's button switch is set
-    if(EMUS[emu].usual && t.Cro) mode = 'position';
+    // A PlayStation pad goes by place, cross at the bottom, however the Thor's button switch is set. ARMSX2 and aPS3e go
+    // by letter when new, which puts cross on the right with the switch on Odin, but that is the first thing people change.
+    if(START[file] === PS_STD) mode = 'position';
     const slots = {};
     Object.keys(t).forEach(id => { slots[id] = { ids: [].concat(t[id]).map(v => (typeof v === 'number' ? keyId(v, mode) : v)) }; });
     return { slots, busy: EMUS[emu].busy || [] };

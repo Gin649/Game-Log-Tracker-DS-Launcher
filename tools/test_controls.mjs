@@ -166,10 +166,13 @@ assert.equal(some(look('retroarch', 'wiicc', { found: '1', remap: 'input_libretr
 
 // the Thor's button switch: the bottom button is cross either way it is named
 assert.equal(some(look('armsx2', 'ps2'), 'Cro Cir Sq Tri'), 'B | A | Y | X');
-assert.equal(some(look('armsx2', 'ps2', undefined, { pad: 'label' }), 'Cro Cir Sq Tri'), 'A | B | X | Y');
+assert.equal(some(look('flycast', 'dc'), 'A B X Y'), 'B | A | Y | X');
+assert.equal(some(look('flycast', 'dc', undefined, { pad: 'label' }), 'A B X Y'), 'A | B | X | Y');
 assert.equal(some(look('watermelonds', 'ds'), 'A B X Y'), 'A | B | X | Y');
-for(const pad of ['label', 'position']) assert.equal(some(look('duckstation', 'ps', undefined, { pad }), 'Cro Cir Sq Tri'), 'B | A | Y | X');
-assert.ok(look('duckstation', 'ps').usual && !look('armsx2', 'ps2').usual);
+// but a PlayStation pad always goes by place
+for(const pad of ['label', 'position']) for(const [emu, f] of [['duckstation', 'ps'], ['armsx2', 'ps2'], ['aps3e', 'ps3']])
+  assert.equal(some(look(emu, f, undefined, { pad }), 'Cro Cir Sq Tri'), 'B | A | Y | X');
+assert.ok(look('duckstation', 'ps').usual && !look('watermelonds', 'ds').usual);
 
 // PPSSPP, with a game that moves one button
 const psp = cross => `[ControlMapping]\nUp = 1-19,10-19,10-4033\nDown = 10-20,10-4032\nLeft = 10-21,10-4031\nRight = 10-22,10-4030\nCircle = 10-97\nCross = ${cross}\nSquare = 10-99\n`
