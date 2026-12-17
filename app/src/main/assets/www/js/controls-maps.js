@@ -332,6 +332,8 @@
   function startsWith(file, emu, mode){
     const t = START[file] && Object.assign({}, START[file], EMUS[emu].start);
     if(!t) return RETRO[file] ? retroPad(file, '', '') : null; // GameCube, Wii, 3DS, Saturn: same names, same places
+    // a guess for a PlayStation pad goes by place, cross at the bottom, however the Thor's button switch is set
+    if(EMUS[emu].usual && t.Cro) mode = 'position';
     const slots = {};
     Object.keys(t).forEach(id => { slots[id] = { ids: [].concat(t[id]).map(v => (typeof v === 'number' ? keyId(v, mode) : v)) }; });
     return { slots, busy: EMUS[emu].busy || [] };

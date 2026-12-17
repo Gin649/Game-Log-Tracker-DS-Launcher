@@ -168,6 +168,7 @@ assert.equal(some(look('retroarch', 'wiicc', { found: '1', remap: 'input_libretr
 assert.equal(some(look('armsx2', 'ps2'), 'Cro Cir Sq Tri'), 'B | A | Y | X');
 assert.equal(some(look('armsx2', 'ps2', undefined, { pad: 'label' }), 'Cro Cir Sq Tri'), 'A | B | X | Y');
 assert.equal(some(look('watermelonds', 'ds'), 'A B X Y'), 'A | B | X | Y');
+for(const pad of ['label', 'position']) assert.equal(some(look('duckstation', 'ps', undefined, { pad }), 'Cro Cir Sq Tri'), 'B | A | Y | X');
 assert.ok(look('duckstation', 'ps').usual && !look('armsx2', 'ps2').usual);
 
 // PPSSPP, with a game that moves one button
