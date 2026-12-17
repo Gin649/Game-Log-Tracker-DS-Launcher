@@ -1,10 +1,10 @@
 // Checks what the Controls card makes of each emulator's button settings. Run: node tools/test_controls.mjs
 import assert from 'node:assert';
 import fs from 'node:fs';
-const src = fs.readFileSync(new URL('../app/src/main/assets/www/js/controls-card.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('../app/src/main/assets/www/js/controls-maps.js', import.meta.url), 'utf8');
 const mod = { exports: {} };
 new Function('module', src)(mod);
-const { model, words } = mod.exports;
+const { model, words, pick } = mod.exports;
 
 const DEF = { A: 'k97', B: 'k100', Z: 'k104', Start: 'k108', L: 'k102', R: 'k103', DUp: 'k19', DDown: 'k20', DLeft: 'k21', DRight: 'k22',
   CUp: 'a14-', CDown: 'a14+', CLeft: 'a11-', CRight: 'a11+' };
@@ -118,4 +118,115 @@ assert.deepEqual(model({ emu: 'retroarch', core: 'parallel_n64', pad: 'position'
 // emulators nothing is known about get no card
 assert.equal(model({ emu: 'custom:1', core: '', pad: 'position' }), null);
 assert.equal(model({ emu: 'retroarch', core: 'snes9x', pad: 'position' }), null);
+
+// ---- every other controller ----
+const www = new URL('../app/src/main/assets/www/', import.meta.url);
+const card = fs.readFileSync(new URL('js/controls-card.js', www), 'utf8');
+const consoles = Object.fromEntries([...card.slice(card.indexOf('const CONTROLLERS'), card.indexOf('const fileFor')).matchAll(/'([^']+)': '([^']+)'/g)].map(x => [x[1], x[2]]));
+const systems = JSON.parse(fs.readFileSync(new URL('../data/config/systems.json', import.meta.url), 'utf8'));
+const layout = f => JSON.parse(fs.readFileSync(new URL(`controllers/${f}.json`, www), 'utf8'));
+
+// each drawing has its picture and logo, and every emulator and core the app offers for its console has buttons for it,
+// with a place on the drawing for each
+for(const sys of systems){
+  for(const name of sys.ra){
+    if(!consoles[name]) continue;
+    const [file, logo] = consoles[name].split(' ');
+    for(const f of file === 'wii' ? ['wii', 'wiicc', 'wiir', 'wiis'] : [file]){
+      const L = layout(f);
+      assert.ok(fs.existsSync(new URL('controllers/' + L.picture, www)), L.picture);
+      assert.ok(fs.existsSync(new URL(/\./.test(L.logo) ? 'controllers/' + L.logo : `logos/consoles/${logo || L.logo}.webp`, www)), name);
+      const ids = new Set(L.slots.map(s => s.id));
+      const play = [].concat(sys.core || [], sys.cores || []).map(c => ['retroarch', c]).concat([].concat(sys.standalone || [], sys.standalones || []).map(x => [x, '']));
+      for(const [emu, c] of play){
+        const x = model({ emu, core: c, pad: 'position' }, f);
+        assert.ok(x, `${name}: ${emu} ${c} has no buttons`);
+        Object.keys(x.slots).forEach(id => assert.ok(ids.has(id), `${f}: nowhere to show ${id} (${emu} ${c})`));
+        L.slots.filter(s => !s.opt).forEach(s => assert.ok(x.slots[s.id], `${f}: ${emu} ${c} says nothing about ${s.id}`));
+      }
+    }
+  }
+}
+assert.ok(!consoles.Arcade);
+
+const look = (emu, file, files, more) => model({ emu, core: '', pad: 'position', files, ...more }, file);
+const some = (m, ids) => ids.split(' ').map(id => words(m.slots[id])).join(' | ');
+
+// RetroArch: Super Nintendo with A and B swapped for one game
+m = look('retroarch', 'snes', { found: '1', remap: 'input_player1_btn_a = "0"\ninput_player1_btn_b = "8"\n' }, { core: 'snes9x' });
+assert.equal(some(m, 'A B X'), 'B | A | X');
+assert.deepEqual(gold(m).sort(), ['A', 'B']);
+// the left stick set to work as the D-pad, and a core that isn't known
+assert.equal(some(look('retroarch', 'nes', { found: '1', remap: 'input_player1_analog_dpad_mode = "1"' }, { core: 'mesen' }), 'D TA'), 'D-pad or Left stick | X');
+assert.equal(look('retroarch', 'nes', undefined, { core: 'quicknes' }), null);
+// the Wii's controller in RetroArch's Dolphin core
+assert.equal(pick({ emu: 'retroarch', files: { found: '1', remap: 'input_libretro_device_p1 = "769"' } }, 'wii'), 'wii');
+assert.equal(pick({ emu: 'retroarch', files: { found: '1', remap: 'input_libretro_device_p1 = "513"' } }, 'wii'), 'wiis');
+assert.equal(some(look('retroarch', 'wiicc', { found: '1', remap: 'input_libretro_device_p1 = "1281"', remapAll: 'input_libretro_device_p1 = "1281"' }, { core: 'dolphin' }), 'L ZL'), 'L1 | L2');
+
+// the Thor's button switch: the bottom button is cross either way it is named
+assert.equal(some(look('armsx2', 'ps2'), 'Cro Cir Sq Tri'), 'B | A | Y | X');
+assert.equal(some(look('armsx2', 'ps2', undefined, { pad: 'label' }), 'Cro Cir Sq Tri'), 'A | B | X | Y');
+assert.equal(some(look('watermelonds', 'ds'), 'A B X Y'), 'A | B | X | Y');
+assert.ok(look('duckstation', 'ps').usual && !look('armsx2', 'ps2').usual);
+
+// PPSSPP, with a game that moves one button
+const psp = cross => `[ControlMapping]\nUp = 1-19,10-19,10-4033\nDown = 10-20,10-4032\nLeft = 10-21,10-4031\nRight = 10-22,10-4030\nCircle = 10-97\nCross = ${cross}\nSquare = 10-99\n`
+  + 'Triangle = 10-100\nStart = 10-108\nSelect = 10-109\nL = 10-102\nR = 10-103\nAn.Up = 10-4003\nAn.Down = 10-4002\nAn.Left = 10-4001\nAn.Right = 10-4000\nFast-forward = 10-4036\nPause = \n';
+m = look('ppsspp', 'psp', { config: psp('10-96') });
+assert.equal(m.title, 'Current Controls');
+assert.equal(some(m, 'Cro D S1 FF Menu'), 'B | D-pad | Left stick | R2 | Not set');
+m = look('ppsspp', 'psp', { config: psp('10-96'), game: psp('10-96,10-105') });
+assert.equal(some(m, 'Cro'), 'B or R2');
+assert.deepEqual(gold(m), ['Cro']);
+assert.deepEqual(gold(look('ppsspp', 'psp', { config: psp('10-96'), game: '[Graphics]\nFrameSkip = 0\n' })), []);
+
+// Azahar: a game's file only has what it changes
+const azahar = '[Controls]\nbutton_a=engine:gamepad,code:97\nbutton_b=engine:gamepad,code:96\nbutton_zl=engine:gamepad,axis:17,threshold:0.5,direction:1\n'
+  + 'circlepad_up=engine:gamepad,axis:1,direction:-1\ncirclepad_down=engine:gamepad,axis:1,direction:1\ncirclepad_left=engine:gamepad,axis:0,direction:-1\ncirclepad_right=engine:gamepad,axis:0,direction:1\n';
+m = look('azahar', 'n3ds', { config: azahar, game: '[Controls]\nbutton_b=engine:gamepad,code:103\n' });
+assert.equal(some(m, 'A B ZL S1 X'), 'A | R1 | L2 | Left stick | Not set');
+assert.deepEqual(gold(m), ['B']);
+m = look('azahar', 'n3ds', { config: '[Controls]\nbutton_a=\n' }); // nobody has set it up yet
+assert.ok(m.title === 'Default Controls' && m.usual && m.reads);
+
+// Eden
+const eden = '[Controls]\nplayer_0_button_a\\default=false\nplayer_0_button_a="engine:android,port:0,guid:00002020,button:97"\nplayer_0_button_zl="engine:android,axis:17,threshold:0.5,invert:+"\n'
+  + ['up:16:-', 'down:16:+', 'left:15:-', 'right:15:+'].map(x => x.split(':')).map(([d, a, i]) => `player_0_button_d${d}="engine:android,axis:${a},threshold:0.5,invert:${i}"\n`).join('')
+  + 'player_0_lstick="engine:android,axis_x:0,axis_y:1,offset_x:0,offset_y:0,invert_x:+,invert_y:-"\nplayer_0_rstick="engine:android,axis_x:11,axis_y:14,invert_x:+,invert_y:-"\n';
+m = look('eden', 'switch', { config: eden });
+assert.equal(some(m, 'A ZL D S1 S2'), 'A | L2 | D-pad | Left stick | Right stick');
+
+// Cemu: the GamePad and the Pro Controller number the D-pad differently
+const cemu = (type, list) => `<?xml version="1.0"?><emulated_controller><type>${type}</type><controller><api>Android</api><uuid>x</uuid><mappings>${
+  list.map(([a, b]) => `<entry><mapping>${a}</mapping><button>${b}</button></entry>`).join('')}</mappings></controller></emulated_controller>`;
+m = look('cemu', 'wiiu', { config: cemu('Wii U Pro Controller', [[1, 97], [7, 42], [12, 34], [13, 35], [14, 36], [15, 37], [18, 45], [19, 39], [20, 44], [21, 38]]) });
+assert.equal(some(m, 'A ZL D S1'), 'A | L2 | D-pad | Left stick');
+m = look('cemu', 'wiiu', { config: cemu('Wii U GamePad', [[1, 96], [11, 19], [12, 20], [13, 21], [14, 22], [15, 106]]) });
+assert.equal(some(m, 'A D L3'), 'B | D-pad | L3');
+
+// Vita3K: cross and circle swapped, and a list written on one line
+const binds = [1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+for(const text of ['controller-binds:\n' + binds.map(x => `  - ${x}`).join('\n') + '\nnext: 1\n', `x: 1\ncontroller-binds: [${binds.join(', ')}]\n`]){
+  m = look('vita3k', 'vita', { config: text });
+  assert.equal(some(m, 'Cro Cir Sq L D S2'), 'A | B | Y | L1 | D-pad | Right stick');
+}
+assert.equal(some(look('vita3k', 'vita', { config: 'a: 1\ncontroller-binds:\n  []\n' }), 'Cro'), 'B');
+
+// Dolphin: GameCube, with a saved profile for one game
+const pad = a => `Device = Android/0/Odin Controller\nButtons/A = ${a}\nButtons/B = \`Button A\`\nButtons/Z = \`Button R1\`\nTriggers/L = \`Axis 17+\`\nTriggers/L-Analog = \`Axis 17+\`\n`
+  + 'Main Stick/Up = `Axis 1-`\nMain Stick/Down = `Axis 1+`\nMain Stick/Left = `Axis 0-`\nMain Stick/Right = `Axis 0+`\nD-Pad/Up = Up\nD-Pad/Down = Down\nD-Pad/Left = Left\nD-Pad/Right = Right\n';
+m = look('dolphin', 'gc', { pad: '[GCPad1]\n' + pad('`Button B`') + '[GCPad2]\nButtons/A = `Button X`\n', padGame: '[Profile]\n' + pad('`Button B` | `Button L1`') });
+assert.equal(some(m, 'A B Z L S1 D Y'), 'A or L1 | B | R1 | L2 | Left stick | D-pad | Not set');
+assert.deepEqual(gold(m), ['A']);
+assert.ok(look('dolphin', 'gc', { pad: '[GCPad1]\nDevice = Android/0/Touchscreen\n' }).usual);
+// and the Wii: the tab follows what is plugged into the Wii Remote, and pointing is shown on the stick that does it
+const wii = more => `[Wiimote1]\nButtons/A = \`Button B\`\nButtons/- = \`Select\`\nIR/Up = \`Axis 14-\`\nIR/Down = \`Axis 14+\`\nIR/Left = \`Axis 11-\`\nIR/Right = \`Axis 11+\`\nShake/X = \`Button R2\`\nShake/Y = \`Button R2\`\n${more}`;
+const tab = more => pick({ emu: 'dolphin', files: { wii: wii(more) } }, 'wii');
+assert.equal(tab('Extension = Nunchuk\n') + tab('Extension = Classic\n') + tab('Options/Sideways Wiimote = True\n') + tab(''), 'wiiwiiccwiiswiir');
+assert.equal(pick({ emu: 'dolphin' }, 'wii'), 'wii');
+m = look('dolphin', 'wii', { wii: wii('Extension = Nunchuk\nNunchuk/Buttons/Z = `Button L2`\n') });
+assert.equal(some(m, 'A Minus Z Tilt Shake ShakeN'), 'A | Select | L2 | Right stick | R2 | Not set');
+assert.equal(m.slots.Tilt.caption, 'Point');
+
 console.log('Controls card: all checks passed');

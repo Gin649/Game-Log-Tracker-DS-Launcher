@@ -1,0 +1,24 @@
+{
+  "name": "Wii Remote and Nunchuk",
+  "picture": "wii.webp",
+  "logo": "wii",
+  "box": [184, 85, 352, 441.8],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "D-pad", "line": "214,150 197,143 52,143", "at": [52, 143]},
+    {"id": "A", "name": "A", "line": "228,235 213,250 60,250", "at": [60, 250]},
+    {"id": "Minus", "name": "−", "line": "204,302 190,316 60,316", "at": [60, 316]},
+    {"id": "Plus", "name": "+", "line": "277,297 345,297 345,296", "at": [345, 296.5]},
+    {"id": "Home", "name": "Home", "line": "245,302 257,313 257,349 274,366 345,366", "at": [345, 366]},
+    {"id": "One", "name": "1", "line": "228,409 110,409 110,408", "at": [110, 408], "tag": [83, 413.5, "end"]},
+    {"id": "Two", "name": "2", "line": "231,456 229,458 110,458", "at": [110, 458], "tag": [83, 463.5, "end"]},
+    {"id": "B", "name": "B", "line": "292,223 338,223 338,222", "at": [338, 222], "captions": [["On the back", 342, 264]]},
+    {"id": "Z", "name": "Z", "line": "383,179 345,144 345,88", "at": [345, 88]},
+    {"id": "C", "name": "C", "line": "408,142 408,88 408,88", "at": [408, 88]},
+    {"id": "S1", "name": "Control stick", "line": "517,173 670,173 670,173", "at": [670, 173]},
+    {"id": "Tilt", "name": "Tilt remote", "opt": 1, "at": [670, 290], "captions": [["Tilt remote", 670, 366]]},
+    {"id": "ShakeN", "name": "Shake Nunchuk", "opt": 1, "at": [665, 400], "captions": [["Shake Nunchuk", 648, 438]]},
+    {"id": "Shake", "name": "Shake remote", "opt": 1, "at": [665, 480], "captions": [["Shake remote", 657, 518]]}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Atari Lynx",
+  "picture": "lynx.webp",
+  "logo": "lynx",
+  "box": [120, 180, 480, 196.6],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "D-pad", "line": "180,279 52,279", "at": [52, 279]},
+    {"id": "A", "name": "A", "line": "569,214 670,214 670,214", "at": [670, 214]},
+    {"id": "B", "name": "B", "line": "523,205 523,110 523,110", "at": [523, 110]},
+    {"id": "O1", "name": "Option 1", "line": "474,253 430,209 430,110", "at": [430, 110]},
+    {"id": "O2", "name": "Option 2", "line": "474,304 430,348 430,462", "at": [430, 462]},
+    {"id": "Pause", "name": "Pause", "line": "492,279 600,279 616,279", "at": [690, 278.7], "tag": [663, 284.2, "end"], "captions": [["Pause", 690, 318]]},
+    {"id": "Rot", "name": "Rotate screen", "opt": 1, "at": [230, 462], "tag": [203, 467.5, "end"], "captions": [["Rotate screen", 210, 504]]}
+  ]
+}

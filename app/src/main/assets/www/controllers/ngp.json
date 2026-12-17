@@ -1,0 +1,14 @@
+{
+  "name": "Neo Geo Pocket",
+  "picture": "ngp.webp",
+  "logo": "neogeopocket",
+  "box": [135, 140, 450, 278.3],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "Stick", "line": "170,261 52,261", "at": [52, 261]},
+    {"id": "Option", "name": "Option", "line": "540,171 540,88 540,88", "at": [540, 88], "tag": [513, 93.5, "end"]},
+    {"id": "B", "name": "B", "line": "551,232 670,232 670,232", "at": [670, 232]},
+    {"id": "A", "name": "A", "line": "499,277 499,470 499,470", "at": [499, 470]}
+  ]
+}

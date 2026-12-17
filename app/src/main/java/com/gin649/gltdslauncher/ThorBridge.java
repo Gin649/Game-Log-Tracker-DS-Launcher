@@ -1393,6 +1393,12 @@ final class ThorBridge {
         act.pickSaveFolder(emu);
     }
 
+    /** Asks for the folder an emulator shares in the picker, for the Controls card; then calls window.thorControlsFolder(). */
+    @JavascriptInterface
+    public void controlsPickFolder(String emu) {
+        act.pickControlsFolder(emu);
+    }
+
     /**
      * The emulator a game plays in and, when full, its button settings if they can be read, for the Controls card. The
      * answer goes to window.thorDescription(reqId, json) (see ControlsReader).

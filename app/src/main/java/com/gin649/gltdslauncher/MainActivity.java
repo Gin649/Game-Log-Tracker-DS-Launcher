@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_PICK_ROMS = 2;
     private static final int REQ_SAVE_FOLDER = 41;
+    private static final int REQ_CONTROLS_FOLDER = 42;
     /** The emulator a Save Manager folder is being picked for. */
     private String saveFolderEmu = "";
     private static final int BG = Color.rgb(21, 18, 31);
@@ -966,6 +967,16 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == REQ_CONTROLS_FOLDER) {
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+            try {
+                getContentResolver().takePersistableUriPermission(data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { // then it lasts until this app is closed
+            }
+            ControlsReader.setTree(this, saveFolderEmu, data.getData());
+            if (webView != null) webView.evaluateJavascript("window.thorControlsFolder&&window.thorControlsFolder()", null);
+            return;
+        }
         if (requestCode == REQ_PICK_ROMS) {
             if (resultCode != RESULT_OK || data == null) return;
             final java.util.List<Uri> uris = new java.util.ArrayList<Uri>();
@@ -1004,6 +1015,25 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
                 try {
                     startActivityForResult(i, REQ_SAVE_FOLDER);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No folder picker is available on this device.", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    /** Opens the folder picker at the folder an emulator shares there (Dolphin, Eden, Cemu), for the Controls card. */
+    void pickControlsFolder(final String emu) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                saveFolderEmu = emu == null ? "" : emu;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                String provider = ControlsReader.provider(MainActivity.this, saveFolderEmu);
+                // they all call their top folder "root"; a picker that can't open it starts where it was last
+                if (provider != null) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildRootUri(provider, "root"));
+                try {
+                    startActivityForResult(i, REQ_CONTROLS_FOLDER);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "No folder picker is available on this device.", Toast.LENGTH_LONG).show();
                 }

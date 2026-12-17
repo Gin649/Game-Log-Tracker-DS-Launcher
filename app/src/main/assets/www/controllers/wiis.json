@@ -1,0 +1,20 @@
+{
+  "name": "Wii Remote held sideways",
+  "picture": "wiis.webp",
+  "logo": "wii",
+  "box": [120, 215, 480, 121.9],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "D-pad", "line": "171,276 52,276", "at": [52, 276]},
+    {"id": "A", "name": "A", "line": "271,259 271,130 271,130", "at": [271, 130]},
+    {"id": "B", "name": "B", "line": "243,220 200,177 200,130", "at": [200, 130], "captions": [["On the back", 118, 135]]},
+    {"id": "Plus", "name": "+", "line": "356,238 385,210 385,130", "at": [385, 130], "tag": [358, 135.5, "end"]},
+    {"id": "Minus", "name": "−", "line": "350,317 350,440 350,440", "at": [350, 440], "tag": [323, 445.5, "end"]},
+    {"id": "Home", "name": "Home", "line": "355,282 420,346 420,440", "at": [420, 440]},
+    {"id": "One", "name": "1", "line": "481,285 500,304 500,440", "at": [500, 440]},
+    {"id": "Two", "name": "2", "line": "526,276 670,276 670,276", "at": [670, 276.3]},
+    {"id": "Tilt", "name": "Tilt remote", "opt": 1, "at": [60, 440], "captions": [["Tilt remote", 60, 516]]},
+    {"id": "Shake", "name": "Shake remote", "opt": 1, "at": [640, 440], "captions": [["Shake remote", 640, 478]]}
+  ]
+}
