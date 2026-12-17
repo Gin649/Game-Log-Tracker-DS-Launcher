@@ -78,6 +78,41 @@ assert.equal(words(m.slots.A) + words(m.slots.B), 'AX');
 m = model({ emu: 'retroarch', core: 'mupen64plus_next_gles3', pad: 'position' });
 assert.equal(words(m.slots.C), 'Right stick, or hold R2');
 assert.deepEqual(m.unused, ['L3', 'R3', 'Select']);
+assert.equal(m.title, 'Default Controls');
+
+// RetroArch, read from its own files
+const retro = (files, core) => model({ emu: 'retroarch', core: core || 'mupen64plus_next_gles3', pad: 'position', files });
+const usual = { ...same, C: 'Right stick, or hold R2' };
+m = retro({ found: '1', opt: 'mupen64plus-alt-map = "False"\n' });
+assert.equal(m.title, 'Current Controls');
+assert.deepEqual(text(m), usual);
+assert.deepEqual(gold(m), []);
+
+// Z moved from L2 to R1 for the whole core, R1's old job to L2: no gold
+const core = 'input_libretro_device_p1 = "1"\ninput_player1_btn_l2 = "11"\ninput_player1_btn_r = "12"\ninput_player2_btn_b = "8"\n';
+m = retro({ found: '1', remap: core, remapAll: core });
+assert.equal(words(m.slots.Z) + words(m.slots.R), 'R1L2');
+assert.deepEqual(gold(m), []);
+
+// the same file for one game only: gold. RetroArch uses that file alone, not on top of the core's.
+m = retro({ found: '1', remap: core });
+assert.deepEqual(gold(m).sort(), ['R', 'Z']);
+m = retro({ found: '1', remap: 'input_player1_btn_x = "1"', remapAll: core });
+assert.equal(words(m.slots.Z), 'L2');
+assert.equal(words(m.slots.B), 'Y or X');
+assert.deepEqual(m.slots.B.added, ['X']);
+
+// a button turned off, and a button doing a stick's job
+m = retro({ found: '1', remap: 'input_player1_btn_r2 = "-1"\ninput_player1_stk_r_y- = "-1"\ninput_player1_btn_l3 = "23"' });
+assert.equal(words(m.slots.C), 'up L3, down Right stick down, left Right stick left, right Right stick right');
+assert.ok(m.unused.includes('R2') && m.unused.includes('A') && !m.unused.includes('L3'));
+
+// the independent C buttons option
+m = retro({ found: '1', opt: 'mupen64plus-alt-map = "True"', optAll: 'mupen64plus-alt-map = "True"' });
+assert.equal(words(m.slots.L) + words(m.slots.R), 'SelectR2');
+assert.equal(words(m.slots.C), 'Right stick or X or A or L1 or R1');
+m = retro({ found: '1', opt: 'parallel-n64-alt-map = "enabled"' }, 'parallel_n64');
+assert.equal(words(m.slots.L), 'Select');
 assert.deepEqual(model({ emu: 'retroarch', core: 'parallel_n64', pad: 'position' }).unused, ['L3', 'R3']);
 
 // emulators nothing is known about get no card

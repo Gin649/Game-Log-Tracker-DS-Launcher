@@ -61,14 +61,65 @@
       s.Start = { ids: ['Start', 'R3'] };
       return { slots: s, busy: [keyId(97, mode), keyId(100, mode)] };
     },
-    mupen64plus_next: () => retroN64([]),
-    parallel_n64: () => retroN64(['Select']), // Select, held, changes its button layout
+    mupen64plus_next: () => retroSlots('', '', false),
+    parallel_n64: () => retroSlots('', '', true),
   };
-  // Holding R2 turns the four face buttons into the C buttons.
-  function retroN64(busy){
-    const s = std();
-    s.C = { ids: ['RS'], note: 'or hold R2' };
-    return { slots: s, busy: ['R2', 'A', 'X'].concat(busy) };
+
+  // ---- RetroArch ----
+
+  // RetroArch numbers a controller's buttons 0 to 15 and its sticks' directions 16 to 23. These are the names it gives
+  // them in a remap file, in that order, and the Thor's own for each.
+  const RETRO_KEYS = ['b', 'y', 'select', 'start', 'up', 'down', 'left', 'right', 'a', 'x', 'l', 'r', 'l2', 'r2', 'l3', 'r3',
+    'l_x+', 'l_x-', 'l_y+', 'l_y-', 'r_x+', 'r_x-', 'r_y+', 'r_y-'];
+  const RETRO_IDS = ['B', 'Y', 'Select', 'Start', 'DP:U', 'DP:D', 'DP:L', 'DP:R', 'A', 'X', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3',
+    'LS:R', 'LS:L', 'LS:D', 'LS:U', 'RS:R', 'RS:L', 'RS:D', 'RS:U'];
+  const cfg = (text, name) => {
+    const line = String(text || '').split('\n').find(l => l.slice(0, l.indexOf('=')).trim() === name);
+    return line ? line.slice(line.indexOf('=') + 1).trim().replace(/"/g, '') : '';
+  };
+
+  // A core's N64 buttons after a remap file (name = number: this button now does what that one does; -1 turns it off).
+  function retroSlots(remap, opt, parallel){
+    const does = RETRO_KEYS.map((k, i) => {
+      const v = cfg(remap, 'input_player1_' + (i < 16 ? 'btn_' : 'stk_') + k);
+      if(!/^-?\d+$/.test(v)) return i;
+      return Number(v) >= 0 && Number(v) < 24 ? Number(v) : -1;
+    });
+    const by = n => RETRO_IDS.filter((_, i) => does[i] === n); // the Thor's buttons that do what button n does
+    const dirs = (u, d, l, r) => group({ U: u, D: d, L: l, R: r });
+    // "Independent C-button Controls": every C button has a button of its own
+    const apart = /^(true|enabled)$/i.test(cfg(opt, parallel ? 'parallel-n64-alt-map' : 'mupen64plus-alt-map'));
+    const s = {
+      A: { ids: by(0) }, B: { ids: by(1) }, Z: { ids: by(12) }, Start: { ids: by(3) },
+      L: { ids: by(apart ? 2 : 10) }, R: { ids: by(apart ? 13 : 11) },
+      D: dirs(by(4), by(5), by(6), by(7)), Stick: dirs(by(19), by(18), by(17), by(16)),
+      C: apart ? dirs(by(23).concat(by(9)), by(22).concat(by(8)), by(21).concat(by(10)), by(20).concat(by(11)))
+        : dirs(by(23), by(22), by(21), by(20)),
+    };
+    const busy = [];
+    if(!apart){
+      // holding R2 turns the four face buttons into the C buttons
+      const hold = by(13);
+      if(hold.length){
+        s.C.note = (s.C.ids.length || s.C.four ? 'or hold ' : 'hold ') + hold.map(nameOf).join(' or ');
+        busy.push(...hold, ...by(8), ...by(9));
+      }
+      if(parallel) busy.push(...by(2)); // Select, held, changes its button layout
+    }
+    return { slots: s, busy };
+  }
+  // What RetroArch is set to, with gold for what this game's own file changes. null when its folder wasn't found.
+  function retroRead(files, parallel){
+    if(!files || !files.found) return null;
+    const c = retroSlots(files.remap, files.opt, parallel);
+    const usual = retroSlots(files.remapAll, files.optAll, parallel);
+    Object.keys(c.slots).forEach(k => {
+      const a = c.slots[k], b = usual.slots[k];
+      a.changed = words(a) !== words(b);
+      const added = a.ids.filter(x => !b.ids.includes(x));
+      if(a.changed && added.length) a.added = added;
+    });
+    return c;
   }
 
   function n64Defaults(info){
@@ -167,7 +218,8 @@
     const defaults = n64Defaults(info);
     if(!defaults) return null;
     const mode = info.pad === 'label' ? 'label' : 'position';
-    let got = info.emu === 'joey64' ? joeyRead(info.files) : null;
+    let got = info.emu === 'joey64' ? joeyRead(info.files)
+      : info.emu === 'retroarch' ? retroRead(info.files, String(info.core).startsWith('parallel')) : null;
     const other = !!(got && got.other);
     if(other) got = null;
     const c = got || defaults(mode);
@@ -361,7 +413,7 @@
   function noteHtml(info, m){
     if(m.read || info.emu !== 'joey64') return '';
     if(m.other) return '<p class="ctl-note">Joey64 is set to play with another controller.</p>';
-    const why = info.folder ? 'Joey64\'s settings aren\'t in the folder you chose.' : 'To show your own buttons, choose the data folder you picked in Joey64.';
+    const why = info.folder ? 'Joey64\'s settings aren\'t in the folder you chose.' : 'Joey64\'s settings weren\'t found. Choose the data folder you picked in Joey64.';
     return `<p class="ctl-note">${why} <button type="button" data-act="folder">Choose folder</button></p>`;
   }
 
@@ -372,7 +424,7 @@
     el.innerHTML = `
       <div class="ctl-head">
         <img class="ctl-logo" src="controllers/${e(L.logo)}" alt="${e(L.name)}">
-        <div class="ctl-title"><h2>${m.title}</h2><p>${e(emu)}${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
+        <div class="ctl-title"><h2>${m.title}</h2><p><span>${e(emu)}</span>${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
         <button type="button" class="ctl-close" data-act="close" aria-label="Close">✕</button>
       </div>
       ${noteHtml(info, m)}

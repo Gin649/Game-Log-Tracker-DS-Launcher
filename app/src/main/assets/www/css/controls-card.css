@@ -12,7 +12,8 @@ html.controls-open{overflow:hidden;}
 .ctl-title{flex:1;min-width:0;}
 .ctl-title h2{margin:0;font-size:1.1rem;line-height:1.2;font-weight:700;}
 .ctl-title p{margin:0;font-size:0.85rem;font-weight:600;color:var(--teal);}
-.ctl-title b{margin-left:8px;color:var(--gold);}
+.ctl-title p{display:flex;flex-wrap:wrap;gap:0 10px;}
+.ctl-title b{color:var(--gold);white-space:nowrap;}
 .ctl-close{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:rgba(0,0,0,0.5);color:var(--text);font-size:1.05rem;cursor:pointer;}
 .ctl-note{margin:0;flex-shrink:0;font-size:0.82rem;color:var(--muted);text-align:center;}
 .ctl-note button{background:none;border:0;padding:6px 4px;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
