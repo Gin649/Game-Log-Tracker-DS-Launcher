@@ -1447,6 +1447,27 @@ final class ThorBridge {
         });
     }
 
+    /**
+     * Whether a game's RetroArch core has the BIOS it needs, for a line under Play. The answer goes to
+     * window.thorDescription(reqId, json) (see BiosCheck).
+     */
+    @JavascriptInterface
+    public void biosCheck(final String reqId, final String json) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String out = "{\"ok\":true}";
+                try {
+                    JSONObject o = new JSONObject(json);
+                    RomIndex.Rom rom = SaveManager.findRom(matchTitle(o), o.optString("console"), o.optString("file"));
+                    if (rom != null) out = BiosCheck.check(act, rom, o.optString("console"), o.optBoolean("neoGeo")).toString();
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out);
+            }
+        });
+    }
+
     /** The systems that have ROMs, as [{folder, ra:[names], count}]. */
     @JavascriptInterface
     public String romSystems() {

@@ -10,8 +10,11 @@
 // says which game it last saw you start. If it still hasn't seen this one a couple of minutes in, RA probably isn't on
 // or logged in there. And in hardcore mode, an unlock that comes in as softcore means hardcore is off in the emulator.
 // Both use answers the app already gets, so they cost no extra requests.
+//
+// The same place also says when a RetroArch core is missing a BIOS it can't start without (BiosCheck.java).
 const raCheck = (function(){
   const before = new Map(); // gameId -> what the emulator's settings said
+  const bios = new Map(); // gameId -> what BiosCheck said, when a BIOS is missing or wrong
   const run = { id: '', startedAt: 0, seen: false, notSeen: false, soft: false };
   const SEEN_WAIT = 150000; // RetroAchievements gets a few minutes before "hasn't seen this game start" shows
 
@@ -78,6 +81,28 @@ const raCheck = (function(){
       btn.setAttribute('aria-expanded', String(!how.hidden));
     });
   }
+  // The BIOS line, under the RetroAchievements one: only when a BIOS the core needs is missing or not a good copy.
+  function drawBios(card){
+    if(!card || !card.isConnected) return;
+    const b = bios.get(String(card.dataset.gameId));
+    let line = card.querySelector('#modal-bios-warn');
+    if(!b){ if(line) line.remove(); return; }
+    const row = card.querySelector('.play-row');
+    if(!row) return;
+    const text = b.wrong
+      ? `Your ${b.file} isn't a version ${b.core} knows, so this ${b.what} game may not start.`
+      : `${b.what} games in ${b.core} need a BIOS (${b.file}) in RetroArch's system folder or your BIOS folder. It wasn't found, so this game won't start.`;
+    if(!line){
+      line = document.createElement('div');
+      line.id = 'modal-bios-warn';
+      line.className = 'rom-warn';
+    }
+    // always last of the warnings under Play
+    const after = card.querySelector('#modal-ra-warn') || card.querySelector('#modal-rom-warn') || row;
+    if(line.previousElementSibling !== after) after.insertAdjacentElement('afterend', line);
+    line.textContent = '\u26A0 ' + text;
+  }
+
   function redraw(){
     const card = document.getElementById('modal-card');
     if(card && document.getElementById('modal-backdrop')?.classList.contains('open')) draw(card);
@@ -93,6 +118,14 @@ const raCheck = (function(){
     if(card.dataset.gameId !== id) return;
     if(r && r.known) before.set(id, r); else before.delete(id);
     draw(card);
+    drawBios(card);
+    if(typeof thorBridge.biosCheck !== 'function') return;
+    const neoGeo = /^arcade$/i.test(game.console || '') && typeof isNeoGeoGame === 'function' && isNeoGeoGame(game.gameId);
+    let b = null;
+    try{ b = await smAsk('biosCheck', [JSON.stringify({ gameId: Number(id), ...about, neoGeo })]); }catch(e){}
+    if(card.dataset.gameId !== id) return;
+    if(b && b.ok === false) bios.set(id, b); else bios.delete(id);
+    drawBios(card);
   }
 
   // From now-playing.js after each user summary: did RetroAchievements see this game start?

@@ -329,6 +329,11 @@ window.HELP_GUIDE = {
         card). For every emulator, RetroArch included, the line also shows while you play if RetroAchievements
         hasn't seen the game start after a couple of minutes, or if an unlock counts as softcore while you're in
         hardcore mode.</li>
+        <li>For RetroArch games, a <b>BIOS line</b> shows when the core needs a BIOS it can't start without and it
+        isn't in RetroArch's system folder (beside your saves folder) or a folder called <b>bios</b> near the top of
+        your storage or beside your ROM folders. It also says when the file is there but isn't a known good copy.
+        Checked for PlayStation (Beetle PSX, SwanStation), Sega CD, Saturn (Beetle Saturn), PC Engine CD, Famicom
+        Disk System, Atari Lynx, 3DO and Neo Geo (FinalBurn Neo). When no such folder is found, nothing shows.</li>
       </ul>` },
     { h: 'Controls', html: `
       <p>The controller beside Play opens a drawing of the console's own controller, with a line from each of its
