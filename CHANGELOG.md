@@ -2,6 +2,18 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.8 (coming soon)
+
+### Added
+- Console boot screens. When a game starts, a short burst of static on the top screen is followed by a start-up screen for the game's console, with its logo and its own start-up sound: the Game Boy logo drops onto a green screen, a disc spins for CD systems, the SNES gets its four coloured dots, arcade games show INSERT COIN, and so on. Every system has one. The emulator opens over the end of it. It follows the Game Start Animation switch under Display.
+- A gold line under Play when achievements won't work the way you expect. Before you play, for PPSSPP, and for Dolphin once its folder is chosen on the Controls card, it says when RetroAchievements is turned off in the emulator, isn't logged in, is logged in as someone else, or when you're in hardcore mode and hardcore is off there. How to fix it says where to change it. While you play, for every emulator, RetroArch included, the line also shows if RetroAchievements hasn't seen the game start after a couple of minutes, or if an unlock counts as softcore while you're in hardcore mode. The Currently playing card shows the same warning.
+- A BIOS line under Play for RetroArch games whose core can't start without a BIOS: PlayStation (Beetle PSX, SwanStation), Sega CD, Saturn (Beetle Saturn), PC Engine CD, Famicom Disk System, Atari Lynx, 3DO and Neo Geo (FinalBurn Neo). It looks in RetroArch's system folder beside your saves folder and in any folder called bios near the top of your storage or beside your ROM folders, and also says when a file is there but isn't a known good copy. When no such folder is found, nothing shows.
+- Hotkeys on the Controls card. A Hotkeys button beside Options shows the emulator's shortcuts over the drawing: Close Emulator, Save State, Load State, Rewind, Fast Forward and FPS Toggle, then any others that have a button, starting with the hold button when the emulator uses one ("Hold Select, then press"). It shows for Joey64 and PPSSPP.
+
+### Changed
+- While a game runs and a game profile is open, new unlocks are looked for every 5 seconds instead of 15.
+- The start-up static no longer has GAME STARTING written behind it.
+
 ## v1.4.7
 
 ### Changed

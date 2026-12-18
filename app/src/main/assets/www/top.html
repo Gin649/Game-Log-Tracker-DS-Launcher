@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/float.css">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/help.css">
+<link rel="stylesheet" href="css/boot.css">
 <style>
   /* The top screen's copy of the tracker's header and profile card (see mirror.js and top.js). */
   /* The page itself never scrolls: the header, slogan and profile card stay put, and only the menu list scrolls. */
@@ -30,13 +31,13 @@
   #crt-n,#crt-sl{position:absolute;inset:0;}
   #crt-n{width:960px;height:540px;opacity:1;image-rendering:pixelated;filter:brightness(.55) contrast(.9);pointer-events:none;}
   #crt-b{position:absolute;left:0;right:0;height:100px;background:linear-gradient(#fff0,#fff3,#fff0);opacity:0;pointer-events:none;}
-  #crt-t{position:absolute;left:0;right:0;top:50%;margin-top:-76px;text-align:center;color:#fff;font:bold 68px/76px monospace;letter-spacing:22px;text-indent:22px;opacity:.3;pointer-events:none;text-shadow:0 0 6px #fff4;}
   #crt-sl{background:repeating-linear-gradient(#0000 0 2px,#0006 2px 3px);pointer-events:none;}
 </style>
 </head>
 <body>
 <div id="stage" class="wrap"></div>
 <script src="js/top.js"></script>
+<script src="js/boot-screens.js"></script>
 <script src="js/crt-start.js"></script>
 </body>
 </html>

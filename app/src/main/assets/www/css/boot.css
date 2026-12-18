@@ -1,0 +1,96 @@
+/* Console boot screens (js/boot-screens.js), drawn in the start-up animation's 960x540 frame after the static. */
+#boot-card{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;overflow:hidden;font-family:monospace;}
+#boot-card *{box-sizing:border-box;}
+.bc-logo{display:block;width:460px;max-height:220px;object-fit:contain;}
+.bc-col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;}
+
+/* LCD drop: Game Boys and other handhelds */
+.bc-frame{padding:22px 30px;border-radius:10px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.12);}
+.bc-lcd{width:420px;max-height:200px;animation:bcDrop .5s steps(6) both;}
+.bc-power{position:absolute;left:60px;top:60px;display:flex;align-items:center;gap:10px;font-size:14px;animation:bcFade .3s .5s both;}
+.bc-power span{width:12px;height:12px;border-radius:50%;background:#e8352b;box-shadow:0 0 12px #ff4a3a;animation:bcLed .8s both;}
+
+/* Pop and dots: NES, FDS, SNES */
+.bc-pop{width:440px;animation:bcPop .8s cubic-bezier(.2,1.4,.4,1) both;}
+.bc-dots{display:flex;gap:18px;}
+.bc-dots span{width:26px;height:26px;border-radius:50%;animation:bcDot .35s both;}
+
+/* Speed lines: Genesis and friends */
+.bc-line{position:absolute;left:0;animation:bcSpeed .7s linear both;}
+.bc-slide{position:relative;width:480px;animation:bcSlide .7s .2s cubic-bezier(.1,.9,.2,1) both;}
+.bc-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:bcFlash .25s .85s both;}
+
+/* Spinning disc: CD systems */
+.bc-disc{position:absolute;width:380px;height:380px;border-radius:50%;background:conic-gradient(from 0deg,#c9d3e6,#7a8bb0,#f2f5fb,#8fa0c4,#dfe6f2,#6b7ca3,#c9d3e6);
+  box-shadow:0 0 40px rgba(120,160,255,.35);animation:bcSpin 1.2s linear infinite,bcFade .4s both;}
+.bc-disc div{position:absolute;inset:150px;border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.25);}
+.bc-popup{position:relative;width:520px;max-height:240px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.8));animation:bcPopUp .5s .9s both;}
+
+/* Light sweep: PlayStations, Xbox */
+.bc-sweepbox{position:relative;overflow:hidden;padding:10px;}
+.bc-fade{animation:bcFade 1s both;}
+.bc-shine{position:absolute;top:0;bottom:0;left:0;width:90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:bcSweep 1.2s .6s ease-in-out both;}
+.bc-rule{width:320px;height:2px;animation:bcGrow .9s .8s ease-out both;}
+.bc-rule-fast{width:380px;height:3px;margin-top:-16px;animation:bcGrow .5s .7s ease-out both;}
+
+/* 3D spin: N64, GameCube, Saturn, Dreamcast, Jaguar */
+.bc-col:has(.bc-spin){gap:6px;}
+.bc-spin{max-height:200px;animation:bcCube 1.3s cubic-bezier(.2,.9,.3,1) both;}
+.bc-mirror{max-height:200px;transform:scaleY(-1);opacity:.18;-webkit-mask-image:linear-gradient(transparent 40%,#000);mask-image:linear-gradient(transparent 40%,#000);animation:bcFade .6s 1.2s both;}
+
+/* Two halves snap: DS, 3DS, Wii U, Switch */
+.bc-halves{position:relative;width:480px;height:220px;}
+.bc-halves img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.bc-top{clip-path:inset(0 0 50% 0);animation:bcFromLeft .6s cubic-bezier(.2,.9,.3,1) both;}
+.bc-bottom{clip-path:inset(50% 0 0 0);animation:bcFromRight .6s .1s cubic-bezier(.2,.9,.3,1) both;}
+
+/* Ripples: Wii */
+.bc-ring{position:absolute;width:200px;height:200px;border-radius:50%;border:3px solid;animation:bcRing 1.4s ease-out both;}
+.bc-late{position:relative;width:420px;max-height:200px;animation:bcFade .8s .5s both;}
+
+/* Colour bars: Atari and early consoles */
+.bc-after{width:440px;max-height:200px;animation:bcFade .5s .9s both;}
+.bc-bars{display:flex;flex-direction:column;gap:8px;width:520px;}
+.bc-bars div{height:14px;transform-origin:left;animation:bcGrow .4s both;}
+
+/* Vector glow: Vectrex, Virtual Boy */
+.bc-vector{width:480px;animation:bcDraw 1.1s linear both,bcFlicker 1.2s 1.1s infinite;}
+
+/* Typed load: home computers */
+.bc-term{position:absolute;inset:0;padding:70px 80px;display:flex;flex-direction:column;gap:10px;font-size:26px;}
+.bc-type{white-space:nowrap;overflow:hidden;width:16ch;animation:bcType .6s steps(16) both;}
+.bc-cursor{display:inline-block;width:18px;height:30px;animation:bcBlink .6s steps(1) infinite;}
+.bc-termlogo{align-self:center;margin-top:30px;width:380px;max-height:170px;animation:bcFade .5s 1.2s both;}
+
+/* Insert coin: Arcade, Neo Geo */
+.bc-arcade{gap:40px;font-weight:700;font-size:34px;}
+.bc-zoom{animation:bcZoom .6s 1s cubic-bezier(.2,.9,.3,1) both;}
+.bc-credit{position:relative;height:44px;width:360px;text-align:center;}
+.bc-credit span{position:absolute;inset:0;}
+.bc-insert{animation:bcBlink .4s steps(1) 2,bcOut .01s .8s both;}
+.bc-cr{animation:bcFade .01s .8s both;}
+
+@keyframes bcFade{from{opacity:0}}
+@keyframes bcOut{to{opacity:0}}
+@keyframes bcDrop{from{transform:translateY(-140px)}}
+@keyframes bcLed{0%,40%{opacity:.15}60%,100%{opacity:1}}
+@keyframes bcPop{from{transform:scale(.55);opacity:0}70%{transform:scale(1.06);opacity:1}}
+@keyframes bcDot{from{transform:translateY(30px);opacity:0}}
+@keyframes bcSpeed{from{transform:translateX(110%)}to{transform:translateX(-120%)}}
+@keyframes bcSlide{from{transform:translateX(420px);filter:blur(6px);opacity:0}60%{filter:blur(0);opacity:1}}
+@keyframes bcFlash{0%,100%{opacity:0}50%{opacity:.8}}
+@keyframes bcSpin{to{transform:rotate(360deg)}}
+@keyframes bcPopUp{from{transform:scale(.8);opacity:0}}
+@keyframes bcSweep{from{transform:translateX(-160%) skewX(-20deg)}to{transform:translateX(260%) skewX(-20deg)}}
+@keyframes bcGrow{from{transform:scaleX(0)}}
+@keyframes bcCube{from{transform:perspective(600px) rotateY(-300deg) scale(.6)}}
+@keyframes bcFromLeft{from{transform:translateX(-520px)}}
+@keyframes bcFromRight{from{transform:translateX(520px)}}
+@keyframes bcRing{from{transform:scale(.2);opacity:.9}to{transform:scale(3);opacity:0}}
+@keyframes bcDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes bcFlicker{0%,100%{opacity:1}40%{opacity:.75}42%{opacity:1}70%{opacity:.85}}
+@keyframes bcBlink{50%{opacity:0}}
+@keyframes bcType{from{width:0}}
+@keyframes bcZoom{from{transform:scale(2.4);opacity:0}}
+/* Android's Remove animations: the card shows as it ends */
+@media (prefers-reduced-motion: reduce){#boot-card *{animation:none !important;}}

@@ -1,21 +1,23 @@
-// The start-up animation on the top screen: full-screen TV static, held until the emulator opens over it.
+// The start-up animation on the top screen: full-screen TV static, held until the emulator opens over it. On the top
+// screen, when the game's system has a boot card (boot-screens.js), the static is a short burst and the card follows.
 // ArtActivity calls GLTCrt.start() when Play is pressed and GLTCrt.stop() when the emulator takes over.
 (function(){
   const W = 960, H = 540;   // drawn at this size, then scaled to cover the screen
-  let root, noise, nctx, nimg, bar, word, built = false;
-  let raf = 0, t0 = 0, audio = null, failsafe = 0;
+  let root, noise, nctx, nimg, bar, built = false;
+  let raf = 0, t0 = 0, audio = null, failsafe = 0, bootTimer = 0;
+  // How long the static plays before a boot card takes over (the launcher waits for it too, Launcher.java)
+  const STATIC_MS = 700;
 
   function build(){
     root = document.createElement('div');
     root.id = 'crt-root';
     root.innerHTML = '<div id="crt-full"><canvas id="crt-n" width="240" height="135"></canvas>' +
-      '<div id="crt-b"></div><div id="crt-t">GAME<br>STARTING</div><div id="crt-sl"></div></div>';
+      '<div id="crt-b"></div><div id="crt-sl"></div></div>';
     document.body.appendChild(root);
     noise = root.querySelector('#crt-n');
     nctx = noise.getContext('2d');
     nimg = nctx.createImageData(240, 135);
     bar = root.querySelector('#crt-b');
-    word = root.querySelector('#crt-t');
     built = true;
   }
 
@@ -26,7 +28,6 @@
     nctx.putImageData(nimg, 0, 0);
     bar.style.top = (((t * 1.4) % 1) * 680 - 140) + 'px';
     bar.style.opacity = 0.7;
-    word.style.opacity = (0.3 + Math.random() * 0.15).toFixed(2); // faint, and it flickers a little like the static
   }
 
   function loop(now){
@@ -36,7 +37,8 @@
 
   window.GLTCrt = {
     // quiet: the app plays the sound itself (the top screen does)
-    start(title, quiet){
+    // folder: the game's system folder, for its boot card (top screen only)
+    start(title, quiet, folder){
       if(!built) build();
       root.style.display = 'block';
       // fills the screen: the 16:9 picture is scaled to cover it
@@ -50,11 +52,22 @@
         audio.currentTime = 0;
         audio.play().catch(() => {});
       }catch(e){ /* no sound is fine */ }
+      clearTimeout(bootTimer);
+      if(window.GLTBoot) GLTBoot.hide();
+      if(folder && window.GLTBoot && GLTBoot.has(folder)){
+        bootTimer = setTimeout(() => {
+          if(root.style.display === 'none') return;
+          cancelAnimationFrame(raf); raf = 0; // the static stops under the card
+          GLTBoot.show(folder, root.querySelector('#crt-full'));
+        }, STATIC_MS);
+      }
       clearTimeout(failsafe);
       failsafe = setTimeout(() => window.GLTCrt.stop(), 12000); // never leave it covering the screen
     },
     stop(){
       clearTimeout(failsafe);
+      clearTimeout(bootTimer);
+      if(window.GLTBoot) GLTBoot.hide();
       cancelAnimationFrame(raf); raf = 0;
       if(root) root.style.display = 'none';
       try{ if(audio) audio.pause(); }catch(e){}

@@ -522,7 +522,7 @@ final class Launcher {
         // or when there is only the one.
         // A cartridge floating on the top screen goes in first, so the game waits that much longer.
         final long cartMs = wantAnim ? ArtActivity.cartInsertMs() : 0;
-        boolean onTop = wantAnim && ArtActivity.playStartup(rom.name);
+        boolean onTop = wantAnim && ArtActivity.playStartup(rom.name, rom.sys == null ? "" : rom.sys.folder);
         boolean onHere = wantAnim && (dual || !DisplayPicker.topScreenInUse(act)) && MainActivity.playStartupHere();
         boolean animOn = onTop || onHere;
         if (animOn) {
@@ -545,7 +545,7 @@ final class Launcher {
                     LibrarySync.markPlayed(fact, from);
                     settle(fticket, true, "");
                 }
-            }, START_DELAY_MS + (onTop ? cartMs : 0));
+            }, (onTop ? BOOT_START_DELAY_MS + cartMs : START_DELAY_MS));
             return starting(rom, started, fhint, fticket);
         }
 
@@ -563,6 +563,11 @@ final class Launcher {
 
     /** When the emulator is started, so it opens over the end of the 2-second animation. */
     private static final long START_DELAY_MS = 1000;
+    /**
+     * With the top screen's animation: 0.7 seconds of static, then the system's boot card for about 2 seconds. The
+     * emulator is started a second into the card, so it opens over the card's end rather than cutting it short.
+     */
+    private static final long BOOT_START_DELAY_MS = 1700;
 
     /** Starts the first of the intents that works; null when one did, otherwise the last error. */
     private static Exception startIntents(Activity act, List<Intent> intents, int display) {

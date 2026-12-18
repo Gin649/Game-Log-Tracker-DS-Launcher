@@ -82,6 +82,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     /** The animation sounds, all loaded up front so they are ready the moment Play is pressed. */
     private android.media.SoundPool sounds;
     private int soundNes, soundDisc, soundClunk, soundStatic, soundCoin;
+    /** The console boot screens' start-up sounds (res/raw/boot_*.ogg) by name, loaded with the others. */
+    private final java.util.Map<String, Integer> bootSounds = new java.util.HashMap<String, Integer>();
     /** Sounds that have finished loading, and one asked for before it had (played as soon as it is ready). */
     private final java.util.Set<Integer> soundsReady = new java.util.HashSet<Integer>();
     private int soundWaiting;
@@ -312,6 +314,25 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         public void tap(String id) {
             TopPanel.tap(id);
         }
+
+        /** A boot card came on (boot-screens.js): the static's sound stops, and the system's sound plays after delayMs. */
+        @JavascriptInterface
+        public void bootSound(final String name, final int delayMs) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    stopStaticSound();
+                    final Integer id = bootSounds.get(name);
+                    if (id == null || !startupOn) return;
+                    panel.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (startupOn) playSound(id);
+                        }
+                    }, Math.max(0, Math.min(delayMs, 2000)));
+                }
+            });
+        }
     }
 
     private void applyPanel() {
@@ -524,13 +545,13 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
      * Plays the old-TV start-up animation on this screen. False when this screen isn't showing, so the
      * caller launches straight away instead of waiting for it.
      */
-    static boolean playStartup(final String title) {
+    static boolean playStartup(final String title, final String folder) {
         final ArtActivity a = instance;
         if (a == null || !resumed || !a.panelReady) return false;
         a.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                a.startStartup(title);
+                a.startStartup(title, folder);
             }
         });
         return true;
@@ -547,7 +568,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         });
     }
 
-    private void startStartup(final String title) {
+    private void startStartup(final String title, final String folder) {
         if (!panelReady) return;
         if (!startupOn && cart.getVisibility() == View.VISIBLE && cart.getDrawable() != null) {
             // the cartridge goes in first, then the old TV comes on
@@ -555,12 +576,12 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             insertCart(new Runnable() {
                 @Override
                 public void run() {
-                    if (startupOn) startStatic(title);
+                    if (startupOn) startStatic(title, folder);
                 }
             });
             return;
         }
-        startStatic(title);
+        startStatic(title, folder);
     }
 
     /** How long a cartridge or disc takes to go in, before the old TV comes on. The launcher waits this much longer. */
@@ -896,6 +917,9 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             soundClunk = sounds.load(this, R.raw.cart_clunk, 1);
             soundCoin = sounds.load(this, R.raw.coin_insert, 1);
             soundStatic = sounds.load(this, R.raw.crt_start, 1);
+            String[] bootNames = {"gb", "gbc", "gba", "snes", "coin", "sega", "n64", "ps1", "ps2", "ps3", "psp", "gamecube", "wii", "wiiu", "switch", "nds", "3ds", "xbox", "blip"};
+            int[] bootRes = {R.raw.boot_gb, R.raw.boot_gbc, R.raw.boot_gba, R.raw.boot_snes, R.raw.boot_coin, R.raw.boot_sega, R.raw.boot_n64, R.raw.boot_ps1, R.raw.boot_ps2, R.raw.boot_ps3, R.raw.boot_psp, R.raw.boot_gamecube, R.raw.boot_wii, R.raw.boot_wiiu, R.raw.boot_switch, R.raw.boot_nds, R.raw.boot_3ds, R.raw.boot_xbox, R.raw.boot_blip};
+            for (int i = 0; i < bootNames.length; i++) bootSounds.put(bootNames[i], sounds.load(this, bootRes[i], 1));
         } catch (Exception e) {
             sounds = null; // no sound is fine
         }
@@ -932,7 +956,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         if (soundWaiting == soundStatic) soundWaiting = 0;
     }
 
-    private void startStatic(String title) {
+    private void startStatic(String title, String folder) {
         if (!panelReady) return;
         startupOn = true;
         staticOn = true;
@@ -944,7 +968,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         caption.setVisibility(View.GONE);
         badge.setVisibility(View.GONE);
         // the static's sound is played here rather than by the page, which didn't always manage it
-        panel.evaluateJavascript("GLTCrt.start(" + JSONObject.quote(title == null ? "" : title) + ",true)", null);
+        panel.evaluateJavascript("GLTCrt.start(" + JSONObject.quote(title == null ? "" : title) + ",true,"
+                + JSONObject.quote(folder == null ? "" : folder) + ")", null);
         playSound(soundStatic);
     }
 
