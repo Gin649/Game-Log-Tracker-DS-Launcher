@@ -138,6 +138,20 @@ final class Ports {
     }
 
     static String play(Activity act, String slug, String name, String known) {
+        return play(act, slug, name, known, "");
+    }
+
+    /**
+     * The ports' console names (data/ports.json) that have a boot card on the top screen (boot-screens.js). A port
+     * of one of these starts like a game: its cartridge goes in, a burst of static, then the console's boot card with a
+     * PORT tag, and the port opens over its end. Others open straight away, as before.
+     */
+    private static final java.util.Set<String> BOOT_CONSOLES = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "pc", "dos", "xbox360", "x360", "xbox", "og xbox", "switch", "n64", "ps1", "ps2", "ps3", "psp", "psvita", "gba",
+            "gbc", "gb", "snes", "nes", "gcn", "gamecube", "wii", "wiiu", "ds", "nds", "3ds", "genesis", "gen", "saturn",
+            "dreamcast", "amiga", "ami", "neogeopocketcolor", "sms", "mastersystem", "32x", "gg", "arcade"));
+
+    static String play(Activity act, String slug, String name, String known, String console) {
         String pkg = installedPackage(act, slug, name, known);
         if (pkg.isEmpty()) return "{\"ok\":false,\"message\":\"This port is not installed yet.\"}";
         Intent i = act.getPackageManager().getLaunchIntentForPackage(pkg);
@@ -159,6 +173,25 @@ final class Ports {
                     }
                 }
             }, swapMs);
+            return "{\"ok\":true,\"message\":\"Starting the port…\"}";
+        }
+        String key = console == null ? "" : console.trim().toLowerCase(java.util.Locale.ROOT);
+        boolean wantAnim = !"0".equals(Prefs.get(act, "startupAnim", "1")) && BOOT_CONSOLES.contains(key);
+        long cartMs = wantAnim ? ArtActivity.cartInsertMs() : 0;
+        if (wantAnim && ArtActivity.playStartup(name, "port:" + key)) {
+            final Activity fact = act;
+            final Intent fi = i;
+            final String fpkg = pkg;
+            final String fslug = slug;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!openPort(fact, fi, fpkg, fslug)) {
+                        ArtActivity.stopStartup();
+                        android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();
+                    }
+                }
+            }, Launcher.BOOT_START_DELAY_MS + cartMs);
             return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         }
         if (openPort(act, i, pkg, slug)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";

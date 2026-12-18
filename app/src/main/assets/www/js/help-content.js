@@ -378,7 +378,8 @@ window.HELP_GUIDE = {
       <p>Some games have a native Android version (a recompilation or a reimplementation). When one can run on your
       device, the profile has an <b>Android Ports Available</b> section. Open it to download and play the port. When a
       newer version of an installed port is out, an <b>Update available</b> button appears. You can also find, install
-      and play ports from the <b>Ports</b> tab.</p>
+      and play ports from the <b>Ports</b> tab. With Game Start Animation on, a port starts like a game: the boot
+      screen of the console the game came from plays on the top screen, with a PORT tag.</p>
       <p>Each port says whether it has <b>RetroAchievements</b>. A port with RetroAchievements unlocks achievements
       in the original game's set, in casual only (RetroAchievements' rule for ports). In hardcore view the port says
       that new unlocks won't count toward hardcore.</p>

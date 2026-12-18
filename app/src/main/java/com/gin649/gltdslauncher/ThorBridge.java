@@ -2512,13 +2512,19 @@ final class ThorBridge {
 
     @JavascriptInterface
     public String portPlay(final String slug, final String name, final String pkg) {
+        return portPlayOn(slug, name, pkg, "");
+    }
+
+    /** The same, with the port's console (from data/ports.json), so it gets that console's boot card. */
+    @JavascriptInterface
+    public String portPlayOn(final String slug, final String name, final String pkg, final String console) {
         final String[] out = new String[1];
         final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         act.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    out[0] = Ports.play(act, slug, name, pkg);
+                    out[0] = Ports.play(act, slug, name, pkg, console);
                 } finally {
                     done.countDown();
                 }

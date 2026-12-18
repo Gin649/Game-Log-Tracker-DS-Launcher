@@ -67,6 +67,7 @@
     amstradcpc: ['computer', '#000080', '#ffff00', 'blip'],
     pc88: ['computer', '#000', '#ffffff', 'blip'],
     dos: ['computer', '#000', '#c0c0c0', 'blip'],
+    windows: ['sweep', 'linear-gradient(160deg, #0a2a5a, #000 70%)', '#5aa0ff', 'blip'],
     arcade: ['coin', '#000', '#f2c230', 'blip'],
     neogeo: ['coin', 'radial-gradient(circle at 50% 45%, #2a2208 0%, #000 70%)', '#e4c060', 'coin'],
   };
@@ -85,6 +86,23 @@
     virtualboy: 'virtualboy', msx: 'msx', amiga: 'amiga', amstradcpc: 'amstradcpc', apple2: 'appleii', pc8800: 'pc88',
     arcade: 'arcade', naomi: 'arcade', naomi2: 'arcade', atomiswave: 'arcade', neogeo: 'neogeo',
   };
+
+  // Android ports' console names (data/ports.json) that differ from the cards' own names. A port gets its console's
+  // card with a PORT tag (keys start with "port:").
+  const PORT_NAMES = {
+    pc: 'windows', x360: 'xbox360', 'og xbox': 'xbox', gcn: 'gamecube', ds: 'nds', psvita: 'vita', gen: 'genesis', ami: 'amiga',
+    neogeopocketcolor: 'neogeopocket', sms: 'mastersystem', gg: 'gamegear',
+  };
+  // The card for a system folder, or for "port:<console>"; '' when there is none.
+  function cardFor(key){
+    const k = String(key || '').toLowerCase();
+    if(k.startsWith('port:')){
+      const c = k.slice(5);
+      const id = PORT_NAMES[c] || c;
+      return SYSTEMS[id] ? id : '';
+    }
+    return FOLDERS[k] || '';
+  }
 
   const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const img = (id, cls, extra) => `<img class="${cls}" src="logos/consoles/${id}.webp" alt=""${extra || ''}>`;
@@ -121,17 +139,17 @@
   let el = null, soundTimer = 0;
   window.GLTBoot = {
     // True when the folder has a card. Only says, shows nothing.
-    has(folder){ return !!SYSTEMS[FOLDERS[String(folder || '').toLowerCase()]]; },
+    has(folder){ return !!cardFor(folder); },
     // Shows the card in the start-up animation's frame, and asks the app for its sound (on the LCD drop, when the
     // logo lands). False when this system has no card.
     show(folder, frame){
-      const id = FOLDERS[String(folder || '').toLowerCase()];
+      const id = cardFor(folder);
       const s = SYSTEMS[id];
       if(!s || !frame) return false;
       if(!el){ el = document.createElement('div'); el.id = 'boot-card'; }
       el.style.background = s[1];
       el.className = 'bc look-' + s[0];
-      el.innerHTML = html(id, s);
+      el.innerHTML = html(id, s) + (String(folder).toLowerCase().startsWith('port:') ? '<div class="bc-port">PORT</div>' : '');
       frame.appendChild(el);
       el.style.display = 'flex';
       clearTimeout(soundTimer);

@@ -4,6 +4,10 @@
 .bc-logo{display:block;width:460px;max-height:220px;object-fit:contain;}
 .bc-col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;}
 
+/* An Android port gets its console's card with this tag */
+.bc-port{position:absolute;right:28px;top:24px;padding:6px 14px;border-radius:6px;background:rgba(0,0,0,.65);color:#59c9a5;
+  border:2px solid #59c9a5;font:bold 20px/1 monospace;letter-spacing:4px;animation:bcFade .3s .6s both;z-index:6;}
+
 /* LCD drop: Game Boys and other handhelds */
 .bc-frame{padding:22px 30px;border-radius:10px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.12);}
 .bc-lcd{width:420px;max-height:200px;animation:bcDrop .5s steps(6) both;}

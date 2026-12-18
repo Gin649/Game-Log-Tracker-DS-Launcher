@@ -462,7 +462,9 @@ function wirePort(card, host, p, several, first, title, consoleName, last, own){
   btn.addEventListener('click', () => {
     if(btn.dataset.mode === 'play'){
       let res;
-      try{ res = JSON.parse(b.portPlay(p.id, p.name, p.package || '')); }catch(e){ res = { ok: false, message: 'Could not open the port.' }; }
+      // with its console, so the top screen can show that console's boot card (Ports.java)
+      const portConsole = Array.isArray(p.consoles) && p.consoles.length ? String(p.consoles[0]) : '';
+      try{ res = JSON.parse(typeof b.portPlayOn === 'function' ? b.portPlayOn(p.id, p.name, p.package || '', portConsole) : b.portPlay(p.id, p.name, p.package || '')); }catch(e){ res = { ok: false, message: 'Could not open the port.' }; }
       say(res.message || '', !res.ok);
       if(res.ok){
         if(own) portSessionStarted(card, p, card.dataset.gameId);
