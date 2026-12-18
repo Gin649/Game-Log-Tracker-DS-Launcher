@@ -123,9 +123,7 @@
     }
     // words go beside the button where the drawing has a place for them, else under it, below any caption there
     const side = slot.tag && slot.tag[2] === 'end' && !slot.alt;
-    // a stick set the other way round says so on the same line as its name, as there is no room for a second one
-    if(s.note && !s.four && under.length && /reversed$/.test(s.note) && !(slot.tag && !side)) under[0] += ', ' + s.note;
-    else if(s.note) (slot.tag && !side ? tagWords : under).push(s.note);
+    if(s.note) (slot.tag && !side ? tagWords : under).push(s.note);
     if(slot.tag && !side){
       const words2 = tagWords.concat(under).join(' ');
       if(words2) h += txt(slot.tag[0], slot.tag[1], words2, 15, '', slot.tag[2]);

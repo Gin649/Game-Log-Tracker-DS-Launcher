@@ -2,11 +2,6 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.8
-
-### Fixed
-- Controls: a stick set up the other way round in the emulator, such as a C-Stick with left and right swapped in Dolphin, now shows as that stick, with "left/right reversed" (or "up/down") beside it, in place of four loose arrows.
-
 ## v1.4.7
 
 ### Changed
