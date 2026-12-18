@@ -1,6 +1,7 @@
 // The start-up animation on the top screen: full-screen TV static, held until the emulator opens over it. On the top
 // screen, when the game's system has a boot card (boot-screens.js), the static is a short burst and the card follows.
-// ArtActivity calls GLTCrt.start() when Play is pressed and GLTCrt.stop() when the emulator takes over.
+// ArtActivity calls GLTCrt.start() when Play is pressed and GLTCrt.stop() when the emulator takes over. When the game
+// closes, GLTCrt.powerOff() switches the screen off like an old TV before the fan art comes back.
 (function(){
   const W = 960, H = 540;   // drawn at this size, then scaled to cover the screen
   let root, noise, nctx, nimg, bar, built = false;
@@ -64,8 +65,27 @@
       clearTimeout(failsafe);
       failsafe = setTimeout(() => window.GLTCrt.stop(), 12000); // never leave it covering the screen
     },
+    // About a second: a bright picture squashes to a line, then to a dot that fades. ArtActivity plays the sound and
+    // brings the fan art back when it's done.
+    powerOff(){
+      if(!built) build();
+      cancelAnimationFrame(raf); raf = 0;
+      clearTimeout(bootTimer);
+      if(window.GLTBoot) GLTBoot.hide();
+      const full = root.querySelector('#crt-full');
+      full.style.transform = 'scale(' + Math.max(window.innerWidth / W, window.innerHeight / H) + ')';
+      let off = full.querySelector('#crt-off');
+      if(!off){ off = document.createElement('div'); off.id = 'crt-off'; full.appendChild(off); }
+      off.innerHTML = '<div class="off-pic"></div><div class="off-dot"></div>';
+      off.style.display = 'block';
+      root.style.display = 'block';
+      clearTimeout(failsafe);
+      failsafe = setTimeout(() => { off.style.display = 'none'; off.innerHTML = ''; root.style.display = 'none'; }, 1100);
+    },
     stop(){
       clearTimeout(failsafe);
+      const off = root && root.querySelector('#crt-off');
+      if(off){ off.style.display = 'none'; off.innerHTML = ''; }
       clearTimeout(bootTimer);
       if(window.GLTBoot) GLTBoot.hide();
       cancelAnimationFrame(raf); raf = 0;

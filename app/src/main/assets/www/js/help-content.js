@@ -292,7 +292,8 @@ window.HELP_GUIDE = {
       for the game and swipe to choose one. When you leave the game, the picture on show is kept and the rest are
       deleted to save space.</p>
       <p>With a profile open, the game's <b>cartridge or disc floats</b> in the corner. When you press Play it goes in,
-      an old TV switches on, the console's own boot screen plays with its start-up sound, and the game starts.
+      an old TV switches on, the console's own boot screen plays with its start-up sound, and the game starts. When
+      the game closes, the top screen switches off like an old TV before the fan art comes back.
       <b>Game Start Animation</b> in the menu, under <b>Display</b>, turns that off.</p>` },
   ]},
 
@@ -630,7 +631,8 @@ window.HELP_GUIDE = {
         Arcade games get an arcade cabinet with a screenshot of the game on its screen, and Neo Geo games a Neo Geo cartridge.</li>
         <li><b>Clock/Battery Display:</b> the time and a battery of hearts at the top of the screen.</li>
         <li><b>Game Start Animation:</b> when a game starts, its cartridge or disc goes in, an old TV switches on, then
-        the console's boot screen plays with its start-up sound (on the top screen).</li>
+        the console's boot screen plays with its start-up sound (on the top screen). When the game closes, the top
+        screen switches off like an old TV.</li>
       </ul>
       <p>Screens slide and zoom as you move around. To stop that, turn on <b>Remove animations</b> in Android's
       accessibility settings.</p>` },

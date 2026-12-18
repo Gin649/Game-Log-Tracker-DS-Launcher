@@ -4,6 +4,16 @@
 .bc-logo{display:block;width:460px;max-height:220px;object-fit:contain;}
 .bc-col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;}
 
+/* Power-off when a game closes (GLTCrt.powerOff): the picture squashes to a line, then to a dot that fades */
+#crt-off{position:absolute;inset:0;z-index:7;background:#000;display:none;}
+#crt-off .off-pic{position:absolute;inset:0;transform-origin:50% 50%;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 50% 50%,#e8f0ff 0%,#8fa6c8 60%,#3a4a66 100%);
+  animation:offSquash .55s cubic-bezier(.6,0,.9,.4) both;}
+#crt-off .off-dot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;
+  box-shadow:0 0 20px 8px rgba(255,255,255,.8),0 0 60px 20px rgba(150,190,255,.5);animation:offDot .9s both;}
+@keyframes offSquash{0%{transform:scale(1,1);filter:brightness(1)}55%{transform:scale(1,.006);filter:brightness(3)}100%{transform:scale(0,.006);filter:brightness(4)}}
+@keyframes offDot{0%,70%{opacity:0;transform:scale(1)}78%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
+
 /* An Android port gets its console's card with this tag */
 .bc-port{position:absolute;right:28px;top:24px;padding:6px 14px;border-radius:6px;background:rgba(0,0,0,.65);color:#59c9a5;
   border:2px solid #59c9a5;font:bold 20px/1 monospace;letter-spacing:4px;animation:bcFade .3s .6s both;z-index:6;}
@@ -97,4 +107,4 @@
 @keyframes bcType{from{width:0}}
 @keyframes bcZoom{from{transform:scale(2.4);opacity:0}}
 /* Android's Remove animations: the card shows as it ends */
-@media (prefers-reduced-motion: reduce){#boot-card *{animation:none !important;}}
+@media (prefers-reduced-motion: reduce){#boot-card *{animation:none !important;}#crt-off .off-pic,#crt-off .off-dot{display:none;}}
