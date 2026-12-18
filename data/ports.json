@@ -51,7 +51,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-12-10"
   },
   {
@@ -157,7 +157,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5600,
+   "downloads": 5700,
    "updated": "2026-08-07"
   },
   {
@@ -242,7 +242,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3500,
+   "downloads": 3600,
    "updated": "2023-12-28"
   },
   {
@@ -370,7 +370,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 19,
+   "downloads": 28,
    "updated": "2026-10-29"
   },
   {
@@ -456,7 +456,7 @@
    "package": "com.n64recomp.dora64three",
    "pattern": "(?i)\\.zip$",
    "added": "2026-11-01",
-   "downloads": 900,
+   "downloads": 910,
    "updated": "2026-10-13"
   },
   {
@@ -479,7 +479,7 @@
    "pattern": "(?i)android.*\\.zip$",
    "zip": "(?i)\\.apk$",
    "added": "2026-11-01",
-   "downloads": 470,
+   "downloads": 480,
    "updated": "2026-09-25"
   },
   {
@@ -521,7 +521,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3400,
+   "downloads": 3500,
    "updated": "2026-12-16"
   },
   {
@@ -627,8 +627,8 @@
     "pc"
    ],
    "added": "2026-11-01",
-   "downloads": 4700,
-   "updated": "2026-12-16"
+   "downloads": 4500,
+   "updated": "2026-12-18"
   },
   {
    "id": "heroes-of-might-and-magic-ii-fheroes2",
@@ -692,7 +692,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 14000,
+   "downloads": 15000,
    "updated": "2026-08-23"
   },
   {
@@ -713,7 +713,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 34000,
+   "downloads": 35000,
    "updated": "2026-12-13"
   },
   {
@@ -755,7 +755,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 800,
+   "downloads": 810,
    "updated": "2026-10-04"
   },
   {
@@ -798,7 +798,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 280,
+   "downloads": 290,
    "updated": "2026-10-18"
   },
   {
@@ -821,7 +821,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-10-28"
   },
   {
@@ -972,8 +972,8 @@
    },
    "pattern": "(?i)-android\\.apk$",
    "added": "2026-11-01",
-   "downloads": 7400,
-   "updated": "2026-12-17",
+   "downloads": 7600,
+   "updated": "2026-12-18",
    "ra": true
   },
   {
@@ -1029,7 +1029,7 @@
     "pc"
    ],
    "added": "2026-11-01",
-   "downloads": 23,
+   "downloads": 20,
    "updated": "2026-12-17"
   },
   {
@@ -1050,7 +1050,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-10-23"
   },
   {
@@ -1121,8 +1121,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 88000,
-   "updated": "2026-12-13"
+   "downloads": 89000,
+   "updated": "2026-12-18"
   },
   {
    "id": "mario-party-4-party-board",
@@ -1209,7 +1209,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-11-21"
   },
   {
@@ -1252,7 +1252,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3100,
+   "downloads": 3200,
    "updated": "2026-10-17"
   },
   {
@@ -1314,7 +1314,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5300,
+   "downloads": 5400,
    "updated": "2026-12-09"
   },
   {
@@ -1446,7 +1446,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 4000
+   "downloads": 4100
   },
   {
    "id": "new-super-mario-bros-wii-nsmb-wii-multiplayer-decompilation",
@@ -1466,7 +1466,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 50000,
+   "downloads": 51000,
    "updated": "2026-11-08"
   },
   {
@@ -1510,7 +1510,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 16000,
+   "downloads": 17000,
    "updated": "2026-11-30"
   },
   {
@@ -1531,7 +1531,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 1200,
+   "downloads": 1300,
    "updated": "2026-10-24"
   },
   {
@@ -1552,7 +1552,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 4600,
+   "downloads": 4700,
    "updated": "2026-11-21"
   },
   {
@@ -1586,7 +1586,7 @@
    },
    "added": "2026-11-01",
    "downloads": 180000,
-   "updated": "2026-12-16",
+   "updated": "2026-12-17",
    "rom": {
     "versions": [
      {
@@ -1704,7 +1704,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 850
+   "downloads": 860
   },
   {
    "id": "prince-of-persia-the-sands-of-time-resot",
@@ -1745,7 +1745,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 500,
+   "downloads": 510,
    "updated": "2026-09-28"
   },
   {
@@ -1767,7 +1767,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 8300
+   "downloads": 8400
   },
   {
    "id": "residentevilgaiden-regaidenrecomp",
@@ -1851,7 +1851,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 700,
+   "downloads": 710,
    "updated": "2026-11-12"
   },
   {
@@ -1872,8 +1872,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2100,
-   "updated": "2026-12-14"
+   "downloads": 2200,
+   "updated": "2026-12-18"
   },
   {
    "id": "silenthill-silenthillnativepcport",
@@ -2023,8 +2023,8 @@
    },
    "pattern": "(?i)-android-arm64\\.apk$",
    "added": "2026-11-01",
-   "downloads": 8100,
-   "updated": "2026-12-16"
+   "downloads": 8200,
+   "updated": "2026-12-17"
   },
   {
    "id": "sonic-r-sonic-r-android",
@@ -2044,7 +2044,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 17000,
+   "downloads": 18000,
    "updated": "2026-11-21"
   },
   {
@@ -2088,7 +2088,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 9400,
+   "downloads": 9500,
    "updated": "2026-08-04",
    "rom": {
     "versions": [
@@ -2236,7 +2236,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 19000,
+   "downloads": 20000,
    "updated": "2026-09-19"
   },
   {
@@ -2321,7 +2321,7 @@
    },
    "added": "2026-11-01",
    "downloads": 2800,
-   "updated": "2026-11-26"
+   "updated": "2026-12-18"
   },
   {
    "id": "supersmashbros-battleship",
@@ -2411,7 +2411,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 6700,
+   "downloads": 6800,
    "updated": "2026-12-04"
   },
   {
@@ -2512,7 +2512,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 40000,
+   "downloads": 41000,
    "updated": "2026-12-13",
    "rom": {
     "versions": [
@@ -2619,8 +2619,9 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5400,
-   "updated": "2026-12-14"
+   "downloads": 5700,
+   "updated": "2026-12-17",
+   "ra": true
   },
   {
    "id": "the-legend-of-zelda-oracle-of-seasons-oracle-of-ages-the-oracles-project",
@@ -2642,7 +2643,7 @@
    },
    "ra": true,
    "added": "2026-11-01",
-   "downloads": 5400,
+   "downloads": 5500,
    "updated": "2026-12-14"
   },
   {
@@ -2705,7 +2706,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 35000,
+   "downloads": 36000,
    "updated": "2026-10-23"
   },
   {
@@ -2741,7 +2742,7 @@
    ],
    "added": "2026-11-01",
    "downloads": 22000,
-   "updated": "2026-12-15",
+   "updated": "2026-12-18",
    "package": "org.wwhdrecomp.wwhd",
    "pattern": "(?i)-android-arm64\\.apk$",
    "requirements": {
@@ -2770,7 +2771,7 @@
    },
    "added": "2026-11-01",
    "downloads": 480000,
-   "updated": "2026-09-30"
+   "updated": "2026-12-18"
   },
   {
    "id": "the-settlers-freeserf-net",
@@ -2812,7 +2813,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 220,
+   "downloads": 230,
    "updated": "2026-11-05"
   },
   {
@@ -2899,7 +2900,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 960,
+   "downloads": 970,
    "updated": "2026-12-11"
   },
   {
@@ -2920,7 +2921,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-12-11"
   },
   {
@@ -3029,7 +3030,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-12-12"
   },
   {
@@ -3177,7 +3178,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 93000,
+   "downloads": 94000,
    "updated": "2025-06-14",
    "rom": {
     "versions": [
@@ -3243,7 +3244,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 690,
+   "downloads": 700,
    "updated": "2026-10-05"
   },
   {
@@ -3264,7 +3265,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 6900,
+   "downloads": 7000,
    "updated": "2026-12-05"
   },
   {
@@ -3328,7 +3329,7 @@
    },
    "added": "2026-11-01",
    "downloads": 19000,
-   "updated": "2026-12-13"
+   "updated": "2026-12-17"
   },
   {
    "id": "mrot4-babel-recomp",
@@ -3349,7 +3350,7 @@
    },
    "ra": true,
    "added": "2026-11-01",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-11-29"
   },
   {
@@ -3391,7 +3392,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 830000,
+   "downloads": 840000,
    "updated": "2026-12-06"
   },
   {
@@ -3433,7 +3434,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 7200,
+   "downloads": 7400,
    "updated": "2026-11-07"
   },
   {
@@ -3455,7 +3456,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 480
+   "downloads": 490
   },
   {
    "id": "mamcjr-botwrecompandroid",
@@ -3476,7 +3477,7 @@
    },
    "added": "2026-11-01",
    "downloads": 210000,
-   "updated": "2026-12-14"
+   "updated": "2026-12-17"
   },
   {
    "id": "wootbeer-btgarecomp",
@@ -3496,7 +3497,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 420,
+   "downloads": 430,
    "updated": "2026-11-22"
   },
   {
@@ -3538,7 +3539,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 890,
+   "downloads": 910,
    "updated": "2026-11-27"
   },
   {
@@ -3580,7 +3581,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 15000,
+   "downloads": 16000,
    "updated": "2026-11-15"
   },
   {
@@ -3622,7 +3623,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 10000,
+   "downloads": 11000,
    "updated": "2026-12-01"
   },
   {
@@ -3664,7 +3665,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3300,
+   "downloads": 3400,
    "updated": "2026-08-30"
   },
   {
@@ -3685,7 +3686,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 300000,
+   "downloads": 310000,
    "updated": "2026-12-16"
   },
   {
@@ -3706,7 +3707,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5400,
+   "downloads": 5500,
    "updated": "2026-09-29"
   },
   {
@@ -3770,7 +3771,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3500,
+   "downloads": 3600,
    "updated": "2026-10-27"
   },
   {
@@ -3812,7 +3813,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 63000,
+   "downloads": 64000,
    "updated": "2026-11-17"
   },
   {
@@ -3833,7 +3834,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 780,
+   "downloads": 790,
    "updated": "2026-10-26"
   },
   {
@@ -3854,7 +3855,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 12000,
+   "downloads": 13000,
    "updated": "2026-11-03"
   },
   {
@@ -3875,7 +3876,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 960,
+   "downloads": 980,
    "updated": "2026-10-27"
   },
   {
@@ -4023,7 +4024,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 3800,
+   "downloads": 3900,
    "updated": "2026-12-07"
   },
   {
@@ -4044,7 +4045,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-10-24"
   },
   {
@@ -4065,7 +4066,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 670,
+   "downloads": 680,
    "updated": "2026-12-13"
   },
   {
@@ -4086,7 +4087,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 430,
+   "downloads": 440,
    "updated": "2026-11-19"
   },
   {
@@ -4149,7 +4150,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 51000,
+   "downloads": 52000,
    "updated": "2026-11-15"
   },
   {
@@ -4234,7 +4235,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 450,
+   "downloads": 460,
    "updated": "2026-10-10"
   },
   {
@@ -4255,7 +4256,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 650000,
+   "downloads": 660000,
    "updated": "2026-11-16"
   },
   {
@@ -4276,7 +4277,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 74000,
+   "downloads": 75000,
    "updated": "2026-12-17"
   },
   {
@@ -4297,7 +4298,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 36000,
+   "downloads": 37000,
    "updated": "2026-11-26"
   },
   {
@@ -4319,7 +4320,7 @@
     "vulkan": true
    },
    "added": "2026-11-01",
-   "downloads": 9300,
+   "downloads": 9400,
    "updated": "2026-10-15"
   },
   {
@@ -4382,7 +4383,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-09-21"
   },
   {
@@ -4445,7 +4446,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5400,
+   "downloads": 5500,
    "updated": "2026-10-15"
   },
   {
@@ -4489,7 +4490,7 @@
    },
    "added": "2026-11-01",
    "downloads": 43000,
-   "updated": "2026-12-16"
+   "updated": "2026-12-18"
   },
   {
    "id": "codepdbh-psprecomp-lcs-android",
@@ -4531,7 +4532,7 @@
     "vulkan": true
    },
    "added": "2026-11-01",
-   "downloads": 9500,
+   "downloads": 9600,
    "updated": "2026-12-02"
   },
   {
@@ -4574,8 +4575,8 @@
    "pattern": "(?i)android-release\\.zip$",
    "zip": "(?i)\\.apk$",
    "added": "2026-11-01",
-   "downloads": 18000,
-   "updated": "2026-12-13"
+   "downloads": 14000,
+   "updated": "2026-12-17"
   },
   {
    "id": "fulgernet-halo-ce-android",
@@ -4640,7 +4641,7 @@
    "zip": "(?i)\\.apk$",
    "added": "2026-11-01",
    "downloads": 1700,
-   "updated": "2026-12-16"
+   "updated": "2026-12-18"
   },
   {
    "id": "fractumseraph-opence",
@@ -4661,8 +4662,8 @@
    },
    "pattern": "(?i)android64\\.apk$",
    "added": "2026-11-01",
-   "downloads": 23,
-   "updated": "2026-12-17"
+   "downloads": 24,
+   "updated": "2026-12-18"
   },
   {
    "id": "igawa6-harvestmoon64recomp",
@@ -4703,7 +4704,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 880000,
+   "downloads": 900000,
    "updated": "2026-12-17"
   },
   {
@@ -4896,7 +4897,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 510,
+   "downloads": 520,
    "updated": "2026-05-10"
   },
   {
@@ -4917,7 +4918,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 230,
+   "downloads": 240,
    "updated": "2026-09-24"
   },
   {
@@ -4959,7 +4960,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 6400,
+   "downloads": 6900,
    "updated": "2026-12-04"
   },
   {
@@ -4980,7 +4981,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 7000,
+   "downloads": 7200,
    "updated": "2026-10-16"
   },
   {
@@ -5022,7 +5023,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 5400,
+   "downloads": 5600,
    "updated": "2026-12-12"
   },
   {
@@ -5044,7 +5045,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 360
+   "downloads": 370
   },
   {
    "id": "player124413-marathonrecomp-android-test-edition",
@@ -5166,7 +5167,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 690,
+   "downloads": 760,
    "updated": "2026-10-22"
   },
   {
@@ -5187,7 +5188,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 940,
+   "downloads": 1000,
    "updated": "2026-10-22"
   },
   {
@@ -5209,7 +5210,7 @@
    },
    "ra": true,
    "added": "2026-11-01",
-   "downloads": 9500,
+   "downloads": 9600,
    "updated": "2026-12-04"
   },
   {
@@ -5230,7 +5231,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 19000,
+   "downloads": 20000,
    "updated": "2026-10-26"
   },
   {
@@ -5251,7 +5252,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-11-02"
   },
   {
@@ -5315,7 +5316,7 @@
    },
    "pattern": "(?i)arm64-v8a.*\\.apk$",
    "added": "2026-11-01",
-   "downloads": 9000,
+   "downloads": 9100,
    "updated": "2026-12-12"
   },
   {
@@ -5631,8 +5632,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 15000,
-   "updated": "2026-12-09"
+   "downloads": 1600,
+   "updated": "2026-12-18"
   },
   {
    "id": "codepdbh-nfs-carbon-360-android-recomp",
@@ -5694,8 +5695,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2800,
-   "updated": "2026-12-16"
+   "downloads": 2900,
+   "updated": "2026-12-17"
   },
   {
    "id": "codepdbh-nfs3-hp-androidevolved",
@@ -5757,8 +5758,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 160000,
-   "updated": "2026-12-07"
+   "downloads": 7700,
+   "updated": "2026-12-18"
   },
   {
    "id": "debarshi-sarkar-nfsmw-recomp-android",
@@ -5779,7 +5780,7 @@
    },
    "nobuild": true,
    "added": "2026-11-01",
-   "downloads": 450
+   "downloads": 460
   },
   {
    "id": "codepdbh-nfsu1-recompiled",
@@ -5799,8 +5800,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 58000,
-   "updated": "2026-12-07"
+   "downloads": 2500,
+   "updated": "2026-12-18"
   },
   {
    "id": "codepdbh-nfsu2-recompiled",
@@ -5820,8 +5821,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 330000,
-   "updated": "2026-12-07"
+   "downloads": 14000,
+   "updated": "2026-12-18"
   },
   {
    "id": "mininxd-nfsu2-revived-android",
@@ -5883,7 +5884,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 4700,
+   "downloads": 4800,
    "updated": "2026-09-22"
   },
   {
@@ -5904,7 +5905,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 12000,
+   "downloads": 13000,
    "updated": "2026-12-15"
   },
   {
@@ -5925,7 +5926,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 9800,
+   "downloads": 9900,
    "updated": "2026-11-21"
   },
   {
@@ -6009,7 +6010,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 620,
+   "downloads": 630,
    "updated": "2026-10-26"
   },
   {
@@ -6072,7 +6073,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 380,
+   "downloads": 390,
    "updated": "2026-12-11"
   },
   {
@@ -6135,7 +6136,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-07-12"
   },
   {
@@ -6219,7 +6220,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 30000,
+   "downloads": 31000,
    "updated": "2026-11-26"
   },
   {
@@ -6327,7 +6328,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 17000,
+   "downloads": 18000,
    "updated": "2026-10-12"
   },
   {
@@ -6412,7 +6413,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2400,
+   "downloads": 2500,
    "updated": "2026-12-16"
   },
   {
@@ -6539,7 +6540,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 520,
+   "downloads": 530,
    "updated": "2026-10-11"
   },
   {
@@ -6605,7 +6606,7 @@
    },
    "pattern": "(?i)-Android\\.apk$",
    "added": "2026-11-01",
-   "downloads": 89000,
+   "downloads": 90000,
    "updated": "2026-09-15"
   },
   {
@@ -6627,7 +6628,7 @@
     "vulkan": true
    },
    "added": "2026-11-01",
-   "downloads": 8600,
+   "downloads": 8700,
    "updated": "2026-09-24"
   },
   {
@@ -6649,7 +6650,7 @@
     "vulkan": true
    },
    "added": "2026-11-01",
-   "downloads": 2100,
+   "downloads": 2200,
    "updated": "2026-09-22"
   },
   {
@@ -6670,7 +6671,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 77000,
+   "downloads": 78000,
    "updated": "2026-12-14"
   },
   {
@@ -6733,7 +6734,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 6100,
+   "downloads": 6200,
    "updated": "2026-10-07"
   },
   {
@@ -6775,7 +6776,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 40000,
+   "downloads": 41000,
    "updated": "2026-12-13",
    "rom": {
     "versions": [
@@ -7012,8 +7013,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 1600,
-   "updated": "2026-12-17"
+   "downloads": 1700,
+   "updated": "2026-12-18"
   },
   {
    "id": "yancharkin-spelunkyclassichd",
@@ -7054,7 +7055,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 4800,
+   "downloads": 4900,
    "updated": "2026-10-24"
   },
   {
@@ -7096,7 +7097,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 7400,
+   "downloads": 7500,
    "updated": "2026-12-16"
   },
   {
@@ -7117,7 +7118,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 560000,
+   "downloads": 570000,
    "updated": "2026-12-11"
   },
   {
@@ -7159,7 +7160,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 77,
+   "downloads": 81,
    "updated": "2026-10-25"
   },
   {
@@ -7210,8 +7211,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 4600,
-   "updated": "2026-12-17"
+   "downloads": 270,
+   "updated": "2026-12-18"
   },
   {
    "id": "pettersdark-symphonyrecomp-dual",
@@ -7294,7 +7295,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 29000,
+   "downloads": 30000,
    "updated": "2026-10-27"
   },
   {
@@ -7315,8 +7316,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 27000,
-   "updated": "2026-11-27"
+   "downloads": 28000,
+   "updated": "2026-12-18"
   },
   {
    "id": "moddedrounds-thp8-android",
@@ -7358,7 +7359,7 @@
    },
    "pattern": "(?i)mobile.*\\.apk$",
    "added": "2026-11-01",
-   "downloads": 370,
+   "downloads": 380,
    "updated": "2026-09-12"
   },
   {
@@ -7400,7 +7401,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 860,
+   "downloads": 880,
    "updated": "2026-09-12"
   },
   {
@@ -7442,7 +7443,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-08-16"
   },
   {
@@ -7484,7 +7485,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 2500,
+   "downloads": 2600,
    "updated": "2026-11-04"
   },
   {
@@ -7505,7 +7506,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 4900,
+   "downloads": 5000,
    "updated": "2026-11-22"
   },
   {
@@ -7526,7 +7527,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 8500,
+   "downloads": 8600,
    "updated": "2026-12-11"
   },
   {
@@ -7547,7 +7548,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 800,
+   "downloads": 810,
    "updated": "2026-12-09"
   },
   {
@@ -7568,7 +7569,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 820,
+   "downloads": 840,
    "updated": "2026-09-20"
   },
   {
@@ -7589,7 +7590,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-12-08"
   },
   {
@@ -7610,7 +7611,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 600,
+   "downloads": 620,
    "updated": "2026-10-28"
   },
   {
@@ -7631,7 +7632,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 74000,
+   "downloads": 75000,
    "updated": "2026-11-09"
   },
   {
@@ -7673,7 +7674,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 47000,
+   "downloads": 48000,
    "updated": "2026-11-28"
   },
   {
@@ -7694,7 +7695,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 600,
+   "downloads": 610,
    "updated": "2026-08-28"
   },
   {
@@ -7756,7 +7757,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-01",
-   "downloads": 53,
+   "downloads": 58,
    "updated": "2026-10-27"
   },
   {
@@ -7839,7 +7840,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 2900,
+   "downloads": 3000,
    "updated": "2026-11-10"
   },
   {
@@ -7860,7 +7861,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 8000,
+   "downloads": 8100,
    "updated": "2026-11-16"
   },
   {
@@ -7881,7 +7882,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 2,
+   "downloads": 1,
    "updated": "2026-09-28"
   },
   {
@@ -7923,7 +7924,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-12-05"
   },
   {
@@ -7965,7 +7966,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 430,
+   "downloads": 440,
    "updated": "2026-12-16"
   },
   {
@@ -8028,7 +8029,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 820,
+   "downloads": 3700,
    "updated": "2026-12-17"
   },
   {
@@ -8113,7 +8114,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 57000,
+   "downloads": 59000,
    "updated": "2026-12-16"
   },
   {
@@ -8155,7 +8156,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 4600,
+   "downloads": 4700,
    "updated": "2026-12-04"
   },
   {
@@ -8218,7 +8219,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-10-18"
   },
   {
@@ -8260,8 +8261,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1900,
-   "updated": "2026-12-13"
+   "downloads": 2000,
+   "updated": "2026-12-18"
   },
   {
    "id": "vitomiguelf-crashott-pc",
@@ -8302,7 +8303,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 22000,
+   "downloads": 23000,
    "updated": "2026-11-04"
   },
   {
@@ -8323,7 +8324,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 3000,
+   "downloads": 3100,
    "updated": "2026-12-14"
   },
   {
@@ -8386,7 +8387,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 8700,
+   "downloads": 8900,
    "updated": "2026-12-14"
   },
   {
@@ -8470,7 +8471,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 53,
+   "downloads": 59,
    "updated": "2026-11-07"
   },
   {
@@ -8598,7 +8599,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 530,
+   "downloads": 540,
    "updated": "2026-12-05"
   },
   {
@@ -8620,7 +8621,7 @@
    },
    "nobuild": true,
    "added": "2026-11-09",
-   "downloads": 300
+   "downloads": 310
   },
   {
    "id": "juanfunkin-battleshipdx",
@@ -8694,7 +8695,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 590,
+   "downloads": 620,
    "updated": "2026-12-13"
   },
   {
@@ -8715,7 +8716,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 750,
+   "downloads": 770,
    "updated": "2026-12-13"
   },
   {
@@ -8736,7 +8737,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 580,
+   "downloads": 600,
    "updated": "2026-12-13"
   },
   {
@@ -8757,7 +8758,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 630,
+   "downloads": 1300,
    "updated": "2026-12-16"
   },
   {
@@ -8799,7 +8800,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 560,
+   "downloads": 580,
    "updated": "2026-12-17"
   },
   {
@@ -8820,7 +8821,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 850,
+   "downloads": 940,
    "updated": "2026-11-06"
   },
   {
@@ -8863,7 +8864,7 @@
     "vulkan": true
    },
    "added": "2026-11-09",
-   "downloads": 3800,
+   "downloads": 3900,
    "updated": "2026-11-06"
   },
   {
@@ -8905,8 +8906,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 9400,
-   "updated": "2026-12-17"
+   "downloads": 9800,
+   "updated": "2026-12-18"
   },
   {
    "id": "dekamaru-openjade",
@@ -8926,7 +8927,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 5300,
+   "downloads": 5500,
    "updated": "2026-12-17"
   },
   {
@@ -9031,7 +9032,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1500,
+   "downloads": 1600,
    "updated": "2026-11-23"
   },
   {
@@ -9052,7 +9053,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 6600,
+   "downloads": 6700,
    "updated": "2026-12-12"
   },
   {
@@ -9073,7 +9074,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 4100,
+   "downloads": 4200,
    "updated": "2026-10-28"
   },
   {
@@ -9136,7 +9137,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 5000,
+   "downloads": 5100,
    "updated": "2026-10-15"
   },
   {
@@ -9157,7 +9158,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 430,
+   "downloads": 440,
    "updated": "2026-06-21"
   },
   {
@@ -9262,7 +9263,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 81000,
+   "downloads": 82000,
    "updated": "2026-11-25"
   },
   {
@@ -9283,7 +9284,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 3800,
+   "downloads": 3900,
    "updated": "2026-12-16"
   },
   {
@@ -9305,8 +9306,8 @@
     "vulkan": true
    },
    "added": "2026-11-09",
-   "downloads": 36000,
-   "updated": "2026-12-16"
+   "downloads": 37000,
+   "updated": "2026-12-18"
   },
   {
    "id": "sebsies-galaxymobile",
@@ -9326,7 +9327,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 16000,
+   "downloads": 17000,
    "updated": "2026-11-18"
   },
   {
@@ -9347,7 +9348,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 9500,
+   "downloads": 9600,
    "updated": "2026-11-23"
   },
   {
@@ -9368,7 +9369,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 77000,
+   "downloads": 78000,
    "updated": "2026-12-13"
   },
   {
@@ -9389,7 +9390,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 910,
+   "downloads": 920,
    "updated": "2026-12-04"
   },
   {
@@ -9410,7 +9411,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 12000,
+   "downloads": 13000,
    "updated": "2026-10-15"
   },
   {
@@ -9494,7 +9495,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-12-05"
   },
   {
@@ -9515,7 +9516,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 5500,
+   "downloads": 5600,
    "updated": "2026-12-15"
   },
   {
@@ -9536,8 +9537,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 2300,
-   "updated": "2026-12-11"
+   "downloads": 2400,
+   "updated": "2026-12-18"
   },
   {
    "id": "jayeldragon-paper-boat-android-port",
@@ -9620,7 +9621,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 31,
+   "downloads": 44,
    "updated": "2026-09-14"
   },
   {
@@ -9683,7 +9684,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-10-31"
   },
   {
@@ -9704,8 +9705,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 3600,
-   "updated": "2026-11-27"
+   "downloads": 3700,
+   "updated": "2026-12-18"
   },
   {
    "id": "hardsilinder-fabledroid",
@@ -9726,7 +9727,7 @@
     "vulkan": true
    },
    "added": "2026-11-09",
-   "downloads": 5900,
+   "downloads": 6000,
    "updated": "2026-11-25"
   },
   {
@@ -9770,7 +9771,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 5100,
+   "downloads": 5200,
    "updated": "2026-10-26"
   },
   {
@@ -9814,7 +9815,7 @@
    },
    "added": "2026-11-09",
    "downloads": 18000,
-   "updated": "2026-12-15"
+   "updated": "2026-12-17"
   },
   {
    "id": "g0ump45-opents-a",
@@ -9834,7 +9835,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 910,
+   "downloads": 950,
    "updated": "2026-12-17"
   },
   {
@@ -9876,8 +9877,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 36000,
-   "updated": "2026-12-16"
+   "downloads": 37000,
+   "updated": "2026-12-18"
   },
   {
    "id": "mamesj-pokemon-fulldex",
@@ -9897,7 +9898,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 5300,
+   "downloads": 5400,
    "updated": "2026-12-09"
   },
   {
@@ -9918,7 +9919,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 2700,
+   "downloads": 2800,
    "updated": "2026-11-10"
   },
   {
@@ -9960,7 +9961,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-10-23"
   },
   {
@@ -10002,7 +10003,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 17000,
+   "downloads": 18000,
    "updated": "2026-12-11"
   },
   {
@@ -10086,7 +10087,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1600,
+   "downloads": 1700,
    "updated": "2026-10-21"
   },
   {
@@ -10173,7 +10174,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 910,
+   "downloads": 920,
    "updated": "2026-10-13"
   },
   {
@@ -10260,7 +10261,7 @@
     "vulkan": true
    },
    "added": "2026-11-09",
-   "downloads": 83000,
+   "downloads": 84000,
    "updated": "2026-11-30"
   },
   {
@@ -10302,7 +10303,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 520,
+   "downloads": 530,
    "updated": "2026-10-23"
   },
   {
@@ -10344,7 +10345,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-11-02"
   },
   {
@@ -10386,7 +10387,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-11-18"
   },
   {
@@ -10407,7 +10408,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 50000,
+   "downloads": 51000,
    "updated": "2026-11-08"
   },
   {
@@ -10443,7 +10444,7 @@
     "pc"
    ],
    "added": "2026-11-09",
-   "downloads": 720,
+   "downloads": 730,
    "updated": "2026-11-08"
   },
   {
@@ -10464,7 +10465,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-09",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-12-11"
   },
   {
@@ -10543,7 +10544,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-12-17"
   },
   {
@@ -10564,8 +10565,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 27000,
-   "updated": "2026-12-17"
+   "downloads": 28000,
+   "updated": "2026-12-18"
   },
   {
    "id": "sgsysysgsgsg-card-wars-kingdom-revived",
@@ -10648,7 +10649,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 370,
+   "downloads": 390,
    "updated": "2026-11-12"
   },
   {
@@ -10669,7 +10670,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 2900,
+   "downloads": 3000,
    "updated": "2026-11-15"
   },
   {
@@ -10690,7 +10691,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 520,
+   "downloads": 530,
    "updated": "2026-11-19"
   },
   {
@@ -10732,7 +10733,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 5300,
+   "downloads": 5400,
    "updated": "2026-11-13"
   },
   {
@@ -10753,7 +10754,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 390,
+   "downloads": 400,
    "updated": "2026-11-29"
   },
   {
@@ -10795,7 +10796,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 780,
+   "downloads": 790,
    "updated": "2026-12-11"
   },
   {
@@ -10816,7 +10817,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 720,
+   "downloads": 740,
    "updated": "2026-11-01"
   },
   {
@@ -10859,7 +10860,7 @@
    },
    "added": "2026-11-14",
    "downloads": 1100,
-   "updated": "2026-12-17"
+   "updated": "2026-12-18"
   },
   {
    "id": "winterfarmer-bounce-android",
@@ -10879,7 +10880,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 220,
+   "downloads": 230,
    "updated": "2026-11-02"
   },
   {
@@ -10921,7 +10922,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 680,
+   "downloads": 700,
    "updated": "2026-09-13"
   },
   {
@@ -11005,7 +11006,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 900,
+   "downloads": 930,
    "updated": "2026-09-07"
   },
   {
@@ -11048,7 +11049,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 810,
+   "downloads": 830,
    "updated": "2026-11-28"
   },
   {
@@ -11113,7 +11114,7 @@
    "ra": true,
    "added": "2026-11-14",
    "downloads": 30000,
-   "updated": "2026-12-17"
+   "updated": "2026-12-18"
   },
   {
    "id": "deivid22srk-flatout2-portmaster",
@@ -11133,7 +11134,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 570,
+   "downloads": 580,
    "updated": "2026-11-10"
   },
   {
@@ -11154,7 +11155,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 580,
+   "downloads": 590,
    "updated": "2026-11-05"
   },
   {
@@ -11175,7 +11176,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 8100,
+   "downloads": 8200,
    "updated": "2026-11-10"
   },
   {
@@ -11217,7 +11218,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 13000,
+   "downloads": 14000,
    "updated": "2026-11-28"
   },
   {
@@ -11259,7 +11260,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 9800,
+   "downloads": 9900,
    "updated": "2026-11-11"
   },
   {
@@ -11280,7 +11281,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 260,
+   "downloads": 270,
    "updated": "2026-11-06"
   },
   {
@@ -11322,7 +11323,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 89,
+   "downloads": 95,
    "updated": "2026-09-09"
   },
   {
@@ -11343,7 +11344,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-10-26"
   },
   {
@@ -11364,7 +11365,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-12-16"
   },
   {
@@ -11385,7 +11386,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 5700,
+   "downloads": 5900,
    "updated": "2026-10-23"
   },
   {
@@ -11406,8 +11407,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 2500,
-   "updated": "2026-12-07"
+   "downloads": 2600,
+   "updated": "2026-12-17"
   },
   {
    "id": "arcanite24-mksc-neo",
@@ -11490,7 +11491,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-11-04"
   },
   {
@@ -11532,7 +11533,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-11-01"
   },
   {
@@ -11574,7 +11575,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 7100,
+   "downloads": 7200,
    "updated": "2026-11-22"
   },
   {
@@ -11595,7 +11596,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 180,
+   "downloads": 190,
    "updated": "2026-12-13"
   },
   {
@@ -11679,7 +11680,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 540,
+   "downloads": 550,
    "updated": "2026-11-09"
   },
   {
@@ -11700,7 +11701,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 120,
+   "downloads": 130,
    "updated": "2026-10-23"
   },
   {
@@ -11721,7 +11722,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 3700,
+   "downloads": 3800,
    "updated": "2026-11-17"
   },
   {
@@ -11786,7 +11787,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 36000,
+   "downloads": 37000,
    "updated": "2026-12-08"
   },
   {
@@ -11807,7 +11808,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 200,
+   "downloads": 210,
    "updated": "2026-11-03"
   },
   {
@@ -11870,7 +11871,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 5200,
+   "downloads": 5400,
    "updated": "2026-10-26"
   },
   {
@@ -11933,7 +11934,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 700,
+   "downloads": 710,
    "updated": "2026-10-27"
   },
   {
@@ -11954,7 +11955,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 610,
+   "downloads": 620,
    "updated": "2026-10-11"
   },
   {
@@ -12038,7 +12039,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-10-27"
   },
   {
@@ -12059,7 +12060,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 25000,
+   "downloads": 26000,
    "updated": "2026-12-16"
   },
   {
@@ -12101,7 +12102,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 6800,
+   "downloads": 7000,
    "updated": "2026-12-12"
   },
   {
@@ -12164,7 +12165,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 4900,
+   "downloads": 5000,
    "updated": "2026-12-07",
    "rom": {
     "versions": [
@@ -12199,7 +12200,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 2300,
+   "downloads": 2400,
    "updated": "2026-11-09"
   },
   {
@@ -12220,7 +12221,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 5700,
+   "downloads": 5900,
    "updated": "2026-11-07"
   },
   {
@@ -12241,8 +12242,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 5300,
-   "updated": "2026-12-03"
+   "downloads": 5500,
+   "updated": "2026-12-17"
   },
   {
    "id": "juanluci-starling",
@@ -12283,7 +12284,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 690,
+   "downloads": 710,
    "updated": "2026-10-29"
   },
   {
@@ -12326,7 +12327,7 @@
    },
    "ra": true,
    "added": "2026-11-14",
-   "downloads": 120,
+   "downloads": 130,
    "updated": "2026-11-05"
   },
   {
@@ -12368,7 +12369,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 70,
+   "downloads": 73,
    "updated": "2026-08-10"
   },
   {
@@ -12389,7 +12390,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 110,
+   "downloads": 120,
    "updated": "2026-11-07"
   },
   {
@@ -12425,7 +12426,7 @@
     "gba"
    ],
    "added": "2026-11-14",
-   "downloads": 690,
+   "downloads": 700,
    "updated": "2026-12-15",
    "package": "com.fftarecomp.port.preview",
    "pattern": "(?i)android-arm64.*\\.apk$",
@@ -12447,7 +12448,7 @@
     "ps1"
    ],
    "added": "2026-11-14",
-   "downloads": 830,
+   "downloads": 880,
    "updated": "2026-12-16"
   },
   {
@@ -12468,7 +12469,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 120,
+   "downloads": 130,
    "updated": "2026-10-28"
   },
   {
@@ -12490,7 +12491,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 520,
+   "downloads": 530,
    "updated": "2026-12-09"
   },
   {
@@ -12512,7 +12513,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-14",
-   "downloads": 4900,
+   "downloads": 5000,
    "updated": "2026-11-17"
   },
   {
@@ -12627,7 +12628,7 @@
     "vulkan": true
    },
    "added": "2026-11-16",
-   "downloads": 4000,
+   "downloads": 4100,
    "updated": "2026-11-30"
   },
   {
@@ -12648,7 +12649,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 6400,
+   "downloads": 6500,
    "updated": "2026-10-14"
   },
   {
@@ -12669,7 +12670,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 43000,
+   "downloads": 44000,
    "updated": "2026-11-26"
   },
   {
@@ -12690,7 +12691,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 5600,
+   "downloads": 5700,
    "updated": "2026-12-04"
   },
   {
@@ -12795,7 +12796,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 52,
+   "downloads": 60,
    "updated": "2026-11-12"
   },
   {
@@ -12837,7 +12838,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 1100,
+   "downloads": 1200,
    "updated": "2026-11-17"
   },
   {
@@ -12964,7 +12965,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 75,
+   "downloads": 83,
    "updated": "2026-09-01"
   },
   {
@@ -12985,7 +12986,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 6800,
+   "downloads": 7000,
    "updated": "2026-11-15"
   },
   {
@@ -13006,7 +13007,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 480,
+   "downloads": 500,
    "updated": "2026-11-22"
   },
   {
@@ -13048,7 +13049,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 680,
+   "downloads": 700,
    "updated": "2026-12-11"
   },
   {
@@ -13069,7 +13070,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 840,
+   "downloads": 850,
    "updated": "2026-11-08"
   },
   {
@@ -13111,7 +13112,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 560,
+   "downloads": 570,
    "updated": "2017-05-04"
   },
   {
@@ -13133,7 +13134,7 @@
    },
    "nobuild": true,
    "added": "2026-11-16",
-   "downloads": 360
+   "downloads": 380
   },
   {
    "id": "juanmote-master-of-darkness-recomp",
@@ -13153,7 +13154,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-11-11"
   },
   {
@@ -13237,7 +13238,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 2100,
+   "downloads": 2200,
    "updated": "2026-12-12"
   },
   {
@@ -13258,7 +13259,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 870,
+   "downloads": 890,
    "updated": "2026-11-22"
   },
   {
@@ -13279,7 +13280,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 1700,
+   "downloads": 1800,
    "updated": "2026-12-02"
   },
   {
@@ -13363,7 +13364,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 800,
+   "downloads": 810,
    "updated": "2026-11-24"
   },
   {
@@ -13385,7 +13386,7 @@
    },
    "ra": true,
    "added": "2026-11-16",
-   "downloads": 3300,
+   "downloads": 3400,
    "updated": "2026-12-17"
   },
   {
@@ -13406,7 +13407,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 2500,
+   "downloads": 2600,
    "updated": "2026-11-18"
   },
   {
@@ -13493,7 +13494,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 1600,
+   "downloads": 1700,
    "updated": "2026-12-08"
   },
   {
@@ -13514,7 +13515,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 54,
+   "downloads": 55,
    "updated": "2026-09-16"
   },
   {
@@ -13535,7 +13536,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 770,
+   "downloads": 790,
    "updated": "2026-10-23"
   },
   {
@@ -13586,7 +13587,7 @@
    },
    "added": "2026-11-16",
    "downloads": 790000,
-   "updated": "2026-12-05"
+   "updated": "2026-12-18"
   },
   {
    "id": "solomonnumb1-space-station-14-mobile",
@@ -13606,7 +13607,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 740,
+   "downloads": 750,
    "updated": "2026-12-06"
   },
   {
@@ -13628,7 +13629,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 1200,
+   "downloads": 1300,
    "updated": "2026-11-14"
   },
   {
@@ -13713,7 +13714,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 250,
+   "downloads": 270,
    "updated": "2026-11-10"
   },
   {
@@ -13754,7 +13755,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 6100,
+   "downloads": 6200,
    "updated": "2026-11-11"
   },
   {
@@ -13775,7 +13776,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 450,
+   "downloads": 460,
    "updated": "2025-02-15"
   },
   {
@@ -13796,7 +13797,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 970,
+   "downloads": 1000,
    "updated": "2026-11-15"
   },
   {
@@ -13817,7 +13818,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-11-11"
   },
   {
@@ -13838,8 +13839,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 540,
-   "updated": "2026-12-11"
+   "downloads": 560,
+   "updated": "2026-12-18"
   },
   {
    "id": "cer0-d-emerald-android",
@@ -13859,7 +13860,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-16",
-   "downloads": 650,
+   "downloads": 660,
    "updated": "2026-11-29"
   },
   {
@@ -13873,8 +13874,8 @@
     "pc"
    ],
    "added": "2026-11-16",
-   "downloads": 320,
-   "updated": "2026-11-24",
+   "downloads": 340,
+   "updated": "2026-12-18",
    "package": "com.dxrust.game",
    "pattern": "(?i)android.*\\.apk$",
    "requirements": {
@@ -13966,7 +13967,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 6900,
+   "downloads": 7000,
    "updated": "2026-10-08"
   },
   {
@@ -13987,7 +13988,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 6700,
+   "downloads": 7300,
    "updated": "2026-12-17",
    "ra": true
   },
@@ -14009,7 +14010,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 630,
+   "downloads": 650,
    "updated": "2026-11-24"
   },
   {
@@ -14030,7 +14031,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 88,
+   "downloads": 91,
    "updated": "2026-11-05"
   },
   {
@@ -14072,7 +14073,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 260,
+   "downloads": 280,
    "updated": "2026-12-17"
   },
   {
@@ -14115,7 +14116,7 @@
    },
    "ra": true,
    "added": "2026-11-23",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-12-17"
   },
   {
@@ -14138,7 +14139,7 @@
    "ra": true,
    "nobuild": true,
    "added": "2026-11-23",
-   "downloads": 910
+   "downloads": 920
   },
   {
    "id": "gabrielbskk-mcla-recomp-rv",
@@ -14200,7 +14201,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 200,
+   "downloads": 210,
    "updated": "2026-11-26"
   },
   {
@@ -14242,7 +14243,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 860,
+   "downloads": 870,
    "updated": "2026-11-19"
   },
   {
@@ -14263,7 +14264,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 5100,
+   "downloads": 5200,
    "updated": "2026-11-06"
   },
   {
@@ -14284,7 +14285,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 2800,
+   "downloads": 2900,
    "updated": "2026-12-03"
   },
   {
@@ -14305,7 +14306,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 370,
+   "downloads": 380,
    "updated": "2026-11-27"
   },
   {
@@ -14326,7 +14327,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 1200,
+   "downloads": 1300,
    "updated": "2026-12-17"
   },
   {
@@ -14347,7 +14348,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 900,
+   "downloads": 930,
    "updated": "2026-11-30"
   },
   {
@@ -14368,7 +14369,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 240,
+   "downloads": 260,
    "updated": "2026-12-16"
   },
   {
@@ -14410,7 +14411,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-12-08"
   },
   {
@@ -14431,7 +14432,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 530,
+   "downloads": 550,
    "updated": "2026-12-11"
   },
   {
@@ -14452,7 +14453,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 310,
+   "downloads": 340,
    "updated": "2026-11-24"
   },
   {
@@ -14494,7 +14495,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 88,
+   "downloads": 91,
    "updated": "2026-10-20"
   },
   {
@@ -14516,7 +14517,7 @@
    },
    "nobuild": true,
    "added": "2026-11-23",
-   "downloads": 130
+   "downloads": 140
   },
   {
    "id": "raykafpp-bmx-xxx-recomp-android",
@@ -14536,7 +14537,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 840,
+   "downloads": 860,
    "updated": "2026-11-21"
   },
   {
@@ -14557,7 +14558,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-11-25"
   },
   {
@@ -14578,7 +14579,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 800,
+   "downloads": 810,
    "updated": "2026-12-07"
   },
   {
@@ -14599,7 +14600,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 580,
+   "downloads": 600,
    "updated": "2026-12-05"
   },
   {
@@ -14620,7 +14621,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 630,
+   "downloads": 640,
    "updated": "2026-12-09"
   },
   {
@@ -14641,7 +14642,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 28,
+   "downloads": 32,
    "updated": "2026-12-15"
   },
   {
@@ -14662,7 +14663,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 180,
+   "downloads": 200,
    "updated": "2026-10-20"
   },
   {
@@ -14683,7 +14684,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 110,
+   "downloads": 120,
    "updated": "2026-10-18"
   },
   {
@@ -14704,7 +14705,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 83,
+   "downloads": 89,
    "updated": "2026-12-02"
   },
   {
@@ -14725,7 +14726,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 50,
+   "downloads": 57,
    "updated": "2026-11-27"
   },
   {
@@ -14746,7 +14747,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 630,
+   "downloads": 650,
    "updated": "2026-11-24"
   },
   {
@@ -14767,7 +14768,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 12000,
+   "downloads": 13000,
    "updated": "2026-12-14"
   },
   {
@@ -14788,7 +14789,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 20,
+   "downloads": 28,
    "updated": "2026-11-18"
   },
   {
@@ -14809,7 +14810,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 560,
+   "downloads": 570,
    "updated": "2026-11-30"
   },
   {
@@ -14830,7 +14831,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 37000,
+   "downloads": 38000,
    "updated": "2026-12-13"
   },
   {
@@ -14851,7 +14852,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-11-11"
   },
   {
@@ -14872,7 +14873,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 93,
+   "downloads": 98,
    "updated": "2026-10-23"
   },
   {
@@ -14893,7 +14894,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-10-27"
   },
   {
@@ -14914,7 +14915,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 870,
+   "downloads": 880,
    "updated": "2026-11-16"
   },
   {
@@ -14935,7 +14936,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 640,
+   "downloads": 650,
    "updated": "2026-11-17"
   },
   {
@@ -14956,7 +14957,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 840,
+   "downloads": 860,
    "updated": "2026-12-09"
   },
   {
@@ -14977,7 +14978,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 78,
+   "downloads": 87,
    "updated": "2026-11-10"
   },
   {
@@ -14998,7 +14999,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 2400,
+   "downloads": 2500,
    "updated": "2026-12-14"
   },
   {
@@ -15020,7 +15021,7 @@
    },
    "ra": true,
    "added": "2026-11-23",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-11-17"
   },
   {
@@ -15041,7 +15042,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-10-24"
   },
   {
@@ -15062,7 +15063,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 980,
+   "downloads": 1000,
    "updated": "2026-12-17"
   },
   {
@@ -15083,7 +15084,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-12-17"
   },
   {
@@ -15104,7 +15105,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 570,
+   "downloads": 580,
    "updated": "2026-11-21"
   },
   {
@@ -15125,7 +15126,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 350,
+   "downloads": 360,
    "updated": "2026-12-10"
   },
   {
@@ -15167,7 +15168,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-12-03"
   },
   {
@@ -15188,7 +15189,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-11-19"
   },
   {
@@ -15209,7 +15210,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 230,
+   "downloads": 240,
    "updated": "2026-10-29"
   },
   {
@@ -15230,7 +15231,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 550,
+   "downloads": 560,
    "updated": "2026-10-20"
   },
   {
@@ -15251,7 +15252,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 360,
+   "downloads": 670,
    "updated": "2026-12-17"
   },
   {
@@ -15272,7 +15273,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 710,
+   "downloads": 720,
    "updated": "2026-10-29"
   },
   {
@@ -15314,7 +15315,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-11-22"
   },
   {
@@ -15336,7 +15337,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 3300,
+   "downloads": 3400,
    "updated": "2026-12-13"
   },
   {
@@ -15378,7 +15379,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 700,
+   "downloads": 720,
    "updated": "2026-11-21"
   },
   {
@@ -15420,7 +15421,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 330,
+   "downloads": 340,
    "updated": "2026-12-09"
   },
   {
@@ -15441,7 +15442,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 330,
+   "downloads": 340,
    "updated": "2026-10-02"
   },
   {
@@ -15462,7 +15463,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 3500,
+   "downloads": 3600,
    "updated": "2026-11-20"
   },
   {
@@ -15483,7 +15484,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 9200,
+   "downloads": 9500,
    "updated": "2026-11-22"
   },
   {
@@ -15504,7 +15505,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 9600,
+   "downloads": 9700,
    "updated": "2026-12-13"
   },
   {
@@ -15525,7 +15526,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-11-17"
   },
   {
@@ -15567,7 +15568,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 920,
+   "downloads": 930,
    "updated": "2026-11-12"
   },
   {
@@ -15588,7 +15589,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 660,
+   "downloads": 670,
    "updated": "2026-11-19"
   },
   {
@@ -15609,7 +15610,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 9100,
+   "downloads": 9200,
    "updated": "2026-11-13"
   },
   {
@@ -15653,7 +15654,7 @@
    },
    "ra": true,
    "added": "2026-11-23",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-11-24"
   },
   {
@@ -15697,7 +15698,7 @@
    },
    "ra": true,
    "added": "2026-11-23",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-12-16"
   },
   {
@@ -15741,7 +15742,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 25000,
+   "downloads": 26000,
    "updated": "2026-12-16"
   },
   {
@@ -15762,7 +15763,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 4800,
+   "downloads": 4900,
    "updated": "2026-11-21"
   },
   {
@@ -15849,8 +15850,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 350,
-   "updated": "2026-11-03"
+   "downloads": 9,
+   "updated": "2026-12-17"
   },
   {
    "id": "cleverdee-pop-ww-android",
@@ -15870,7 +15871,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-11-21"
   },
   {
@@ -15891,7 +15892,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 900,
+   "downloads": 920,
    "updated": "2026-10-22"
   },
   {
@@ -15912,7 +15913,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 8900,
+   "downloads": 9000,
    "updated": "2026-09-15"
   },
   {
@@ -15933,7 +15934,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 850,
+   "downloads": 860,
    "updated": "2026-10-09"
   },
   {
@@ -15996,7 +15997,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 89000,
+   "downloads": 90000,
    "updated": "2026-12-13"
   },
   {
@@ -16060,7 +16061,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 12000,
+   "downloads": 13000,
    "updated": "2025-06-08"
   },
   {
@@ -16103,7 +16104,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-11-28"
   },
   {
@@ -16188,7 +16189,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 840,
+   "downloads": 850,
    "updated": "2026-11-21"
   },
   {
@@ -16209,7 +16210,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 510,
+   "downloads": 520,
    "updated": "2026-11-16"
   },
   {
@@ -16230,7 +16231,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-11-16"
   },
   {
@@ -16273,7 +16274,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-11-05"
   },
   {
@@ -16294,7 +16295,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 200,
+   "downloads": 230,
    "updated": "2026-12-13"
   },
   {
@@ -16315,7 +16316,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 19000,
+   "downloads": 20000,
    "updated": "2026-12-17",
    "ra": true
   },
@@ -16379,8 +16380,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 760,
-   "updated": "2026-12-16"
+   "downloads": 830,
+   "updated": "2026-12-17"
   },
   {
    "id": "phys-winner-pc-decomp-frstp",
@@ -16400,7 +16401,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 2700,
+   "downloads": 2800,
    "updated": "2026-12-14"
   },
   {
@@ -16443,7 +16444,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 9300,
+   "downloads": 9600,
    "updated": "2026-12-15"
   },
   {
@@ -16464,7 +16465,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-11-17"
   },
   {
@@ -16485,7 +16486,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-11-14"
   },
   {
@@ -16506,7 +16507,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-11-17"
   },
   {
@@ -16527,7 +16528,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-12-11"
   },
   {
@@ -16548,7 +16549,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 69000,
+   "downloads": 77000,
    "updated": "2026-11-08"
   },
   {
@@ -16569,8 +16570,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 23000,
-   "updated": "2026-12-16"
+   "downloads": 24000,
+   "updated": "2026-12-18"
   },
   {
    "id": "dittobyte-recompia",
@@ -16590,8 +16591,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 10000,
-   "updated": "2026-12-16"
+   "downloads": 11000,
+   "updated": "2026-12-18"
   },
   {
    "id": "jacquesdupontd-port0r",
@@ -16612,7 +16613,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-11-17"
   },
   {
@@ -16697,7 +16698,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 38,
+   "downloads": 39,
    "updated": "2026-11-25"
   },
   {
@@ -16761,7 +16762,7 @@
     "vulkan": true
    },
    "added": "2026-11-23",
-   "downloads": 2300,
+   "downloads": 2400,
    "updated": "2026-11-19"
   },
   {
@@ -16803,7 +16804,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 330,
+   "downloads": 340,
    "updated": "2026-11-17"
   },
   {
@@ -16824,7 +16825,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 39,
+   "downloads": 42,
    "updated": "2026-11-25"
   },
   {
@@ -16845,7 +16846,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 4000,
+   "downloads": 4200,
    "updated": "2026-12-04"
   },
   {
@@ -16866,7 +16867,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 8100,
+   "downloads": 8200,
    "updated": "2026-09-16"
   },
   {
@@ -16887,7 +16888,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-11-23"
   },
   {
@@ -17061,7 +17062,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 48,
+   "downloads": 50,
    "updated": "2026-12-03"
   },
   {
@@ -17082,7 +17083,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 5700,
+   "downloads": 5900,
    "updated": "2026-11-15"
   },
   {
@@ -17103,7 +17104,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 830,
+   "downloads": 840,
    "updated": "2026-12-12"
   },
   {
@@ -17125,7 +17126,7 @@
    },
    "ra": true,
    "added": "2026-11-23",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-11-15"
   },
   {
@@ -17190,7 +17191,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 440,
+   "downloads": 460,
    "updated": "2026-11-23"
   },
   {
@@ -17211,7 +17212,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 700,
+   "downloads": 720,
    "updated": "2026-09-16"
   },
   {
@@ -17317,7 +17318,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 67,
+   "downloads": 70,
    "updated": "2026-11-25",
    "rom": {
     "versions": [
@@ -17369,7 +17370,7 @@
    },
    "nobuild": true,
    "added": "2026-11-23",
-   "downloads": 170
+   "downloads": 180
   },
   {
    "id": "locme-banjo-retooie",
@@ -17382,7 +17383,7 @@
     "n64"
    ],
    "added": "2026-11-23",
-   "downloads": 300,
+   "downloads": 310,
    "updated": "2026-11-17",
    "package": "io.banjoretooie",
    "pattern": "(?i)android.*\\.apk$",
@@ -17411,7 +17412,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 420,
+   "downloads": 430,
    "updated": "2026-11-09"
   },
   {
@@ -17432,7 +17433,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 97,
+   "downloads": 100,
    "updated": "2026-10-28"
   },
   {
@@ -17467,7 +17468,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-12-12"
   },
   {
@@ -17523,7 +17524,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 880,
+   "downloads": 900,
    "updated": "2025-09-04"
   },
   {
@@ -17537,7 +17538,7 @@
     "pc"
    ],
    "added": "2026-11-23",
-   "downloads": 25000,
+   "downloads": 26000,
    "updated": "2022-05-24"
   },
   {
@@ -17558,7 +17559,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 300,
+   "downloads": 320,
    "updated": "2026-12-13"
   },
   {
@@ -17581,7 +17582,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 430,
+   "downloads": 450,
    "updated": "2026-12-17"
   },
   {
@@ -17604,7 +17605,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 360,
+   "downloads": 400,
    "updated": "2026-12-17"
   },
   {
@@ -17646,7 +17647,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 58,
+   "downloads": 63,
    "updated": "2026-11-12"
   },
   {
@@ -17725,7 +17726,7 @@
     "pc"
    ],
    "added": "2026-11-23",
-   "downloads": 120,
+   "downloads": 140,
    "updated": "2026-12-08"
   },
   {
@@ -17770,7 +17771,7 @@
     "gcn"
    ],
    "added": "2026-11-23",
-   "downloads": 580,
+   "downloads": 610,
    "updated": "2026-12-12",
    "package": "io.github.tssmport.game",
    "pattern": "(?i)-Android\\.apk$",
@@ -17794,7 +17795,7 @@
     "psp"
    ],
    "added": "2026-11-23",
-   "downloads": 220,
+   "downloads": 230,
    "updated": "2026-11-03",
    "package": "net.opentyrian.engaged",
    "pattern": "(?i)-Android\\.apk$",
@@ -17823,7 +17824,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 600,
+   "downloads": 630,
    "updated": "2026-11-25"
   },
   {
@@ -17844,7 +17845,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-23",
-   "downloads": 440,
+   "downloads": 450,
    "updated": "2026-11-09"
   },
   {
@@ -17865,7 +17866,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 590,
+   "downloads": 600,
    "updated": "2026-11-25"
   },
   {
@@ -17887,7 +17888,7 @@
    },
    "ra": true,
    "added": "2026-11-30",
-   "downloads": 4500,
+   "downloads": 4600,
    "updated": "2026-12-13"
   },
   {
@@ -17991,7 +17992,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 510,
+   "downloads": 520,
    "updated": "2026-11-27"
   },
   {
@@ -18033,7 +18034,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 61,
+   "downloads": 66,
    "updated": "2026-11-21"
   },
   {
@@ -18054,7 +18055,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 9,
+   "downloads": 16,
    "updated": "2026-10-22"
   },
   {
@@ -18075,7 +18076,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 100,
+   "downloads": 110,
    "updated": "2026-11-14"
   },
   {
@@ -18096,7 +18097,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1700,
+   "downloads": 1800,
    "updated": "2026-12-08"
   },
   {
@@ -18159,7 +18160,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 150,
+   "downloads": 170,
    "updated": "2026-10-26"
   },
   {
@@ -18181,7 +18182,7 @@
    },
    "nobuild": true,
    "added": "2026-11-30",
-   "downloads": 82
+   "downloads": 83
   },
   {
    "id": "yuridrak-mikuflick-recomp",
@@ -18201,7 +18202,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 880,
+   "downloads": 920,
    "updated": "2026-12-17"
   },
   {
@@ -18222,7 +18223,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-12-16"
   },
   {
@@ -18243,7 +18244,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-10-08"
   },
   {
@@ -18284,7 +18285,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 75,
+   "downloads": 79,
    "updated": "2026-11-24"
   },
   {
@@ -18305,7 +18306,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-11-09"
   },
   {
@@ -18326,7 +18327,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-11-15"
   },
   {
@@ -18347,7 +18348,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 86,
+   "downloads": 94,
    "updated": "2026-10-27"
   },
   {
@@ -18368,7 +18369,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 2300,
+   "downloads": 2400,
    "updated": "2026-12-13"
   },
   {
@@ -18389,8 +18390,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1400,
-   "updated": "2026-12-11"
+   "downloads": 1500,
+   "updated": "2026-12-18"
   },
   {
    "id": "phys-winner-pc-decomp-pk",
@@ -18452,8 +18453,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 4000,
-   "updated": "2026-12-17"
+   "downloads": 4200,
+   "updated": "2026-12-18"
   },
   {
    "id": "bithack-principia",
@@ -18473,7 +18474,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 10000,
+   "downloads": 11000,
    "updated": "2026-10-22"
   },
   {
@@ -18494,7 +18495,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 54,
+   "downloads": 58,
    "updated": "2026-11-30"
   },
   {
@@ -18515,7 +18516,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-12-03"
   },
   {
@@ -18537,7 +18538,7 @@
    },
    "added": "2026-11-30",
    "downloads": 1300,
-   "updated": "2026-12-17"
+   "updated": "2026-12-18"
   },
   {
    "id": "jeodc-superstartrek25thgms",
@@ -18557,7 +18558,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-09-24"
   },
   {
@@ -18578,7 +18579,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 280,
+   "downloads": 290,
    "updated": "2026-11-22"
   },
   {
@@ -18599,7 +18600,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 710,
+   "downloads": 720,
    "updated": "2026-07-05"
   },
   {
@@ -18620,7 +18621,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 75,
+   "downloads": 80,
    "updated": "2026-11-24"
   },
   {
@@ -18662,7 +18663,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 480,
+   "downloads": 520,
    "updated": "2026-11-24"
   },
   {
@@ -18683,8 +18684,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 360,
-   "updated": "2026-12-12"
+   "downloads": 400,
+   "updated": "2026-12-17"
   },
   {
    "id": "juanmote-akane-android",
@@ -18704,7 +18705,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 210,
+   "downloads": 430,
    "updated": "2026-11-25"
   },
   {
@@ -18725,7 +18726,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 3200,
+   "downloads": 3300,
    "updated": "2026-10-29"
   },
   {
@@ -18746,7 +18747,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1600,
+   "downloads": 1800,
    "updated": "2026-12-17"
   },
   {
@@ -18789,7 +18790,7 @@
    },
    "ra": true,
    "added": "2026-11-30",
-   "downloads": 280,
+   "downloads": 290,
    "updated": "2026-11-25"
   },
   {
@@ -18831,7 +18832,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 490,
+   "downloads": 510,
    "updated": "2026-11-26"
   },
   {
@@ -18852,7 +18853,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-12-05"
   },
   {
@@ -18893,7 +18894,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 58,
+   "downloads": 67,
    "updated": "2026-11-25"
   },
   {
@@ -18914,8 +18915,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 110,
-   "updated": "2026-12-13"
+   "downloads": 130,
+   "updated": "2026-12-18"
   },
   {
    "id": "ikehkimci-lego-marvel-ps3-android-obb",
@@ -18935,7 +18936,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-11-28"
   },
   {
@@ -18998,7 +18999,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 68,
+   "downloads": 140,
    "updated": "2026-12-17"
   },
   {
@@ -19019,7 +19020,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 79,
+   "downloads": 84,
    "updated": "2026-11-23"
   },
   {
@@ -19061,7 +19062,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 280,
+   "downloads": 290,
    "updated": "2026-10-10"
   },
   {
@@ -19082,7 +19083,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 32000,
+   "downloads": 33000,
    "updated": "2026-12-09"
   },
   {
@@ -19125,7 +19126,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 550,
+   "downloads": 570,
    "updated": "2026-11-22"
   },
   {
@@ -19210,7 +19211,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 67000,
+   "downloads": 68000,
    "updated": "2026-12-13"
   },
   {
@@ -19231,7 +19232,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 3500,
+   "downloads": 3600,
    "updated": "2026-12-02"
   },
   {
@@ -19252,7 +19253,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 98,
+   "downloads": 100,
    "updated": "2026-11-25"
   },
   {
@@ -19294,7 +19295,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 490,
+   "downloads": 510,
    "updated": "2026-12-13"
   },
   {
@@ -19315,7 +19316,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-10-21"
   },
   {
@@ -19336,7 +19337,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-12-16"
   },
   {
@@ -19357,7 +19358,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 4700,
+   "downloads": 4800,
    "updated": "2026-11-23"
   },
   {
@@ -19378,7 +19379,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 410,
+   "downloads": 420,
    "updated": "2026-11-23"
   },
   {
@@ -19399,7 +19400,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 380,
+   "downloads": 400,
    "updated": "2026-11-28"
   },
   {
@@ -19420,7 +19421,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 7400,
+   "downloads": 7500,
    "updated": "2026-12-13"
   },
   {
@@ -19462,7 +19463,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 57,
+   "downloads": 63,
    "updated": "2026-11-22"
   },
   {
@@ -19483,7 +19484,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 370,
+   "downloads": 390,
    "updated": "2026-06-22"
   },
   {
@@ -19504,7 +19505,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 9400,
+   "downloads": 9700,
    "updated": "2026-12-11"
   },
   {
@@ -19525,7 +19526,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-11-21"
   },
   {
@@ -19610,7 +19611,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-11-18"
   },
   {
@@ -19631,7 +19632,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 480,
+   "downloads": 500,
    "updated": "2026-11-22"
   },
   {
@@ -19652,7 +19653,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 400,
+   "downloads": 410,
    "updated": "2026-12-01"
   },
   {
@@ -19736,8 +19737,8 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 3200,
-   "updated": "2026-12-16"
+   "downloads": 3300,
+   "updated": "2026-12-18"
   },
   {
    "id": "jayeldragon-pokeborne-android",
@@ -19757,7 +19758,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1100,
+   "downloads": 1200,
    "updated": "2026-11-25"
   },
   {
@@ -19778,7 +19779,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-11-24"
   },
   {
@@ -19799,7 +19800,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1600,
+   "downloads": 1700,
    "updated": "2026-11-22"
   },
   {
@@ -19841,7 +19842,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-12-07"
   },
   {
@@ -19863,7 +19864,7 @@
    },
    "nobuild": true,
    "added": "2026-11-30",
-   "downloads": 1100
+   "downloads": 1200
   },
   {
    "id": "player124413-shrek2-android-edition",
@@ -19883,7 +19884,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 2900,
+   "downloads": 3000,
    "updated": "2026-11-22"
   },
   {
@@ -19904,7 +19905,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 400,
+   "downloads": 430,
    "updated": "2026-12-15"
   },
   {
@@ -19967,7 +19968,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 72000,
+   "downloads": 74000,
    "updated": "2026-12-13"
   },
   {
@@ -19988,7 +19989,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 720,
+   "downloads": 790,
    "updated": "2026-12-05"
   },
   {
@@ -20009,7 +20010,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1900,
+   "downloads": 2000,
    "updated": "2026-11-26"
   },
   {
@@ -20030,7 +20031,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 380,
+   "downloads": 390,
    "updated": "2026-12-13"
   },
   {
@@ -20051,7 +20052,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-12-06"
   },
   {
@@ -20072,7 +20073,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1200,
+   "downloads": 1300,
    "updated": "2026-12-13"
   },
   {
@@ -20114,7 +20115,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 530,
+   "downloads": 570,
    "updated": "2026-12-17"
   },
   {
@@ -20135,7 +20136,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 23000,
+   "downloads": 24000,
    "updated": "2026-12-03"
   },
   {
@@ -20156,7 +20157,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 31,
+   "downloads": 36,
    "updated": "2026-11-25"
   },
   {
@@ -20177,7 +20178,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 800,
+   "downloads": 820,
    "updated": "2026-11-18"
   },
   {
@@ -20198,7 +20199,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 470,
+   "downloads": 480,
    "updated": "2026-12-13"
   },
   {
@@ -20219,7 +20220,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 20,
+   "downloads": 21,
    "updated": "2026-03-02"
   },
   {
@@ -20240,7 +20241,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 9000,
+   "downloads": 9200,
    "updated": "2026-11-19"
   },
   {
@@ -20261,7 +20262,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 920,
+   "downloads": 940,
    "updated": "2026-11-23"
   },
   {
@@ -20283,7 +20284,7 @@
    },
    "nobuild": true,
    "added": "2026-11-30",
-   "downloads": 70
+   "downloads": 76
   },
   {
    "id": "yorudev-ryland-wowforeverywhere",
@@ -20324,7 +20325,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 18,
+   "downloads": 21,
    "updated": "2026-10-27"
   },
   {
@@ -20345,7 +20346,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1900,
+   "downloads": 2000,
    "updated": "2026-12-06"
   },
   {
@@ -20366,7 +20367,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-11-08"
   },
   {
@@ -20387,7 +20388,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 4800,
+   "downloads": 5100,
    "updated": "2026-11-23"
   },
   {
@@ -20409,7 +20410,7 @@
    },
    "ra": true,
    "added": "2026-11-30",
-   "downloads": 59000,
+   "downloads": 60000,
    "updated": "2026-12-15"
   },
   {
@@ -20430,7 +20431,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 440,
+   "downloads": 460,
    "updated": "2026-11-12"
   },
   {
@@ -20451,7 +20452,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 6900,
+   "downloads": 7100,
    "updated": "2026-12-13"
   },
   {
@@ -20472,7 +20473,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-11-19"
   },
   {
@@ -20514,7 +20515,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 3400,
+   "downloads": 3500,
    "updated": "2026-12-11"
   },
   {
@@ -20556,7 +20557,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 710,
+   "downloads": 730,
    "updated": "2026-12-13"
   },
   {
@@ -20598,7 +20599,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 130,
+   "downloads": 150,
    "updated": "2026-12-12"
   },
   {
@@ -20626,7 +20627,7 @@
     "arcade"
    ],
    "added": "2026-11-30",
-   "downloads": 390,
+   "downloads": 400,
    "updated": "2026-10-24"
   },
   {
@@ -20640,7 +20641,7 @@
     "pc"
    ],
    "added": "2026-11-30",
-   "downloads": 630,
+   "downloads": 600,
    "updated": "2026-12-14"
   },
   {
@@ -20703,7 +20704,7 @@
    ],
    "nobuild": true,
    "added": "2026-11-30",
-   "downloads": 690
+   "downloads": 700
   },
   {
    "id": "wizydeka-lang-naruto-storm3-recomp",
@@ -20731,7 +20732,7 @@
     "mobile"
    ],
    "added": "2026-11-30",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-09-03"
   },
   {
@@ -20772,7 +20773,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 600,
+   "downloads": 630,
    "updated": "2026-11-27"
   },
   {
@@ -20807,7 +20808,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-12-09"
   },
   {
@@ -20918,7 +20919,7 @@
     "min_sdk": 31
    },
    "added": "2026-11-30",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-09-29"
   },
   {
@@ -20932,7 +20933,7 @@
     "mobile"
    ],
    "added": "2026-11-30",
-   "downloads": 5600,
+   "downloads": 5700,
    "updated": "2026-11-28",
    "package": "com.dfdx047.dragonblast",
    "requirements": {
@@ -20954,7 +20955,7 @@
     "mobile"
    ],
    "added": "2026-11-30",
-   "downloads": 380,
+   "downloads": 390,
    "updated": "2026-10-20"
   },
   {
@@ -20968,7 +20969,7 @@
     "mobile"
    ],
    "added": "2026-11-30",
-   "downloads": 1400,
+   "downloads": 1500,
    "updated": "2026-11-16"
   },
   {
@@ -20982,7 +20983,7 @@
     "mobile"
    ],
    "added": "2026-11-30",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-11-23"
   },
   {
@@ -21031,7 +21032,7 @@
     "min_sdk": 24
    },
    "added": "2026-11-30",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-12-15",
    "ra": true
   },
@@ -21047,8 +21048,8 @@
     "arcade"
    ],
    "added": "2026-11-30",
-   "downloads": 2900,
-   "updated": "2026-12-13"
+   "downloads": 3000,
+   "updated": "2026-12-18"
   },
   {
    "id": "vr-wakerhd-vr-wakerhd",
@@ -21061,7 +21062,7 @@
     "wiiu"
    ],
    "added": "2026-11-30",
-   "downloads": 790,
+   "downloads": 810,
    "updated": "2026-12-12"
   },
   {
@@ -21099,7 +21100,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 180,
+   "downloads": 200,
    "updated": "2026-12-10"
   },
   {
@@ -21143,7 +21144,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 110,
+   "downloads": 120,
    "updated": "2026-11-30"
   },
   {
@@ -21165,7 +21166,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 720,
+   "downloads": 750,
    "updated": "2026-12-09"
   },
   {
@@ -21188,7 +21189,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 3600,
+   "downloads": 3800,
    "updated": "2026-12-12"
   },
   {
@@ -21211,7 +21212,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 3900,
+   "downloads": 4100,
    "updated": "2026-12-13"
   },
   {
@@ -21234,7 +21235,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 1200,
+   "downloads": 1500,
    "updated": "2026-12-06"
   },
   {
@@ -21257,7 +21258,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 920,
+   "downloads": 980,
    "updated": "2026-12-06"
   },
   {
@@ -21302,7 +21303,8 @@
    },
    "added": "2026-12-07",
    "downloads": 46000,
-   "updated": "2026-12-17"
+   "updated": "2026-12-17",
+   "gone": true
   },
   {
    "id": "james2doyle-borderlands-2-android-recomp",
@@ -21324,7 +21326,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 1400,
+   "downloads": 1500,
    "updated": "2026-12-17"
   },
   {
@@ -21347,7 +21349,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-12-15"
   },
   {
@@ -21369,7 +21371,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 35,
+   "downloads": 39,
    "updated": "2026-11-30"
   },
   {
@@ -21412,7 +21414,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 43,
+   "downloads": 50,
    "updated": "2026-10-30"
   },
   {
@@ -21434,7 +21436,7 @@
    },
    "nobuild": true,
    "added": "2026-12-07",
-   "downloads": 27
+   "downloads": 33
   },
   {
    "id": "eugene373-cod-boz-partially-decompiled",
@@ -21454,7 +21456,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 29000,
+   "downloads": 30000,
    "updated": "2026-08-14"
   },
   {
@@ -21477,7 +21479,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 8100,
+   "downloads": 8300,
    "updated": "2026-12-07"
   },
   {
@@ -21521,7 +21523,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 320,
+   "downloads": 330,
    "updated": "2026-12-14"
   },
   {
@@ -21543,7 +21545,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-12-04"
   },
   {
@@ -21565,7 +21567,7 @@
     "min_sdk": 28
    },
    "added": "2026-12-07",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-12-03"
   },
   {
@@ -21588,8 +21590,8 @@
    },
    "ra": true,
    "added": "2026-12-07",
-   "downloads": 1400,
-   "updated": "2026-12-16"
+   "downloads": 1600,
+   "updated": "2026-12-18"
   },
   {
    "id": "thewierdnut-endless-mobile",
@@ -21632,7 +21634,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 4800,
+   "downloads": 4900,
    "updated": "2026-12-07"
   },
   {
@@ -21654,7 +21656,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 3000,
+   "downloads": 3100,
    "updated": "2026-12-14"
   },
   {
@@ -21676,7 +21678,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 200,
+   "downloads": 210,
    "updated": "2026-12-03"
   },
   {
@@ -21699,8 +21701,8 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 2200,
-   "updated": "2026-12-13"
+   "downloads": 2400,
+   "updated": "2026-12-17"
   },
   {
    "id": "frogacuda-gridrunner-enhanced-edition",
@@ -21721,7 +21723,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 90,
+   "downloads": 95,
    "updated": "2026-11-18"
   },
   {
@@ -21743,7 +21745,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-07",
-   "downloads": 370,
+   "downloads": 390,
    "updated": "2026-12-01"
   },
   {
@@ -21787,7 +21789,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 280,
+   "downloads": 290,
    "updated": "2026-12-08"
   },
   {
@@ -21809,7 +21811,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 180,
+   "downloads": 190,
    "updated": "2026-12-09"
   },
   {
@@ -21852,7 +21854,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-10-26"
   },
   {
@@ -21873,7 +21875,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-12-12"
   },
   {
@@ -21895,7 +21897,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 89,
+   "downloads": 94,
    "updated": "2026-12-12"
   },
   {
@@ -21917,7 +21919,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 940,
+   "downloads": 980,
    "updated": "2026-12-07"
   },
   {
@@ -21940,8 +21942,8 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 380,
-   "updated": "2026-12-13"
+   "downloads": 410,
+   "updated": "2026-12-18"
   },
   {
    "id": "keyaku-opengroove",
@@ -21962,8 +21964,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 180,
-   "updated": "2026-12-15"
+   "downloads": 210,
+   "updated": "2026-12-18"
   },
   {
    "id": "frogacuda-openminotaur",
@@ -22006,7 +22008,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 1800,
+   "downloads": 1900,
    "updated": "2026-12-11"
   },
   {
@@ -22028,8 +22030,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 54,
-   "updated": "2026-12-15"
+   "downloads": 39,
+   "updated": "2026-12-17"
   },
   {
    "id": "zwaetschge-outlast-android",
@@ -22071,7 +22073,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 790,
+   "downloads": 850,
    "updated": "2026-12-16"
   },
   {
@@ -22092,7 +22094,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 190,
+   "downloads": 200,
    "updated": "2026-12-04"
   },
   {
@@ -22114,7 +22116,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-12-01"
   },
   {
@@ -22135,8 +22137,8 @@
     "min_sdk": 30
    },
    "added": "2026-12-07",
-   "downloads": 860,
-   "updated": "2026-12-15"
+   "downloads": 960,
+   "updated": "2026-12-18"
   },
   {
    "id": "pedrocavalcanti-coder-re5-steamversion-recompandroid",
@@ -22157,7 +22159,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 1700,
+   "downloads": 1800,
    "updated": "2026-12-10"
   },
   {
@@ -22179,7 +22181,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 260,
+   "downloads": 270,
    "updated": "2026-12-16"
   },
   {
@@ -22223,7 +22225,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 67000,
+   "downloads": 68000,
    "updated": "2026-12-08"
   },
   {
@@ -22245,7 +22247,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 190,
+   "downloads": 200,
    "updated": "2026-12-05"
   },
   {
@@ -22289,7 +22291,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 3000,
+   "downloads": 3100,
    "updated": "2026-12-13"
   },
   {
@@ -22310,7 +22312,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 3400,
+   "downloads": 3500,
    "updated": "2026-11-28"
   },
   {
@@ -22331,7 +22333,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 55,
+   "downloads": 60,
    "updated": "2026-12-05"
   },
   {
@@ -22352,7 +22354,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 410,
+   "downloads": 440,
    "updated": "2026-12-07"
   },
   {
@@ -22395,7 +22397,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 79,
+   "downloads": 85,
    "updated": "2026-12-02"
   },
   {
@@ -22418,8 +22420,8 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 980,
-   "updated": "2026-12-14"
+   "downloads": 1000,
+   "updated": "2026-12-18"
   },
   {
    "id": "harmssi-thor-halflife",
@@ -22439,7 +22441,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 720,
+   "downloads": 780,
    "updated": "2026-11-05"
   },
   {
@@ -22460,7 +22462,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 450,
+   "downloads": 480,
    "updated": "2026-12-07"
   },
   {
@@ -22483,7 +22485,7 @@
     "vulkan": true
    },
    "added": "2026-12-07",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-12-03"
   },
   {
@@ -22547,8 +22549,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 680,
-   "updated": "2026-12-08"
+   "downloads": 730,
+   "updated": "2026-12-18"
   },
   {
    "id": "plastiquewind-batmanarkhamcityrecomp",
@@ -22568,7 +22570,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 23000,
+   "downloads": 24000,
    "updated": "2026-12-16"
   },
   {
@@ -22589,7 +22591,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 2700,
+   "downloads": 2900,
    "updated": "2026-12-02"
   },
   {
@@ -22610,7 +22612,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 3100,
+   "downloads": 3200,
    "updated": "2026-12-11"
   },
   {
@@ -22652,7 +22654,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 3200,
+   "downloads": 3400,
    "updated": "2026-12-01"
   },
   {
@@ -22673,7 +22675,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 300,
+   "downloads": 310,
    "updated": "2026-12-09"
   },
   {
@@ -22694,7 +22696,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 390,
+   "downloads": 410,
    "updated": "2026-12-16"
   },
   {
@@ -22715,7 +22717,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 770,
+   "downloads": 800,
    "updated": "2026-10-09"
   },
   {
@@ -22736,7 +22738,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 450,
+   "downloads": 480,
    "updated": "2026-10-14"
   },
   {
@@ -22757,7 +22759,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 210,
+   "downloads": 230,
    "updated": "2026-11-22"
   },
   {
@@ -22801,8 +22803,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 1300,
-   "updated": "2026-12-17"
+   "downloads": 1400,
+   "updated": "2026-12-18"
   },
   {
    "id": "zhouwuqi-noitadroid",
@@ -22843,8 +22845,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 1500,
-   "updated": "2026-12-17"
+   "downloads": 1600,
+   "updated": "2026-12-18"
   },
   {
    "id": "phys-winner-pc-decomp-pr-2k17",
@@ -22864,7 +22866,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 970,
+   "downloads": 1000,
    "updated": "2026-12-14"
   },
   {
@@ -22885,7 +22887,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 620,
+   "downloads": 640,
    "updated": "2026-12-12"
   },
   {
@@ -22927,7 +22929,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 37,
+   "downloads": 44,
    "updated": "2026-11-30"
   },
   {
@@ -22948,7 +22950,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 180,
+   "downloads": 190,
    "updated": "2026-11-27"
   },
   {
@@ -22970,7 +22972,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 52000,
+   "downloads": 54000,
    "updated": "2026-12-15"
   },
   {
@@ -22992,7 +22994,7 @@
    },
    "nobuild": true,
    "added": "2026-12-07",
-   "downloads": 3200
+   "downloads": 3300
   },
   {
    "id": "cwr-ports-cwr-ports",
@@ -23013,7 +23015,7 @@
    },
    "nobuild": true,
    "added": "2026-12-07",
-   "downloads": 180
+   "downloads": 200
   },
   {
    "id": "zwaetschge-far-cry-2-android",
@@ -23034,7 +23036,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 2700,
+   "downloads": 2800,
    "updated": "2026-12-12"
   },
   {
@@ -23076,7 +23078,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 120,
+   "downloads": 130,
    "updated": "2026-11-27"
   },
   {
@@ -23097,7 +23099,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 15,
+   "downloads": 21,
    "updated": "2026-08-31"
   },
   {
@@ -23160,7 +23162,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 7800,
+   "downloads": 8000,
    "updated": "2026-12-15"
   },
   {
@@ -23181,7 +23183,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 350,
+   "downloads": 370,
    "updated": "2026-11-30"
   },
   {
@@ -23245,7 +23247,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 3000,
+   "downloads": 3100,
    "updated": "2026-12-13"
   },
   {
@@ -23266,7 +23268,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 100,
+   "downloads": 110,
    "updated": "2026-12-04"
   },
   {
@@ -23287,7 +23289,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 270,
+   "downloads": 290,
    "updated": "2026-11-25"
   },
   {
@@ -23308,7 +23310,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 3100,
+   "downloads": 3200,
    "updated": "2026-12-13"
   },
   {
@@ -23372,7 +23374,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 32,
+   "downloads": 34,
    "updated": "2026-11-17"
   },
   {
@@ -23393,7 +23395,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 2000,
+   "downloads": 2200,
    "updated": "2026-12-09"
   },
   {
@@ -23415,8 +23417,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 15000,
-   "updated": "2026-12-17"
+   "downloads": 16000,
+   "updated": "2026-12-18"
   },
   {
    "id": "yassinsolim-bo3-recomp",
@@ -23436,7 +23438,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 15000,
+   "downloads": 16000,
    "updated": "2026-12-11"
   },
   {
@@ -23478,7 +23480,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-11-16"
   },
   {
@@ -23499,7 +23501,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 86,
+   "downloads": 100,
    "updated": "2026-12-10"
   },
   {
@@ -23521,7 +23523,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 9000,
+   "downloads": 9600,
    "updated": "2026-12-17"
   },
   {
@@ -23543,7 +23545,7 @@
    },
    "added": "2026-12-07",
    "downloads": 1800,
-   "updated": "2026-12-16"
+   "updated": "2026-12-18"
   },
   {
    "id": "goldkatastrophe-balatro-royale",
@@ -23563,7 +23565,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 230,
+   "downloads": 240,
    "updated": "2026-12-02"
   },
   {
@@ -23584,7 +23586,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 210,
+   "downloads": 230,
    "updated": "2026-11-27"
   },
   {
@@ -23606,7 +23608,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 2100,
+   "downloads": 2200,
    "updated": "2026-10-30"
   },
   {
@@ -23628,7 +23630,7 @@
    },
    "ra": true,
    "added": "2026-12-07",
-   "downloads": 940,
+   "downloads": 960,
    "updated": "2026-12-05"
   },
   {
@@ -23649,7 +23651,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-12-03"
   },
   {
@@ -23712,7 +23714,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 280,
+   "downloads": 300,
    "updated": "2026-11-30"
   },
   {
@@ -23733,7 +23735,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 310,
+   "downloads": 320,
    "updated": "2026-12-13"
   },
   {
@@ -23755,7 +23757,7 @@
     "min_sdk": 21
    },
    "added": "2026-12-07",
-   "downloads": 760,
+   "downloads": 800,
    "updated": "2026-11-30"
   },
   {
@@ -23804,7 +23806,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-07",
-   "downloads": 320,
+   "downloads": 340,
    "updated": "2026-12-10"
   },
   {
@@ -23819,8 +23821,15 @@
     "pc"
    ],
    "added": "2026-12-07",
-   "downloads": 960,
-   "updated": "2026-12-06"
+   "downloads": 1000,
+   "updated": "2026-12-06",
+   "package": "com.aidrum.bookworm",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "dr-89-opencmr2-vr",
@@ -23847,7 +23856,7 @@
     "pc"
    ],
    "added": "2026-12-07",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-11-23"
   },
   {
@@ -23889,7 +23898,7 @@
     "psp"
    ],
    "added": "2026-12-07",
-   "downloads": 200,
+   "downloads": 210,
    "updated": "2026-12-05",
    "package": "io.github.al4xdev.ReDigitizeNative",
    "pattern": "(?i)-android-arm64-v8a\\.apk$",
@@ -24001,7 +24010,7 @@
    },
    "ra": true,
    "added": "2026-12-07",
-   "downloads": 300,
+   "downloads": 310,
    "updated": "2026-12-16"
   },
   {
@@ -24015,7 +24024,7 @@
     "og xbox"
    ],
    "added": "2026-12-07",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-11-18"
   },
   {
@@ -24030,7 +24039,7 @@
    ],
    "added": "2026-12-07",
    "downloads": 18000,
-   "updated": "2026-12-13"
+   "updated": "2026-12-18"
   },
   {
    "id": "sgtbilko76-gt4-vr",
@@ -24043,7 +24052,7 @@
     "ps2"
    ],
    "added": "2026-12-07",
-   "downloads": 420,
+   "downloads": 440,
    "updated": "2026-11-13"
   },
   {
@@ -24107,7 +24116,7 @@
     "ps2"
    ],
    "added": "2026-12-07",
-   "downloads": 430,
+   "downloads": 440,
    "updated": "2026-11-23"
   },
   {
@@ -24165,7 +24174,7 @@
     "n64"
    ],
    "added": "2026-12-07",
-   "downloads": 3900,
+   "downloads": 4000,
    "updated": "2026-12-05"
   },
   {
@@ -24194,7 +24203,7 @@
     "gcn"
    ],
    "added": "2026-12-07",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-12-12"
   },
   {
@@ -24222,7 +24231,7 @@
     "mobile"
    ],
    "added": "2026-12-07",
-   "downloads": 160000,
+   "downloads": 170000,
    "updated": "2026-11-10"
   },
   {
@@ -24236,8 +24245,15 @@
     "mobile"
    ],
    "added": "2026-12-07",
-   "downloads": 270,
-   "updated": "2026-11-24"
+   "downloads": 280,
+   "updated": "2026-11-24",
+   "package": "com.novahd.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "ignusloki-pt-pc",
@@ -24250,7 +24266,7 @@
     "ps4"
    ],
    "added": "2026-12-07",
-   "downloads": 220,
+   "downloads": 230,
    "updated": "2026-12-14"
   },
   {
@@ -24264,7 +24280,7 @@
     "gen"
    ],
    "added": "2026-12-07",
-   "downloads": 100,
+   "downloads": 110,
    "updated": "2026-12-01",
    "package": "org.paperboyrecomp.game.byorom",
    "pattern": "^PaperBoi-android-arm64\\.apk$",
@@ -24287,8 +24303,15 @@
     "pc"
    ],
    "added": "2026-12-07",
-   "downloads": 3200,
-   "updated": "2026-11-11"
+   "downloads": 3300,
+   "updated": "2026-11-11",
+   "package": "com.aidrum.peggle",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "alex-letux-perfect-dark-vr",
@@ -24315,7 +24338,7 @@
     "sms"
    ],
    "added": "2026-12-07",
-   "downloads": 380,
+   "downloads": 390,
    "updated": "2026-12-10",
    "package": "org.psmodern.game",
    "pattern": "^PSModern-[\\d.]+-android-arm\\.apk$",
@@ -24338,7 +24361,7 @@
     "gcn"
    ],
    "added": "2026-12-07",
-   "downloads": 72,
+   "downloads": 74,
    "updated": "2026-10-14"
   },
   {
@@ -24423,7 +24446,7 @@
     "mobile"
    ],
    "added": "2026-12-07",
-   "downloads": 4200,
+   "downloads": 4300,
    "updated": "2026-12-13",
    "package": "io.github.belmantegu.raymanpc",
    "pattern": "(?i)-android-arm64\\.apk$",
@@ -24450,7 +24473,7 @@
     "mobile"
    ],
    "added": "2026-12-07",
-   "downloads": 620,
+   "downloads": 630,
    "updated": "2023-09-30"
   },
   {
@@ -24465,7 +24488,7 @@
    ],
    "ra": true,
    "added": "2026-12-07",
-   "downloads": 940,
+   "downloads": 950,
    "updated": "2026-11-03"
   },
   {
@@ -24507,7 +24530,7 @@
     "mobile"
    ],
    "added": "2026-12-07",
-   "downloads": 190,
+   "downloads": 200,
    "updated": "2026-12-17",
    "package": "com.rmexe.recomp",
    "pattern": "^rmexe-collection-android-arm64\\.apk$",
@@ -24529,7 +24552,7 @@
     "ps1"
    ],
    "added": "2026-12-07",
-   "downloads": 680,
+   "downloads": 690,
    "updated": "2026-12-06",
    "package": "io.github.keklick1337.silenthillpc",
    "pattern": "^SilentHillPC-v[\\d.]+-android-arm64-v8a\\.apk$",
@@ -24567,7 +24590,7 @@
     "pc"
    ],
    "added": "2026-12-07",
-   "downloads": 800,
+   "downloads": 810,
    "updated": "2021-05-15"
   },
   {
@@ -24581,7 +24604,7 @@
     "n64"
    ],
    "added": "2026-12-07",
-   "downloads": 8600,
+   "downloads": 8700,
    "updated": "2026-11-08"
   },
   {
@@ -24623,7 +24646,7 @@
     "arcade"
    ],
    "added": "2026-12-07",
-   "downloads": 600,
+   "downloads": 620,
    "updated": "2026-12-07"
   },
   {
@@ -24637,7 +24660,7 @@
     "n64"
    ],
    "added": "2026-12-07",
-   "downloads": 7300,
+   "downloads": 7400,
    "updated": "2026-11-16"
   },
   {
@@ -24757,7 +24780,7 @@
     "gba"
    ],
    "added": "2026-12-07",
-   "downloads": 290,
+   "downloads": 300,
    "updated": "2026-11-20"
   },
   {
@@ -24816,7 +24839,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 56,
+   "downloads": 66,
    "updated": "2026-12-03"
   },
   {
@@ -24839,7 +24862,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 15000,
+   "downloads": 16000,
    "updated": "2026-12-12"
   },
   {
@@ -24861,7 +24884,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 2500,
+   "downloads": 2800,
    "updated": "2026-12-11"
   },
   {
@@ -24883,7 +24906,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 350,
+   "downloads": 360,
    "updated": "2026-12-10"
   },
   {
@@ -24905,7 +24928,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 3900,
+   "downloads": 4000,
    "updated": "2026-12-12"
   },
   {
@@ -24928,7 +24951,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 2800,
+   "downloads": 3000,
    "updated": "2026-12-07"
   },
   {
@@ -24950,7 +24973,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 3600,
+   "downloads": 3800,
    "updated": "2026-12-08"
   },
   {
@@ -24972,7 +24995,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 1500,
+   "downloads": 1600,
    "updated": "2026-12-08"
   },
   {
@@ -24994,7 +25017,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 300,
+   "downloads": 320,
    "updated": "2026-12-04"
   },
   {
@@ -25017,7 +25040,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 6100,
+   "downloads": 6300,
    "updated": "2026-12-13"
   },
   {
@@ -25039,7 +25062,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 3000,
+   "downloads": 3100,
    "updated": "2026-12-03"
   },
   {
@@ -25061,7 +25084,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 30,
+   "downloads": 32,
    "updated": "2026-12-13"
   },
   {
@@ -25083,7 +25106,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 56,
+   "downloads": 66,
    "updated": "2026-12-07"
   },
   {
@@ -25105,7 +25128,7 @@
     "vulkan": true
    },
    "added": "2026-12-09",
-   "downloads": 3800,
+   "downloads": 4100,
    "updated": "2026-12-15"
   },
   {
@@ -25133,7 +25156,7 @@
     "n64"
    ],
    "added": "2026-12-09",
-   "downloads": 870,
+   "downloads": 890,
    "updated": "2026-12-05"
   },
   {
@@ -25179,7 +25202,7 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 200,
+   "downloads": 210,
    "updated": "2026-12-07",
    "package": "com.unknuw.thps4.unofficial",
    "pattern": "(?i)^THPS4-[\\d.]+\\.apk$",
@@ -25202,7 +25225,7 @@
     "xbox360"
    ],
    "added": "2026-12-09",
-   "downloads": 340,
+   "downloads": 350,
    "updated": "2026-12-15"
   },
   {
@@ -25216,7 +25239,7 @@
     "ps1"
    ],
    "added": "2026-12-09",
-   "downloads": 41,
+   "downloads": 43,
    "updated": "2026-12-06"
   },
   {
@@ -25248,7 +25271,7 @@
     "xbox360"
    ],
    "added": "2026-12-09",
-   "downloads": 11000,
+   "downloads": 12000,
    "updated": "2026-12-11",
    "package": "com.waw.recomp",
    "pattern": "(?i)^waw-recomp-v[\\d.]+\\.apk$",
@@ -25272,7 +25295,7 @@
     "switch"
    ],
    "added": "2026-12-09",
-   "downloads": 790000,
+   "downloads": 810000,
    "updated": "2026-12-15"
   },
   {
@@ -25288,7 +25311,7 @@
     "switch"
    ],
    "added": "2026-12-09",
-   "downloads": 980,
+   "downloads": 1000,
    "updated": "2026-11-26"
   },
   {
@@ -25465,7 +25488,7 @@
     "xbox360"
    ],
    "added": "2026-12-09",
-   "downloads": 14000,
+   "downloads": 15000,
    "updated": "2026-11-20"
   },
   {
@@ -25479,7 +25502,7 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 120,
+   "downloads": 140,
    "updated": "2026-12-08"
   },
   {
@@ -25500,7 +25523,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 630,
+   "downloads": 1300,
    "updated": "2026-12-16"
   },
   {
@@ -25514,7 +25537,7 @@
     "other"
    ],
    "added": "2026-12-09",
-   "downloads": 580,
+   "downloads": 590,
    "updated": "2026-12-13"
   },
   {
@@ -25528,7 +25551,7 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 1300,
+   "downloads": 1400,
    "updated": "2026-10-24"
   },
   {
@@ -25553,8 +25576,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 18000,
-   "updated": "2026-12-13"
+   "downloads": 14000,
+   "updated": "2026-12-17"
   },
   {
    "id": "socialhummingbird-sts2-launcher-overhaul",
@@ -25567,8 +25590,8 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 9600,
-   "updated": "2026-12-14"
+   "downloads": 9800,
+   "updated": "2026-12-18"
   },
   {
    "id": "angelauramc-amethyst-android",
@@ -25784,7 +25807,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 1800,
+   "downloads": 2000,
    "updated": "2026-12-16"
   },
   {
@@ -25805,7 +25828,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 570,
+   "downloads": 590,
    "updated": "2026-11-29"
   },
   {
@@ -25827,7 +25850,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-09",
-   "downloads": 1100,
+   "downloads": 1200,
    "updated": "2026-12-16"
   },
   {
@@ -25841,7 +25864,7 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 660,
+   "downloads": 690,
    "updated": "2026-12-10",
    "package": "ch.plum.bg3",
    "pattern": "^baldurs-gate-3-android-[\\d.]+\\.apk$",
@@ -25866,7 +25889,7 @@
     "xbox360"
    ],
    "added": "2026-12-09",
-   "downloads": 2200,
+   "downloads": 2300,
    "updated": "2026-12-12",
    "package": "ch.plum.fc3recomp",
    "pattern": "^FarCry3-Android-[\\d.]+-lazy\\.apk$",
@@ -25891,7 +25914,7 @@
     "pc"
    ],
    "added": "2026-12-09",
-   "downloads": 7000,
+   "downloads": 7600,
    "updated": "2026-12-12",
    "package": "ch.plum.wdrecomp",
    "pattern": "^WatchDogs-Android-Lazy-[\\d.]+\\.apk$",
@@ -25922,7 +25945,7 @@
     "vulkan": true
    },
    "added": "2026-12-10",
-   "downloads": 4900,
+   "downloads": 5600,
    "updated": "2026-12-17"
   },
   {
@@ -25945,7 +25968,7 @@
     "vulkan": true
    },
    "added": "2026-12-10",
-   "downloads": 1700,
+   "downloads": 2300,
    "updated": "2026-12-15"
   },
   {
@@ -25968,8 +25991,8 @@
     "vulkan": true
    },
    "added": "2026-12-10",
-   "downloads": 570,
-   "updated": "2026-12-16"
+   "downloads": 640,
+   "updated": "2026-12-17"
   },
   {
    "id": "awkto-sonic123-mobile",
@@ -25990,7 +26013,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-10",
-   "downloads": 440,
+   "downloads": 470,
    "updated": "2026-12-12"
   },
   {
@@ -26004,7 +26027,7 @@
     "mobile"
    ],
    "added": "2026-12-10",
-   "downloads": 300,
+   "downloads": 320,
    "updated": "2026-12-04"
   },
   {
@@ -26041,7 +26064,7 @@
     "psp"
    ],
    "added": "2026-12-10",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-11-26",
    "package": "org.fsnr.port",
    "pattern": "(?i)^fsnr-native-android-.*\\.apk$",
@@ -26063,7 +26086,7 @@
     "mobile"
    ],
    "added": "2026-12-10",
-   "downloads": 18,
+   "downloads": 20,
    "updated": "2026-12-13",
    "package": "de.ngagesdk.phantomkingdom",
    "pattern": "^PhantomKingdom\\.apk$",
@@ -26108,7 +26131,7 @@
     "3ds"
    ],
    "added": "2026-12-10",
-   "downloads": 5000,
+   "downloads": 5400,
    "updated": "2026-12-17",
    "package": "io.github.gminustwo.newland",
    "pattern": "(?i)-android-arm64\\.apk$",
@@ -26139,7 +26162,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-10",
-   "downloads": 570,
+   "downloads": 600,
    "updated": "2026-06-08"
   },
   {
@@ -26163,7 +26186,7 @@
    },
    "added": "2026-12-10",
    "nobuild": true,
-   "downloads": 280
+   "downloads": 300
   },
   {
    "id": "zexk-portable-ops-native",
@@ -26185,7 +26208,7 @@
     "vulkan": true
    },
    "added": "2026-12-10",
-   "downloads": 190,
+   "downloads": 200,
    "updated": "2026-12-10"
   },
   {
@@ -26207,7 +26230,7 @@
     "min_sdk": 26
    },
    "added": "2026-12-10",
-   "downloads": 95,
+   "downloads": 99,
    "updated": "2026-11-24"
   },
   {
@@ -26229,7 +26252,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-10",
-   "downloads": 950,
+   "downloads": 1000,
    "updated": "2026-12-08"
   },
   {
@@ -26251,7 +26274,7 @@
     "min_sdk": 28
    },
    "added": "2026-12-10",
-   "downloads": 310,
+   "downloads": 330,
    "updated": "2026-12-03"
   },
   {
@@ -26273,7 +26296,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-11",
-   "downloads": 510,
+   "downloads": 540,
    "updated": "2026-12-05"
   },
   {
@@ -26295,7 +26318,7 @@
     "min_sdk": 33
    },
    "added": "2026-12-11",
-   "downloads": 1200,
+   "downloads": 1300,
    "updated": "2026-12-14"
   },
   {
@@ -26311,7 +26334,7 @@
     "mobile"
    ],
    "added": "2026-12-11",
-   "downloads": 370,
+   "downloads": 390,
    "updated": "2026-12-14",
    "package": "com.akmw40.alexkidd",
    "pattern": "^AlexKidd-android\\.apk$",
@@ -26333,7 +26356,7 @@
     "mobile"
    ],
    "added": "2026-12-11",
-   "downloads": 420,
+   "downloads": 450,
    "updated": "2026-12-13"
   },
   {
@@ -26347,7 +26370,7 @@
     "ps2"
    ],
    "added": "2026-12-11",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-12-08"
   },
   {
@@ -26375,7 +26398,7 @@
     "mobile"
    ],
    "added": "2026-12-11",
-   "downloads": 190,
+   "downloads": 200,
    "updated": "2026-12-13"
   },
   {
@@ -26389,7 +26412,7 @@
     "mobile"
    ],
    "added": "2026-12-11",
-   "downloads": 800,
+   "downloads": 830,
    "updated": "2026-11-17"
   },
   {
@@ -26425,7 +26448,7 @@
     "ps1"
    ],
    "added": "2026-12-11",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-12-09",
    "package": "org.rakuensoftware.zenogias",
    "pattern": "^ProjectZenogias-v[\\d.]+-android-arm64\\.apk$",
@@ -26454,8 +26477,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 930,
-   "updated": "2026-12-16"
+   "downloads": 2000,
+   "updated": "2026-12-17"
   },
   {
    "id": "zwaetschge-burnout-paradise-android",
@@ -26477,7 +26500,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 1400,
+   "downloads": 1500,
    "updated": "2026-12-12"
   },
   {
@@ -26499,7 +26522,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 33,
+   "downloads": 38,
    "updated": "2026-09-28"
   },
   {
@@ -26521,8 +26544,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 800,
-   "updated": "2026-12-16"
+   "downloads": 900,
+   "updated": "2026-12-17"
   },
   {
    "id": "zwaetschge-pizza-tower-android",
@@ -26544,7 +26567,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 290,
+   "downloads": 320,
    "updated": "2026-12-07"
   },
   {
@@ -26566,8 +26589,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 7200,
-   "updated": "2026-12-16"
+   "downloads": 7700,
+   "updated": "2026-12-18"
   },
   {
    "id": "artemsupa-sims-bustin-out-recomp",
@@ -26588,7 +26611,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 76,
+   "downloads": 82,
    "updated": "2026-12-11"
   },
   {
@@ -26611,7 +26634,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 240,
+   "downloads": 260,
    "updated": "2026-12-08"
   },
   {
@@ -26634,7 +26657,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 100,
+   "downloads": 110,
    "updated": "2026-12-13"
   },
   {
@@ -26657,7 +26680,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 250,
+   "downloads": 260,
    "updated": "2026-12-14"
   },
   {
@@ -26680,7 +26703,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 270,
+   "downloads": 300,
    "updated": "2026-12-15"
   },
   {
@@ -26703,7 +26726,7 @@
     "vulkan": true
    },
    "added": "2026-12-12",
-   "downloads": 1100,
+   "downloads": 1200,
    "updated": "2026-12-12"
   },
   {
@@ -26725,7 +26748,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-12",
-   "downloads": 97,
+   "downloads": 120,
    "updated": "2026-12-17"
   },
   {
@@ -26739,8 +26762,8 @@
     "pc"
    ],
    "added": "2026-12-12",
-   "downloads": 290,
-   "updated": "2026-12-17",
+   "downloads": 370,
+   "updated": "2026-12-18",
    "package": "com.classicreborn.newnightmare",
    "pattern": "^NewNightmareClassicReborn-[\\d.]+-android\\.apk$",
    "requirements": {
@@ -26761,7 +26784,7 @@
     "mobile"
    ],
    "added": "2026-12-12",
-   "downloads": 740,
+   "downloads": 830,
    "updated": "2026-12-16"
   },
   {
@@ -26775,8 +26798,8 @@
     "x360"
    ],
    "added": "2026-12-12",
-   "downloads": 220,
-   "updated": "2026-12-09"
+   "downloads": 240,
+   "updated": "2026-12-18"
   },
   {
    "id": "p1r4n351-hwaoc-android",
@@ -26798,7 +26821,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 220,
+   "downloads": 250,
    "updated": "2026-11-26"
   },
   {
@@ -26821,7 +26844,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 160,
+   "downloads": 180,
    "updated": "2026-12-16"
   },
   {
@@ -26844,7 +26867,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 8300,
+   "downloads": 9100,
    "updated": "2026-12-14"
   },
   {
@@ -26866,7 +26889,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-13",
-   "downloads": 47,
+   "downloads": 50,
    "updated": "2026-12-07"
   },
   {
@@ -26888,8 +26911,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-13",
-   "downloads": 970,
-   "updated": "2026-12-09"
+   "downloads": 1000,
+   "updated": "2026-12-17"
   },
   {
    "id": "summers-aaron-halo-3-odst",
@@ -26911,7 +26934,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 2000,
+   "downloads": 2100,
    "updated": "2026-12-16"
   },
   {
@@ -26934,7 +26957,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 590,
+   "downloads": 640,
    "updated": "2026-12-09"
   },
   {
@@ -26956,7 +26979,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-13",
-   "downloads": 3200,
+   "downloads": 3300,
    "updated": "2026-12-16"
   },
   {
@@ -26977,8 +27000,8 @@
     "min_sdk": 30
    },
    "added": "2026-12-13",
-   "downloads": 500,
-   "updated": "2026-12-15"
+   "downloads": 600,
+   "updated": "2026-12-18"
   },
   {
    "id": "sfezsergey-sxsg-native",
@@ -27000,7 +27023,7 @@
     "vulkan": true
    },
    "added": "2026-12-13",
-   "downloads": 3400,
+   "downloads": 3500,
    "updated": "2026-12-08"
   },
   {
@@ -27021,7 +27044,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-13",
-   "downloads": 100,
+   "downloads": 120,
    "updated": "2026-12-16"
   },
   {
@@ -27043,7 +27066,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-13",
-   "downloads": 1500,
+   "downloads": 1700,
    "updated": "2026-12-17"
   },
   {
@@ -27070,7 +27093,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 140,
+   "downloads": 160,
    "updated": "2026-12-07"
   },
   {
@@ -27147,7 +27170,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 13000,
+   "downloads": 14000,
    "updated": "2026-12-16",
    "requirements": {
     "abi": [
@@ -27208,7 +27231,7 @@
     "n64"
    ],
    "added": "2026-12-13",
-   "downloads": 310,
+   "downloads": 340,
    "updated": "2026-11-24",
    "package": "com.costelinhagames.wreckedmetal.debug",
    "requirements": {
@@ -27243,7 +27266,7 @@
     "gcn"
    ],
    "added": "2026-12-13",
-   "downloads": 51,
+   "downloads": 57,
    "updated": "2026-12-12"
   },
   {
@@ -27257,7 +27280,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 260,
+   "downloads": 280,
    "updated": "2026-11-15",
    "package": "com.daniilvinogradov.dirt2",
    "requirements": {
@@ -27278,7 +27301,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 69,
+   "downloads": 70,
    "updated": "2026-10-29"
   },
   {
@@ -27292,7 +27315,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 61,
+   "downloads": 63,
    "updated": "2016-01-28"
   },
   {
@@ -27321,7 +27344,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 59
+   "downloads": 71
   },
   {
    "id": "lxnis-dmc4se-android",
@@ -27334,7 +27357,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 420,
+   "downloads": 450,
    "updated": "2026-12-13"
   },
   {
@@ -27388,7 +27411,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 620,
+   "downloads": 720,
    "updated": "2026-12-16"
   },
   {
@@ -27417,7 +27440,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 120,
+   "downloads": 130,
    "updated": "2026-12-01"
   },
   {
@@ -27431,7 +27454,7 @@
     "mobile"
    ],
    "added": "2026-12-13",
-   "downloads": 1000,
+   "downloads": 1100,
    "updated": "2026-12-01"
   },
   {
@@ -27445,7 +27468,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 38,
+   "downloads": 42,
    "updated": "2026-11-13"
   },
   {
@@ -27459,7 +27482,7 @@
     "x360"
    ],
    "added": "2026-12-13",
-   "downloads": 620,
+   "downloads": 630,
    "updated": "2026-10-28"
   },
   {
@@ -27473,8 +27496,8 @@
     "switch"
    ],
    "added": "2026-12-13",
-   "downloads": 43,
-   "updated": "2026-12-01"
+   "downloads": 54,
+   "updated": "2026-12-17"
   },
   {
    "id": "ewing002-fury-of-the-furries-native",
@@ -27487,7 +27510,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 40,
+   "downloads": 0,
    "updated": "2026-11-29",
    "package": "org.furyport.fury",
    "pattern": "^FuryOfTheFurries-[\\d.]+-nodata\\.apk$",
@@ -27496,7 +27519,8 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "nobuild": true
   },
   {
    "id": "edremix-goal-amiga-pc-port-by-edremix",
@@ -27537,8 +27561,16 @@
     "ps2"
    ],
    "added": "2026-12-13",
-   "downloads": 6000,
-   "updated": "2026-12-11"
+   "downloads": 6700,
+   "updated": "2026-12-17",
+   "ra": true,
+   "package": "io.github.batinium.sarecomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "vancevcs-vcspc",
@@ -27566,7 +27598,7 @@
     "switch"
    ],
    "added": "2026-12-13",
-   "downloads": 30,
+   "downloads": 33,
    "updated": "2026-11-17"
   },
   {
@@ -27580,7 +27612,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 210,
+   "downloads": 230,
    "updated": "2026-11-30"
   },
   {
@@ -27608,8 +27640,8 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 34,
-   "updated": "2026-12-15"
+   "downloads": 36,
+   "updated": "2026-12-18"
   },
   {
    "id": "maximlopez-heartofdarkness-sdl",
@@ -27636,7 +27668,7 @@
     "3ds"
    ],
    "added": "2026-12-13",
-   "downloads": 2400,
+   "downloads": 2500,
    "updated": "2026-12-12",
    "package": "io.github.popzol.heavenfall",
    "pattern": "(?i)^Heavenfall-android\\.apk$",
@@ -27686,7 +27718,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 680,
+   "downloads": 730,
    "updated": "2026-12-03"
   },
   {
@@ -27700,7 +27732,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 61,
+   "downloads": 69,
    "updated": "2026-11-28",
    "package": "io.openloco.android",
    "pattern": "^locomotion-android-.*\\.apk$",
@@ -27722,7 +27754,7 @@
     "nes"
    ],
    "added": "2026-12-13",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2022-03-21"
   },
   {
@@ -27750,8 +27782,15 @@
     "mobile"
    ],
    "added": "2026-12-13",
-   "downloads": 67,
-   "updated": "2026-11-28"
+   "downloads": 80,
+   "updated": "2026-11-28",
+   "package": "com.Nexon.MapleThief",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "10yukine-meridian",
@@ -27764,7 +27803,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-12-07"
   },
   {
@@ -27779,7 +27818,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 150
+   "downloads": 160
   },
   {
    "id": "mekcck-mhgu-relink",
@@ -27805,7 +27844,7 @@
     "switch"
    ],
    "added": "2026-12-13",
-   "downloads": 46,
+   "downloads": 50,
    "updated": "2026-11-24"
   },
   {
@@ -27820,7 +27859,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 79,
+   "downloads": 81,
    "ra": true
   },
   {
@@ -27861,7 +27900,7 @@
     "og xbox"
    ],
    "added": "2026-12-13",
-   "downloads": 46,
+   "downloads": 56,
    "updated": "2026-11-17"
   },
   {
@@ -27889,7 +27928,7 @@
     "x360"
    ],
    "added": "2026-12-13",
-   "downloads": 230,
+   "downloads": 280,
    "updated": "2026-12-07",
    "package": "com.portaliance.mua",
    "pattern": "^mua-android-[\\d.]+\\.apk$",
@@ -27911,7 +27950,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 350,
+   "downloads": 360,
    "updated": "2026-12-15"
   },
   {
@@ -27939,7 +27978,7 @@
     "n64"
    ],
    "added": "2026-12-13",
-   "downloads": 210,
+   "downloads": 220,
    "updated": "2026-12-12",
    "package": "com.blitzrecomp.newblitz",
    "pattern": "(?i)^NewBlitz-v[\\d.]+-Android\\.apk$",
@@ -27961,7 +28000,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 44,
+   "downloads": 46,
    "updated": "2026-12-12"
   },
   {
@@ -27975,7 +28014,7 @@
     "nds"
    ],
    "added": "2026-12-13",
-   "downloads": 71,
+   "downloads": 81,
    "updated": "2026-12-13"
   },
   {
@@ -27989,7 +28028,7 @@
     "switch"
    ],
    "added": "2026-12-13",
-   "downloads": 56,
+   "downloads": 94,
    "updated": "2026-11-24"
   },
   {
@@ -28003,7 +28042,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 15,
+   "downloads": 13,
    "updated": "2026-10-07"
   },
   {
@@ -28017,7 +28056,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 47,
+   "downloads": 48,
    "updated": "2026-11-29"
   },
   {
@@ -28031,7 +28070,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 98,
+   "downloads": 100,
    "updated": "2026-12-05"
   },
   {
@@ -28059,8 +28098,8 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 120,
-   "updated": "2026-12-06"
+   "downloads": 140,
+   "updated": "2026-12-17"
   },
   {
    "id": "open-gd-opengd",
@@ -28149,7 +28188,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-12-09"
   },
   {
@@ -28163,7 +28202,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 1700,
+   "downloads": 1800,
    "updated": "2026-12-15"
   },
   {
@@ -28205,7 +28244,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 120
+   "downloads": 130
   },
   {
    "id": "ssunnking-open-nectar-pikmin-decompilation-linux-port",
@@ -28218,7 +28257,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 16000,
+   "downloads": 17000,
    "updated": "2026-11-30",
    "package": "org.opennectar",
    "requirements": {
@@ -28267,7 +28306,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 900,
+   "downloads": 920,
    "updated": "2026-12-01"
   },
   {
@@ -28281,7 +28320,7 @@
     "nds"
    ],
    "added": "2026-12-13",
-   "downloads": 36,
+   "downloads": 43,
    "updated": "2026-12-04",
    "package": "io.github.portemonnitro.portemon",
    "pattern": "^portemon-nitro-[\\d.]+-android\\.apk$",
@@ -28303,7 +28342,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 52,
+   "downloads": 53,
    "updated": "2026-11-25"
   },
   {
@@ -28331,7 +28370,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 3900,
+   "downloads": 4000,
    "updated": "2026-10-14"
   },
   {
@@ -28345,7 +28384,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-11-15"
   },
   {
@@ -28359,7 +28398,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 7200,
+   "downloads": 7700,
    "updated": "2026-12-13"
   },
   {
@@ -28415,7 +28454,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 2800,
+   "downloads": 2900,
    "updated": "2026-12-13"
   },
   {
@@ -28494,7 +28533,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 29,
+   "downloads": 33,
    "updated": "2026-12-01"
   },
   {
@@ -28508,7 +28547,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 43,
+   "downloads": 45,
    "updated": "2026-11-27",
    "package": "io.github.michelplima.severedchains",
    "pattern": "^severed-chains-android-[\\d.]+\\.apk$",
@@ -28544,7 +28583,7 @@
     "switch"
    ],
    "added": "2026-12-13",
-   "downloads": 660,
+   "downloads": 690,
    "updated": "2026-12-08"
   },
   {
@@ -28558,7 +28597,7 @@
     "gcn"
    ],
    "added": "2026-12-13",
-   "downloads": 90,
+   "downloads": 93,
    "updated": "2026-12-11"
   },
   {
@@ -28572,7 +28611,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 44,
+   "downloads": 48,
    "updated": "2026-12-11"
   },
   {
@@ -28586,7 +28625,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 57,
+   "downloads": 21,
    "updated": "2026-10-26",
    "ra": true
   },
@@ -28615,7 +28654,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 37,
+   "downloads": 41,
    "updated": "2026-11-29"
   },
   {
@@ -28643,7 +28682,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 770,
+   "downloads": 800,
    "updated": "2026-12-17"
   },
   {
@@ -28685,7 +28724,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-11-17",
    "ra": true,
    "package": "org.startropics.nativeport",
@@ -28707,8 +28746,15 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 29,
-   "updated": "2026-12-04"
+   "downloads": 52,
+   "updated": "2026-12-04",
+   "package": "org.superbhunchout.spo",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "gusdslara-supermonkeyballjr-recomp",
@@ -28721,7 +28767,7 @@
     "gba"
    ],
    "added": "2026-12-13",
-   "downloads": 150,
+   "downloads": 160,
    "updated": "2026-12-15"
   },
   {
@@ -28735,7 +28781,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-10-23"
   },
   {
@@ -28763,7 +28809,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 6300,
+   "downloads": 6400,
    "updated": "2026-06-13"
   },
   {
@@ -28820,7 +28866,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-11-27"
   },
   {
@@ -28834,7 +28880,7 @@
     "x360"
    ],
    "added": "2026-12-13",
-   "downloads": 110,
+   "downloads": 120,
    "updated": "2026-11-08"
   },
   {
@@ -28848,8 +28894,15 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 20,
-   "updated": "2026-11-29"
+   "downloads": 26,
+   "updated": "2026-11-29",
+   "package": "org.tristanport.tristan",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "alikmakanmie-usm-xbox-recomp",
@@ -28862,7 +28915,7 @@
     "og xbox"
    ],
    "added": "2026-12-13",
-   "downloads": 130,
+   "downloads": 160,
    "updated": "2026-11-27"
   },
   {
@@ -28876,7 +28929,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 420,
+   "downloads": 490,
    "updated": "2026-12-17",
    "ra": true,
    "package": "io.github.aligothenburg.vagrantstory",
@@ -28899,7 +28952,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-12-16"
   },
   {
@@ -28928,7 +28981,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 31
+   "downloads": 33
   },
   {
    "id": "arewhyand-white-album-2-mobile-port",
@@ -28941,7 +28994,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 420,
+   "downloads": 430,
    "updated": "2026-12-14"
   },
   {
@@ -28955,7 +29008,7 @@
     "other"
    ],
    "added": "2026-12-13",
-   "downloads": 47,
+   "downloads": 52,
    "updated": "2026-12-10"
   },
   {
@@ -28970,7 +29023,7 @@
    ],
    "added": "2026-12-13",
    "nobuild": true,
-   "downloads": 28,
+   "downloads": 34,
    "package": "com.awkto.zeliard.port",
    "pattern": "^zeliard-port-.*android.*\\.apk$",
    "requirements": {
@@ -28991,7 +29044,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 300,
+   "downloads": 340,
    "updated": "2026-12-13",
    "package": "ch.plum.fieldsofmistria",
    "pattern": "^FieldsOfMistria-Android-Lazy-[\\d.]+\\.apk$",
@@ -29014,7 +29067,7 @@
     "pc"
    ],
    "added": "2026-12-13",
-   "downloads": 13,
+   "downloads": 14,
    "updated": "2026-12-12"
   },
   {
@@ -29035,7 +29088,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 250,
+   "downloads": 280,
    "updated": "2026-12-15"
   },
   {
@@ -29056,7 +29109,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 220,
+   "downloads": 250,
    "updated": "2026-11-25"
   },
   {
@@ -29078,7 +29131,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 540,
+   "downloads": 560,
    "updated": "2026-11-07"
   },
   {
@@ -29099,7 +29152,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 160,
+   "downloads": 180,
    "updated": "2026-11-19"
   },
   {
@@ -29121,7 +29174,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 550,
+   "downloads": 570,
    "updated": "2026-12-15"
   },
   {
@@ -29142,7 +29195,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 350,
+   "downloads": 390,
    "updated": "2026-12-14"
   },
   {
@@ -29164,7 +29217,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-12-16"
   },
   {
@@ -29186,7 +29239,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 1700,
+   "downloads": 1900,
    "updated": "2026-11-25"
   },
   {
@@ -29207,7 +29260,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-10-24"
   },
   {
@@ -29229,7 +29282,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 300,
+   "downloads": 310,
    "updated": "2026-12-15"
   },
   {
@@ -29251,7 +29304,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 310,
+   "downloads": 340,
    "updated": "2026-11-22"
   },
   {
@@ -29273,7 +29326,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-12-16"
   },
   {
@@ -29295,7 +29348,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 400,
+   "downloads": 420,
    "updated": "2026-11-22"
   },
   {
@@ -29317,7 +29370,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 810,
+   "downloads": 840,
    "updated": "2026-12-12"
   },
   {
@@ -29360,7 +29413,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 450,
+   "downloads": 460,
    "updated": "2026-11-20"
   },
   {
@@ -29381,7 +29434,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-11-02"
   },
   {
@@ -29403,7 +29456,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 690,
+   "downloads": 730,
    "updated": "2026-12-05"
   },
   {
@@ -29424,7 +29477,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 19,
+   "downloads": 21,
    "updated": "2026-10-03"
   },
   {
@@ -29447,7 +29500,7 @@
     "vulkan": true
    },
    "added": "2026-12-14",
-   "downloads": 770,
+   "downloads": 800,
    "updated": "2026-12-04"
   },
   {
@@ -29469,7 +29522,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 490,
+   "downloads": 500,
    "updated": "2026-11-15"
   },
   {
@@ -29490,8 +29543,8 @@
     "min_sdk": 24
    },
    "added": "2026-12-14",
-   "downloads": 76,
-   "updated": "2026-11-19"
+   "downloads": 91,
+   "updated": "2026-12-18"
   },
   {
    "id": "meandmydawgcoco-collab-sticker-star-pc",
@@ -29504,8 +29557,8 @@
     "nds"
    ],
    "added": "2026-12-14",
-   "downloads": 270,
-   "updated": "2026-12-17"
+   "downloads": 340,
+   "updated": "2026-12-18"
   },
   {
    "id": "dr-89-time-crisis-vr",
@@ -29551,7 +29604,7 @@
     "xbox360"
    ],
    "added": "2026-12-14",
-   "downloads": 610,
+   "downloads": 700,
    "updated": "2026-12-13",
    "package": "ch.plum.dishonoredrecomp",
    "pattern": "^Dishonored-Android-[\\d.]+-lazy\\.apk$",
@@ -29574,7 +29627,7 @@
     "pc"
    ],
    "added": "2026-12-14",
-   "downloads": 56,
+   "downloads": 68,
    "updated": "2026-12-13"
   },
   {
@@ -29589,7 +29642,7 @@
     "pc"
    ],
    "added": "2026-12-14",
-   "downloads": 160,
+   "downloads": 170,
    "updated": "2026-12-14",
    "package": "ch.plum.kcd2",
    "pattern": "^KingdomComeDeliverance2-Android-Lazy-[\\d.]+\\.apk$",
@@ -29629,7 +29682,7 @@
     "switch"
    ],
    "added": "2026-12-14",
-   "downloads": 46,
+   "downloads": 50,
    "updated": "2026-12-13",
    "package": "ch.plum.rustler",
    "pattern": "^Rustler-Android-[\\d.]+-lazy\\.apk$",
@@ -29654,8 +29707,15 @@
     "switch"
    ],
    "added": "2026-12-14",
-   "downloads": 680,
-   "updated": "2026-12-12"
+   "downloads": 730,
+   "updated": "2026-12-12",
+   "package": "com.plum.se64",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "zwaetschge-the-oregon-trail-android",
@@ -29670,7 +29730,7 @@
     "mobile"
    ],
    "added": "2026-12-14",
-   "downloads": 45,
+   "downloads": 50,
    "updated": "2026-12-14",
    "package": "ch.plum.oregontrail",
    "pattern": "^TheOregonTrail-Android-Lazy-[\\d.]+\\.apk$",
@@ -29771,8 +29831,8 @@
    },
    "ra": true,
    "added": "2026-12-14",
-   "downloads": 16,
-   "updated": "2026-12-05"
+   "downloads": 18,
+   "updated": "2026-12-17"
   },
   {
    "id": "nihilspire-secret-of-mana-dual",
@@ -29840,7 +29900,7 @@
    },
    "added": "2026-12-15",
    "nobuild": true,
-   "downloads": 100
+   "downloads": 140
   },
   {
    "id": "zwaetschge-bioshock-infinite-android-recomp",
@@ -29862,7 +29922,7 @@
     "vulkan": true
    },
    "added": "2026-12-15",
-   "downloads": 400,
+   "downloads": 450,
    "updated": "2026-12-14"
   },
   {
@@ -29885,7 +29945,7 @@
     "vulkan": true
    },
    "added": "2026-12-15",
-   "downloads": 210,
+   "downloads": 260,
    "updated": "2026-12-14"
   },
   {
@@ -29907,7 +29967,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 43,
+   "downloads": 45,
    "updated": "2026-12-12"
   },
   {
@@ -29929,7 +29989,7 @@
     "min_sdk": 26
    },
    "added": "2026-12-15",
-   "downloads": 15,
+   "downloads": 24,
    "updated": "2026-10-12"
   },
   {
@@ -29951,8 +30011,8 @@
     "min_sdk": 26
    },
    "added": "2026-12-15",
-   "downloads": 45,
-   "updated": "2026-12-13"
+   "downloads": 67,
+   "updated": "2026-12-17"
   },
   {
    "id": "erickmendes22-driveclub-recomp-arm64-aot",
@@ -29974,7 +30034,7 @@
     "vulkan": true
    },
    "added": "2026-12-15",
-   "downloads": 280,
+   "downloads": 300,
    "updated": "2026-12-10"
   },
   {
@@ -29996,7 +30056,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-15",
-   "downloads": 380,
+   "downloads": 420,
    "updated": "2026-12-17"
   },
   {
@@ -30018,7 +30078,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 36,
+   "downloads": 40,
    "updated": "2026-12-12"
   },
   {
@@ -30040,7 +30100,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 92,
+   "downloads": 97,
    "updated": "2026-12-15"
   },
   {
@@ -30062,7 +30122,7 @@
     "min_sdk": 26
    },
    "added": "2026-12-15",
-   "downloads": 1700,
+   "downloads": 2000,
    "updated": "2026-12-15"
   },
   {
@@ -30084,7 +30144,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-15",
-   "downloads": 190,
+   "downloads": 210,
    "updated": "2026-12-14"
   },
   {
@@ -30107,7 +30167,7 @@
     "vulkan": true
    },
    "added": "2026-12-15",
-   "downloads": 670,
+   "downloads": 750,
    "updated": "2026-12-13"
   },
   {
@@ -30129,7 +30189,7 @@
     "min_sdk": 26
    },
    "added": "2026-12-15",
-   "downloads": 81,
+   "downloads": 97,
    "updated": "2026-12-13"
   },
   {
@@ -30151,7 +30211,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 26,
+   "downloads": 29,
    "updated": "2026-12-12"
   },
   {
@@ -30172,7 +30232,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 29,
+   "downloads": 37,
    "updated": "2026-12-06"
   },
   {
@@ -30193,7 +30253,7 @@
     ]
    },
    "added": "2026-12-14",
-   "downloads": 32,
+   "downloads": 41,
    "updated": "2026-12-06"
   },
   {
@@ -30235,7 +30295,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-14",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-12-02"
   },
   {
@@ -30266,7 +30326,7 @@
     "min_sdk": 30
    },
    "added": "2026-12-14",
-   "downloads": 7000,
+   "downloads": 7100,
    "updated": "2026-11-23",
    "ra": true
   },
@@ -30332,8 +30392,8 @@
     "vulkan": true
    },
    "added": "2026-12-15",
-   "downloads": 2800,
-   "updated": "2026-12-16"
+   "downloads": 3900,
+   "updated": "2026-12-18"
   },
   {
    "id": "guandor-balatro-lite",
@@ -30354,7 +30414,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-15",
-   "downloads": 380,
+   "downloads": 440,
    "updated": "2026-12-14"
   },
   {
@@ -30368,7 +30428,7 @@
     "pc"
    ],
    "added": "2026-12-15",
-   "downloads": 170,
+   "downloads": 200,
    "updated": "2026-12-14"
   },
   {
@@ -30382,7 +30442,7 @@
     "x360"
    ],
    "added": "2026-12-15",
-   "downloads": 480,
+   "downloads": 550,
    "updated": "2026-12-11"
   },
   {
@@ -30396,7 +30456,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 410,
+   "downloads": 460,
    "updated": "2026-12-15"
   },
   {
@@ -30410,7 +30470,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 17,
+   "downloads": 19,
    "updated": "2026-12-12"
   },
   {
@@ -30424,8 +30484,15 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 25,
-   "updated": "2026-12-11"
+   "downloads": 68,
+   "updated": "2026-12-11",
+   "package": "org.ps2recomp.upandroid",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "maledict741-source-dovez-the-second-wave-recomp",
@@ -30438,7 +30505,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 32,
+   "downloads": 34,
    "updated": "2026-12-15"
   },
   {
@@ -30452,7 +30519,7 @@
     "pc"
    ],
    "added": "2026-12-15",
-   "downloads": 32,
+   "downloads": 34,
    "updated": "2026-12-15"
   },
   {
@@ -30466,7 +30533,7 @@
     "og xbox"
    ],
    "added": "2026-12-15",
-   "downloads": 55,
+   "downloads": 85,
    "updated": "2026-12-13"
   },
   {
@@ -30480,8 +30547,15 @@
     "mobile"
    ],
    "added": "2026-12-15",
-   "downloads": 350,
-   "updated": "2026-12-17"
+   "downloads": 410,
+   "updated": "2026-12-18",
+   "package": "com.ffdimensions.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "vinterus-flatout2-re",
@@ -30494,7 +30568,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 660,
+   "downloads": 710,
    "updated": "2026-12-15"
   },
   {
@@ -30508,7 +30582,7 @@
     "pc"
    ],
    "added": "2026-12-15",
-   "downloads": 37,
+   "downloads": 9,
    "updated": "2026-12-12",
    "package": "org.hiigara.android",
    "pattern": "^hiigara-android\\.apk$",
@@ -30530,8 +30604,8 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 70,
-   "updated": "2026-12-16"
+   "downloads": 84,
+   "updated": "2026-12-18"
   },
   {
    "id": "ald3b4r4n-nephalem",
@@ -30544,7 +30618,7 @@
     "pc"
    ],
    "added": "2026-12-15",
-   "downloads": 77,
+   "downloads": 88,
    "updated": "2026-12-16"
   },
   {
@@ -30558,7 +30632,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 16,
+   "downloads": 17,
    "updated": "2026-12-06"
   },
   {
@@ -30572,7 +30646,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 8,
+   "downloads": 9,
    "updated": "2026-12-11"
   },
   {
@@ -30586,7 +30660,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 230,
+   "downloads": 270,
    "updated": "2026-12-16",
    "package": "com.risenrecomp.port",
    "pattern": "^risen-[\\d.]+\\.apk$",
@@ -30608,7 +30682,7 @@
     "switch"
    ],
    "added": "2026-12-15",
-   "downloads": 190,
+   "downloads": 210,
    "updated": "2026-12-13"
   },
   {
@@ -30622,8 +30696,8 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 13,
-   "updated": "2026-12-13"
+   "downloads": 23,
+   "updated": "2026-12-17"
   },
   {
    "id": "drboombae-byte-volvision-dsr-switch-recomp",
@@ -30637,7 +30711,7 @@
    ],
    "added": "2026-12-15",
    "nobuild": true,
-   "downloads": 11
+   "downloads": 14
   },
   {
    "id": "nelynes-z2e-plus",
@@ -30650,7 +30724,7 @@
     "other"
    ],
    "added": "2026-12-15",
-   "downloads": 21,
+   "downloads": 22,
    "updated": "2026-12-14"
   },
   {
@@ -30672,7 +30746,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 170,
+   "downloads": 180,
    "updated": "2026-12-16"
   },
   {
@@ -30694,7 +30768,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 59,
+   "downloads": 76,
    "updated": "2026-12-09"
   },
   {
@@ -30716,7 +30790,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 80,
+   "downloads": 91,
    "updated": "2026-12-10"
   },
   {
@@ -30738,7 +30812,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 50,
+   "downloads": 64,
    "updated": "2026-12-13"
   },
   {
@@ -30760,7 +30834,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 170,
+   "downloads": 200,
    "updated": "2026-12-11"
   },
   {
@@ -30782,7 +30856,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-16",
-   "downloads": 150,
+   "downloads": 180,
    "updated": "2026-12-16"
   },
   {
@@ -30804,7 +30878,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 1400,
+   "downloads": 1500,
    "updated": "2026-12-09"
   },
   {
@@ -30827,8 +30901,8 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 7200,
-   "updated": "2026-12-17"
+   "downloads": 12000,
+   "updated": "2026-12-18"
   },
   {
    "id": "tepmnthar-mechcommanderreduxandroid",
@@ -30849,7 +30923,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 21,
+   "downloads": 23,
    "updated": "2026-12-15"
   },
   {
@@ -30872,7 +30946,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 950,
+   "downloads": 1200,
    "updated": "2026-12-17"
   },
   {
@@ -30895,7 +30969,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 190,
+   "downloads": 210,
    "updated": "2026-11-25"
   },
   {
@@ -30917,7 +30991,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-16",
-   "downloads": 92,
+   "downloads": 98,
    "updated": "2026-12-16"
   },
   {
@@ -30939,7 +31013,7 @@
     "min_sdk": 29
    },
    "added": "2026-12-16",
-   "downloads": 130,
+   "downloads": 140,
    "updated": "2026-12-15"
   },
   {
@@ -30962,7 +31036,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 940,
+   "downloads": 1600,
    "updated": "2026-12-15"
   },
   {
@@ -30984,7 +31058,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 32,
+   "downloads": 45,
    "updated": "2026-12-15"
   },
   {
@@ -31006,7 +31080,7 @@
     "min_sdk": 26
    },
    "added": "2026-12-16",
-   "downloads": 240,
+   "downloads": 250,
    "updated": "2026-11-11"
   },
   {
@@ -31028,7 +31102,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 200,
+   "downloads": 230,
    "updated": "2026-12-14"
   },
   {
@@ -31042,7 +31116,7 @@
     "ps2"
    ],
    "added": "2026-12-16",
-   "downloads": 84,
+   "downloads": 88,
    "updated": "2026-12-14"
   },
   {
@@ -31058,7 +31132,7 @@
     "mobile"
    ],
    "added": "2026-12-16",
-   "downloads": 140,
+   "downloads": 150,
    "updated": "2026-12-13"
   },
   {
@@ -31072,7 +31146,7 @@
     "ps3"
    ],
    "added": "2026-12-16",
-   "downloads": 720,
+   "downloads": 760,
    "updated": "2026-12-15",
    "ra": true
   },
@@ -31087,7 +31161,7 @@
     "saturn"
    ],
    "added": "2026-12-16",
-   "downloads": 190,
+   "downloads": 210,
    "updated": "2026-12-10"
   },
   {
@@ -31101,7 +31175,7 @@
     "other"
    ],
    "added": "2026-12-16",
-   "downloads": 33,
+   "downloads": 35,
    "updated": "2026-12-17"
   },
   {
@@ -31115,7 +31189,7 @@
     "other"
    ],
    "added": "2026-12-16",
-   "downloads": 34,
+   "downloads": 36,
    "updated": "2026-12-15"
   },
   {
@@ -31129,9 +31203,16 @@
     "gba"
    ],
    "added": "2026-12-16",
-   "downloads": 170,
+   "downloads": 200,
    "updated": "2026-12-14",
-   "ra": true
+   "ra": true,
+   "package": "io.gbrecompiled.sml2_dx",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "edremix-super-mario-land-dx-hd-pc-port",
@@ -31144,7 +31225,7 @@
     "gb"
    ],
    "added": "2026-12-16",
-   "downloads": 200,
+   "downloads": 240,
    "updated": "2026-12-14",
    "ra": true,
    "package": "io.gbrecompiled.sml_dx",
@@ -31167,7 +31248,7 @@
     "other"
    ],
    "added": "2026-12-16",
-   "downloads": 90,
+   "downloads": 160,
    "updated": "2026-12-14",
    "package": "io.github.dabdavis.umk3",
    "pattern": "^umk3-android\\.apk$",
@@ -31189,7 +31270,7 @@
     "other"
    ],
    "added": "2026-12-16",
-   "downloads": 85,
+   "downloads": 120,
    "updated": "2026-12-15"
   },
   {
@@ -31211,7 +31292,7 @@
     "min_sdk": 30
    },
    "added": "2026-12-16",
-   "downloads": 1600,
+   "downloads": 2900,
    "updated": "2026-12-17"
   },
   {
@@ -31234,8 +31315,8 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 190,
-   "updated": "2026-12-16"
+   "downloads": 270,
+   "updated": "2026-12-18"
   },
   {
    "id": "vita-recomps-re-nova",
@@ -31257,7 +31338,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 71,
+   "downloads": 83,
    "updated": "2026-12-15"
   },
   {
@@ -31280,7 +31361,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 3500,
+   "downloads": 4800,
    "updated": "2026-12-15"
   },
   {
@@ -31303,7 +31384,7 @@
     "vulkan": true
    },
    "added": "2026-12-16",
-   "downloads": 21000,
+   "downloads": 22000,
    "updated": "2026-12-14"
   },
   {
@@ -31325,7 +31406,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 58,
+   "downloads": 67,
    "updated": "2026-12-14"
   },
   {
@@ -31347,7 +31428,7 @@
     "min_sdk": 24
    },
    "added": "2026-12-16",
-   "downloads": 100,
+   "downloads": 160,
    "updated": "2026-12-17"
   },
   {
@@ -31361,7 +31442,7 @@
     "ps2"
    ],
    "added": "2026-12-16",
-   "downloads": 26,
+   "downloads": 29,
    "updated": "2026-12-14",
    "ra": true
   },
@@ -31376,7 +31457,7 @@
     "x360"
    ],
    "added": "2026-12-16",
-   "downloads": 11,
+   "downloads": 34,
    "updated": "2026-12-16"
   },
   {
@@ -31391,7 +31472,7 @@
    ],
    "added": "2026-12-16",
    "nobuild": true,
-   "downloads": 41
+   "downloads": 49
   },
   {
    "id": "edremix-donkey-kong-arcade-pc-port",
@@ -31411,7 +31492,9 @@
     ],
     "min_sdk": 24
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 89,
+   "updated": "2026-12-12"
   },
   {
    "id": "wootbeer-gvrecomp",
@@ -31432,7 +31515,9 @@
     "min_sdk": 30,
     "vulkan": true
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 100,
+   "updated": "2026-12-16"
   },
   {
    "id": "hachi23-unicorn-overlord-pc",
@@ -31453,7 +31538,9 @@
     "min_sdk": 31,
     "vulkan": true
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 210,
+   "updated": "2026-12-15"
   },
   {
    "id": "caderbyshire-virtua-racing-vita",
@@ -31473,7 +31560,9 @@
     ],
     "min_sdk": 24
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 72,
+   "updated": "2026-12-07"
   },
   {
    "id": "mario910-buzz-quizworld-recomp",
@@ -31494,7 +31583,9 @@
     "min_sdk": 29,
     "vulkan": true
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 74,
+   "updated": "2026-12-16"
   },
   {
    "id": "hcc35980-ai-fastfusion-recomp",
@@ -31515,7 +31606,9 @@
     "min_sdk": 30,
     "vulkan": true
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 110,
+   "updated": "2026-12-15"
   },
   {
    "id": "mokomis-open-grimdawn-android",
@@ -31536,7 +31629,9 @@
     "min_sdk": 29,
     "vulkan": true
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 260,
+   "updated": "2026-12-18"
   },
   {
    "id": "musouslime-severed-chains-android-lavitz-edition",
@@ -31556,7 +31651,9 @@
     ],
     "min_sdk": 24
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "nobuild": true,
+   "downloads": 130
   },
   {
    "id": "codepdbh-openaok-android-evolved",
@@ -31576,7 +31673,9 @@
     ],
     "min_sdk": 24
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 71,
+   "updated": "2026-12-16"
   },
   {
    "id": "stedmana-lanternborne",
@@ -31596,7 +31695,9 @@
     ],
     "min_sdk": 24
    },
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 25,
+   "updated": "2026-11-29"
   },
   {
    "id": "ald3b4r4n-ageofnostalgia",
@@ -31609,19 +31710,23 @@
     "pc",
     "mobile"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 79,
+   "updated": "2026-12-13"
   },
   {
    "id": "devzer0d4y-cod4ios-cod4ns",
    "name": "COD4iOS-COD4NS",
-   "repo": "DevZer0D4Y/COD4iOS-COD4NS",
+   "repo": "DevZer0D4Y/ReCoD4",
    "games": [
     "Call of Duty 4: Modern Warfare"
    ],
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 500,
+   "updated": "2026-12-01"
   },
   {
    "id": "thewwworm-cursedlands",
@@ -31633,7 +31738,9 @@
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 550,
+   "updated": "2026-12-18"
   },
   {
    "id": "thewwworm-demiurges",
@@ -31645,7 +31752,9 @@
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 180,
+   "updated": "2026-12-18"
   },
   {
    "id": "lovish-batya-diablo-2-resurrected-recomp-android",
@@ -31657,7 +31766,9 @@
    "consoles": [
     "switch"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 16,
+   "updated": "2026-12-16"
   },
   {
    "id": "moattic-dutyfree2000",
@@ -31669,7 +31780,17 @@
    "consoles": [
     "ps2"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 23,
+   "updated": "2026-12-18",
+   "package": "org.dutyfree2000",
+   "pattern": "^DutyFree2000Installer-.+-android-arm64\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "burnermanx-emotionalsense-metro",
@@ -31681,7 +31802,9 @@
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 35,
+   "updated": "2026-12-17"
   },
   {
    "id": "elkiro1311-ffpr-recompiled",
@@ -31693,19 +31816,23 @@
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 50,
+   "updated": "2026-12-18"
   },
   {
    "id": "retrogameworld-forgotten-sands-recompiled",
    "name": "Forgotten-Sands-Recompiled",
-   "repo": "retrogameworld/Forgotten-Sands-Recompiled",
+   "repo": "retrogameworld/ForgottenSands",
    "games": [
     "Prince of Persia: The Forgotten Sands"
    ],
    "consoles": [
     "x360"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 240,
+   "updated": "2026-12-18"
   },
   {
    "id": "081944-hardcorpsurport",
@@ -31717,7 +31844,9 @@
    "consoles": [
     "x360"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 14,
+   "updated": "2026-12-16"
   },
   {
    "id": "moattic-monkeywars",
@@ -31729,19 +31858,31 @@
    "consoles": [
     "n64"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 75,
+   "updated": "2026-12-18",
+   "package": "org.monkeywars.game",
+   "pattern": "^MonkeyWars-[\\d.]+-android-universal\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   }
   },
   {
    "id": "jonhline-moonengine",
    "name": "MoonEngine",
-   "repo": "Jonhline/MoonEngine",
+   "repo": "CastleLine/MoonEngine",
    "games": [
     "Gran Turismo 4"
    ],
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 180,
+   "updated": "2026-12-08"
   },
   {
    "id": "kirby-letsgo-nightmare-creatures-decomp",
@@ -31753,7 +31894,9 @@
    "consoles": [
     "other"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 23,
+   "updated": "2026-12-03"
   },
   {
    "id": "sidreshot-openmerc",
@@ -31765,7 +31908,9 @@
    "consoles": [
     "pc"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 86,
+   "updated": "2026-12-08"
   },
   {
    "id": "tokeneffortports-pacificrecompiled",
@@ -31777,7 +31922,18 @@
    "consoles": [
     "x360"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 27,
+   "updated": "2026-12-16",
+   "package": "com.pacificrecompiled.app",
+   "pattern": "^PacificRecompiled-android-arm64-[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24,
+    "vulkan": true
+   }
   },
   {
    "id": "team-hippodrome-plethron",
@@ -31789,7 +31945,9 @@
    "consoles": [
     "n64"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 32,
+   "updated": "2026-12-13"
   },
   {
    "id": "shinigamy19-power-of-chaos-port",
@@ -31802,7 +31960,627 @@
     "pc",
     "mobile"
    ],
-   "added": "2026-12-17"
+   "added": "2026-12-17",
+   "downloads": 73,
+   "updated": "2026-12-18"
+  },
+  {
+   "id": "aziib-annomutationem-androidport",
+   "name": "ANNO: Mutationem",
+   "repo": "aziib/annomutationem-androidport",
+   "games": [
+    "ANNO: Mutationem"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.rama.anno",
+   "pattern": "^AnnoMutationem-Android-[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 29
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "jrsegrist-blast-decorps",
+   "name": "Blast Decorps",
+   "repo": "Jrsegrist/Blast-Decorps",
+   "games": [
+    "Blast Decorps"
+   ],
+   "consoles": [
+    "n64"
+   ],
+   "package": "io.github.jrsegrist.blastdecorps",
+   "pattern": "^BlastDecorps-[\\d.]+-android\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 29,
+    "vulkan": true
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "wootbeer-endorfundecomp",
+   "name": "Endorfun Decomp",
+   "repo": "wootbeer/endorfundecomp",
+   "games": [
+    "Endorfun Decomp"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "io.github.wootbeer.endorfun",
+   "pattern": "(?i)-android\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "fable2recomp-fable-return-to-albion",
+   "name": "Fable II and Fable III",
+   "repo": "Fable2Recomp/Fable-Return-to-Albion",
+   "games": [
+    "Fable II and Fable III"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "org.refii.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "prdnid-fs2-android",
+   "name": "FIFA Street 2",
+   "repo": "PrdnID/FS2-Android",
+   "games": [
+    "FIFA Street 2"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "Recomp.PrdnID.FifaStreet2",
+   "pattern": "^FIFAStreet2-[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 29,
+    "vulkan": true
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "fridinator1-fswlauncher",
+   "name": "FSW Launcher",
+   "repo": "FridiNaTor1/FSWLauncher",
+   "games": [
+    "FSW Launcher"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "org.fswlauncher.android",
+   "pattern": "^FSWLauncher-Android\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 28,
+    "vulkan": true
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "petexy-golden-fist-launcher",
+   "name": "Golden Fist Launcher",
+   "repo": "Petexy/Golden-Fist-Launcher",
+   "games": [
+    "Golden Fist Launcher"
+   ],
+   "consoles": [
+    "wiiu"
+   ],
+   "package": "io.github.petexy.goldenfist",
+   "pattern": "(?i)-android-arm64\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 33,
+    "vulkan": true
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "nicekaleido-thor-raider-2",
+   "name": "Thor Raider IV-VI",
+   "repo": "NiceKaleido/Thor_Raider_2",
+   "games": [
+    "Thor Raider IV-VI"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "dev.thorraider.tr456",
+   "pattern": "(?i)^ThorRaider-IV-VI-v[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "jenchenua-twilight-princess-hd-recomp",
+   "name": "Twilight Princess HD Recomp",
+   "repo": "jenchenUA/Twilight-Princess-HD-Recomp",
+   "games": [
+    "Twilight Princess HD Recomp"
+   ],
+   "consoles": [
+    "wiiu"
+   ],
+   "package": "org.tphdrecomp.tphd",
+   "pattern": "(?i)-android-arm64\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "aidrum-bejeweled-2-enhanced",
+   "name": "Bejeweled 2",
+   "repo": "aidrum/bejeweled-2-enhanced",
+   "games": [
+    "Bejeweled 2"
+   ],
+   "consoles": [
+    "ios"
+   ],
+   "package": "com.aidrum.bejeweled2",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "alihantoleuov23-cell-brc-android-port-touch",
+   "name": "Bomb Rush Cyberfunk",
+   "repo": "alihantoleuov23-cell/brc-android-port-touch",
+   "games": [
+    "Bomb Rush Cyberfunk"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "red.cyberhead.brc",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "aidrum-candy-flick-decomp",
+   "name": "Om Non: Candy Flick",
+   "repo": "aidrum/candy-flick-decomp",
+   "games": [
+    "Om Non: Candy Flick"
+   ],
+   "consoles": [
+    "ios"
+   ],
+   "package": "com.aidrum.candyflick",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "guillaumemonet-fears-java",
+   "name": "Fears",
+   "repo": "guillaumemonet/fears-java",
+   "games": [
+    "Fears"
+   ],
+   "consoles": [
+    "amiga"
+   ],
+   "package": "io.github.guillaumemonet.fears",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "moonshadow898-feeding-frenzy-2-android-edition",
+   "name": "Feeding Frenzy 2",
+   "repo": "moonshadow898/Feeding-Frenzy-2-android-edition",
+   "games": [
+    "Feeding Frenzy 2"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "com.ff2recomp.android",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "ch1ppyone-floigan-bros-recomp",
+   "name": "Floigan Bros. Episode 1",
+   "repo": "ch1ppyone/floigan-bros-recomp",
+   "games": [
+    "Floigan Bros. Episode 1"
+   ],
+   "consoles": [
+    "dreamcast"
+   ],
+   "package": "dev.ch1ppy.floiganbros",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "eendor-purble-place-android-recomp",
+   "name": "Purble Place",
+   "repo": "eendor/purble-place-android-recomp",
+   "games": [
+    "Purble Place"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "package": "org.eendor.purbleplace.recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "typingturtle-red-three",
+   "name": "Star Wars: Rogue Squadron 3 - Rebel Strike",
+   "repo": "TypingTurtle/red_three",
+   "games": [
+    "Star Wars: Rogue Squadron 3 - Rebel Strike"
+   ],
+   "consoles": [
+    "gamecube"
+   ],
+   "package": "io.github.typingturtle.redthree",
+   "pattern": "\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "davydovdaniil4406-prog-sm3-android-staticrecomp",
+   "name": "Spider-Man 3",
+   "repo": "davydovdaniil4406-prog/sm3-android-staticrecomp",
+   "games": [
+    "Spider-Man 3"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "studio.deimos.sm3recomp",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "anhot11-mk3-mobile",
+   "name": "UMK3 Rust (anhot11)",
+   "repo": "anhot11/mk3-mobile",
+   "games": [
+    "UMK3 Rust"
+   ],
+   "consoles": [
+    "arcade"
+   ],
+   "package": "com.ea.game.umk3",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 26
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "biigdrong-borderlands2-mobile",
+   "name": "Borderlands 2 (biigdrong)",
+   "repo": "biigdrong/borderlands2-mobile",
+   "games": [
+    "Borderlands 2"
+   ],
+   "consoles": [
+    "xbox360"
+   ],
+   "package": "org.bl2.port",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24,
+    "vulkan": true
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "cameronstorer-mkdsrust",
+   "name": "MKDSrust (CameronStorer)",
+   "repo": "CameronStorer/MKDSrust",
+   "games": [
+    "Mario Kart DS"
+   ],
+   "consoles": [
+    "ds"
+   ],
+   "package": "com.mkdsrust.game",
+   "pattern": "^MKDSrust-android-usa\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "steinpdh-ocarina-native",
+   "name": "Ocarina Native (steinpdh)",
+   "repo": "steinpdh/ocarina-native",
+   "games": [
+    "Legends of Zelda Ocarina of Time"
+   ],
+   "consoles": [
+    "switch2"
+   ],
+   "package": "dev.ocarinanative",
+   "pattern": "^ocarina-native-[\\d.]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "saulob-dragons-crown-pro-pc",
+   "name": "Open Crown (saulob)",
+   "repo": "saulob/dragons-crown-pro-pc",
+   "games": [
+    "Open Crown"
+   ],
+   "consoles": [
+    "ps4"
+   ],
+   "package": "io.github.dragonscrownpropc",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "mininxd-mc3d-remix-android",
+   "name": "MC3D Remix (mininxd)",
+   "repo": "mininxd/MC3D-Remix-Android",
+   "games": [
+    "Midnight Club 3: DUB Edition Remix"
+   ],
+   "consoles": [
+    "xbox"
+   ],
+   "package": "io.github.mininxd.midnightclub3remixrecomp",
+   "pattern": "^mc3dr-v[\\d.]+-[0-9a-f]+\\.apk$",
+   "requirements": {
+    "abi": [
+     "arm64-v8a"
+    ],
+    "min_sdk": 24
+   },
+   "added": "2026-12-18"
+  },
+  {
+   "id": "afrowebster-1nsane-android-port",
+   "name": "1nsane",
+   "repo": "afrowebster/1nsane-Android-port",
+   "games": [
+    "1NSANE"
+   ],
+   "consoles": [
+    "mobile"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "hufurfufur-64xgp2",
+   "name": "64xGP2",
+   "repo": "hufurfufur/64xGP2",
+   "games": [
+    "Grand Prix 2"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "dpusceddu-blackvr",
+   "name": "Black",
+   "repo": "dpusceddu/BlackVR",
+   "games": [
+    "Black"
+   ],
+   "consoles": [
+    "mobile"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "robotdevl1-cab603",
+   "name": "Cab603",
+   "repo": "robotdevl1/Cab603",
+   "games": [
+    "Daytona USA 2: Power Edition"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "afrowebster-carmageddon-2-android-port",
+   "name": "Carmageddon II: Carpocalypse Now",
+   "repo": "afrowebster/Carmageddon-2-Android-port",
+   "games": [
+    "Carmageddon 2: Carpocalypse Now"
+   ],
+   "consoles": [
+    "mobile"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "dimobox-official-dimobox-hr-recompilated",
+   "name": "Dimobox-HR-recompilated",
+   "repo": "Dimobox-official/Dimobox-HR-recompilated",
+   "games": [
+    "Hard Reset Redux"
+   ],
+   "consoles": [
+    "pc"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "ikadmium-hdfury-recomp",
+   "name": "hdfury-recomp",
+   "repo": "iKadmium/hdfury-recomp",
+   "games": [
+    "WipEout HD Fury"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "aziib-rivercitygirls1-androidport",
+   "name": "rivercitygirls1-androidport",
+   "repo": "aziib/rivercitygirls1-androidport",
+   "games": [
+    "River City Girls"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "lancesweatpants-strikers-quest-mr",
+   "name": "Super Mario Strikers",
+   "repo": "LanceSweatpants/Strikers-Quest-MR",
+   "games": [
+    "Super Mario Strikers"
+   ],
+   "consoles": [
+    "gcn",
+    "mobile"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "wndwsqrrl-tigerwoods05-recomp",
+   "name": "TigerWoods05-recomp",
+   "repo": "Wndwsqrrl/TigerWoods05-recomp",
+   "games": [
+    "Tiger Woods PGA TOUR 2005"
+   ],
+   "consoles": [
+    "other"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "ivanprestef2-vrallyr3comp",
+   "name": "VRallyR3comp",
+   "repo": "Ivanprestef2/VRallyR3comp",
+   "games": [
+    "V-Rally 3"
+   ],
+   "consoles": [
+    "gba"
+   ],
+   "added": "2026-12-18"
+  },
+  {
+   "id": "hueponik-ship3out",
+   "name": "WipEout 3: Special Edition",
+   "repo": "hueponik/ship3out",
+   "games": [
+    "WipEout 3: Special Edition"
+   ],
+   "consoles": [
+    "ps1"
+   ],
+   "added": "2026-12-18"
   }
  ]
 }
