@@ -372,8 +372,9 @@ window.thorQuickPlay = function(tile){
 
 function thorPlayButtonHtml(){
   if(!thorBridge) return '';
-  return `<div class="play-row"><button class="btn-view-achievements btn-play-thor" id="modal-play-btn"><span class="arrow">▶</span> Play on this device</button>
-    <button class="btn-emu" id="modal-emu-btn" aria-label="Emulator for this game" title="Emulator for this game"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7.5 6h9A5.5 5.5 0 0 1 22 11.5v2a4.5 4.5 0 0 1-8 2.8 1.6 1.6 0 0 0-1.2-.5h-1.6a1.6 1.6 0 0 0-1.2.5A4.5 4.5 0 0 1 2 13.5v-2A5.5 5.5 0 0 1 7.5 6zM7 9v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9H7zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></button></div>
+  // Play with an arrow on its end for the emulator; the Controls button joins them when the console has one (controls-card.js)
+  return `<div class="play-row split"><button class="btn-view-achievements btn-play-thor" id="modal-play-btn"><span class="arrow">▶</span> <span class="play-text">Play on this device</span></button>
+    <button class="btn-emu" id="modal-emu-btn" aria-label="Change emulator" title="Change emulator"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
       <div class="thor-play-msg" id="modal-play-msg" style="display:none;"></div>
       <div id="modal-port"></div>`;
 }
@@ -603,14 +604,15 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     btn.disabled = true;
     btn.classList.add('no-rom');
     btn.innerHTML = 'Not located on this device';
-    if(emuBtn0) emuBtn0.style.display = 'none';
+    if(emuBtn0){ emuBtn0.style.display = 'none'; emuBtn0.parentElement.classList.remove('split'); }
 
     const playable = () => {
       btn.disabled = false;
       btn.classList.remove('no-rom');
       btn.style.display = '';
-      btn.innerHTML = '<span class="arrow">\u25b6</span> Play on this device';
-      if(emuBtn0) emuBtn0.style.display = '';
+      btn.innerHTML = '<span class="arrow">\u25b6</span> <span class="play-text">Play on this device</span>';
+      if(emuBtn0){ emuBtn0.style.display = ''; emuBtn0.parentElement.classList.add('split'); }
+      thorEmuChanged(btn, info);
       card.querySelectorAll('.pc-get').forEach(el => el.remove()); // found after all: Get from PC isn't needed
     };
 
@@ -660,12 +662,19 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   });
 }
 
+// Tells the Play row which emulator to name, and whose controls to show, after either may have changed.
+function thorEmuChanged(el, info){
+  const row = el && el.closest('.play-row');
+  if(row) row.dispatchEvent(new CustomEvent('emuchanged', { detail: info }));
+}
+
 function thorSetEmu(info, value, msg){
   let ok = false;
   try{ ok = thorBridge.setEmu(JSON.stringify(Object.assign({}, info, { value: value }))); }catch(e){}
   msg.style.display = 'block';
   msg.classList.toggle('error', !ok);
   msg.textContent = ok ? (value ? 'This game will now use the chosen emulator.' : 'This game uses the system default again.') : 'Could not save the choice.';
+  if(ok) thorEmuChanged(msg.parentElement.querySelector('#modal-play-btn'), info);
 }
 
 // A small list popup: rows of [label, action], plus Cancel.

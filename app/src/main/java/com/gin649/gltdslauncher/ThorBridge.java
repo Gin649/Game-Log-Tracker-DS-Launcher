@@ -1393,6 +1393,39 @@ final class ThorBridge {
         act.pickSaveFolder(emu);
     }
 
+    /** Asks for the folder an emulator shares in the picker, for the Controls card; then calls window.thorControlsFolder(). */
+    @JavascriptInterface
+    public void controlsPickFolder(String emu) {
+        act.pickControlsFolder(emu);
+    }
+
+    /** Forgets that folder again. */
+    @JavascriptInterface
+    public void controlsForgetFolder(String emu) {
+        ControlsReader.forgetTree(act, emu);
+    }
+
+    /**
+     * The emulator a game plays in and, when full, its button settings if they can be read, for the Controls card. The
+     * answer goes to window.thorDescription(reqId, json) (see ControlsReader).
+     */
+    @JavascriptInterface
+    public void controlsInfo(final String reqId, final String json, final boolean full) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String out = "{\"ok\":false}";
+                try {
+                    JSONObject o = new JSONObject(json);
+                    RomIndex.Rom rom = SaveManager.findRom(matchTitle(o), o.optString("console"), o.optString("file"));
+                    if (rom != null) out = ControlsReader.info(act, rom, full).toString();
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out);
+            }
+        });
+    }
+
     /** The systems that have ROMs, as [{folder, ra:[names], count}]. */
     @JavascriptInterface
     public String romSystems() {
@@ -1507,6 +1540,16 @@ final class ThorBridge {
     public String raCatalogList(int consoleId) {
         String s = RaCatalog.list(act, consoleId);
         return s == null ? "" : s;
+    }
+
+    /** RetroAchievements' IDs of the Arcade games that are Neo Geo games, as a JSON list (NeoGeoGames). */
+    @JavascriptInterface
+    public String neoGeoIds() {
+        try {
+            return NeoGeoGames.ids(act);
+        } catch (Exception e) {
+            return "[]";
+        }
     }
 
     /**

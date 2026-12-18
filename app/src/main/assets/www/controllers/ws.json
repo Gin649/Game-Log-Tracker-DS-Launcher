@@ -1,0 +1,19 @@
+{
+  "name": "WonderSwan",
+  "picture": "ws.webp",
+  "logo": "wonderswan",
+  "box": [130, 150, 460, 281.9],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "YU", "name": "Y cursor up", "line": "206,178 206,92 205,92", "at": [205, 92]},
+    {"id": "YL", "name": "Y cursor left", "line": "169,217 58,217 58,216", "at": [58, 216]},
+    {"id": "YR", "name": "Y cursor right", "line": "239,208 250,197 250,147 305,92", "at": [305, 92]},
+    {"id": "YD", "name": "Y cursor down", "line": "197,250 163,284 58,284", "at": [58, 284]},
+    {"id": "D", "name": "X cursor", "line": "177,375 174,378 52,378", "at": [52, 378]},
+    {"id": "Start", "name": "Start", "line": "359,393 359,470 359,470", "at": [359, 470], "tag": [332, 475.5, "end"]},
+    {"id": "A", "name": "A", "line": "569,341 670,341 670,341", "at": [670, 341]},
+    {"id": "B", "name": "B", "line": "530,379 530,470 530,470", "at": [530, 470]},
+    {"id": "Rot", "name": "Rotate screen", "opt": 1, "at": [225, 470], "tag": [198, 475.5, "end"], "captions": [["Rotate screen", 205, 512]]}
+  ]
+}

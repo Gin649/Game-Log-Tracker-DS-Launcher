@@ -1,0 +1,22 @@
+{
+  "name": "PlayStation Portable",
+  "picture": "psp.webp",
+  "logo": "psp",
+  "box": [120, 160, 480, 213.6],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "L", "name": "L", "line": "172,173 130,131 130,92", "at": [130, 92]},
+    {"id": "R", "name": "R", "line": "548,173 590,131 590,92", "at": [590, 92]},
+    {"id": "D", "name": "D-pad", "line": "143,257 52,257", "at": [52, 256.6]},
+    {"id": "S1", "name": "Analog stick", "line": "178,335 178,462 178,462", "at": [178, 462]},
+    {"id": "Tri", "name": "Triangle", "line": "553,219 603,170 670,170", "at": [670, 170]},
+    {"id": "Cir", "name": "Circle", "line": "581,247 587,240 670,240", "at": [670, 240]},
+    {"id": "Cro", "name": "Cross", "line": "553,293 571,310 670,310", "at": [670, 310]},
+    {"id": "Sq", "name": "Square", "line": "508,247 488,227 488,92", "at": [488, 92]},
+    {"id": "Select", "name": "Select", "line": "459,359 410,407 410,462", "at": [410, 462], "tag": [383, 467.5, "end"]},
+    {"id": "Start", "name": "Start", "line": "496,359 520,383 520,462", "at": [520, 462], "tag": [493, 467.5, "end"]},
+    {"id": "Menu", "name": "Menu", "opt": 1, "at": [292, 462], "captions": [["Menu", 292, 500]]},
+    {"id": "FF", "name": "Fast forward", "opt": 1, "at": [640, 462], "captions": [["Fast forward", 640, 500]]}
+  ]
+}

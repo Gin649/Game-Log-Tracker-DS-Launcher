@@ -1,0 +1,14 @@
+{
+  "name": "Master System",
+  "picture": "sms.webp",
+  "logo": "mastersystem",
+  "box": [120, 165, 480, 208.3],
+  "letters": [["1", 452.4, 298.6, 19, "#fff"], ["2", 530.6, 298.6, 19, "#fff"]],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "D-pad", "line": "193,268 52,268", "at": [52, 268]},
+    {"id": "1", "name": "1", "line": "452,316 452,462 452,462", "at": [452, 462]},
+    {"id": "2", "name": "2", "line": "555,292 670,292 670,292", "at": [670, 292]},
+    {"id": "Pause", "name": "Pause", "at": [270, 462], "tag": [243, 467.5, "end"], "captions": [["Pause, on the console", 250, 506]]}
+  ]
+}

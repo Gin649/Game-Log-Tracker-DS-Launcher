@@ -315,8 +315,10 @@ window.HELP_GUIDE = {
         <li><b>Hold Play</b> to choose another copy of the game, or a patched copy made in ROM Hacks.</li>
         <li>For <b>multi-disc games</b> the app asks which disc to start, or offers a playlist (.m3u) so the emulator can
         switch discs during the game.</li>
-        <li>The <b>controller button</b> next to Play chooses an emulator for this game only. Other games keep the
+        <li>Play names the emulator it uses. The <b>arrow</b> on its end chooses another one for this game only. Other games keep the
         system's setting.</li>
+        <li>The <b>controller</b> beside Play shows which button does what in that emulator. Arcade and a few older
+        consoles don't have one.</li>
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
       </ul>` },
     { h: 'ROM check', html: `
@@ -549,7 +551,7 @@ window.HELP_GUIDE = {
       <p>Once a day the app checks for updated emulator and console setups, so a newly supported emulator, or a fix
       for one that stopped starting, reaches you without an app update. It's used the next time the app opens.</p>` },
     { h: 'One emulator for one game', html: `
-      <p>Press the controller button next to Play in a game's profile and pick an emulator. Only that game uses it.
+      <p>Press the arrow on the end of Play in a game's profile and pick an emulator. Only that game uses it.
       Choose <b>Default</b> to go back to the system's setting.</p>` },
     { h: 'Your own launch commands', html: `
       <p>For an emulator the app doesn't know, or to start a console a different way, add a launch command on
@@ -689,7 +691,7 @@ window.HELP_GUIDE = {
       <p>If there's a message under Play, start there. If the emulator closes again, stays black or stops at its own
       menu, check these in order:</p>
       <ul>
-        <li><b>The emulator.</b> Try another one with the emulator button next to Play. It changes this game only.</li>
+        <li><b>The emulator.</b> Try another one with the arrow on the end of Play. It changes this game only.</li>
         <li><b>The RetroArch core.</b> RetroArch needs the right core for each console. In RetroArch, choose
         <b>Load Core</b>, then <b>Download a Core</b>.</li>
         <li><b>BIOS files.</b> Some consoles need them (see below).</li>

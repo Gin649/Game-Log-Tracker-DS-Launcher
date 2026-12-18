@@ -1,0 +1,16 @@
+{
+  "name": "TurboGrafx-16",
+  "picture": "tg.webp",
+  "logo": "pcengine",
+  "box": [120, 150, 480, 239.5],
+  "letters": [],
+  "notes": [],
+  "slots": [
+    {"id": "D", "name": "D-pad", "line": "164,300 52,300", "at": [52, 300]},
+    {"id": "Select", "name": "Select", "line": "321,317 250,390 250,462", "at": [250, 462], "tag": [223, 467.5, "end"]},
+    {"id": "Run", "name": "Run", "line": "393,318 406,332 406,462", "at": [406, 462], "tag": [379, 467.5, "end"], "captions": [["Run", 406, 502]]},
+    {"id": "II", "name": "II", "line": "469,335 469,462 468,462", "at": [468, 462]},
+    {"id": "I", "name": "I", "line": "540,317 670,317 670,318", "at": [670, 318]},
+    {"id": "Six", "name": "6-button mode", "opt": 1, "at": [640, 440], "captions": [["6-button mode", 640, 478]]}
+  ]
+}

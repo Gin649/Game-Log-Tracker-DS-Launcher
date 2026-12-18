@@ -330,8 +330,21 @@ let consolePrefsState = 0;   // 0 not loaded, 1 loading, 2 loaded
 // game keeps its own name for everything else (Play, its art, RetroAchievements).
 const PC_NAMES = new Set(['pc', 'windows', 'microsoftwindows', 'pcmicrosoftwindows', 'pcwindows', 'win',
   'dos', 'msdos', 'pcdos', 'pcmsdos']);
-function barConsole(name){
+// RetroAchievements puts Neo Geo games under Arcade; on the bar they get a Neo Geo console of their own. Which ones
+// they are comes from the app (NeoGeoGames.java), asked once.
+let neoGeoSet = null, neoGeoAsked = 0;
+function isNeoGeoGame(id){
+  // asked again a minute later while the list is empty: RetroAchievements' Arcade list may still be on its way
+  if(!neoGeoSet || (!neoGeoSet.size && Date.now() - neoGeoAsked > 60000)){
+    neoGeoAsked = Date.now();
+    neoGeoSet = new Set();
+    try{ if(thorBridge && typeof thorBridge.neoGeoIds === 'function') JSON.parse(thorBridge.neoGeoIds()).forEach(n => neoGeoSet.add(Number(n))); }catch(e){}
+  }
+  return neoGeoSet.has(Number(id));
+}
+function barConsole(name, g){
   const key = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if(key === 'arcade' && g && isNeoGeoGame(g.GameID || g.ID)) return 'Neo Geo';
   return PC_NAMES.has(key) ? 'PC' : name;
 }
 // A place in your order made before the PC consoles were joined: PC takes the place of the first of them.
@@ -366,7 +379,8 @@ const consoleLabel = sys => (consoleNames[sys] || sys);
 // Your order first, then any console you haven't placed yet by number of games.
 function orderedSystems(counts){
   const names = Object.keys(counts);
-  const rank = n => { const i = consoleOrder.indexOf(n); return i === -1 ? Infinity : i; };
+  // a Neo Geo tab you haven't placed yet goes right after Arcade, where its games were before
+  const rank = n => { const i = consoleOrder.indexOf(n); return i !== -1 ? i : n === 'Neo Geo' && consoleOrder.includes('Arcade') ? consoleOrder.indexOf('Arcade') + 0.5 : Infinity; };
   return names.sort((a, b) => {
     const ra = rank(a), rb = rank(b);
     if(ra !== rb) return ra === Infinity ? 1 : rb === Infinity ? -1 : ra - rb;
@@ -399,7 +413,7 @@ function arrangeConsoleList(){
   const counts = {}, inLib = new Set(), inBacklog = new Set();
   libraryData.forEach(g => {
     if(!g.ConsoleName) return;
-    const sys = barConsole(g.ConsoleName);
+    const sys = barConsole(g.ConsoleName, g);
     counts[sys] = (counts[sys] || 0) + 1;
     (isBacklogGame(g) ? inBacklog : inLib).add(sys);
   });
@@ -593,7 +607,7 @@ function renderSystemChips(){
     : activeTab === 'backlog'
     ? libraryData.filter(isBacklogGame)
     : libraryData.filter(g => !isBacklogGame(g) && !(activeTab === 'library' && libraryHideDone && isGameAwarded(g)));
-  source.forEach(g => { const sys = barConsole(g.ConsoleName); counts[sys] = (counts[sys] || 0) + 1; });
+  source.forEach(g => { const sys = barConsole(g.ConsoleName, g); counts[sys] = (counts[sys] || 0) + 1; });
   const yearTab = activeTab === 'year'; // Beaten stays in order of games beaten, with your tab names
   const systems = yearTab ? Object.keys(counts).sort((a, b) => counts[b] - counts[a]) : orderedSystems(counts);
   const label = consoleLabel; // your tab names are used here too
@@ -880,7 +894,7 @@ function renderLibrary(){
     !isSubsetGame(g) &&
     !(libraryHideDone && isGameAwarded(g)) &&
     foldText(g.Title).includes(searchVal) &&
-    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName, g) === systemFilter)
   );
   // playtime with port time added, for the games being shown (only the Playtime sort uses it)
   rows.forEach(g => { const e = ptWithPorts(g.GameID, estHoursCache[g.GameID]); g.estHours = (e && e.hours) ?? -1; });
@@ -1167,7 +1181,7 @@ function renderBacklog(){
   let rows = libraryData.filter(g =>
     isBacklogGame(g) &&
     foldText(g.Title).includes(searchVal) &&
-    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName, g) === systemFilter)
   );
   fillBacklogPoints(rows);
   const byTitle = compareTitles;
@@ -1245,12 +1259,12 @@ function renderByYear(){
   wireYearItems(el);
   const raBeaten = libraryData.filter(g => {
     if(g.customConsole || !g.HighestAwardKind || !g.HighestAwardDate) return false;
-    if(systemFilter !== 'All' && barConsole(g.ConsoleName) !== systemFilter) return false;
+    if(systemFilter !== 'All' && barConsole(g.ConsoleName, g) !== systemFilter) return false;
     return awardCountsInMode(g.HighestAwardKind, g.GameID);
   });
   const manualBeaten = libraryData.filter(g =>
     g.customConsole && g.manualBeaten && g.manualBeatenDate &&
-    (systemFilter === 'All' || barConsole(g.ConsoleName) === systemFilter)
+    (systemFilter === 'All' || barConsole(g.ConsoleName, g) === systemFilter)
   );
   const done = [...raBeaten, ...manualBeaten];
   if(done.length === 0){

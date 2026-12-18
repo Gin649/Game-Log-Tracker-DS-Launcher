@@ -49,7 +49,9 @@ final class CartArt {
      */
     static File find(Context ctx, String title, String console, String gameId, String cover, boolean hack, boolean tile) {
         if (title == null || console == null) return null;
-        String key = Matcher.compact(console) + ":" + Matcher.norm(title);
+        // a Neo Geo game is an Arcade game to RetroAchievements, but gets a Neo Geo cartridge, not the cabinet
+        boolean neo = isNeoGeo(ctx, console, gameId);
+        String key = (neo ? "neogeo" : Matcher.compact(console)) + ":" + Matcher.norm(title);
         if (key.length() < 3) return null;
         clearOld(ctx);
         File out = new File(dir(ctx), VERSION + hash(key) + ".webp");
@@ -76,7 +78,7 @@ final class CartArt {
             // a real picture of the cartridge or disc (not for systems that always use their own shell)
             CacheDb db = CacheDb.get(ctx);
             String missKey = "cart-miss4:" + key;
-            if (!hack && !shellOnly(console, systems) && !recentMiss(db.read(missKey))) {
+            if (!hack && !neo && !shellOnly(console, systems) && !recentMiss(db.read(missKey))) {
                 // the game's own folder says whether Japan's cartridge is the right one (Famicom yes, NES no)
                 boolean japan = rom != null && LaunchBoxArt.isJapanFolder(rom.sys.folder);
                 boolean unsure = false; // the network let us down, so "no picture" isn't certain
@@ -113,7 +115,7 @@ final class CartArt {
 
             // none: the console's blank shell with the game's cover in its label
             try {
-                return custom(ctx, key, systems, rom, console, title, gameId, cover, hack);
+                return custom(ctx, key, systems, rom, console, title, gameId, cover, hack, neo);
             } catch (Throwable t) {
                 return null;
             }
@@ -133,6 +135,15 @@ final class CartArt {
             if (SHELL_ONLY.contains(s.folder)) return true;
         }
         return false;
+    }
+
+    /** An Arcade game that is a Neo Geo game (NeoGeoGames): it gets the Neo Geo cartridge. */
+    static boolean isNeoGeo(Context ctx, String console, String gameId) {
+        try {
+            return isArcade(console) && NeoGeoGames.has(ctx, gameId);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** An arcade game: it gets the arcade cabinet, which lights up on the top screen when the game starts. */
@@ -178,10 +189,11 @@ final class CartArt {
      * shell and the cover you picked, so picking another cover (or swapping the shell) makes a new one.
      */
     private static File custom(Context ctx, String key, List<SystemMap.Sys> systems, RomIndex.Rom rom, String console,
-                               String title, String gameId, String cover, boolean hack) {
+                               String title, String gameId, String cover, boolean hack, boolean neo) {
         List<String> names = new ArrayList<String>();
         boolean arcade = isArcade(console);
-        if (arcade) names.add("arcade");
+        if (neo) names.add("neogeo");
+        else if (arcade) names.add("arcade");
         if (rom != null && !arcade) names.add(rom.sys.folder); // the folder the game is in comes first (Famicom before NES)
         for (SystemMap.Sys s : systems) {
             if (!s.hack && !names.contains(s.folder) && !arcade) names.add(s.folder);

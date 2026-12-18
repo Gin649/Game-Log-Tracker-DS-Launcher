@@ -1,0 +1,18 @@
+{
+  "name": "Virtual Boy",
+  "picture": "vb.webp",
+  "logo": "virtualboy",
+  "box": [122, 100, 476, 400.3],
+  "letters": [],
+  "notes": [["X: low-battery light", 360, 525]],
+  "slots": [
+    {"id": "D", "name": "Left D-pad", "line": "178,179 52,179", "at": [52, 179]},
+    {"id": "S2", "name": "Right D-pad", "line": "542,179 670,179", "at": [670, 179]},
+    {"id": "Select", "name": "Select", "line": "257,194 240,178 240,88", "at": [240, 88], "tag": [213, 93.5, "end"]},
+    {"id": "Start", "name": "Start", "line": "301,232 301,440 301,440", "at": [301, 440], "tag": [274, 445.5, "end"]},
+    {"id": "B", "name": "B", "line": "425,210 425,88 425,88", "at": [425, 88]},
+    {"id": "A", "name": "A", "line": "462,194 484,173 484,88", "at": [484, 88]},
+    {"id": "L", "name": "L", "line": "145,350 52,350", "at": [52, 350], "captions": [["L, on the back", 62, 394]]},
+    {"id": "R", "name": "R", "line": "575,350 668,350", "at": [668, 350], "captions": [["R, on the back", 658, 394]]}
+  ]
+}

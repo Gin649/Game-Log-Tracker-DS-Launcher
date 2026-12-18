@@ -72,6 +72,8 @@
     if(pops.length) return { type: 'pop', el: pops[pops.length - 1] };
     const zoom = $('#img-zoom-overlay');
     if(zoom.classList.contains('open')) return { type: 'zoom', el: zoom };
+    const controls = document.querySelector('.controls-card.open'); // the controller picture (controls-card.js)
+    if(controls) return { type: 'controls', el: controls };
     const manual = document.querySelector('.manual-reader.open'); // the PDF manual viewer (manuals.js)
     if(manual) return { type: 'manual', el: manual };
     const guide = $('#guide-reader-overlay');
@@ -106,6 +108,7 @@
       if(top){
         if(top.type === 'guide') return $('#guide-reader-body');
         if(top.type === 'manual') return top.el.querySelector('.manual-reader-body');
+        if(top.type === 'controls') return top.el;
         if(top.type === 'modal'){
           // a full-screen panel (Game Details, achievements) scrolls itself, over the profile
           const fs = document.querySelector('.fs-panel');
@@ -584,6 +587,7 @@
         return true;
       }
       if(top.type === 'zoom'){ $('#img-zoom-close').click(); return true; }
+      if(top.type === 'controls') return window.glControlsExit();
       if(top.type === 'manual'){
         const close = top.el.querySelector('[data-act="close"]');
         if(close){ close.click(); return true; }

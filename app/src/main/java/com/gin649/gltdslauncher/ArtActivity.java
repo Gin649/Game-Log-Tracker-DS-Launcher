@@ -990,7 +990,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
                 try {
                     java.io.File f = CartArt.find(ArtActivity.this, v[0], v[1], v[2], v[3], v[0].trim().startsWith("~"), false);
                     if (f != null) b = android.graphics.BitmapFactory.decodeFile(f.getPath());
-                    arcade = CartArt.isArcade(v[1]);
+                    arcade = CartArt.isArcade(v[1]) && !CartArt.isNeoGeo(ArtActivity.this, v[1], v[2]);
                     if (arcade && b != null) lit = CabinetLights.make(ArtActivity.this, b);
                     if (Shells.pc(v[1])) disc = true;
                     SystemMap map = Shared.systems();
