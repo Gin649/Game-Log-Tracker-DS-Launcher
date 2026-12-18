@@ -166,7 +166,7 @@
     'PlayStation': 'ps', 'PlayStation 2': 'ps2', 'PlayStation 3': 'ps3', 'PlayStation Portable': 'psp', 'PlayStation Vita': 'vita',
     'Xbox': 'xbox', 'Original Xbox': 'xbox', 'Xbox 360': 'x360',
     'PC Engine/TurboGrafx-16': 'tg', 'PC Engine CD/TurboGrafx-CD': 'tg pcenginecd',
-    'Atari Lynx': 'lynx', 'Atari Jaguar': 'jag', 'Neo Geo CD': 'neo', 'Neo Geo Pocket': 'ngp', 'WonderSwan': 'ws', '3DO Interactive Multiplayer': 'tdo',
+    'Atari Lynx': 'lynx', 'Atari Jaguar': 'jag', 'Neo Geo CD': 'neo', 'Neo Geo': 'neogeo', 'Neo Geo Pocket': 'ngp', 'WonderSwan': 'ws', '3DO Interactive Multiplayer': 'tdo',
   };
   const fileFor = consoleName => CONTROLLERS[String(consoleName || '').trim()] || '';
   const TABS = { wii: 'Nunchuk', wiicc: 'Classic', wiir: 'Remote', wiis: 'Sideways' }; // the Wii's four ways to play
@@ -346,7 +346,9 @@
     const row = card.querySelector('.play-row'), play = row && row.querySelector('#modal-play-btn');
     if(!play || row.dataset.controls) return;
     row.dataset.controls = '1';
-    const file = fileFor(game.console);
+    // a Neo Geo game is an Arcade game to RetroAchievements; it has a controller of its own (views.js)
+    const neo = /^arcade$/i.test(game.console || '') && typeof isNeoGeoGame === 'function' && isNeoGeoGame(game.gameId);
+    const file = fileFor(neo ? 'Neo Geo' : game.console);
     let turn = 0;
     const update = async about => {
       const mine = ++turn;
@@ -359,13 +361,16 @@
       let btn = row.querySelector('#modal-controls-btn');
       if(!ok || !file || !model(info, file.split(' ')[0])){ if(btn) btn.remove(); return; }
       if(!btn){
+        let pic = file.split(' ')[0] + '.webp';
+        try{ pic = (await layout(file.split(' ')[0])).picture || pic; }catch(err){} // Neo Geo uses the Neo Geo CD's picture
+        if(mine !== turn || row.querySelector('#modal-controls-btn')) return;
         btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn-controls';
         btn.id = 'modal-controls-btn';
         btn.title = 'Controls';
         btn.setAttribute('aria-label', 'Controls');
-        btn.innerHTML = `<img src="controllers/${file.split(' ')[0]}.webp" alt="" decoding="async">`;
+        btn.innerHTML = `<img src="controllers/${e(pic)}" alt="" decoding="async">`;
         row.appendChild(btn);
       }
       btn.onclick = () => open(args, file);

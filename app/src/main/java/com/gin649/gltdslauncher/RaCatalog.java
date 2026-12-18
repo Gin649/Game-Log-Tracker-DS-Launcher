@@ -48,7 +48,7 @@ final class RaCatalog {
         return new File(ctx.getFilesDir(), "ra-hashes");
     }
 
-    private static File listFile(Context ctx, int consoleId) {
+    static File listFile(Context ctx, int consoleId) {
         return new File(dir(ctx), consoleId + ".json");
     }
 

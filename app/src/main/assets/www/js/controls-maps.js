@@ -244,6 +244,8 @@
     tg: { map: { D: 'd', Select: 2, Run: 3, II: 0, I: 8, Six: 12 }, cores: ['mednafen_pce'] },
     jag: { map: { D: 'd', Pause: 2, Option: 3, A: 8, B: 0, C: 1, K0: 9, K1: 10, K2: 11, K3: 12, K4: 13, K5: 14, K6: 15 }, cores: ['virtualjaguar'] },
     neo: { map: { D: 'd', A: 0, B: 8, C: 1, Db: 9, Select: 2, Start: 3, BC: 10, AB: 12, CD: 14, ABC: 13, BCD: 15 }, cores: ['neocd'] },
+    // FinalBurn Neo's classic layout; Select puts in a coin, and the Neo Geo's own Select button is on L3
+    neogeo: { map: { D: 'd', A: 0, B: 8, C: 1, Db: 9, Select: 2, Start: 3, AB: 11, CD: 10, ABC: 13, BCD: 12 }, cores: ['fbneo'], busy: { fbneo: [14] } },
     gb: { map: GB, cores: ['gambatte', 'mgba'], also: { gambatte: TURBO, mgba: TURBO } },
     gba: { map: { ...GB, L: 10, R: 11 }, cores: ['mgba', 'vba_next'], also: { mgba: { ...TURBO, TL: 12, TR: 13 } }, busy: { mgba: [14, 15] } },
     vb: { map: { D: 'd', S2: 'r', Select: 2, Start: 3, A: 8, B: 0, L: 10, R: 11 }, cores: ['mednafen_vb'], busy: { mednafen_vb: [9] } },

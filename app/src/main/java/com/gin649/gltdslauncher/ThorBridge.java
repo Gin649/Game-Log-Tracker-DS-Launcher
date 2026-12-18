@@ -1542,6 +1542,16 @@ final class ThorBridge {
         return s == null ? "" : s;
     }
 
+    /** RetroAchievements' IDs of the Arcade games that are Neo Geo games, as a JSON list (NeoGeoGames). */
+    @JavascriptInterface
+    public String neoGeoIds() {
+        try {
+            return NeoGeoGames.ids(act);
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
     /**
      * The hashes of every ROM RetroAchievements supports for a game, as a JSON list, from the copy on the device;
      * "" when the game isn't in it (ask RetroAchievements then).

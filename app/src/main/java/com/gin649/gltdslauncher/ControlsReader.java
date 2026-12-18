@@ -466,6 +466,7 @@ final class ControlsReader {
         {"mgba", "mGBA"},
         {"vba_next", "VBA Next"},
         {"flycast", "Flycast"},
+        {"fbneo", "FinalBurn Neo"},
         {"ppsspp", "PPSSPP"},
         {"mednafen_saturn", "Beetle Saturn"},
         {"yabasanshiro", "YabaSanshiro"},

@@ -148,6 +148,18 @@ for(const sys of systems){
   }
 }
 assert.ok(!consoles.Arcade);
+// Neo Geo games are Arcade games to RetroAchievements, with a card of their own in FinalBurn Neo only
+{
+  const L = layout('neogeo'), ids = new Set(L.slots.map(s => s.id));
+  assert.equal(consoles['Neo Geo'], 'neogeo');
+  assert.ok(fs.existsSync(new URL('controllers/' + L.picture, www)) && fs.existsSync(new URL(`logos/consoles/${L.logo}.webp`, www)));
+  const x = model({ emu: 'retroarch', core: 'fbneo', pad: 'position' }, 'neogeo');
+  Object.keys(x.slots).forEach(id => assert.ok(ids.has(id), id));
+  assert.equal(['A', 'B', 'C', 'Db', 'Select', 'AB', 'CD', 'ABC', 'BCD'].map(id => words(x.slots[id])).join(' '), 'B A Y X Select R1 L1 R2 L2');
+  assert.ok(!x.unused.includes('L3'));
+  assert.equal(model({ emu: 'retroarch', core: 'mame2003_plus', pad: 'position' }, 'neogeo'), null);
+  assert.equal(model({ emu: 'mame4droid', core: '', pad: 'position' }, 'neogeo'), null);
+}
 
 const look = (emu, file, files, more) => model({ emu, core: '', pad: 'position', files, ...more }, file);
 const some = (m, ids) => ids.split(' ').map(id => words(m.slots[id])).join(' | ');

@@ -180,6 +180,7 @@ public class MainActivity extends Activity {
             UpdateChecker.check(this);
             RemoteConfig.refreshInBackground(this); // newer emulator and system setups, once a day
             RaCatalog.refreshInBackground(this); // RetroAchievements' supported-ROM lists, once a day
+            NeoGeoGames.warm(this);
         } else {
             splashHint.setText("Setting up...");
             openSetup();
