@@ -8,7 +8,7 @@
 // Each controller is one file in controllers/ (n64.json): the picture, and where each button's line and Thor button go.
 // A console with no file there has no Controls button.
 (function(){
-  const { model, pick, words, nameOf, WII_FILES, NAMES, DIRS } = window.glControls; // controls-maps.js
+  const { model, pick, words, nameOf, WII_FILES, NAMES, DIRS, hotkeys } = window.glControls; // controls-maps.js
 
   // ---- Drawing the Thor's buttons ----
 
@@ -153,6 +153,24 @@
     return `<li aria-label="${e(nameOf(id))}">${label}<svg viewBox="${box.join(' ')}" class="${/^[LR][12]$/.test(id) ? 'wide' : ''}" aria-hidden="true">${id === 'LS' || id === 'RS' ? stickArt(id[0]) : art(id)}</svg></li>`;
   }
 
+  // A Thor button drawn small, inside a line of words (the Hotkeys panel).
+  function keySvg(id){
+    const box = isBig(id) || id === 'L3' || id === 'R3' ? [-40, -40, 80, 80] : /^[LR][12]$/.test(id) ? [-42, -28, 84, 54] : FACE[id] ? [-28, -28, 56, 56] : id.includes(':') ? [-26, -26, 52, 52] : [-22, -22, 44, 44];
+    const wide = /^[LR][12]$/.test(id) ? ' wide' : '';
+    const label = id === 'Start' || id === 'Select' ? `<span>${e(id)}</span>` : '';
+    return `<span class="ctl-key${wide}" title="${e(nameOf(id))}">${label}<svg viewBox="${box.join(' ')}" role="img" aria-label="${e(nameOf(id))}">${id === 'LS' || id === 'RS' ? stickArt(id[0]) : art(id)}</svg></span>`;
+  }
+  // The Hotkeys panel: over the picture, opened from the Hotkeys button beside Options.
+  function hotkeysHtml(h, emu){
+    const combo = cb => cb.map(keySvg).join('<span class="ctl-plus">+</span>');
+    const rows = h.rows.map(r => `<div class="${r.combos.length ? '' : 'unset'}"><dt>${e(r.name)}</dt><dd>${r.combos.length
+      ? r.combos.map(combo).join('<span class="ctl-or">or</span>') + (h.enabler && r.alone ? '<span class="ctl-or">on its own</span>' : '')
+      : 'Not set'}</dd></div>`).join('');
+    const lead = h.enabler ? `Hold ${keySvg(h.enabler)} then press:` : 'Press these together:';
+    return `<div class="ctl-hk" hidden role="region" aria-label="${e(emu)} hotkeys">
+      <p class="ctl-hk-lead">${lead}</p><dl class="ctl-hk-list">${rows}</dl></div>`;
+  }
+
   // ---- The card ----
 
   // RetroAchievements' console name to the drawing in controllers/, and the logo when it isn't the drawing's own.
@@ -197,8 +215,9 @@
       else if(b.dataset.act === 'tree') thorBridge.controlsPickFolder(b.dataset.emu);
       else if(b.dataset.act === 'options' && seen) options(seen.info);
       else if(b.dataset.act === 'tab' && seen) show(b.dataset.file, true);
+      else if(b.dataset.act === 'hotkeys') toggleHotkeys();
     });
-    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && isOpen() && !document.querySelector('.app-pop')) close(); });
+    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && isOpen() && !document.querySelector('.app-pop') && !toggleHotkeys(false)) close(); });
     window.addEventListener('popstate', () => { if(isOpen()) close(); }); // Back closes the profile behind it, so close with it
     return el;
   }
@@ -210,7 +229,18 @@
     reload = seen = null;
     document.documentElement.classList.remove('controls-open');
   }
-  window.glControlsExit = () => { if(!isOpen()) return false; close(); return true; };
+  window.glControlsExit = () => { if(!isOpen()) return false; if(!toggleHotkeys(false)) close(); return true; };
+  // Opens or closes the Hotkeys panel (open: true or false, or the other way from now). True when something changed.
+  function toggleHotkeys(open){
+    const panel = el && el.querySelector('.ctl-hk'), btn = el && el.querySelector('[data-act="hotkeys"]');
+    if(!panel || !btn) return false;
+    const now = !panel.hidden, want = open === undefined ? !now : open;
+    if(want === now) return false;
+    panel.hidden = !want;
+    btn.setAttribute('aria-pressed', String(want));
+    btn.focus();
+    return true;
+  }
 
   // Why the buttons shown aren't your own, with a way to put that right when there is one.
   const FOLDERS = { joey64: 'the data folder you picked in Joey64', ppsspp: 'the folder PPSSPP keeps its files in (the one with PSP in it)', azahar: 'the folder you picked in Azahar', azahar_rf: 'the folder you picked in Azahar RF' };
@@ -239,10 +269,11 @@
       `<button type="button" data-act="tab" data-file="${f}" aria-pressed="${f === file}">${TABS[f]}</button>`).join('')}</div>`;
     // a stick that isn't used goes without its press
     const unused = m.unused.filter(x => !(x === 'L3' && m.unused.includes('LS')) && !(x === 'R3' && m.unused.includes('RS')));
+    const hk = hotkeys(info);
     el.innerHTML = `
       <div class="ctl-head${tabs ? ' tabbed' : ''}">
         <img class="ctl-logo" src="${e(logoSrc)}" alt="${e(L.name)}">
-        <div class="ctl-title"><h2>${m.title}</h2><p><span>${e(emu)}</span> <button type="button" class="ctl-options" data-act="options">Options</button>${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
+        <div class="ctl-title"><h2>${m.title}</h2><p><span>${e(emu)}</span> <button type="button" class="ctl-options" data-act="options">Options</button>${hk ? ' <button type="button" class="ctl-options" data-act="hotkeys" aria-pressed="false">Hotkeys</button>' : ''}${m.anyChanged ? ' <b>Gold: changed for this game</b>' : ''}</p></div>
         ${tabs}
         <button type="button" class="ctl-close" data-act="close" aria-label="Close">✕</button>
       </div>
@@ -253,7 +284,7 @@
         ${slots.map(([a]) => (a.line ? lineSvg(a.line) : '')).join('')}
         ${slots.map(([a, b]) => slotSvg(a, b)).join('')}
         ${(L.notes || []).map(([t, x, y]) => txt(x, y, t, 15)).join('')}
-      </svg></div>
+      </svg>${hk ? hotkeysHtml(hk, info.emuLabel) : ''}</div>
       <dl class="ctl-list">${slots.map(([a, b]) => `<div class="${b.changed ? 'changed' : ''}"><dt>${e(b.caption || a.name)}</dt><dd>${e(words(b))}</dd></div>`).join('')}</dl>
       ${unused.length ? `<div class="ctl-unused"><h3>Unused buttons on your handheld</h3><ul>${unused.map(chip).join('')}</ul></div>` : ''}`;
   }
@@ -356,6 +387,7 @@
       const info = await smAsk('controlsInfo', [args, false]);
       if(mine !== turn || !row.isConnected || card.dataset.gameId !== String(game.gameId)) return;
       const ok = !!(info && info.ok);
+      if(typeof raCheck !== 'undefined') raCheck.profile(card, game, about);
       const text = play.querySelector('.play-text');
       if(text) text.textContent = ok && info.emuLabel ? 'Play in ' + info.emuLabel : 'Play on this device';
       let btn = row.querySelector('#modal-controls-btn');

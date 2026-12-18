@@ -27,7 +27,23 @@ html.controls-open{overflow:hidden;}
 .ctl-close{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:rgba(0,0,0,0.5);color:var(--text);font-size:1.05rem;cursor:pointer;}
 .ctl-note{margin:0;flex-shrink:0;font-size:0.82rem;color:var(--muted);text-align:center;}
 .ctl-note button{background:none;border:0;padding:6px 4px;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
-.ctl-pic{flex:1 1 0;min-height:0;}
+.ctl-pic{flex:1 1 0;min-height:0;position:relative;}
+.ctl-options[aria-pressed="true"]{text-decoration:none;font-weight:700;}
+/* Hotkeys: over the picture, opened from the button beside Options */
+.ctl-hk{position:absolute;inset:0;overflow:auto;padding:10px 4px;background:rgba(var(--bg-rgb),0.95);}
+.ctl-hk[hidden]{display:none;}
+.ctl-hk-lead{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:8px 12px;font-size:0.9rem;font-weight:700;color:var(--gold);
+  background:rgba(var(--gold-rgb),0.10);border:1px solid rgba(var(--gold-rgb),0.35);border-radius:calc((var(--radius) + 6px) * var(--fr));}
+.ctl-hk-list{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:0 22px;margin:0;}
+.ctl-hk-list div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:3px 2px;border-bottom:1px solid var(--border);}
+.ctl-hk-list dt{font-size:0.9rem;font-weight:600;}
+.ctl-hk-list dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px;font-size:0.85rem;}
+.ctl-hk-list .unset dd{color:var(--muted);}
+.ctl-key{display:inline-flex;align-items:center;gap:4px;font-size:0.8rem;font-weight:600;}
+.ctl-key svg{width:32px;height:32px;font-family:var(--font-ui);}
+.ctl-key.wide svg{width:44px;height:28px;}
+.ctl-plus{color:var(--muted);font-weight:700;}
+.ctl-or{color:var(--muted);font-size:0.78rem;margin:0 2px;}
 .ctl-pic svg{display:block;width:100%;height:100%;font-family:var(--font-ui);}
 /* The same thing as words: read out by a screen reader, and shown under the picture on a narrow screen, where the
    picture's own text gets too small. */
@@ -72,4 +88,5 @@ html.controls-open{overflow:hidden;}
   .ctl-list dd{margin:0;font-weight:600;text-align:right;}
   .ctl-list .changed dd{color:var(--gold);}
   .ctl-unused{flex-direction:column;align-items:stretch;}
+  .ctl-hk-list{grid-template-columns:minmax(0, 1fr);}
 }

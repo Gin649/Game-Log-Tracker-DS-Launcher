@@ -36,13 +36,13 @@ function thorClearViewing(){
 const thorLaunched = new Set();
 // The game of the session running now, and its RetroAchievements playtime (in hours) when it started, so its
 // profile can add the time played since (thorLivePlaytime).
-let thorSession = null; // { id: '123', baseHours: number | null }
+let thorSession = null; // { id: '123', baseHours: number | null, startedAt: ms }
 let thorAfterGamePending = false; // a game started from here hasn't had its after-game check yet (thorAfterGame)
 function thorMarkLaunched(gameId){
   if(gameId) thorLaunched.add(Number(gameId));
   if(gameId){
     const known = typeof estHoursCache !== 'undefined' ? estHoursCache[gameId] || estHoursCache[Number(gameId)] : null;
-    thorSession = { id: String(gameId), baseHours: known && known.real && known.hours != null ? Number(known.hours) : null };
+    thorSession = { id: String(gameId), baseHours: known && known.real && known.hours != null ? Number(known.hours) : null, startedAt: Date.now() };
     thorAfterGamePending = true;
   }
 }

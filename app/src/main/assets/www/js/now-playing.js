@@ -14,7 +14,7 @@ const nowPlaying = (function(){
     if(asking) return asking;
     asking = (async () => {
       try{
-        const s = await raFetch('API_GetUserSummary.php', { u: creds.username, g: 0, a: 0 });
+        const s = await raFetch('API_GetUserSummary.php', { u: creds.username, g: 1, a: 0 });
         askedAt = Date.now();
         if(s && s.LastGameID){
           summary = {
@@ -23,6 +23,12 @@ const nowPlaying = (function(){
             console: (s.LastGame && s.LastGame.ConsoleName) || '',
             rp: String(s.RichPresenceMsg || '').trim(),
           };
+        }
+        // the game RetroAchievements last saw start, and when (UTC), for the check in ra-check.js
+        const recent = s && Array.isArray(s.RecentlyPlayed) ? s.RecentlyPlayed[0] : null;
+        if(summary && recent){
+          summary.recentId = Number(recent.GameID) || 0;
+          summary.recentAt = Date.parse(String(recent.LastPlayed || '').replace(' ', 'T') + 'Z') || 0;
         }
       }catch(e){}
       return summary;
@@ -85,6 +91,7 @@ const nowPlaying = (function(){
     const g = current();
     if(!g || !g.title){ el.style.display = 'none'; el.npHtml = ''; return; }
     const canResume = g.running || hasRom(g);
+    const warn = g.running && typeof raCheck !== 'undefined' ? raCheck.cardText(g.id) : '';
     const html = `
       ${canResume ? '<button type="button" class="np-resume">▶ Resume</button>' : ''}
       <div class="np-art">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : ''}</div>
@@ -92,6 +99,7 @@ const nowPlaying = (function(){
         <p class="np-label">${g.running ? (g.port ? 'Currently playing · Android port' : 'Currently playing') : 'Last played'}</p>
         <p class="np-title">${esc(g.title)}</p>
         <p class="np-sub">${esc(g.rp || (g.port ? g.port + ' · RA casual' : g.console))}</p>
+        ${warn ? `<p class="np-warn">\u26A0 ${esc(warn)}</p>` : ''}
       </div>`;
     el.style.display = '';
     if(el.npHtml === html) return;
@@ -132,6 +140,7 @@ const nowPlaying = (function(){
   // minute, and redraws only what changed.
   async function tick(force){
     await refresh(force);
+    if(typeof raCheck !== 'undefined') raCheck.summary(summary);
     render();
     renderProfile();
   }

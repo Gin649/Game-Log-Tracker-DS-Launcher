@@ -161,6 +161,99 @@ final class ControlsReader {
         return o;
     }
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // RetroAchievements in the emulator: on, logged in, hardcore
+
+    /** Settings files read before, kept until the file changes, so opening a profile doesn't read them again. */
+    private static final Map<String, Object[]> RA_SEEN = new HashMap<String, Object[]>();
+    /** A folder picked in the picker can't say when a file changed, so its answer is kept for a minute. */
+    private static final long TREE_KEEP_MS = 60000;
+
+    /**
+     * Whether RetroAchievements is set up in the emulator a game plays in: {known, emu, emuLabel} and, when known,
+     * {enabled, loggedIn, user, hardcore}. Not known when the emulator keeps its settings where this app can't read
+     * them (RetroArch keeps retroarch.cfg in Android/data on most devices), or doesn't say. Only reads.
+     */
+    static JSONObject raSettings(Context c, RomIndex.Rom rom) throws Exception {
+        JSONObject o = new JSONObject().put("known", false);
+        String[] emu = Launcher.emulatorOf(c, rom);
+        if (emu == null) return o;
+        o.put("emu", emu[0]).put("emuLabel", emu[1]);
+        if ("retroarch".equals(emu[0])) {
+            File cfg = new File(Config.RA_CONFIG);
+            String text = cfg.canRead() ? cached(cfg) : null;
+            if (text == null) return o;
+            String user = cfgValue(text, "cheevos_username");
+            boolean token = !cfgValue(text, "cheevos_token").isEmpty() || !cfgValue(text, "cheevos_password").isEmpty();
+            return o.put("known", true).put("enabled", "true".equals(cfgValue(text, "cheevos_enable")))
+                    .put("loggedIn", !user.isEmpty() && token).put("user", user)
+                    .put("hardcore", "true".equals(cfgValue(text, "cheevos_hardcore_mode_enable")));
+        }
+        Kind kind = Kind.of(emu[0]);
+        if (kind == Kind.PPSSPP) {
+            if (!SaveManager.filesAccess()) return o;
+            File root = storageFolder(c, kind, emu[0], SaveManager.pickedFolder(c, emu[0]));
+            String text = root == null ? null : cached(new File(root, "PSP/SYSTEM/ppsspp.ini"));
+            if (text == null) return o;
+            String user = iniValue(text, "Achievements", "AchievementsUserName");
+            return o.put("known", true).put("enabled", yes(iniValue(text, "Achievements", "AchievementsEnable")))
+                    .put("loggedIn", !user.isEmpty()).put("user", user)
+                    .put("hardcore", yes(iniValue(text, "Achievements", "AchievementsChallengeMode")));
+        }
+        if (kind == Kind.DOLPHIN) {
+            String saved = Prefs.get(c, PREF_TREE + emu[0], "");
+            if (saved.isEmpty()) return o;
+            String key = "tree:" + saved;
+            String text;
+            synchronized (RA_SEEN) {
+                Object[] was = RA_SEEN.get(key);
+                text = was != null && System.currentTimeMillis() - (Long) was[0] < TREE_KEEP_MS ? (String) was[1] : null;
+            }
+            if (text == null) {
+                text = new Tree(c, Uri.parse(saved)).read("Config/RetroAchievements.ini");
+                if (text == null) return o;
+                synchronized (RA_SEEN) { RA_SEEN.put(key, new Object[] {System.currentTimeMillis(), text}); }
+            }
+            String user = iniValue(text, "Achievements", "Username");
+            return o.put("known", true).put("enabled", yes(iniValue(text, "Achievements", "Enabled")))
+                    .put("loggedIn", !user.isEmpty() && !iniValue(text, "Achievements", "ApiToken").isEmpty()).put("user", user)
+                    .put("hardcore", yes(iniValue(text, "Achievements", "HardcoreEnabled")));
+        }
+        return o;
+    }
+
+    private static boolean yes(String v) {
+        return "true".equalsIgnoreCase(v) || "1".equals(v);
+    }
+
+    /** A file's text, read again only when it changed since last time. */
+    private static String cached(File f) {
+        if (!f.isFile()) return null;
+        String key = f.getPath();
+        long when = f.lastModified();
+        synchronized (RA_SEEN) {
+            Object[] was = RA_SEEN.get(key);
+            if (was != null && (Long) was[0] == when) return (String) was[1];
+        }
+        String text = readFile(f);
+        if (text != null) synchronized (RA_SEEN) { RA_SEEN.put(key, new Object[] {when, text}); }
+        return text;
+    }
+
+    /** A value in an .ini file's [section] (name = value), or "". */
+    static String iniValue(String text, String section, String name) {
+        if (text == null) return "";
+        boolean in = false;
+        for (String line : text.split("\n")) {
+            String t = line.trim();
+            if (t.startsWith("[")) { in = t.equalsIgnoreCase("[" + section + "]"); continue; }
+            int eq = t.indexOf('=');
+            if (!in || eq < 0 || !t.substring(0, eq).trim().equals(name)) continue;
+            return t.substring(eq + 1).trim().replace("\"", "");
+        }
+        return "";
+    }
+
     private static String titleId(File rom) {
         long id = SaveManager.titleId(rom);
         return id == 0 ? "" : String.format(Locale.ROOT, "%016X", id);

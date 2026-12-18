@@ -1426,6 +1426,27 @@ final class ThorBridge {
         });
     }
 
+    /**
+     * Whether RetroAchievements is on, logged in and in hardcore in the emulator a game plays in, for the line under
+     * Play. The answer goes to window.thorDescription(reqId, json) (see ControlsReader.raSettings).
+     */
+    @JavascriptInterface
+    public void raSettings(final String reqId, final String json) {
+        DESC_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String out = "{\"known\":false}";
+                try {
+                    JSONObject o = new JSONObject(json);
+                    RomIndex.Rom rom = SaveManager.findRom(matchTitle(o), o.optString("console"), o.optString("file"));
+                    if (rom != null) out = ControlsReader.raSettings(act, rom).toString();
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out);
+            }
+        });
+    }
+
     /** The systems that have ROMs, as [{folder, ra:[names], count}]. */
     @JavascriptInterface
     public String romSystems() {

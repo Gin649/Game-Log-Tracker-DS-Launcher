@@ -322,6 +322,13 @@ window.HELP_GUIDE = {
         system's setting.</li>
         <li>The picture of the console's <b>controller</b> beside Play opens its controls (see Controls, below).</li>
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
+        <li>A <b>gold line under Play</b> warns when achievements won't work as you expect: RetroAchievements is off
+        in the emulator, it isn't logged in (or is logged in as someone else), or you're in hardcore mode and
+        hardcore is off there. <b>How to fix it</b> says where to change it. This is checked before you play for
+        emulators whose settings the app can read (PPSSPP, and Dolphin once its folder is chosen on the Controls
+        card). For every emulator, RetroArch included, the line also shows while you play if RetroAchievements
+        hasn't seen the game start after a couple of minutes, or if an unlock counts as softcore while you're in
+        hardcore mode.</li>
       </ul>` },
     { h: 'Controls', html: `
       <p>The controller beside Play opens a drawing of the console's own controller, with a line from each of its
@@ -342,6 +349,10 @@ window.HELP_GUIDE = {
       <p><b>Options</b>, beside the emulator's name, says which folder was read and what was found there. It also
       lets you choose another folder or disconnect it, and swap A/B and X/Y on the card if they look the wrong way
       round. The swap only changes the card, not the emulator.</p>
+      <p><b>Hotkeys</b>, beside Options, shows the emulator's shortcuts over the drawing: Close Emulator, Save
+      State, Load State, Rewind, Fast Forward and FPS Toggle, then any others that have a button. When the
+      emulator uses a hold button first, the panel starts with it ("Hold Select, then press"). It shows for Joey64
+      and PPSSPP. RetroArch keeps its hotkeys where other apps can't read them, so it has no Hotkeys button.</p>
       <p>Arcade games have no controls card, since every cabinet was different. Neo Geo games do, as they all use
       the same four buttons.</p>` },
     { h: 'ROM check', html: `

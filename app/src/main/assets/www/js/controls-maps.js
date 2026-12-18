@@ -595,7 +595,88 @@
     return t || 'Not set';
   }
 
-  const api = { model, pick, words, nameOf, WII_FILES, NAMES, DIRS };
+  // ---- Hotkeys ----
+  //
+  // The emulator's own shortcuts (close, save and load a state, rewind, fast forward, FPS), for the Hotkeys panel on the
+  // card. Only for emulators whose hotkeys can be read: Joey64 (hotkeys.json in its settings copy) and PPSSPP
+  // (controls.ini). RetroArch keeps its hotkeys in retroarch.cfg, which other apps can't read, so it has none here.
+  const HK_MAIN = ['Close Emulator', 'Save State', 'Load State', 'Rewind', 'Fast Forward', 'FPS Toggle'];
+  // What an emulator calls a hotkey, to the name the panel uses. Anything else keeps its own name, in words.
+  function hkName(raw){
+    const n = String(raw).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
+    const t = n.toLowerCase();
+    if(/exit|quit|close/.test(t)) return 'Close Emulator';
+    if(/save ?state/.test(t)) return 'Save State';
+    if(/load ?state/.test(t)) return 'Load State';
+    if(/rewind/.test(t)) return 'Rewind';
+    if(/fast ?forward|speed ?toggle|turbo ?speed/.test(t)) return 'Fast Forward';
+    if(/fps|frame ?rate/.test(t)) return 'FPS Toggle';
+    if(t === 'pause' || /menu/.test(t)) return 'Menu';
+    return n.replace(/\b[a-z]/g, c => c.toUpperCase());
+  }
+  // The six that always show, in order (Not set when missing), then the others that have a button.
+  function hkRows(found){
+    const rows = HK_MAIN.map(name => found.get(name) || { name, combos: [] });
+    found.forEach((r, name) => { if(!HK_MAIN.includes(name) && r.combos.length) rows.push(r); });
+    return rows;
+  }
+  function hkAdd(found, raw, combos){
+    const name = hkName(raw);
+    const r = found.get(name) || { name, combos: [] };
+    combos.forEach(c => { if(c.length && !r.combos.some(x => x.join() === c.join())) r.combos.push(c); });
+    if(!found.has(name)) found.set(name, r);
+  }
+  function joeyHotkeys(files){
+    let hot = null;
+    try{ hot = files && files.hotkeys ? JSON.parse(files.hotkeys) : null; }catch(e){ return null; }
+    if(!hot || !hot.keys || typeof hot.keys !== 'object') return null;
+    const alone = new Set(Array.isArray(hot.alone) ? hot.alone : []);
+    const found = new Map();
+    Object.keys(hot.keys).forEach(k => {
+      const code = Number(hot.keys[k]);
+      if(code > 0) hkAdd(found, k, [[keyId(code, 'label')]]);
+      if(alone.has(k)) (found.get(hkName(k)) || {}).alone = true;
+    });
+    return { enabler: keyId(Number(hot.button) > 0 ? Number(hot.button) : 109, 'label'), rows: hkRows(found) };
+  }
+  // PPSSPP's names for its buttons, which aren't hotkeys.
+  const PSP_BUTTONS = /^(Up|Down|Left|Right|Cross|Circle|Square|Triangle|L|R|Start|Select|An\.\w+|RightAn\.\w+|Analog limiter|Analog Rotation.*)$/;
+  function pspHotkeys(files, mode){
+    const text = files && (files.game || files.config);
+    const c = text ? ini(text).ControlMapping : null;
+    if(!c) return null;
+    const one = v => {
+      const m = /^(\d+)-(\d+)$/.exec(v.trim());
+      if(!m || m[1] < 10 || m[1] > 19) return '';
+      const k = Number(m[2]) - 4000;
+      return k < 0 ? keyId(Number(m[2]), mode) : AXES[(k >> 1) + (k % 2 ? '-' : '+')] || HAT[(k >> 1) + (k % 2 ? '-' : '+')] || '';
+    };
+    const found = new Map();
+    Object.keys(c).forEach(k => {
+      if(PSP_BUTTONS.test(k)) return;
+      // "10-109:10-108" is two buttons pressed together; a comma starts another way to press it
+      const combos = String(c[k] || '').split(',').map(alt => alt.split(':').map(one)).filter(cb => cb.length && cb.every(Boolean));
+      hkAdd(found, k, combos);
+    });
+    return { enabler: '', rows: hkRows(found) };
+  }
+  // {enabler, rows: [{name, combos: [[ids]], alone}]}, or null when there are no hotkeys to show for this emulator.
+  function hotkeys(info){
+    if(!info || !info.files) return null;
+    const mode = info.pad === 'label' ? 'label' : 'position';
+    let h = null;
+    if(info.emu === 'joey64') h = joeyHotkeys(info.files);
+    else if(info.emu === 'ppsspp') h = pspHotkeys(info.files, mode);
+    if(!h || !h.rows.some(r => r.combos.length)) return null;
+    if(info.swap){
+      const turn = id => OTHER[id] || id;
+      h.enabler = h.enabler && turn(h.enabler);
+      h.rows.forEach(r => { r.combos = r.combos.map(cb => cb.map(turn)); });
+    }
+    return h;
+  }
+
+  const api = { model, pick, words, nameOf, WII_FILES, NAMES, DIRS, hotkeys };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.glControls = api;
 })();
