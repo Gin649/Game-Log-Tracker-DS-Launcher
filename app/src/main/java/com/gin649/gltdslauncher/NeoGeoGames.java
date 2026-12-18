@@ -29,6 +29,8 @@ final class NeoGeoGames {
     private static Set<String> setHashes;
     private static String answer = "[]";
     private static String answerFor = "";
+    private static String idsText = "";
+    private static Set<Integer> idSet = new HashSet<Integer>();
 
     /** The RetroAchievements IDs of the Neo Geo games, as a JSON list. "[]" until the Arcade list is on the device. */
     static String ids(Context c) {
@@ -70,6 +72,24 @@ final class NeoGeoGames {
             answerFor = key;
             return answer;
         }
+    }
+
+    /** True for a RetroAchievements Arcade game that is a Neo Geo game. */
+    static boolean has(Context c, String gameId) {
+        if (gameId == null || !gameId.trim().matches("\\d+")) return false;
+        String list = ids(c);
+        Set<Integer> s;
+        synchronized (LOCK) {
+            if (!list.equals(idsText)) {
+                idSet = new HashSet<Integer>();
+                for (String n : list.replaceAll("[\\[\\]\\s]", "").split(",")) {
+                    if (!n.isEmpty()) idSet.add(Integer.parseInt(n));
+                }
+                idsText = list;
+            }
+            s = idSet;
+        }
+        return s.contains(Integer.parseInt(gameId.trim()));
     }
 
     /** Works the answer out in the background, so the Library doesn't wait for it when it first opens. */
