@@ -135,7 +135,8 @@ final class Shells {
 
     private static Shell fromAsset(Context ctx, String name) {
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) return null;
-        String id = "app:" + name;
+        // a redrawn shell gets a new number here, so cartridges made with the old drawing are made again
+        String id = "app:" + name + ("arcade".equals(name) ? ":2" : "");
         Shell s = ready(id);
         if (s != null) return s;
         InputStream in = null;
@@ -160,7 +161,7 @@ final class Shells {
 
     private static Shell keep(String id, Bitmap b) {
         // the arcade cabinet is shown large on the top screen, so it keeps twice the usual size
-        Shell s = prepare(b, id.equals("app:arcade") ? CartArt.MAX_SIDE * 2 : CartArt.MAX_SIDE);
+        Shell s = prepare(b, id.startsWith("app:arcade") ? CartArt.MAX_SIDE * 2 : CartArt.MAX_SIDE);
         if (s == null) return null;
         s.id = id;
         synchronized (Shells.class) {
