@@ -282,7 +282,10 @@ window.HELP_GUIDE = {
       With a controller, <b>B</b> picks the highlighted console up and puts it down, <b>Up</b> and <b>Down</b> move
       it and <b>Y</b> renames it. Each move is saved straight away and the same order is used on both tabs, so a
       console keeps its place when its first game is added to the other tab. The Beaten tab keeps its consoles in
-      order of games beaten.</p>` },
+      order of games beaten.</p>
+      <p>RetroAchievements lists Neo Geo games under Arcade, but here they get a <b>Neo Geo</b> console of their own,
+      right after Arcade until you move it. Everything else about them, such as achievements and Play, still treats
+      them as Arcade games.</p>` },
     { h: 'The top screen', html: `
       <figure class="hp-shot"><img src="help/img/top-screen.webp" alt="The top screen with fan art and the floating cartridge" loading="lazy" decoding="async"><figcaption>The top screen with fan art and the floating cartridge</figcaption></figure>
       <p>While you browse, the top screen shows the open game's <b>fan art</b>. Tap it to load every fan art picture
@@ -307,20 +310,40 @@ window.HELP_GUIDE = {
       <p>While a game started from the launcher is running, the open profile checks for new achievements every 10
       seconds, and the playtime keeps counting up.</p>` },
     { h: 'Play on this device', html: `
-      <figure class="hp-shot"><img src="help/img/profile-play.webp" alt="Play on this device, with the emulator button beside it" loading="lazy" decoding="async"><figcaption>Play on this device, with the emulator button beside it</figcaption></figure>
-      <p><b>Play on this device</b> starts the game in its emulator, on the top screen. If the game isn't found in
+      <figure class="hp-shot"><img src="help/img/profile-play.webp" alt="Play on this device" loading="lazy" decoding="async"><figcaption>Play on this device</figcaption></figure>
+      <p><b>Play</b> starts the game in its emulator, on the top screen, and names the emulator it uses. If the game isn't found in
       your ROM folders, the button says <b>Not located on this device</b>. The app also tries the game's other
       regional names before it gives up.</p>
       <ul>
         <li><b>Hold Play</b> to choose another copy of the game, or a patched copy made in ROM Hacks.</li>
         <li>For <b>multi-disc games</b> the app asks which disc to start, or offers a playlist (.m3u) so the emulator can
         switch discs during the game.</li>
-        <li>Play names the emulator it uses. The <b>arrow</b> on its end chooses another one for this game only. Other games keep the
+        <li>The <b>arrow</b> on the end of Play chooses another emulator for this game only. Other games keep the
         system's setting.</li>
-        <li>The <b>controller</b> beside Play shows which button does what in that emulator. Arcade and a few older
-        consoles don't have one.</li>
+        <li>The picture of the console's <b>controller</b> beside Play opens its controls (see Controls, below).</li>
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
       </ul>` },
+    { h: 'Controls', html: `
+      <p>The controller beside Play opens a drawing of the console's own controller, with a line from each of its
+      buttons to the Thor button that presses it in the emulator the game plays in.</p>
+      <ul>
+        <li><b>Current Controls</b> means the emulator's own settings were read, so any buttons you changed are
+        shown. <b>Default Controls</b> means they couldn't be read, so you see the buttons the emulator starts
+        with. The emulator, and the RetroArch core, are named under the title.</li>
+        <li>A <b>gold ring</b> marks a button changed for this game only.</li>
+        <li><b>Unused Thor buttons</b> are listed at the bottom.</li>
+        <li>For the <b>Wii</b>, tabs switch between the Nunchuk, the Classic Controller, the Wii Remote and the
+        Remote held sideways. It opens on the one the emulator is set to.</li>
+      </ul>
+      <p>RetroArch, Joey64, PPSSPP and Azahar are found by themselves. <b>Dolphin</b>, <b>Eden</b>, <b>Cemu</b> and
+      <b>Vita3K</b> keep their settings where other apps can't look, but share that folder in Android's folder
+      picker: press <b>Choose folder</b> on the card and pick the emulator's own folder once. Other emulators can't
+      be read, so their card shows Default Controls.</p>
+      <p><b>Options</b>, beside the emulator's name, says which folder was read and what was found there. It also
+      lets you choose another folder or disconnect it, and swap A/B and X/Y on the card if they look the wrong way
+      round. The swap only changes the card, not the emulator.</p>
+      <p>Arcade games have no controls card, since every cabinet was different. Neo Geo games do, as they all use
+      the same four buttons.</p>` },
     { h: 'ROM check', html: `
       <p>For cartridge and arcade games, and PlayStation, PS2 and PSP discs, a note appears under Play when your ROM isn't a version RetroAchievements
       supports, which means achievements won't unlock. It lists the versions that are supported, or which of your
@@ -586,7 +609,8 @@ window.HELP_GUIDE = {
         <li><b>Text size:</b> makes all the text smaller or larger (A− and A+).</li>
         <li><b>Game Library View:</b> <b>List</b> (a sortable table) or <b>Tiles</b> (covers).</li>
         <li><b>Tile Display</b> (with Tiles only): <b>Art</b> shows the cover, <b>Cart</b> shows the game's real cartridge
-        or disc. Games without a cartridge picture get one made from the console's blank shell and the cover.</li>
+        or disc. Games without a cartridge picture get one made from the console's blank shell and the cover.
+        Arcade games get an arcade cabinet with the cover on its screen, and Neo Geo games a Neo Geo cartridge.</li>
         <li><b>Clock/Battery Display:</b> the time and a battery of hearts at the top of the screen.</li>
         <li><b>Game Start Animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
       </ul>

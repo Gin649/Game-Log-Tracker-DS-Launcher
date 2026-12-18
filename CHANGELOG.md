@@ -2,6 +2,19 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.6
+
+### Added
+- Controls for each game. Beside Play, a picture of the console's own controller opens a drawing of it with a line from each button to the Thor button that presses it in the game's emulator. It says Current Controls when the emulator's own settings were read, so buttons you changed show up, and Default Controls when they couldn't be. A gold ring marks a button changed for that game only, and unused Thor buttons are listed at the bottom. There are drawings for 35 controllers, from the NES to the Switch. Wii games have tabs for the Nunchuk, the Classic Controller and the Wii Remote, upright or sideways, and open on the one the emulator is set to. Arcade games have none, since every cabinet was different.
+- RetroArch, Joey64, PPSSPP and Azahar are found by themselves for Controls. Dolphin, Eden, Cemu and Vita3K share their folder in Android's folder picker: choose it once from the card. Options on the card shows which folder was read, lets you choose another one or disconnect it, and can swap A/B and X/Y on the card.
+- Neo Geo has a console of its own on the console bar. RetroAchievements lists these games under Arcade, so before they were mixed in with every other arcade game. The tab starts right after Arcade, and you can move it like any other.
+- Neo Geo games show a Neo Geo cartridge in Cart view, and have a Controls card.
+- Help has a new Controls topic.
+
+### Changed
+- Play now names the emulator the game starts in, such as "Play in DuckStation". The arrow on its end chooses another emulator for that game, in place of the controller button that did this before.
+- A new arcade cabinet in Cart view: a bartop with a lit sign, a curved glass screen showing the game's cover, six coloured buttons and a coin door. It fills a tile better than the tall cabinet did. The sign, the screen and the coin slots still light up on the top screen when a game starts.
+
 ## v1.4.5
 
 ### Added
