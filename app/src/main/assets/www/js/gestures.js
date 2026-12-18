@@ -96,7 +96,7 @@
   }
 
   // While a game started from here is running, every 15 seconds the app asks RetroAchievements for your recent unlocks
-  // (one small request). Nothing is redrawn unless there is a new one. When there is, the game it belongs to is brought up
+  // (one small request), or every 5 seconds while a game profile is open. Nothing is redrawn unless there is a new one. When there is, the game it belongs to is brought up
   // to date (its count, percentage and award) on Last Played, the Library and the Backlog, Recent unlocks shows it, the
   // Achievement Tracker and your points catch up, and an open profile for that game updates where you are. Called from
   // thor.js.
@@ -109,8 +109,12 @@
   // RetroAchievements gives out Beaten and Mastered a few seconds after the unlock that earns them, so the look right
   // after an unlock can still say In progress. A game that just had an unlock is looked at again on the next few checks
   // (one small request each) until its award shows up or the checks run out. A game already mastered is left alone.
+  // These looks stay 15 seconds apart even when the check itself runs every 5 seconds, so they still cover about a
+  // minute and don't add extra requests.
   const awardFollowUps = new Map(); // GameID -> checks left
+  const followUpDueAt = new Map();  // GameID -> when its next look is due
   const AWARD_FOLLOW_UPS = 4;
+  const FOLLOW_UP_GAP = 15000;
   const alreadyMastered = gameId => {
     const g = libraryData.find(x => x.GameID === gameId);
     return !!g && (statsMode === 'hardcore' ? g.HighestAwardKind === 'mastered' : g.HighestAwardKind === 'completed');
@@ -121,6 +125,7 @@
   window.liveCheckAfterGame = function(){
     let runs = 0;
     const next = async () => {
+      followUpDueAt.clear(); // these runs are already 15 seconds apart
       await window.liveCheck();
       if(++runs <= AWARD_FOLLOW_UPS && awardFollowUps.size) setTimeout(next, 15000);
     };
@@ -153,15 +158,22 @@
       try{ achTracker.addUnlocks(fresh); }catch(e){}
     }
     const freshIds = new Set(fresh.map(a => Number(a.GameID)).filter(n => n > 0));
-    const gameIds = [...new Set([...freshIds, ...awardFollowUps.keys()])];
+    const dueFollowUps = [...awardFollowUps.keys()].filter(id => Date.now() >= (followUpDueAt.get(id) || 0));
+    if(!fresh.length && !dueFollowUps.length) return;
+    const gameIds = [...new Set([...freshIds, ...dueFollowUps])];
     let awardArrived = false;
     for(const gameId of gameIds){
       let awarded = false;
       try{ awarded = await liveUpdateGame(gameId); }catch(e){ console.error('Live update failed for game', gameId, e); }
       if(awarded) awardArrived = true;
       const left = freshIds.has(gameId) ? AWARD_FOLLOW_UPS : (awardFollowUps.get(gameId) || 1) - 1;
-      if(left > 0 && !alreadyMastered(gameId)) awardFollowUps.set(gameId, left);
-      else awardFollowUps.delete(gameId);
+      if(left > 0 && !alreadyMastered(gameId)){
+        awardFollowUps.set(gameId, left);
+        followUpDueAt.set(gameId, Date.now() + FOLLOW_UP_GAP);
+      }else{
+        awardFollowUps.delete(gameId);
+        followUpDueAt.delete(gameId);
+      }
     }
     if(!fresh.length && !awardArrived) return; // a follow-up that found nothing new: nothing to redraw
     if(fresh.length){

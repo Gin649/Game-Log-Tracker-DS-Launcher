@@ -201,7 +201,7 @@ window.thorResumed = function(){
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
-// While a game runs, every 15 seconds the app looks for new unlocks (see liveCheck in gestures.js), which brings
+// While a game runs, every 15 seconds (5 while a game profile is open) the app looks for new unlocks (see liveCheck in gestures.js), which brings
 // Last Played, Recent unlocks, the Achievement Tracker, your points, the Library and an open profile up to date when
 // there is one, and the playing game's time counts up on its card and in its profile. Only while the tracker is on screen, so a
 // single-screen device stops when you are in the game. The same check catches the game closing when the tracker
@@ -233,6 +233,18 @@ if(thorBridge){
     }
     wasRunning = running;
   }, 15000);
+
+  // While a game runs and a game profile is open, the unlock check also runs between the regular ones, so it comes
+  // every 5 seconds there. Only that one small request: playtime, Last Played and the rest keep to 15 seconds.
+  let fastTicks = 0;
+  setInterval(() => {
+    if(++fastTicks % 3 === 0) return; // this one lines up with the regular check above
+    if(document.hidden || typeof window.liveCheck !== 'function') return;
+    if(!document.getElementById('modal-backdrop')?.classList.contains('open')) return;
+    let running = false;
+    try{ running = thorBridge.gameRunning(); }catch(e){}
+    if(running) window.liveCheck();
+  }, 5000);
 }
 
 // Once a game started from here has closed: a last look for unlocks and for a Beaten or Mastered award that

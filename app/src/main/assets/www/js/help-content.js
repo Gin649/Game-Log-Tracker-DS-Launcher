@@ -209,7 +209,7 @@ window.HELP_GUIDE = {
         <li><b>Currently playing:</b> the game you're playing (or last played) with RetroAchievements' live status for
         it. <b>Resume</b> takes you back into a running game, or starts it again.</li>
         <li><b>Recently played:</b> your latest games, newest first. A game started from the launcher jumps to the
-        front straight away. While you play, its card checks for new unlocks every 15 seconds, and shows BEATEN or
+        front straight away. While you play, its card checks for new unlocks every 15 seconds (every 5 while a game profile is open), and shows BEATEN or
         MASTERED as soon as you get there. Opened a game by mistake? Hold its card (or hold the confirm button on it)
         and choose <b>Remove</b>. It stays off the list until you play it again.</li>
         <li><b>Achievement Tracker:</b> points earned and achievements unlocked in the last 24 hours, 3 days, week and
