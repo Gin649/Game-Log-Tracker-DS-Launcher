@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.7
+
+### Changed
+- The Controls card and its Help topic say "your handheld" in place of "Thor", since the app works on other handhelds too. The card's bottom list is now "Unused buttons on your handheld". The buttons are still drawn as the Thor's.
+
 ## v1.4.6
 
 ### Added
