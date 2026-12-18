@@ -325,13 +325,13 @@ window.HELP_GUIDE = {
       </ul>` },
     { h: 'Controls', html: `
       <p>The controller beside Play opens a drawing of the console's own controller, with a line from each of its
-      buttons to the Thor button that presses it in the emulator the game plays in.</p>
+      buttons to the button on your handheld that presses it in the emulator the game plays in.</p>
       <ul>
         <li><b>Current Controls</b> means the emulator's own settings were read, so any buttons you changed are
         shown. <b>Default Controls</b> means they couldn't be read, so you see the buttons the emulator starts
         with. The emulator, and the RetroArch core, are named under the title.</li>
         <li>A <b>gold ring</b> marks a button changed for this game only.</li>
-        <li><b>Unused Thor buttons</b> are listed at the bottom.</li>
+        <li>Your handheld's <b>unused buttons</b> are listed at the bottom.</li>
         <li>For the <b>Wii</b>, tabs switch between the Nunchuk, the Classic Controller, the Wii Remote and the
         Remote held sideways. It opens on the one the emulator is set to.</li>
       </ul>

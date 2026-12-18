@@ -255,7 +255,7 @@
         ${(L.notes || []).map(([t, x, y]) => txt(x, y, t, 15)).join('')}
       </svg></div>
       <dl class="ctl-list">${slots.map(([a, b]) => `<div class="${b.changed ? 'changed' : ''}"><dt>${e(b.caption || a.name)}</dt><dd>${e(words(b))}</dd></div>`).join('')}</dl>
-      ${unused.length ? `<div class="ctl-unused"><h3>Unused Thor buttons</h3><ul>${unused.map(chip).join('')}</ul></div>` : ''}`;
+      ${unused.length ? `<div class="ctl-unused"><h3>Unused buttons on your handheld</h3><ul>${unused.map(chip).join('')}</ul></div>` : ''}`;
   }
   const hasAny = s => !!(s && (s.ids.length || s.four));
 
