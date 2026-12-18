@@ -59,7 +59,9 @@ public final class UpdateChecker {
     /** Looks for a newer release once per app process. Does nothing on debug builds. */
     public static void check(final Activity activity) {
         final Context app = activity.getApplicationContext();
-        if (!pinged) {
+        // Release builds ask every time (the counter itself only sends once a day), so a launcher left open for
+        // days as the home app is still counted each day. Test builds send once per start, as before.
+        if (!pinged || !BuildConfig.DEBUG) {
             pinged = true;
             UsageCount.ping(app);
         }

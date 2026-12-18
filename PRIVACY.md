@@ -29,7 +29,7 @@ These requests contain what is needed for the lookup, such as a game's name or I
 
 ## Usage count
 
-Release builds send one anonymous ping per day to GoatCounter when the launcher is opened, to count how many people use it. It contains no personal information and no device ID.
+Once a day, when the launcher is opened, release builds send two anonymous pings to count how many people use it: one to GoatCounter, and one to the developer's Cloudflare Worker with the app version and whether it is a new install. They contain no personal information, no usernames and no device ID. The Worker keeps only a daily total, with the rough location Cloudflare sees for each connection (city and country), for 60 days.
 
 ## Crash reports
 
