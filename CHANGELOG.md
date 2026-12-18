@@ -13,7 +13,8 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Changed
 - Play now names the emulator the game starts in, such as "Play in DuckStation". The arrow on its end chooses another emulator for that game, in place of the controller button that did this before.
-- A new arcade cabinet in Cart view: a bartop with a lit sign, a curved glass screen showing the game's cover, six coloured buttons and a coin door. It fills a tile better than the tall cabinet did. The sign, the screen and the coin slots still light up on the top screen when a game starts.
+- A new arcade cabinet in Cart view: a bartop with a lit sign, a curved glass screen showing a screenshot of the game, whole, with black round it as on an old monitor (the cover when there is no screenshot), six coloured buttons and a coin door. It fills a tile better than the tall cabinet did. The sign, the screen and the coin slots still light up on the top screen when a game starts, now with the cabinet in the middle of the screen.
+- The Neo Geo cartridge's label is 40% bigger, so the game's art can be made out.
 
 ## v1.4.5
 

@@ -35,6 +35,28 @@ final class Shells {
         private boolean[] window; // true where the label shows through
         private int left, top, right, bottom; // the window's box
 
+        /** The picture fitted whole into the window, with black round it, as on a screen. */
+        Bitmap onScreen(Bitmap art) {
+            int w = picture.getWidth(), h = picture.getHeight();
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            int bw = right - left, bh = bottom - top;
+            float k = Math.min(bw / (float) art.getWidth(), bh / (float) art.getHeight());
+            float aw = art.getWidth() * k, ah = art.getHeight() * k;
+            float x = left + (bw - aw) / 2f, y = top + (bh - ah) / 2f;
+            Paint smooth = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            c.drawRect(left, top, right, bottom, new Paint());
+            c.drawBitmap(art, null, new RectF(x, y, x + aw, y + ah), smooth);
+            int[] px = new int[w * h];
+            out.getPixels(px, 0, w, 0, 0, w, h);
+            for (int i = 0; i < px.length; i++) {
+                if (!window[i]) px[i] = 0;
+            }
+            out.setPixels(px, 0, w, 0, 0, w, h);
+            c.drawBitmap(picture, 0, 0, smooth);
+            return out;
+        }
+
         /** The shell with this cover in its label, filling the window and cut to it around the middle. */
         Bitmap withLabel(Bitmap art) {
             int w = picture.getWidth(), h = picture.getHeight();
@@ -135,8 +157,8 @@ final class Shells {
 
     private static Shell fromAsset(Context ctx, String name) {
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) return null;
-        // a redrawn shell gets a new number here, so cartridges made with the old drawing are made again
-        String id = "app:" + name + ("arcade".equals(name) ? ":2" : "");
+        // a number after the name when the app's picture of it changes, so carts made from the old one are made again
+        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) ? ":2" : "");
         Shell s = ready(id);
         if (s != null) return s;
         InputStream in = null;

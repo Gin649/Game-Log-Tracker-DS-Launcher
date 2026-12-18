@@ -210,7 +210,10 @@ final class CartArt {
         String base = VERSION + hash(key);
         // the usual picture is part of the name too: once the tracker has found a game's box art, its cartridge is
         // made again with that in place of the small icon
-        String from = pick != null ? pick : "auto|" + (cover == null ? "" : cover);
+        // The arcade cabinet shows the game running on its screen: a screenshot, never the box art you picked
+        boolean cabinet = arcade && !neo;
+        if (cabinet) pick = null;
+        String from = (cabinet ? "screen|" : "") + (pick != null ? pick : "auto|" + (cover == null ? "" : cover));
         File out = new File(dir(ctx), base + "-s" + hash(shell.id + "|" + from) + ".webp");
         if (out.isFile() && out.length() > 0) return out;
 
@@ -220,11 +223,13 @@ final class CartArt {
         }
         if (failed != null && System.currentTimeMillis() - failed < NO_COVER_MS) return null;
 
-        Bitmap art = pick == null ? null : cover(ctx, pick);
+        Bitmap art = cabinet ? screenshotFor(ctx, systems, rom, title, hack) : null;
+        if (art == null && pick != null) art = cover(ctx, pick);
         // A hack only takes the box art of its own ROM. Looking it up by name would find the original game's.
         if (art == null) art = hack ? frontendCover(rom) : coverFor(ctx, systems, rom, title);
         if (art == null) art = cover(ctx, cover);
-        Bitmap made = art == null ? null : shell.withLabel(art);
+        // on the cabinet's screen the whole picture shows, with black round it, as a game on an old monitor
+        Bitmap made = art == null ? null : cabinet ? shell.onScreen(art) : shell.withLabel(art);
         // The cabinet is kept whole and at full size: the top screen lights it up a part at a time, and it is shown
         // large there, so its picture must line up with the shell's own.
         if (made == null || !save(arcade ? made : shrink(trim(made)), out)) {
@@ -290,6 +295,38 @@ final class CartArt {
             try {
                 String url = LaunchBoxArt.frontUrl(ctx, s.folder, title);
                 if (url != null) return cover(ctx, url);
+            } catch (IOException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The game's screenshot, for the arcade cabinet's screen: the one your frontend has for the ROM, else LaunchBox's.
+     * Null when there is none (the cabinet then shows the cover, whole).
+     */
+    private static Bitmap screenshotFor(Context ctx, List<SystemMap.Sys> systems, RomIndex.Rom rom, String title, boolean hack) {
+        if (rom != null && Config.useEsdeMedia()) {
+            String path = MediaFinder.screenshot(rom);
+            if (path != null) {
+                Bitmap b = MiximageCompositor.decodeFile(path, 1024);
+                if (b != null) return b;
+            }
+        }
+        if (!Config.LAUNCHBOX_ART) return null;
+        List<String> folders = new ArrayList<String>();
+        for (SystemMap.Sys s : systems) {
+            if (!s.hack || hack) folders.add(s.folder);
+        }
+        if (!folders.contains("arcade")) folders.add("arcade");
+        for (String f : folders) {
+            try {
+                String url = LaunchBoxArt.screenUrl(ctx, f, title, hack);
+                if (url != null) {
+                    Bitmap b = cover(ctx, url);
+                    if (b != null) return b;
+                }
             } catch (IOException e) {
                 return null;
             }

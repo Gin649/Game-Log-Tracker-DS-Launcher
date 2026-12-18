@@ -310,7 +310,7 @@ window.HELP_GUIDE = {
       <p>While a game started from the launcher is running, the open profile checks for new achievements every 10
       seconds, and the playtime keeps counting up.</p>` },
     { h: 'Play on this device', html: `
-      <figure class="hp-shot"><img src="help/img/profile-play.webp" alt="Play on this device" loading="lazy" decoding="async"><figcaption>Play on this device</figcaption></figure>
+      <figure class="hp-shot"><img src="help/img/profile-play.webp" alt="Play in RetroArch, the arrow to change emulator, and the Controls button" loading="lazy" decoding="async"><figcaption>Play names the emulator. The arrow changes it; the controller opens Controls.</figcaption></figure>
       <p><b>Play</b> starts the game in its emulator, on the top screen, and names the emulator it uses. If the game isn't found in
       your ROM folders, the button says <b>Not located on this device</b>. The app also tries the game's other
       regional names before it gives up.</p>
@@ -610,7 +610,7 @@ window.HELP_GUIDE = {
         <li><b>Game Library View:</b> <b>List</b> (a sortable table) or <b>Tiles</b> (covers).</li>
         <li><b>Tile Display</b> (with Tiles only): <b>Art</b> shows the cover, <b>Cart</b> shows the game's real cartridge
         or disc. Games without a cartridge picture get one made from the console's blank shell and the cover.
-        Arcade games get an arcade cabinet with the cover on its screen, and Neo Geo games a Neo Geo cartridge.</li>
+        Arcade games get an arcade cabinet with a screenshot of the game on its screen, and Neo Geo games a Neo Geo cartridge.</li>
         <li><b>Clock/Battery Display:</b> the time and a battery of hearts at the top of the screen.</li>
         <li><b>Game Start Animation:</b> when a game starts, its cartridge or disc goes in, then an old TV switches on.</li>
       </ul>

@@ -763,10 +763,14 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         float[] box = cartBox();
         cart.setPivotX(box[2]);
         cart.setPivotY(box[3]);
-        // nearly the height of the screen, in the middle
-        final float grow = root.getHeight() * 0.86f / Math.max(1f, box[1]);
-        float midX = root.getWidth() / 2f - (cart.getLeft() + box[2]);
-        float midY = root.getHeight() / 2f + root.getHeight() * 0.015f - (cart.getTop() + box[3]);
+        // In the middle of the part of the screen you can see, above the title bar, and as big as fits there.
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float screenW = root.getWidth() > 0 ? root.getWidth() : dm.widthPixels;
+        float bar = caption.getVisibility() == View.VISIBLE ? caption.getHeight() : 0;
+        float seenH = Math.max(1f, root.getHeight() - bar);
+        final float grow = Math.min(seenH * 0.9f / Math.max(1f, box[1]), screenW * 0.9f / Math.max(1f, box[0]));
+        float midX = screenW / 2f - (cart.getLeft() + box[2]);
+        float midY = seenH / 2f - (cart.getTop() + box[3]);
 
         AnimatorSet rise = new AnimatorSet();
         rise.playTogether(
