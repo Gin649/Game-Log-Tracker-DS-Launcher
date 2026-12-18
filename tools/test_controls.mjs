@@ -236,6 +236,12 @@ m = look('dolphin', 'gc', { pad: '[GCPad1]\n' + pad('`Button B`') + '[GCPad2]\nB
 assert.equal(some(m, 'A B Z L S1 D Y'), 'A or L1 | B | R1 | L2 | Left stick | D-pad | Not set');
 assert.deepEqual(gold(m), ['A']);
 assert.ok(look('dolphin', 'gc', { pad: '[GCPad1]\nDevice = Android/0/Touchscreen\n' }).usual);
+// a C-Stick set the other way round is still the right stick, with a word saying so
+const cs = (l, r, u, d) => some(look('dolphin', 'gc', { pad: `[GCPad1]\nC-Stick/Up = \`Axis ${u}\`\nC-Stick/Down = \`Axis ${d}\`\nC-Stick/Left = \`Axis ${l}\`\nC-Stick/Right = \`Axis ${r}\`\n` }), 'S2');
+assert.equal(cs('11-', '11+', '14-', '14+'), 'Right stick');
+assert.equal(cs('11+', '11-', '14-', '14+'), 'Right stick, left/right reversed');
+assert.equal(cs('11-', '11+', '14+', '14-'), 'Right stick, up/down reversed');
+assert.equal(cs('11+', '11-', '14+', '14-'), 'Right stick, all ways reversed');
 // the controller named in Dolphin's file decides which letters are meant, and the card's own swap turns them round
 const named = (device, more) => some(look('dolphin', 'gc', { pad: `[GCPad1]\nDevice = Android/0/${device}\nButtons/A = \`Button A\`\nButtons/X = \`Button X\` | \`Button L1\`\n` }, more), 'A X');
 assert.equal(named('Odin Controller', { pad: 'position' }), 'A | X or L1');

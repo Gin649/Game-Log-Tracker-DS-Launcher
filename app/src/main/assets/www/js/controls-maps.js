@@ -36,6 +36,15 @@
     const rest = [];
     DIRS.forEach(d => lists[d].slice(ids.length ? n : 1).forEach(x => { if(!rest.includes(x)) rest.push(x); }));
     if(ids.length) return { ids: ids.concat(rest) };
+    // A whole stick or D-pad set the other way round in one direction or both: still that stick, with a word saying so
+    const g = (lists.U[0] || lists.L[0] || '').slice(0, 2);
+    if(NAMES[g] && DIRS.every(d => lists[d].length === 1 && lists[d][0].slice(0, 2) === g)){
+      const to = d => lists[d][0].slice(3);
+      const lr = to('L') === 'R' && to('R') === 'L', ud = to('U') === 'D' && to('D') === 'U';
+      const keepLR = to('L') === 'L' && to('R') === 'R', keepUD = to('U') === 'U' && to('D') === 'D';
+      if((lr || keepLR) && (ud || keepUD) && (lr || ud))
+        return { ids: [g], note: lr && ud ? 'all ways reversed' : lr ? 'left/right reversed' : 'up/down reversed' };
+    }
     const four = DIRS.map(d => lists[d][0] || '');
     return four.some(Boolean) ? { ids: [], four, more: rest } : { ids: [] };
   }
