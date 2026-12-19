@@ -167,6 +167,7 @@ final class Ports {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
+                    ArtActivity.noteLaunch(fpkg);
                     if (!openPort(fact, fi, fpkg, fslug)) {
                         ScreenSwap.toMenuLayout(fact);
                         android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();
@@ -191,7 +192,7 @@ final class Ports {
                         android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();
                     }
                 }
-            }, Launcher.BOOT_START_DELAY_MS + cartMs);
+            }, Launcher.bootStartDelay(act, pkg) + cartMs);
             return "{\"ok\":true,\"message\":\"Starting the port…\"}";
         }
         if (openPort(act, i, pkg, slug)) return "{\"ok\":true,\"message\":\"Starting the port…\"}";

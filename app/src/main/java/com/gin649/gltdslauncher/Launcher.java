@@ -530,6 +530,7 @@ final class Launcher {
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
+                    ArtActivity.noteLaunch(pkg);
                     Exception e = startIntents(fact, fintents, fdisplay);
                     if (e != null) {
                         ArtActivity.stopStartup();
@@ -545,7 +546,7 @@ final class Launcher {
                     LibrarySync.markPlayed(fact, from);
                     settle(fticket, true, "");
                 }
-            }, (onTop ? BOOT_START_DELAY_MS + cartMs : START_DELAY_MS));
+            }, (onTop ? bootStartDelay(act, pkg) + cartMs : START_DELAY_MS));
             return starting(rom, started, fhint, fticket);
         }
 
@@ -564,11 +565,41 @@ final class Launcher {
     /** When the emulator is started, so it opens over the end of the 2-second animation. */
     private static final long START_DELAY_MS = 1000;
     /**
-     * With the top screen's animation: 0.5 seconds of static, then the system's boot card for 2.2 seconds. An
-     * emulator takes about 0.5 to 1.5 seconds to open, so it is started 0.7 seconds before the card ends and
-     * usually appears just as the card finishes.
+     * With the top screen's animation: 0.5 seconds of static, then the system's boot card for 2.2 seconds, so the
+     * card ends this long after the static starts.
      */
-    static final long BOOT_START_DELAY_MS = 2000;
+    static final long BOOT_CARD_END_MS = 2700;
+    /** How long an emulator takes to open before it has been timed on this device. */
+    private static final long OPEN_GUESS_MS = 1000;
+
+    /**
+     * When to start the emulator (after the static starts) so that it appears just as the boot card ends. Each
+     * emulator's own opening time is measured every time it opens over the card (rememberOpenTime) and kept, so
+     * this gets it right for that emulator on this device. Never before the static is over.
+     */
+    static long bootStartDelay(Context c, String pkg) {
+        long open = OPEN_GUESS_MS;
+        if (pkg != null && !pkg.isEmpty()) {
+            try {
+                open = Long.parseLong(Prefs.get(c, "openMs." + pkg, String.valueOf(OPEN_GUESS_MS)));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return Math.max(500, BOOT_CARD_END_MS - open);
+    }
+
+    /** An emulator opened over the boot card this long after it was started: blended into what's kept for it. */
+    static void rememberOpenTime(Context c, String pkg, long ms) {
+        if (pkg == null || pkg.isEmpty() || ms < 100 || ms > 5000) return;
+        long was = -1;
+        try {
+            was = Long.parseLong(Prefs.get(c, "openMs." + pkg, "-1"));
+        } catch (NumberFormatException ignored) {
+        }
+        // the newest time counts for a third, so one slow start doesn't throw it off
+        long keep = was < 0 ? ms : (was * 2 + ms) / 3;
+        Prefs.put(c, "openMs." + pkg, String.valueOf(keep));
+    }
 
     /** Starts the first of the intents that works; null when one did, otherwise the last error. */
     private static Exception startIntents(Activity act, List<Intent> intents, int display) {
