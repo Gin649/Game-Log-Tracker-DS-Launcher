@@ -370,7 +370,7 @@ function renderCustomGameModal(gameId, local, card){
 
   thorWirePlay(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
   setupSaveManager(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
-  setupControlsCard(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
+  afterProfileExtras(card, gameId, () => setupControlsCard(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath }));
   applyBoxPick(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
   if(typeof betterBoxArt === 'function' && !local.ImageIcon){
     betterBoxArt(gameId, local.Title, local.ConsoleName, local.romPath).then(url => {
@@ -382,7 +382,7 @@ function renderCustomGameModal(gameId, local, card){
   attachRatingLookup(gameId, local.Title, local.ConsoleName, card);
   setupGameDetailsUI(gameId, local.Title, card, { aboutOnly: true, consoleName: local.ConsoleName, developer: local.developer,
     publisher: local.publisher, genre: local.genre, released: releasedLabel });
-  setupGameGuideUI(gameId, local.Title, card, local.ConsoleID);
+  afterProfileExtras(card, gameId, () => setupGameGuideUI(gameId, local.Title, card, local.ConsoleID));
   setupCheatsUI(gameId, local.Title, card, local.ConsoleName);
   setupWalkthroughUI(gameId, local.Title, card, local.ConsoleName);
   setupLinkRaUI(gameId, local, card);
@@ -683,10 +683,15 @@ async function openGameModal(gameId, opts){
     });
   }
 
+  // The top of the profile (cover, title, progress, playtime) is on the page now. It is drawn before the sections
+  // further down are set up, so the profile shows at once and the rest fills in a moment later.
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  if(card.dataset.gameId !== String(gameId)) return; // another game was opened meanwhile
+
   attachRatingLookup(gameId, title, console_, card);
   setupGameDetailsUI(gameId, title, card, { consoleName: console_, consoleId: ext.ConsoleID || (local && local.ConsoleID), developer, publisher, genre,
     released: releasedLabel, players: Number(ext.NumDistinctPlayers || ext.NumDistinctPlayersCasual || 0) || null });
-  setupGameGuideUI(gameId, title, card, ext.ConsoleID || (local && local.ConsoleID));
+  afterProfileExtras(card, gameId, () => setupGameGuideUI(gameId, title, card, ext.ConsoleID || (local && local.ConsoleID)));
   setupCheatsUI(gameId, title, card, console_);
   setupWalkthroughUI(gameId, title, card, console_);
   if(canPatchConsole(console_)) openRomPatchUI(gameId, title, card, console_);
@@ -722,7 +727,7 @@ async function openGameModal(gameId, opts){
   const beatenAchBtn = card.querySelector('#modal-view-beaten-ach-btn');
   thorWirePlay(card, gameId, title, console_, boxArt, local && local.romPath);
   setupSaveManager(card, { gameId, title, console: console_, file: local && local.romPath });
-  setupControlsCard(card, { gameId, title, console: console_, file: local && local.romPath });
+  afterProfileExtras(card, gameId, () => setupControlsCard(card, { gameId, title, console: console_, file: local && local.romPath }));
   applyBoxPick(card, gameId, title, console_, boxArt, local && local.romPath);
   if(typeof betterBoxArt === 'function'){
     betterBoxArt(gameId, title, console_, local && local.romPath).then(url => {
@@ -780,7 +785,7 @@ function closeGameModal(opts){
   openBeatenAchievementsGameId = null;
   clearSubsetPanels();
   stopWalkthroughPlayers();
-  closeGuideReader();
+  if(typeof closeGuideReader === 'function') closeGuideReader(); // guides.js is read a few seconds after start
   // Closed by something other than Back: drop the history entry (opts may be a click event).
   if(profileHistoryPushed && !(opts && opts.fromHistory === true)){
     profileHistoryPushed = false;

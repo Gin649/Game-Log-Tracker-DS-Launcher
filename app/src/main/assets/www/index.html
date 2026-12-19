@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=0.75, user-scalable=no, viewport-fit=cover">
 <title>Game Log Tracker</title>
 <script>try{var t=localStorage.getItem("glt-theme");t={nes:"nintendo",psx:"playstation",snes:"retro"}[t]||t;if(t&&t!=="retro")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<!-- Opens the connection to the app's Worker while the page loads, so the first request doesn't wait for it -->
+<link rel="preconnect" href="https://ra-proxy.gin649.workers.dev" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/float.css">
 <link rel="stylesheet" href="css/menu.css">
@@ -388,7 +390,6 @@
 <script src="js/igdb.js"></script>
 <script src="js/console-logos.js"></script>
 <script src="js/views.js"></script>
-<script src="js/manuals.js"></script>
 <script src="js/game-details.js"></script>
 <script src="js/box-art-pick.js"></script>
 <script src="js/play-log.js"></script>
@@ -407,8 +408,6 @@
 <script src="js/revised.js"></script>
 <script src="js/game-social.js"></script>
 <script src="js/save-manager.js"></script>
-<script src="js/controls-maps.js"></script>
-<script src="js/controls-card.js"></script>
 <script src="js/bios-check.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/gestures.js"></script>
@@ -422,8 +421,6 @@
 <script src="js/pinch-tiles.js"></script>
 <script src="js/startup.js"></script>
 <script src="js/motion.js"></script>
-<script src="js/guides.js"></script>
-<script src="js/ra-guides.js"></script>
 <script src="js/cloud-sync.js"></script>
 <script src="js/fullscreen-panels.js"></script>
 

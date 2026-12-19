@@ -588,7 +588,7 @@
         return true;
       }
       if(top.type === 'zoom'){ $('#img-zoom-close').click(); return true; }
-      if(top.type === 'controls') return window.glControlsExit();
+      if(top.type === 'controls') return window.glControlsExit && window.glControlsExit();
       if(top.type === 'manual'){
         const close = top.el.querySelector('[data-act="close"]');
         if(close){ close.click(); return true; }
