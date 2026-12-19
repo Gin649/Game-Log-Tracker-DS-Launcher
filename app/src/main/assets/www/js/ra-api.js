@@ -458,11 +458,9 @@ async function getEstimatedHours(gameId, force, background, savedOnly){
         if(upToDate || savedOnly){
           // stale: shown for now, and looked up again when its profile is opened or the Library is sorted by playtime
           estHoursCache[gameId] = { hours: parsed.hours, beaten, real: !!parsed.real, stale: !upToDate };
-          // The achievement list is only read here for games that are likely to be opened soon. An older game's is
-          // read when its profile opens (getAchievementsList), so a big library doesn't read them all at start.
-          // Subsets are kept, as their profile line shows their counts straight away.
-          const wantList = !savedOnly || (localGame && typeof isSubsetGame === 'function' && isSubsetGame(localGame));
-          if(wantList && !achievementsListCache[gameId]){
+          // The achievement list is only read here for games that are likely to be opened soon. An older game's
+          // (subsets included) is read when its profile opens, so a big library doesn't read them all at start.
+          if(!savedOnly && !achievementsListCache[gameId]){
             const stored = await readStoredAchList(gameId);
             if(stored) achievementsListCache[gameId] = stored;
           }
