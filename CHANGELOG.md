@@ -15,6 +15,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - The app starts faster: less saved data is read before the first screen shows, and achievement lists for games you haven't played lately load when you open their profile.
 - Only the list you're looking at (Library, Backlog or Beaten) is redrawn when your games update; the others catch up when you open their tab.
 - In the Library, games whose playtime hasn't been looked up yet show "—" instead of a loading bar that never finished. Their playtime appears when you open the game or sort by Playtime.
+- Game profiles open faster. The top of the profile (cover, title, progress, playtime and Play) shows straight away and the sections below fill in a moment later. Resting the controller on a game for a moment also gets its profile ready, so it opens almost at once when you press the button.
+- Big tile lists and the Beaten tab open and scroll more smoothly, since games that are off screen aren't drawn until you scroll near them. Fast scrolling no longer shows blank patches.
+- The app starts faster: guides, manuals and the Controls card are loaded just after the first screen appears instead of before it.
 
 ## v1.4.8
 
