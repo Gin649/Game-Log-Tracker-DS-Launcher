@@ -640,16 +640,28 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             insertCart(new Runnable() {
                 @Override
                 public void run() {
-                    if (startupOn) startStatic(title, folder);
                 }
             });
+            // every kind takes the same time, so the static comes on at INSERT_MS whatever is still moving (the
+            // static covers the end of a longer one, such as the NES cartridge's wait for its power switch)
+            panel.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (startupOn && !staticOn) startStatic(title, folder);
+                }
+            }, INSERT_MS);
             return;
         }
         startStatic(title, folder);
     }
 
-    /** How long a cartridge or disc takes to go in, before the old TV comes on. The launcher waits this much longer. */
-    private static final int CART_INSERT_MS = 1700;
+    /**
+     * How long a cartridge, NES cartridge, disc or arcade cabinet takes before the old TV comes on: the same for all.
+     * The launcher waits this much longer.
+     */
+    private static final int INSERT_MS = 2000;
+    /** The disc's spin, which fills the whole insert time. */
+    private static final int CART_INSERT_MS = INSERT_MS;
     /**
      * A cartridge's sound is the slide and clunk as it seats, then the click of a power switch. The clunk is this
      * far into the sound. The cartridge stays seated until the switch clicks, and that is when the old TV comes on.
@@ -672,15 +684,12 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
      * flickers on, then the screen opens out from a line like an old CRT and shows the cover. A moment later the
      * old TV comes on as for everything else.
      */
-    private static final int ARCADE_RISE_MS = 720, ARCADE_COIN_MS = 480, ARCADE_MARQUEE_MS = 400,
-            ARCADE_SCREEN_MS = 560, ARCADE_HOLD_MS = 700;
+    private static final int ARCADE_RISE_MS = 500, ARCADE_COIN_MS = 340, ARCADE_MARQUEE_MS = 280,
+            ARCADE_SCREEN_MS = 390, ARCADE_HOLD_MS = 490; // 2000 in all (INSERT_MS)
     private static final int ARCADE_MS = ARCADE_RISE_MS + ARCADE_COIN_MS + ARCADE_MARQUEE_MS + ARCADE_SCREEN_MS + ARCADE_HOLD_MS;
 
     private static int insertMs(int kind) {
-        if (kind == KIND_ARCADE) return ARCADE_MS;
-        if (kind == KIND_CART) return SEATED_AT_MS + SWITCH_AFTER_MS;
-        if (kind == KIND_NES) return SEATED_AT_MS + NES_SWITCH_AFTER_MS;
-        return CART_INSERT_MS;
+        return INSERT_MS;
     }
 
     /** The extra wait before a game starts while its cartridge goes in on this screen, or 0 when none is showing. */

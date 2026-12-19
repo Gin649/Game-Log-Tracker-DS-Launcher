@@ -7,7 +7,7 @@
   let root, noise, nctx, nimg, bar, built = false;
   let raf = 0, t0 = 0, audio = null, failsafe = 0, bootTimer = 0;
   // How long the static plays before a boot card takes over (the launcher waits for it too, Launcher.java)
-  const STATIC_MS = 700;
+  const STATIC_MS = 500;
 
   function build(){
     root = document.createElement('div');
