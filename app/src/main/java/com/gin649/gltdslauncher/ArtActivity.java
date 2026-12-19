@@ -936,8 +936,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         }
     }
 
-    /** How loud the start-up sounds play (cartridges, static, boot screens), out of 1. */
-    private static final float SOUND_VOLUME = 0.6f;
+    /** How loud the start-up sounds play (cartridges, boot screens), out of 1; the static plays at half that. */
+    private static final float SOUND_VOLUME = 0.9f, STATIC_VOLUME = 0.45f;
 
     /** Plays one of the sounds, or plays it once it has loaded. Returns the stream, or 0. */
     private int playSound(int id) {
@@ -952,7 +952,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
 
     private int playNow(int id) {
         try {
-            int stream = sounds.play(id, SOUND_VOLUME, SOUND_VOLUME, 1, 0, 1f);
+            float vol = id == soundStatic ? STATIC_VOLUME : SOUND_VOLUME;
+            int stream = sounds.play(id, vol, vol, 1, 0, 1f);
             if (id == soundStatic) staticStream = stream;
             return stream;
         } catch (Exception e) {
