@@ -2,6 +2,11 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.4.9 (coming soon)
+
+### Changed
+- The cartridge, disc and boot screen sounds are back to their full loudness from before v1.4.8. Only the start-up static stays quieter, a quarter below its old level.
+
 ## v1.4.8
 
 ### Added
@@ -17,7 +22,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - While a game runs and a game profile is open, new unlocks are looked for every 5 seconds instead of 15.
 - The start-up static no longer has GAME STARTING written behind it, and on the top screen it's a short half-second burst before the boot screen.
 - The cartridge, NES cartridge, disc and arcade cabinet now all take 2 seconds to go in when a game starts (the arcade cabinet's was almost 3).
-- The start-up static is a quarter quieter.
+- The start-up sounds are a third quieter, and the static is half as loud again.
 
 ## v1.4.7
 
