@@ -16,7 +16,6 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Only the list you're looking at (Library, Backlog or Beaten) is redrawn when your games update; the others catch up when you open their tab.
 - In the Library, games whose playtime hasn't been looked up yet show "—" instead of a loading bar that never finished. Their playtime appears when you open the game or sort by Playtime.
 
-
 ## v1.4.8
 
 ### Added
