@@ -47,6 +47,7 @@
   ],
   "activity": "com.github.stenzek.duckstation.EmulationActivity",
   "data": "none",
+  "saf": "system",
   "extras": {
    "bootPath": "%ROMSAF%"
   },

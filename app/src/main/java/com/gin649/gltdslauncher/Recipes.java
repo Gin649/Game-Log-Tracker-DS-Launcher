@@ -34,6 +34,12 @@ final class Recipes {
         final List<String> actions = new ArrayList<String>();
         String category = "";
         String data = "none";   // none, saf (content address), safsystem (content address from the system folder), path, or fileuri (a file:// address)
+        /**
+         * "system": %ROMSAF% in the extras is the game's address as seen from its own system folder (Roms/psx, say)
+         * rather than from the ROM folder chosen in setup. DuckStation only opens addresses under a folder it was
+         * given itself, which is normally the system folder, as ES-DE does it. Older app versions skip this key.
+         */
+        String saf = "";
         /** The data's type, for apps that only answer an intent with one ("application/octet-stream", say). */
         String mime = "";
         boolean noHistory;
@@ -132,6 +138,7 @@ final class Recipes {
             if (o.has("category")) r.category = o.getString("category");
             if (o.has("mime")) r.mime = o.getString("mime");
             if (o.has("data")) r.data = o.getString("data");
+            if (o.has("saf")) r.saf = o.getString("saf");
             if (o.has("clearTask")) r.clearTask = o.getBoolean("clearTask");
             if (o.has("dual")) r.dual = o.getBoolean("dual");
             if (o.has("optIn")) r.optIn = o.getBoolean("optIn");
@@ -275,6 +282,10 @@ final class Recipes {
         String base = dot > 0 ? fileName.substring(0, dot) : fileName;
         Uri uri = RomUri.forRom(ctx, rom);
         String uriText = RomUri.isContent(uri) ? uri.toString() : path;
+        if ("system".equals(r.saf)) {
+            Uri sys = RomUri.inSystemFolder(rom);
+            if (sys != null) uriText = sys.toString();
+        }
         String fileUri = Uri.fromFile(rom).toString();
 
         Uri data = null;
