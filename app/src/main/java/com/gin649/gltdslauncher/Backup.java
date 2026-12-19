@@ -75,7 +75,8 @@ final class Backup {
         for (Map.Entry<String, ?> e : Prefs.all(ctx).entrySet()) {
             String k = e.getKey();
             Object v = e.getValue();
-            if (NOT_SAVED.contains(k) || v == null) continue;
+            // how long each emulator takes to open is this device's own (Launcher.bootStartDelay)
+            if (NOT_SAVED.contains(k) || v == null || k.startsWith("openMs.")) continue;
             JSONObject item = new JSONObject();
             if (v instanceof Boolean) item.put("t", "b").put("v", v);
             else if (v instanceof Integer) item.put("t", "i").put("v", v);
