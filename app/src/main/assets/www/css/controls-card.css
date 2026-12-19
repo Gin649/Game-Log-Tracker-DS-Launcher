@@ -40,8 +40,9 @@ html.controls-open{overflow:hidden;}
 .ctl-hk-list dd{margin:0;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px;font-size:0.85rem;}
 .ctl-hk-list .unset dd{color:var(--muted);}
 .ctl-key{display:inline-flex;align-items:center;gap:4px;font-size:0.8rem;font-weight:600;}
-.ctl-key svg{width:32px;height:32px;font-family:var(--font-ui);}
-.ctl-key.wide svg{width:44px;height:28px;}
+/* .ctl-hk in front so these beat .ctl-pic svg (the panel sits inside the picture) */
+.ctl-hk .ctl-key svg{display:inline-block;width:32px;height:32px;flex:none;overflow:hidden;font-family:var(--font-ui);}
+.ctl-hk .ctl-key.wide svg{width:44px;height:28px;}
 .ctl-plus{color:var(--muted);font-weight:700;}
 .ctl-or{color:var(--muted);font-size:0.78rem;margin:0 2px;}
 .ctl-pic svg{display:block;width:100%;height:100%;font-family:var(--font-ui);}
@@ -82,6 +83,8 @@ html.controls-open{overflow:hidden;}
   .ctl-tabs{order:1;width:100%;justify-content:center;}
   .ctl-pic{flex:0 0 auto;}
   .ctl-pic svg{height:auto;}
+  .ctl-hk .ctl-key svg{height:32px;}
+  .ctl-hk .ctl-key.wide svg{height:28px;}
   .ctl-list{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:6px 0;}
   .ctl-list div{display:flex;justify-content:space-between;gap:14px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.95rem;}
   .ctl-list dt{color:var(--muted);}

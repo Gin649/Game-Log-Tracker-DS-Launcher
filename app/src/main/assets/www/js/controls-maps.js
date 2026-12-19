@@ -606,8 +606,8 @@
     const n = String(raw).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
     const t = n.toLowerCase();
     if(/exit|quit|close/.test(t)) return 'Close Emulator';
-    if(/save ?state/.test(t)) return 'Save State';
-    if(/load ?state/.test(t)) return 'Load State';
+    if(/save ?state/.test(t) || t === 'save') return 'Save State';
+    if(/load ?state/.test(t) || t === 'load') return 'Load State';
     if(/rewind/.test(t)) return 'Rewind';
     if(/fast ?forward|speed ?toggle|turbo ?speed/.test(t)) return 'Fast Forward';
     if(/fps|frame ?rate/.test(t)) return 'FPS Toggle';
