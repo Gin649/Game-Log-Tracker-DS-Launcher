@@ -1,7 +1,6 @@
 // The start-up animation on the top screen: full-screen TV static, held until the emulator opens over it. On the top
 // screen, when the game's system has a boot card (boot-screens.js), the static is a short burst and the card follows.
-// ArtActivity calls GLTCrt.start() when Play is pressed and GLTCrt.stop() when the emulator takes over. When the game
-// closes, GLTCrt.powerOff() switches the screen off like an old TV before the fan art comes back.
+// ArtActivity calls GLTCrt.start() when Play is pressed and GLTCrt.stop() when the emulator takes over.
 (function(){
   const W = 960, H = 540;   // drawn at this size, then scaled to cover the screen
   let root, noise, nctx, nimg, bar, built = false;
@@ -65,43 +64,8 @@
       clearTimeout(failsafe);
       failsafe = setTimeout(() => window.GLTCrt.stop(), 12000); // never leave it covering the screen
     },
-    // About a second: a bright picture squashes to a line, then to a dot that fades. ArtActivity plays the sound and
-    // brings the fan art back when it's done.
-    // It waits for the screen to really be drawing again (the page comes back from behind the emulator a moment after
-    // the app does), so the animation isn't over before it can be seen. TopBridge.powerOffStart plays the sound as it
-    // starts, TopBridge.powerOffDone brings the fan art back.
-    powerOff(){
-      if(!built) build();
-      cancelAnimationFrame(raf); raf = 0;
-      clearTimeout(bootTimer);
-      clearTimeout(failsafe);
-      if(window.GLTBoot) GLTBoot.hide();
-      const full = root.querySelector('#crt-full');
-      let off = full.querySelector('#crt-off');
-      if(!off){ off = document.createElement('div'); off.id = 'crt-off'; full.appendChild(off); }
-      off.innerHTML = '';
-      off.style.display = 'block';
-      root.style.display = 'block';
-      const bridge = name => { try{ if(window.TopBridge && TopBridge[name]) TopBridge[name](); }catch(e){} };
-      let tries = 0;
-      const go = () => {
-        // the screen's size is known again once it's drawing
-        if(!(window.innerWidth > 0 && window.innerHeight > 0) && ++tries < 60){ requestAnimationFrame(go); return; }
-        full.style.transform = 'scale(' + Math.max(window.innerWidth / W, window.innerHeight / H) + ')';
-        off.innerHTML = '<div class="off-pic"></div><div class="off-dot"></div>';
-        bridge('powerOffStart');
-        failsafe = setTimeout(() => {
-          off.style.display = 'none'; off.innerHTML = ''; root.style.display = 'none';
-          bridge('powerOffDone');
-        }, 1100);
-      };
-      // two frames: the first one drawn after coming back, then start
-      requestAnimationFrame(() => requestAnimationFrame(go));
-    },
     stop(){
       clearTimeout(failsafe);
-      const off = root && root.querySelector('#crt-off');
-      if(off){ off.style.display = 'none'; off.innerHTML = ''; }
       clearTimeout(bootTimer);
       if(window.GLTBoot) GLTBoot.hide();
       cancelAnimationFrame(raf); raf = 0;

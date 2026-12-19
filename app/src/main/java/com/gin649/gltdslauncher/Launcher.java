@@ -522,7 +522,10 @@ final class Launcher {
         // or when there is only the one.
         // A cartridge floating on the top screen goes in first, so the game waits that much longer.
         final long cartMs = wantAnim ? ArtActivity.cartInsertMs() : 0;
-        boolean onTop = wantAnim && ArtActivity.playStartup(rom.name, rom.sys == null ? "" : rom.sys.folder);
+        // the boot card goes by the built-in system: a folder named your own way ("tg16", "TurboGrafx-16") stands
+        // for one (base), and the card knows the built-in names
+        String bootFolder = rom.sys == null ? "" : (rom.sys.base != null && !rom.sys.base.isEmpty() ? rom.sys.base : rom.sys.folder);
+        boolean onTop = wantAnim && ArtActivity.playStartup(rom.name, bootFolder);
         boolean onHere = wantAnim && (dual || !DisplayPicker.topScreenInUse(act)) && MainActivity.playStartupHere();
         boolean animOn = onTop || onHere;
         if (animOn) {

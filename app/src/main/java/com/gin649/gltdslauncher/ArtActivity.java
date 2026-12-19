@@ -81,7 +81,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private AnimatorSet cartIdle;
     /** The animation sounds, all loaded up front so they are ready the moment Play is pressed. */
     private android.media.SoundPool sounds;
-    private int soundNes, soundDisc, soundClunk, soundStatic, soundCoin, soundTvOff;
+    private int soundNes, soundDisc, soundClunk, soundStatic, soundCoin;
     /** The console boot screens' start-up sounds (res/raw/boot_*.ogg) by name, loaded with the others. */
     private final java.util.Map<String, Integer> bootSounds = new java.util.HashMap<String, Integer>();
     /** Sounds that have finished loading, and one asked for before it had (played as soon as it is ready). */
@@ -96,9 +96,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private WebView panel;
     private volatile boolean panelReady;
     private boolean startupOn;
-    /** A game opened over this screen from here; when it closes, the screen switches off like an old TV first. */
-    private boolean gameOver;
-    private boolean poweringOff;
     /** The emulator (or port) started over the boot card, and when, to time how long it takes to open. */
     private static volatile String launchPkg;
     private static volatile long launchAt;
@@ -327,28 +324,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             TopPanel.tap(id);
         }
 
-        /** The power-off animation is drawing now (crt-start.js): its sound plays with it. */
-        @JavascriptInterface
-        public void powerOffStart() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    if (poweringOff) playSound(soundTvOff);
-                }
-            });
-        }
-
-        /** The power-off animation has finished: back to the fan art. */
-        @JavascriptInterface
-        public void powerOffDone() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    ArtActivity.this.powerOffDone();
-                }
-            });
-        }
-
         /** A boot card came on (boot-screens.js): the static's sound stops, and the system's sound plays after delayMs. */
         @JavascriptInterface
         public void bootSound(final String name, final int delayMs) {
@@ -426,10 +401,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         resumed = true;
-        // back from a game: the screen stays black under the power-off animation, then the fan art comes back
-        final boolean switchOff = gameOver && panelReady && !"0".equals(Prefs.get(this, "startupAnim", "1"));
-        gameOver = false;
-        if (!switchOff) blackout.setVisibility(View.GONE);
+        blackout.setVisibility(View.GONE);
         TopPanel.setViewShown(true);
         ArtBus.attach(this);
         TopPanel.attachView(this);
@@ -437,39 +409,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         applyPanel();
         render(ArtBus.get());
         ScreenSwap.artResumed(this);
-        if (switchOff) powerOff();
-    }
-
-    /** The old-TV switch-off when a game closes (GLTCrt.powerOff), about a second, with its sound. */
-    private void powerOff() {
-        staticOn = true;
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) panel.getLayoutParams();
-        lp.bottomMargin = 0;
-        panel.setLayoutParams(lp);
-        panel.setVisibility(View.VISIBLE);
-        caption.setVisibility(View.GONE);
-        badge.setVisibility(View.GONE);
-        poweringOff = true;
-        // the page plays it once it's drawing again (TopBridge.powerOffStart) and says when it's done; this is only a
-        // safety net in case it never says
-        panel.evaluateJavascript("GLTCrt.powerOff()", null);
-        panel.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                powerOffDone();
-            }
-        }, 2500);
-    }
-
-    /** The switch-off is over: the fan art comes back (once, whichever of the page or the safety net says so first). */
-    private void powerOffDone() {
-        if (!poweringOff) return;
-        poweringOff = false;
-        blackout.setVisibility(View.GONE);
-        if (startupOn) return; // another game is starting already
-        staticOn = false;
-        applyPanel();
-        render(ArtBus.get());
     }
 
     @Override
@@ -479,7 +418,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         // used to show for a moment before the emulator appeared.
         if (startupOn) {
             blackout.setVisibility(View.VISIBLE);
-            gameOver = true;
             // the emulator has just opened over the card: remember how long that took, for next time
             String pkg = launchPkg;
             if (pkg != null) Launcher.rememberOpenTime(this, pkg, android.os.SystemClock.uptimeMillis() - launchAt);
@@ -1003,7 +941,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             soundClunk = sounds.load(this, R.raw.cart_clunk, 1);
             soundCoin = sounds.load(this, R.raw.coin_insert, 1);
             soundStatic = sounds.load(this, R.raw.crt_start, 1);
-            soundTvOff = sounds.load(this, R.raw.crt_off, 1);
             String[] bootNames = {"gb", "gbc", "gba", "snes", "coin", "sega", "n64", "ps1", "ps2", "ps3", "psp", "gamecube", "wii", "wiiu", "switch", "nds", "3ds", "xbox", "blip"};
             int[] bootRes = {R.raw.boot_gb, R.raw.boot_gbc, R.raw.boot_gba, R.raw.boot_snes, R.raw.boot_coin, R.raw.boot_sega, R.raw.boot_n64, R.raw.boot_ps1, R.raw.boot_ps2, R.raw.boot_ps3, R.raw.boot_psp, R.raw.boot_gamecube, R.raw.boot_wii, R.raw.boot_wiiu, R.raw.boot_switch, R.raw.boot_nds, R.raw.boot_3ds, R.raw.boot_xbox, R.raw.boot_blip};
             for (int i = 0; i < bootNames.length; i++) bootSounds.put(bootNames[i], sounds.load(this, bootRes[i], 1));
