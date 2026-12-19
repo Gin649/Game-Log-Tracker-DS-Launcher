@@ -32,6 +32,14 @@ final class Images {
     }
 
     static Bitmap download(String url, int maxW, int maxH) {
+        // a RetroAchievements picture the tracker has already shown is on the device (RaMedia)
+        if (url != null && url.contains(RaMedia.HOST)) {
+            java.io.File kept = RaMedia.file(url);
+            if (kept != null) {
+                Bitmap b = decodeFile(kept.getPath(), maxW, maxH);
+                if (b != null) return b;
+            }
+        }
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection();

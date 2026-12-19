@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         }
         Config.load(this);
         Shared.init(this);
+        RaMedia.init(this);
         // Shared.init has just started a scan; without this, the first resume would start a second one right behind it
         try {
             hadStorage = Environment.isExternalStorageManager();
@@ -583,6 +584,8 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
+                // RetroAchievements pictures come from the device once seen (RaMedia); null lets them load as before
+                if (RaMedia.handles(u)) return RaMedia.serve(u, request.getMethod());
                 if (Config.APP_HOST_BUILTIN.equals(u.getHost()) && u.getPath() != null
                         && u.getPath().startsWith("/ra/")) {
                     return fetchRetroAchievements(u);
