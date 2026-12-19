@@ -6,9 +6,16 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Fixed
 - The Hotkeys list showed "Key 82" or "Key 110" for shortcuts on the Menu or Mode button; it now names them.
+- The Library and Last Played could freeze for a few seconds at a time while the app was still reading your ROM folders.
 
 ### Changed
 - The cartridge, disc and boot screen sounds are back to their full loudness from before v1.4.8. Only the start-up static stays quieter, a quarter below its old level.
+- RetroAchievements pictures (game icons, badges, box art and title screens) are kept on your device after the first time they're shown, so lists, profiles and achievement pages show them straight away, even with no connection, and use less data. The top screen uses the same pictures. Profile pictures are checked again once a day.
+- Google Drive Sync is much lighter: it no longer reads all your saved data every few minutes, only when something that syncs has changed. This removes the slowdowns it could cause, especially after closing a game.
+- The app starts faster: less saved data is read before the first screen shows, and achievement lists for games you haven't played lately load when you open their profile.
+- Only the list you're looking at (Library, Backlog or Beaten) is redrawn when your games update; the others catch up when you open their tab.
+- In the Library, games whose playtime hasn't been looked up yet show "—" instead of a loading bar that never finished. Their playtime appears when you open the game or sort by Playtime.
+
 
 ## v1.4.8
 
