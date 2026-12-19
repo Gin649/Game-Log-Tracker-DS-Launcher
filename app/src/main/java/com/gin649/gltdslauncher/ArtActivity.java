@@ -96,15 +96,6 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private WebView panel;
     private volatile boolean panelReady;
     private boolean startupOn;
-    /** The emulator (or port) started over the boot card, and when, to time how long it takes to open. */
-    private static volatile String launchPkg;
-    private static volatile long launchAt;
-
-    /** The launcher is starting this app over the boot card now (Launcher.bootStartDelay learns its opening time). */
-    static void noteLaunch(String pkg) {
-        launchPkg = pkg;
-        launchAt = android.os.SystemClock.uptimeMillis();
-    }
     /**
      * The old-TV part of the start-up animation is on: it's drawn in the header page, so that page shows. While the
      * cartridge goes in first, startupOn is already true but the page stays as it was, or the header would show up
@@ -418,11 +409,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         // used to show for a moment before the emulator appeared.
         if (startupOn) {
             blackout.setVisibility(View.VISIBLE);
-            // the emulator has just opened over the card: remember how long that took, for next time
-            String pkg = launchPkg;
-            if (pkg != null) Launcher.rememberOpenTime(this, pkg, android.os.SystemClock.uptimeMillis() - launchAt);
         }
-        launchPkg = null;
         endStartup();
         TopPanel.setViewShown(false);
         ArtBus.attach(null);

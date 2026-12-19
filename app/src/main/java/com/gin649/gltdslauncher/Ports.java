@@ -167,7 +167,6 @@ final class Ports {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    ArtActivity.noteLaunch(fpkg);
                     if (!openPort(fact, fi, fpkg, fslug)) {
                         ScreenSwap.toMenuLayout(fact);
                         android.widget.Toast.makeText(fact, "Could not open the port.", android.widget.Toast.LENGTH_LONG).show();

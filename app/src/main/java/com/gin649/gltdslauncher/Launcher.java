@@ -533,7 +533,6 @@ final class Launcher {
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    ArtActivity.noteLaunch(pkg);
                     Exception e = startIntents(fact, fintents, fdisplay);
                     if (e != null) {
                         ArtActivity.stopStartup();
@@ -572,36 +571,12 @@ final class Launcher {
      * card ends this long after the static starts.
      */
     static final long BOOT_CARD_END_MS = 2700;
-    /** How long an emulator takes to open before it has been timed on this device. */
-    private static final long OPEN_GUESS_MS = 1000;
-
     /**
-     * When to start the emulator (after the static starts) so that it appears just as the boot card ends. Each
-     * emulator's own opening time is measured every time it opens over the card (rememberOpenTime) and kept, so
-     * this gets it right for that emulator on this device. Never before the static is over.
+     * When to start the emulator (after the static starts): as the boot card ends, so the card and its sound always
+     * finish before the game shows. The finished card stays up while the emulator opens.
      */
     static long bootStartDelay(Context c, String pkg) {
-        long open = OPEN_GUESS_MS;
-        if (pkg != null && !pkg.isEmpty()) {
-            try {
-                open = Long.parseLong(Prefs.get(c, "openMs." + pkg, String.valueOf(OPEN_GUESS_MS)));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        return Math.max(500, BOOT_CARD_END_MS - open);
-    }
-
-    /** An emulator opened over the boot card this long after it was started: blended into what's kept for it. */
-    static void rememberOpenTime(Context c, String pkg, long ms) {
-        if (pkg == null || pkg.isEmpty() || ms < 100 || ms > 5000) return;
-        long was = -1;
-        try {
-            was = Long.parseLong(Prefs.get(c, "openMs." + pkg, "-1"));
-        } catch (NumberFormatException ignored) {
-        }
-        // the newest time counts for a third, so one slow start doesn't throw it off
-        long keep = was < 0 ? ms : (was * 2 + ms) / 3;
-        Prefs.put(c, "openMs." + pkg, String.valueOf(keep));
+        return BOOT_CARD_END_MS;
     }
 
     /** Starts the first of the intents that works; null when one did, otherwise the last error. */
