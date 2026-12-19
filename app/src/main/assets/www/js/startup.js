@@ -16,8 +16,9 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     if(tabName === 'apps' && typeof renderApps === 'function') renderApps();
     if(tabName === 'ports' && typeof renderPorts === 'function') renderPorts();
 
+    const drawn = typeof staleViews !== 'undefined' && staleViews.has(tabName);
     if(typeof renderStaleView === 'function') renderStaleView(tabName);
-    if(tabName === 'library' && libraryDirty){ libraryDirty = false; try{ renderLibrary(); }catch(e){} }
+    if(tabName === 'library' && libraryDirty){ libraryDirty = false; if(!drawn){ try{ renderLibrary(); }catch(e){} } }
 
     try{ renderSystemChips(); }catch(e){}
   });

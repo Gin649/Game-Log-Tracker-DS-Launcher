@@ -66,16 +66,27 @@ function updateLastPlayedDates(){
 
 // Redraws everything that depends on the library. One view failing doesn't stop the others.
 function renderLibraryViews(){
-  if(typeof staleViews !== 'undefined') staleViews.clear(); // everything is drawn below
   const safe = (fn, wrapSel, what) => {
     try{ fn(); }
     catch(e){ if(wrapSel) $(wrapSel).innerHTML = `<div class="error-box">Couldn't display ${what}: ${e.message}</div>`; }
   };
   safe(renderSystemChips);
-  safe(renderBacklog, '#backlog-table-wrap', 'your backlog');
-  safe(renderLibrary, '#lib-table-wrap', 'your library');
+  // Only one of the Library, Backlog and Beaten lists can be on screen. That one is drawn now and the others when
+  // their tab is opened (renderStaleView), as drawing all three on every change made start-up and updates heavier.
+  const lists = [
+    ['backlog', renderBacklog, '#backlog-table-wrap', 'your backlog'],
+    ['library', renderLibrary, '#lib-table-wrap', 'your library'],
+    ['year', renderByYear, '#year-wrap', 'beaten by year'],
+  ];
+  lists.forEach(([tab, fn, wrapSel, what]) => {
+    if(tab === activeTab || typeof staleViews === 'undefined'){
+      if(typeof staleViews !== 'undefined') staleViews.delete(tab);
+      safe(fn, wrapSel, what);
+    }else{
+      staleViews.add(tab);
+    }
+  });
   safe(() => { if(recentGamesData.length || libraryData.some(g => g.customConsole && g.lastPlayed)) renderRecentGames(recentGamesData); }); // award labels and hidden subsets
-  safe(renderByYear, '#year-wrap', 'beaten by year');
   safe(() => { if(typeof clubs !== 'undefined') clubs.render(); }); // the progress on the Game of the Month cards
   // games from systems RA doesn't have get their pictures filled in once they are on screen
   clearTimeout(renderLibraryViews.artTimer);

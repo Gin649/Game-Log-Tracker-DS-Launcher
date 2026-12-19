@@ -108,7 +108,10 @@ final class CacheDb extends SQLiteOpenHelper {
     void preloadInto(StringBuilder out, int maxEach, int maxTotal) {
         Cursor c = null;
         try {
-            c = getReadableDatabase().rawQuery("SELECT name, value FROM kv ORDER BY ts DESC", null);
+            // the size is checked by the database, so large entries are never read here at all (they are read on
+            // their own when the page asks for them)
+            c = getReadableDatabase().rawQuery("SELECT name, value FROM kv WHERE length(value) <= " + maxEach
+                    + " ORDER BY ts DESC", null);
             int total = 0;
             while (c.moveToNext()) {
                 String v = c.getString(1);

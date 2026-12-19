@@ -194,6 +194,9 @@ final class DataStore {
      * these one at a time from the page costs two calls into the app each, which added up to seconds at start-up.
      */
     /** Entries as name, a 0x01 character, the text and a 0x02 character, one after another (cheaper than JSON for a lot of text). */
+    private static final int CACHE_PRELOAD_EACH = 64 * 1024;
+    private static final int CACHE_PRELOAD_TOTAL = 4 * 1024 * 1024;
+
     static String preload(Context ctx, int maxEach, int maxTotal) {
         migrateCaches(ctx);
         StringBuilder out = new StringBuilder();
@@ -213,8 +216,10 @@ final class DataStore {
                 }
             }
         }
-        // then the newest cache entries, up to the size limit
-        CacheDb.get(ctx).preloadInto(out, maxEach, Math.max(0, maxTotal - total));
+        // then the newest cache entries, up to the size limit. Saved lookups get a smaller limit than your own data:
+        // reading many big ones (whole achievement lists) here slowed every start, and the page reads any it skips
+        // the moment it needs one.
+        CacheDb.get(ctx).preloadInto(out, Math.min(maxEach, CACHE_PRELOAD_EACH), Math.max(0, Math.min(maxTotal, CACHE_PRELOAD_TOTAL) - total));
         return out.toString();
     }
 
