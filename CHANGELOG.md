@@ -10,7 +10,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Hotkeys on the Controls card. A Hotkeys button beside Options shows the emulator's shortcuts over the drawing: Close Emulator, Save State, Load State, Rewind, Fast Forward and FPS Toggle, then any others that have a button, starting with the hold button when the emulator uses one ("Hold Select, then press"). It shows for Joey64 and PPSSPP.
 
 ### Fixed
-- PlayStation games in DuckStation failed with "Failed to open CD image": DuckStation is now given the game's address from its own system folder (such as Roms/psx), the folder you add to DuckStation, as ES-DE does.
+- PlayStation games in DuckStation failed with "Failed to open CD image": the rewritten DuckStation no longer opens the address apps hand it, so the game is now passed the way DuckStation writes its own game folders (/android_content/...), from its system folder (such as Roms/psx).
 
 ### Changed
 - While a game runs and a game profile is open, new unlocks are looked for every 5 seconds instead of 15.

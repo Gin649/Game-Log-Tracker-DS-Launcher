@@ -38,6 +38,9 @@ final class Recipes {
          * "system": %ROMSAF% in the extras is the game's address as seen from its own system folder (Roms/psx, say)
          * rather than from the ROM folder chosen in setup. DuckStation only opens addresses under a folder it was
          * given itself, which is normally the system folder, as ES-DE does it. Older app versions skip this key.
+         * "android_content": the same address written the way the rewritten DuckStation (late 2026) writes its own
+         * folders, "/android_content/<provider>/tree@40E5-C676/Roms/psx/Game.chd", since it no longer opens a
+         * content:// address handed to it.
          */
         String saf = "";
         /** The data's type, for apps that only answer an intent with one ("application/octet-stream", say). */
@@ -191,6 +194,24 @@ final class Recipes {
         }
     }
 
+    /**
+     * content://com.android.externalstorage.documents/tree/40E5-C676%3ARoms%2Fpsx/document/40E5-C676%3ARoms%2Fpsx%2FGame.chd
+     * as /android_content/com.android.externalstorage.documents/tree@40E5-C676/Roms/psx/Game.chd, the way the
+     * rewritten DuckStation lists its game folders. Null when the address isn't a document in a tree.
+     */
+    static String androidContentPath(Uri doc) {
+        try {
+            String tree = android.provider.DocumentsContract.getTreeDocumentId(doc);
+            String file = android.provider.DocumentsContract.getDocumentId(doc);
+            if (tree == null || file == null || !file.startsWith(tree)) return null;
+            String rel = file.substring(tree.length());
+            if (!rel.startsWith("/")) rel = "/" + rel;
+            return "/android_content/" + doc.getAuthority() + "/tree@" + tree.replace(':', '/') + rel;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Package name of an installed copy of this emulator, or null. Known names first, then app labels. */
     static String installedPackage(Context ctx, Recipe r) {
         PackageManager pm = ctx.getPackageManager();
@@ -282,9 +303,14 @@ final class Recipes {
         String base = dot > 0 ? fileName.substring(0, dot) : fileName;
         Uri uri = RomUri.forRom(ctx, rom);
         String uriText = RomUri.isContent(uri) ? uri.toString() : path;
-        if ("system".equals(r.saf)) {
+        if ("system".equals(r.saf) || "android_content".equals(r.saf)) {
             Uri sys = RomUri.inSystemFolder(rom);
-            if (sys != null) uriText = sys.toString();
+            if (sys != null && "android_content".equals(r.saf)) {
+                String asPath = androidContentPath(sys);
+                if (asPath != null) uriText = asPath;
+            } else if (sys != null) {
+                uriText = sys.toString();
+            }
         }
         String fileUri = Uri.fromFile(rom).toString();
 
