@@ -32,6 +32,35 @@ async function loadGameExtended(gameId, opts){
   return data;
 }
 
+// Resting the controller on a game for a moment reads what its profile needs from this device ahead of time (its
+// game info, achievement list and playtime), so pressing B opens it almost at once. Only what is already saved is
+// read: nothing is asked of RetroAchievements here, the profile still does that itself when it opens.
+let warmTimer = 0;
+const warmedGames = new Set();
+function warmGameProfileSoon(el){
+  clearTimeout(warmTimer);
+  const holder = el && el.closest && el.closest('[data-game-id]');
+  const id = holder ? Number(holder.getAttribute('data-game-id')) : 0;
+  if(!(id > 0) || warmedGames.has(id)) return;
+  warmTimer = setTimeout(() => { warmGameProfile(id).catch(() => {}); }, 300);
+}
+async function warmGameProfile(gameId){
+  if(warmedGames.has(gameId)) return;
+  warmedGames.add(gameId);
+  if(!gameExtendedCache[gameId]){
+    try{
+      const r = await window.storage.get(`ra-gameinfo:${gameId}`, false);
+      const parsed = r && r.value ? JSON.parse(r.value) : null;
+      if(parsed && Date.now() - parsed.ts < 7 * 24 * 60 * 60 * 1000 && !gameExtendedCache[gameId]) gameExtendedCache[gameId] = parsed.data;
+    }catch(e){}
+  }
+  if(!achievementsListCache[gameId]){
+    const stored = await readStoredAchList(gameId);
+    if(stored && !achievementsListCache[gameId]) achievementsListCache[gameId] = stored;
+  }
+  try{ await getEstimatedHours(gameId, false, true, true); }catch(e){} // savedOnly: never asks RetroAchievements
+}
+
 function findGameLocal(gameId){
   return libraryData.find(g => g.GameID === gameId) || recentGamesData.find(g => g.GameID === gameId) || null;
 }

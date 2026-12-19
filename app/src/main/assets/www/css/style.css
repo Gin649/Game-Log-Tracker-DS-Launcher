@@ -1752,3 +1752,9 @@ body.pad-mode .arrange-legend .arrange-touch{display:none;}
 body.pad-mode #tab-ports .pt-name.pad-focus,body.pad-mode #ports-filters button.pad-focus,
 body.pad-mode .pt-row .btn-ghost.pad-focus{outline-offset:3px !important;}
 body.pad-mode #tab-ports .pt-name.pad-focus{border-radius:4px;}
+
+/* Tiles and Beaten years that are off screen aren't laid out or drawn until they scroll near the screen, so big
+   lists open and scroll more smoothly. "auto" keeps each one's real size once it has been drawn, so the page doesn't
+   jump; the number is only a first guess for ones not drawn yet. */
+.tile-grid .cart{content-visibility:auto;contain-intrinsic-size:auto 220px;overflow-clip-margin:8px;}
+.year-group{content-visibility:auto;contain-intrinsic-size:auto 320px;overflow-clip-margin:8px;} /* room for the controller's glow on edge icons */

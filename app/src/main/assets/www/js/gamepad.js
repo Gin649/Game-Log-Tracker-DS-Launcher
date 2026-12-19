@@ -188,6 +188,7 @@
     focusSig = signature(el);
     el.classList.add('pad-focus');
     memory.set(getRoot(), el);
+    if(typeof warmGameProfileSoon === 'function') warmGameProfileSoon(el);
     const o = opts || {};
     if(!o.noScroll && !(menuIsAway() && mainMenu.contains(el))){ // the top screen scrolls its own copy of the menu (top.js)
       // Something taller than the room under the pinned heading (a big game tile) can be left with its top under the

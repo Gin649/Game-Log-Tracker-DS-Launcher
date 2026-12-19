@@ -529,6 +529,9 @@ public class MainActivity extends Activity {
         ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
         ws.setUserAgentString(ws.getUserAgentString() + " GLTThor/1");
+        // The WebView draws the parts of the page just off screen ahead of time, so fast scrolling with the stick or
+        // a swipe doesn't show blank patches or stutter while they catch up. Costs a little memory.
+        ws.setOffscreenPreRaster(true);
 
         // The tracker is bundled in assets/www and served from https://appassets.androidplatform.net/assets/...
         // That is a real https origin, so IndexedDB, fetch to the Cloudflare workers and CORS all behave normally.
