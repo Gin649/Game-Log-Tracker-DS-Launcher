@@ -17,7 +17,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - While a game runs and a game profile is open, new unlocks are looked for every 5 seconds instead of 15.
 - The start-up static no longer has GAME STARTING written behind it, and on the top screen it's a short half-second burst before the boot screen.
 - The cartridge, NES cartridge, disc and arcade cabinet now all take 2 seconds to go in when a game starts (the arcade cabinet's was almost 3).
-- The start-up sounds are a third quieter, and the static is half as loud again.
+- The start-up static is a quarter quieter.
 
 ## v1.4.7
 

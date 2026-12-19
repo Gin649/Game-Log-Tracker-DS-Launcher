@@ -936,8 +936,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         }
     }
 
-    /** How loud the start-up sounds play (cartridges, boot screens), out of 1; the static plays at half that. */
-    private static final float SOUND_VOLUME = 0.6f, STATIC_VOLUME = 0.3f;
+    /** How loud the start-up sounds play (cartridges, boot screens), out of 1; the static plays a quarter quieter. */
+    private static final float SOUND_VOLUME = 0.9f, STATIC_VOLUME = 0.675f;
 
     /** Plays one of the sounds, or plays it once it has loaded. Returns the stream, or 0. */
     private int playSound(int id) {
