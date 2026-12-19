@@ -387,7 +387,7 @@
       const info = await smAsk('controlsInfo', [args, false]);
       if(mine !== turn || !row.isConnected || card.dataset.gameId !== String(game.gameId)) return;
       const ok = !!(info && info.ok);
-      if(typeof raCheck !== 'undefined') raCheck.profile(card, game, about);
+      if(typeof biosCheck !== 'undefined') biosCheck.profile(card, game, about);
       const text = play.querySelector('.play-text');
       if(text) text.textContent = ok && info.emuLabel ? 'Play in ' + info.emuLabel : 'Play on this device';
       let btn = row.querySelector('#modal-controls-btn');

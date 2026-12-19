@@ -98,6 +98,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     private boolean startupOn;
     /** A game opened over this screen from here; when it closes, the screen switches off like an old TV first. */
     private boolean gameOver;
+    private boolean poweringOff;
     /**
      * The old-TV part of the start-up animation is on: it's drawn in the header page, so that page shows. While the
      * cartridge goes in first, startupOn is already true but the page stays as it was, or the header would show up
@@ -317,6 +318,28 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             TopPanel.tap(id);
         }
 
+        /** The power-off animation is drawing now (crt-start.js): its sound plays with it. */
+        @JavascriptInterface
+        public void powerOffStart() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (poweringOff) playSound(soundTvOff);
+                }
+            });
+        }
+
+        /** The power-off animation has finished: back to the fan art. */
+        @JavascriptInterface
+        public void powerOffDone() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ArtActivity.this.powerOffDone();
+                }
+            });
+        }
+
         /** A boot card came on (boot-screens.js): the static's sound stops, and the system's sound plays after delayMs. */
         @JavascriptInterface
         public void bootSound(final String name, final int delayMs) {
@@ -417,18 +440,27 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         panel.setVisibility(View.VISIBLE);
         caption.setVisibility(View.GONE);
         badge.setVisibility(View.GONE);
+        poweringOff = true;
+        // the page plays it once it's drawing again (TopBridge.powerOffStart) and says when it's done; this is only a
+        // safety net in case it never says
         panel.evaluateJavascript("GLTCrt.powerOff()", null);
-        playSound(soundTvOff);
         panel.postDelayed(new Runnable() {
             @Override
             public void run() {
-                blackout.setVisibility(View.GONE);
-                if (startupOn) return; // another game is starting already
-                staticOn = false;
-                applyPanel();
-                render(ArtBus.get());
+                powerOffDone();
             }
-        }, 1100);
+        }, 2500);
+    }
+
+    /** The switch-off is over: the fan art comes back (once, whichever of the page or the safety net says so first). */
+    private void powerOffDone() {
+        if (!poweringOff) return;
+        poweringOff = false;
+        blackout.setVisibility(View.GONE);
+        if (startupOn) return; // another game is starting already
+        staticOn = false;
+        applyPanel();
+        render(ArtBus.get());
     }
 
     @Override

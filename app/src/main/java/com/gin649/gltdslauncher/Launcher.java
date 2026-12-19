@@ -565,9 +565,9 @@ final class Launcher {
     private static final long START_DELAY_MS = 1000;
     /**
      * With the top screen's animation: 0.7 seconds of static, then the system's boot card for about 2 seconds. The
-     * emulator is started a second into the card, so it opens over the card's end rather than cutting it short.
+     * emulator is started a second and a half into the card, so the card and its sound finish before the game shows.
      */
-    static final long BOOT_START_DELAY_MS = 1700;
+    static final long BOOT_START_DELAY_MS = 2200;
 
     /** Starts the first of the intents that works; null when one did, otherwise the last error. */
     private static Exception startIntents(Activity act, List<Intent> intents, int display) {

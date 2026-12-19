@@ -148,7 +148,6 @@
     if(!window.shownUnlockKeys){ renderUnlocks(list); return; } // nothing shown yet to compare with: this is the starting point
     const before = new Set(window.shownUnlockKeys);
     const fresh = list.filter(a => !before.has(unlockKey(a)));
-    if(fresh.length && typeof raCheck !== 'undefined') raCheck.unlocks(fresh);
     if(!fresh.length && !awardFollowUps.size) return;
 
     if(fresh.length){

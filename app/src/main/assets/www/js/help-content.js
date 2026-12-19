@@ -323,13 +323,6 @@ window.HELP_GUIDE = {
         system's setting.</li>
         <li>The picture of the console's <b>controller</b> beside Play opens its controls (see Controls, below).</li>
         <li>While the game runs, its <b>Currently playing</b> status from RetroAchievements shows above Play.</li>
-        <li>A <b>gold line under Play</b> warns when achievements won't work as you expect: RetroAchievements is off
-        in the emulator, it isn't logged in (or is logged in as someone else), or you're in hardcore mode and
-        hardcore is off there. <b>How to fix it</b> says where to change it. This is checked before you play for
-        emulators whose settings the app can read (PPSSPP, and Dolphin once its folder is chosen on the Controls
-        card). For every emulator, RetroArch included, the line also shows while you play if RetroAchievements
-        hasn't seen the game start after a couple of minutes, or if an unlock counts as softcore while you're in
-        hardcore mode.</li>
         <li>For RetroArch games, a <b>BIOS line</b> shows when the core needs a BIOS it can't start without and it
         isn't in RetroArch's system folder (beside your saves folder) or a folder called <b>bios</b> near the top of
         your storage or beside your ROM folders. It also says when the file is there but isn't a known good copy.

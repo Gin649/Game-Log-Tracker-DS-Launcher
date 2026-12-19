@@ -235,8 +235,6 @@ body.pad-mode .np-resume.pad-focus{outline:none !important;box-shadow:0 0 0 2px 
 .np-label{margin:0 0 2px;font-family:var(--font-mono);font-size:0.66rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.5px;}
 .np-title{margin:0 0 2px;font-size:0.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .np-sub{margin:0;font-size:0.74rem;color:var(--muted);line-height:1.35;}
-.np-warn{margin:3px 0 0;font-size:0.72rem;color:var(--gold);line-height:1.35;}
-.ra-warn-how{display:block;margin:8px 0 0;color:var(--text);}
 .np-profile-line{margin:0 0 8px;padding:6px 10px;font-size:0.78rem;color:var(--gold);background:rgba(var(--gold-rgb),0.10);
   border-radius:calc((var(--radius) + 4px) * var(--fr));}
 
