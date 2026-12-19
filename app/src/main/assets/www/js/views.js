@@ -140,7 +140,12 @@ function devicePlaytimeSec(title, consoleName){
   let sec = 0;
   try{
     const b = window.ThorBridge;
-    if(b && b.playtime) sec = Number(b.playtime(title, consoleName)) || 0;
+    if(b && b.playtimeNow){
+      // -1: the app is still reading the ROM folders. Nothing is kept, so the next redraw asks again.
+      sec = Number(b.playtimeNow(title, consoleName));
+      if(sec < 0) return 0;
+      sec = sec || 0;
+    }else if(b && b.playtime) sec = Number(b.playtime(title, consoleName)) || 0;
   }catch(e){}
   devicePtMemo.set(k, { sec, at: now });
   return sec;
@@ -965,7 +970,7 @@ function renderLibrary(){
             : '';
           const isCustom = g.customConsole === true;
           const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
-          const hoursLabel = isCustom ? (customPlaytimeHtml(g) || '—') : (est ? formatDuration(est, true) : '<span class="pt-pending" title="Loading playtime…"></span>');
+          const hoursLabel = isCustom ? (customPlaytimeHtml(g) || '—') : (est ? formatDuration(est, true) : ptPendingHtml(g));
           const awardCell = isCustom
             ? (g.manualBeaten ? '<span class="pill pill-teal">Beaten</span>' : '<span class="pill pill-muted">In progress</span>')
             : awardPill(g.HighestAwardKind);
@@ -1054,7 +1059,7 @@ function tileHtml(g, backlog){
     const est = ptWithPorts(g.GameID, estHoursCache[g.GameID]);
     const hoursHtml = est
       ? `<span class="val" style="color:var(--gold)">${est.real ? '' : '≈ '}${formatDuration(est)}</span>`
-      : '<span class="pt-pending" title="Loading playtime…"></span>';
+      : ptPendingHtml(g);
     const award = isGameAwarded(g) ? awardInfo(g.HighestAwardKind, g.GameID) : null;
     if(award) badge = `<span class="pill pill-corner ${award.cls}">${award.label}</span>`;
     foot = `<div class="cart-progress-group">

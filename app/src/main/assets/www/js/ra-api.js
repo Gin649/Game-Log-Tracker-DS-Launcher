@@ -458,7 +458,11 @@ async function getEstimatedHours(gameId, force, background, savedOnly){
         if(upToDate || savedOnly){
           // stale: shown for now, and looked up again when its profile is opened or the Library is sorted by playtime
           estHoursCache[gameId] = { hours: parsed.hours, beaten, real: !!parsed.real, stale: !upToDate };
-          if(!achievementsListCache[gameId]){
+          // The achievement list is only read here for games that are likely to be opened soon. An older game's is
+          // read when its profile opens (getAchievementsList), so a big library doesn't read them all at start.
+          // Subsets are kept, as their profile line shows their counts straight away.
+          const wantList = !savedOnly || (localGame && typeof isSubsetGame === 'function' && isSubsetGame(localGame));
+          if(wantList && !achievementsListCache[gameId]){
             const stored = await readStoredAchList(gameId);
             if(stored) achievementsListCache[gameId] = stored;
           }
@@ -528,6 +532,20 @@ const PLAYTIME_RECENT_MS = 90 * 24 * 60 * 60 * 1000;
 function playedInLast90Days(g){
   const d = parseRADate(g.LastPlayed || g.lastPlayed);
   return !!d && Date.now() - d.getTime() < PLAYTIME_RECENT_MS;
+}
+
+// Whether a game's playtime is on its way, so the pulsing bar fits. Older games with nothing saved are only looked
+// up when their profile is opened or the Library is sorted by playtime, so they show a dash until then rather than a
+// bar that pulses forever (a big library could have hundreds running at once).
+function playtimeComing(g){
+  if(!g || !(Number(g.GameID) > 0)) return false;
+  if(allPlaytimesAsked) return true;
+  if(playedInLast90Days(g)) return true;
+  return (typeof recentGamesData !== 'undefined' ? recentGamesData : []).some(x => Number(x.GameID) === Number(g.GameID));
+}
+const PT_PENDING_HTML = '<span class="pt-pending" title="Loading playtime…"></span>';
+function ptPendingHtml(g){
+  return playtimeComing(g) ? PT_PENDING_HTML : '—';
 }
 
 // Sorting the Library by playtime needs every game's, so the older ones skipped at start are looked up then

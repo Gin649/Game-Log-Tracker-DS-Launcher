@@ -93,8 +93,13 @@ function isSavedLookup(e){
 
 // Everything a backup holds. Inside the launcher it also carries the launcher's own settings (ROM folders, emulator
 // picks, your launch commands, play counts and picked art), never its logins or keys.
+// Names a backup never holds, so they aren't read at all.
+function leftOutOfBackups(rawKey){
+  return isRebuildableCache(rawKey) || isRememberedRom(rawKey) || isImportedGuide(rawKey)
+    || /^(priv|shared):(ra|rawg)-credentials$/.test(rawKey);
+}
 async function buildBackupPayload(){
-  const all = await window.storage._getAllRaw();
+  const all = await window.storage._getAllRaw(leftOutOfBackups);
   const payload = {
     app: 'Game Log Tracker',
     exportedAt: new Date().toISOString(),

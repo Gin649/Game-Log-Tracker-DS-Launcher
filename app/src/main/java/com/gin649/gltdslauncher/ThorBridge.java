@@ -81,6 +81,17 @@ final class ThorBridge {
         }
     }
 
+    /**
+     * The same as playtime(), for lists that ask about many games: it never waits for the ROM folders to be read.
+     * Returns -1 while that first read is still going, so the page shows nothing for now and asks again later
+     * instead of freezing for a few seconds per game.
+     */
+    @JavascriptInterface
+    public long playtimeNow(String title, String console) {
+        if (!Shared.indexReady()) return -1;
+        return playtime(title, console);
+    }
+
     /** The time counted on this device for every game, for the tracker's backup file. */
     @JavascriptInterface
     public String playtimeExport() {

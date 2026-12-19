@@ -124,6 +124,12 @@ async function cloudApply(meta){
   window.location.reload();
 }
 
+// Building the copy reads all your data, so it is only built again when something that syncs may have changed (a
+// save, a game closing, the app coming back on screen). The regular 5-minute check otherwise reuses the last
+// fingerprint and only asks the cloud whether the other device changed anything.
+let cloudDirty = true;
+let cloudLastHash = '';
+
 // The main step. "ask" says a "both changed" question may be put even if one was put already this session.
 async function cloudSync(ask){
   const b = cloudBridge();
@@ -133,8 +139,24 @@ async function cloudSync(ask){
   cloudBusy = true;
   try{
     let state = cloudState();
-    const local = await cloudPayload();
-    const hash = await cloudFingerprint(local);
+    // cleared before reading, so a save made while the copy is built marks it again for the next run
+    const reuse = !ask && !cloudDirty && !!cloudLastHash; // Sync now always builds it afresh
+    cloudDirty = false;
+    let local = null;
+    let hash = cloudLastHash;
+    if(!reuse){
+      local = await cloudPayload();
+      hash = await cloudFingerprint(local);
+      cloudLastHash = hash;
+    }
+    // the copy itself is only needed to send it or to ask which to keep
+    const theCopy = async () => {
+      if(!local){
+        local = await cloudPayload();
+        hash = cloudLastHash = await cloudFingerprint(local);
+      }
+      return local;
+    };
     if(state.rebase){
       // just put in a cloud copy: what is here now counts as that copy
       state = { rev: state.rev, hash, at: state.at, sendingRev: state.sendingRev, sendingHash: state.sendingHash };
@@ -153,19 +175,21 @@ async function cloudSync(ask){
     const changedThere = meta.exists && meta.rev !== state.rev;
 
     if(!meta.exists){
-      await cloudUpload(local, hash, '');
+      await cloudUpload(await theCopy(), hash, '');
       cloudLastNote = '';
     }else if(changedThere && !changedHere){
       await cloudApply(meta);
     }else if(changedThere && changedHere){
       if(cloudAsked && !ask) return;
       cloudAsked = true;
+      await theCopy();
       cloudAskWhichToKeep(meta, local, hash, !state.rev);
     }else if(changedHere){
-      await cloudUpload(local, hash, meta.fileId);
+      await cloudUpload(await theCopy(), hash, meta.fileId);
       cloudLastNote = '';
     }
   }catch(e){
+    cloudDirty = true; // build it afresh next time
     cloudLastNote = e.message || 'Sync failed.';
   }finally{
     cloudBusy = false;
@@ -211,6 +235,7 @@ function cloudToast(text){
 // screen, 3 seconds after anything is saved, and when a game closes (thor.js calls cloudSyncSoon).
 let cloudSoonTimer = 0;
 function cloudSyncSoon(delay){
+  cloudDirty = true;
   clearTimeout(cloudSoonTimer);
   cloudSoonTimer = setTimeout(() => cloudSync(false), delay == null ? 3000 : delay);
 }

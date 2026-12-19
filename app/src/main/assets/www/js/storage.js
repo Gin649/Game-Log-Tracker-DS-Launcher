@@ -101,6 +101,24 @@ function filePut(name, value){
   return true;
 }
 
+// Only the values whose names pass keep(name), read in one transaction. Names are read first, so the values left
+// out (a remembered ROM is a whole file) are never loaded.
+const idbGetSome = (keep) => idbRun('readonly', (st, res, rej) => {
+  const names = st.getAllKeys();
+  names.onerror = () => rej(names.error);
+  names.onsuccess = () => {
+    const wanted = (names.result || []).filter(k => keep(String(k)));
+    const out = new Array(wanted.length);
+    let left = wanted.length;
+    if(!left){ res([]); return; }
+    wanted.forEach((k, i) => {
+      const one = st.get(k);
+      one.onsuccess = () => { out[i] = one.result; if(--left === 0) res(out.filter(Boolean)); };
+      one.onerror = () => rej(one.error);
+    });
+  };
+});
+
 const idbDelete = (name) => idbRun('readwrite', (st) => { st.delete(name); });
 
 window.storage = {
@@ -146,13 +164,17 @@ window.storage = {
     idbKeys.forEach(k => { if(String(k).startsWith(p)) keys.add(k); });
     return { keys: [...keys].map(k => k.slice(cut)), prefix, shared: !!shared };
   },
-  // Whole-store access for Data export / import.
-  _getAllRaw: async () => {
-    const rows = await idbRun('readonly', (st, res, rej) => idbRead(st.getAll(), res, rej, (r) => r || []));
+  // Whole-store access for Data export / import. skip(name), when given, leaves a value out before it is read, so
+  // backups and cloud sync don't read every cached lookup, guide and remembered ROM only to throw them away.
+  _getAllRaw: async (skip) => {
+    const leaveOut = typeof skip === 'function' ? skip : null;
+    const rows = leaveOut ? await idbGetSome(name => !leaveOut(name))
+      : await idbRun('readonly', (st, res, rej) => idbRead(st.getAll(), res, rej, (r) => r || []));
     if(!fileStore) return rows;
     const byKey = new Map(rows.map(r => [r.key, r]));
     try{
       JSON.parse(fileStore.dataList('')).forEach(name => {
+        if(leaveOut && leaveOut(name)) return;
         const v = fileGet(name);
         if(v !== null) byKey.set(name, { key: name, value: v });
       });
