@@ -40,9 +40,11 @@ final class Recipes {
          * given itself, which is normally the system folder, as ES-DE does it. Older app versions skip this key.
          * "android_content": the same address written the way the rewritten DuckStation (late 2026) writes its own
          * folders, "/android_content/<provider>/tree@40E5-C676/Roms/psx/Game.chd", since it no longer opens a
-         * content:// address handed to it.
+         * content:// address handed to it. Only for a build at least safMinBuild (the number after "0.1-" in its
+         * version, 0.1-12693 say); an older copy gets the system folder's content:// address, which it opens.
          */
         String saf = "";
+        int safMinBuild;
         /** The data's type, for apps that only answer an intent with one ("application/octet-stream", say). */
         String mime = "";
         boolean noHistory;
@@ -142,6 +144,7 @@ final class Recipes {
             if (o.has("mime")) r.mime = o.getString("mime");
             if (o.has("data")) r.data = o.getString("data");
             if (o.has("saf")) r.saf = o.getString("saf");
+            if (o.has("safMinBuild")) r.safMinBuild = o.getInt("safMinBuild");
             if (o.has("clearTask")) r.clearTask = o.getBoolean("clearTask");
             if (o.has("dual")) r.dual = o.getBoolean("dual");
             if (o.has("optIn")) r.optIn = o.getBoolean("optIn");
@@ -210,6 +213,20 @@ final class Recipes {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * The build number in an app's version name ("0.1-12693-gcc4a0d678" gives 12693), or Integer.MAX_VALUE when it
+     * has none, so an unknown version is treated as a new one.
+     */
+    static int buildOf(Context ctx, String pkg) {
+        try {
+            String v = ctx.getPackageManager().getPackageInfo(pkg, 0).versionName;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\d+\\.\\d+-(\\d+)").matcher(v == null ? "" : v);
+            if (m.find()) return Integer.parseInt(m.group(1));
+        } catch (Exception ignored) {
+        }
+        return Integer.MAX_VALUE;
     }
 
     /** Package name of an installed copy of this emulator, or null. Known names first, then app labels. */
@@ -305,7 +322,7 @@ final class Recipes {
         String uriText = RomUri.isContent(uri) ? uri.toString() : path;
         if ("system".equals(r.saf) || "android_content".equals(r.saf)) {
             Uri sys = RomUri.inSystemFolder(rom);
-            if (sys != null && "android_content".equals(r.saf)) {
+            if (sys != null && "android_content".equals(r.saf) && buildOf(ctx, pkg) >= r.safMinBuild) {
                 String asPath = androidContentPath(sys);
                 if (asPath != null) uriText = asPath;
             } else if (sys != null) {

@@ -48,6 +48,7 @@
   "activity": "com.github.stenzek.duckstation.EmulationActivity",
   "data": "none",
   "saf": "android_content",
+  "safMinBuild": 12000,
   "extras": {
    "bootPath": "%ROMSAF%"
   },
