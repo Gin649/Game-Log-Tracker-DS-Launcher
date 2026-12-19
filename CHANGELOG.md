@@ -4,6 +4,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.4.9 (coming soon)
 
+### Fixed
+- The Hotkeys list showed "Key 82" or "Key 110" for shortcuts on the Menu or Mode button; it now names them.
+
 ### Changed
 - The cartridge, disc and boot screen sounds are back to their full loudness from before v1.4.8. Only the start-up static stays quieter, a quarter below its old level.
 

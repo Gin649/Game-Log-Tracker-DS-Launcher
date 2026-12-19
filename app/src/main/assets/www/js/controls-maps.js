@@ -13,7 +13,7 @@
 
   // Android's number for a button to the letter printed on the Thor. The Thor has a switch for how it sends A, B, X
   // and Y: by the printed letter ("label"), or the way an Xbox pad does ("position"), where the bottom button is A.
-  const KEYS = { 4: 'Back', 102: 'L1', 103: 'R1', 104: 'L2', 105: 'R2', 106: 'L3', 107: 'R3', 108: 'Start', 109: 'Select',
+  const KEYS = { 4: 'Back', 82: 'Menu', 110: 'Mode', 102: 'L1', 103: 'R1', 104: 'L2', 105: 'R2', 106: 'L3', 107: 'R3', 108: 'Start', 109: 'Select',
     19: 'DP:U', 20: 'DP:D', 21: 'DP:L', 22: 'DP:R' };
   const BY_LABEL = { 96: 'A', 97: 'B', 99: 'X', 100: 'Y' };
   const BY_POSITION = { 96: 'B', 97: 'A', 99: 'Y', 100: 'X' };
