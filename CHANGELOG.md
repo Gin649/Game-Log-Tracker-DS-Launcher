@@ -2,6 +2,15 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.5.0 (coming soon)
+
+### Fixed
+- Games not on RetroAchievements could be added to the Backlog more than once. Add Game now shows a game you already have as "in Backlog" or "in Library" for the console picked, and it can't be added again (the same game can still be added on another console). The Ports tab, Game of the Month cards and "Also on" in Game Details won't add a second copy either.
+
+### Changed
+- Tapping the Achievements card at the top of a game profile opens the achievements list full screen.
+- Full-screen sections of a game profile are titled "Achievements" and "Beaten Achievements" instead of "View Achievements" and "View Beaten Achievements".
+
 ## v1.4.9
 
 ### Fixed
