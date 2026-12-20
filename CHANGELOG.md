@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.4.9 (coming soon)
+## v1.4.9
 
 ### Fixed
 - The Hotkeys list showed "Key 82" or "Key 110" for shortcuts on the Menu or Mode button; it now names them.
