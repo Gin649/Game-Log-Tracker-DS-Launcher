@@ -1109,6 +1109,7 @@
   .ag-add-btn:disabled{background:var(--gold);color:var(--on-gold);cursor:default;}
   .ag-result.added{opacity:0.55;cursor:default;}
   .ag-result.added:hover{background:transparent;}
+  .ag-result.ag-have > img, .ag-result.ag-have > .t{opacity:0.55;}
   .ag-where{font-size:0.6562rem;color:var(--muted);font-family:var(--font-mono);white-space:nowrap;}
   #addgame-search-btn.btn-clear{background:transparent;color:var(--gold);border:1px solid var(--gold);}
 

@@ -112,12 +112,34 @@ async function runAddGameSearch(){
         const select = row.querySelector('.ag-platform-select');
         const tag = row.querySelector('.ag-ra-tag');
         // the RA tag follows the platform picked: it shows when that console's RetroAchievements list has the game
-        const showTag = () => { tag.hidden = !(row._ra && row._ra.get(select.value)); };
+        // already in the app on the console picked: shown as in your Backlog or Library, and it can't be added again
+        const checkHave = async () => {
+          if(row.classList.contains('added') || !match) return;
+          const ra = row._ra && row._ra.get(select.value);
+          let where = ra ? whereInApp(Number(ra.g.ID ?? ra.g.id)) : '';
+          if(!where){
+            const have = await findCustomGame(match.name, select.value || 'Unknown', match.id);
+            if(have) where = whereInApp(have.GameID);
+          }
+          if(row.classList.contains('added')) return;
+          // the console picker stays usable, so the same game can still be added on another console
+          const btn = row.querySelector('.ag-add-btn');
+          const n = row.querySelector('.n, .ag-where');
+          row.classList.toggle('ag-have', !!where);
+          if(btn){ btn.disabled = !!where; btn.textContent = where ? '✓' : '+'; }
+          if(n){
+            if(!n.dataset.year) n.dataset.year = n.classList.contains('n') ? n.textContent : '';
+            n.className = where ? 'ag-where' : 'n';
+            n.textContent = where ? `in ${where}` : n.dataset.year;
+          }
+        };
+        const showTag = () => { tag.hidden = !(row._ra && row._ra.get(select.value)); checkHave(); };
         select.addEventListener('change', showTag);
         row._showTag = showTag;
+        checkHave();
         const addBtn = row.querySelector('.ag-add-btn');
         addBtn.addEventListener('click', async () => {
-          if(!match || row.classList.contains('added')) return;
+          if(!match || row.classList.contains('added') || row.classList.contains('ag-have')) return;
           const ra = row._ra && row._ra.get(select.value);
           addBtn.disabled = true;
           // a game RetroAchievements has goes in as that game, with its achievements, straight away
@@ -308,7 +330,7 @@ function whereInApp(gameId){
 }
 
 // A search result that has just been added: ticked, greyed out and marked, so it can't be added twice.
-function markRowAdded(row){
+function markRowAdded(row, where){
   row.classList.remove('selected');
   row.classList.add('added');
   row.setAttribute('aria-disabled', 'true');
@@ -319,7 +341,7 @@ function markRowAdded(row){
   const sel = row.querySelector('.ag-platform-select');
   if(sel) sel.disabled = true;
   const n = row.querySelector('.n');
-  if(n && !row.classList.contains('ag-result-custom')) n.outerHTML = '<span class="ag-where">in Backlog</span>';
+  if(n && (where || !row.classList.contains('ag-result-custom'))) n.outerHTML = `<span class="ag-where">in ${where || 'Backlog'}</span>`;
 }
 
 // After a search the Search button becomes Clear search; typing something new turns it back.
@@ -337,8 +359,30 @@ function clearAddGameSearch(){
   setSearchButton(false);
 }
 
+// A game not on RetroAchievements that is already in the app: the same title on the same console. Titles are
+// compared loosely (case, punctuation and region tags don't count), and consoles by RA's spelling where it has one.
+function sameConsoleKey(name){
+  return String((typeof oneConsoleName === 'function' ? oneConsoleName(name) : name) || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+async function findCustomGame(title, customConsole, igdbId){
+  const key = romMatchKey(title);
+  if(!key) return null;
+  const consoleName = await raConsoleNameFor(customConsole);
+  const wanted = new Set([sameConsoleKey(customConsole), sameConsoleKey(consoleName)]);
+  return libraryData.find(x => x.customConsole && (
+    (igdbId != null && x.igdbId === igdbId && wanted.has(sameConsoleKey(x.ConsoleName))) ||
+    (romMatchKey(x.Title) === key && wanted.has(sameConsoleKey(x.ConsoleName)))
+  )) || null;
+}
+
 async function addManualGameFromSearch(found, customConsole){
   return enqueueTask(async () => {
+    // already there: nothing is added, and you're told where it is
+    const have = await findCustomGame(found.name, customConsole, found.id);
+    if(have){
+      if(typeof showToast === 'function') showToast(`${have.Title} is already in your ${whereInApp(have.GameID) || 'Backlog'}`);
+      return have;
+    }
     const gameId = -Date.now(); // negative, so it never clashes with a real RA GameID
     if(libraryData.some(x => x.GameID === gameId)) return;
     const genre = (found.genres && found.genres.length) ? found.genres.join(', ') : null;
@@ -359,6 +403,7 @@ async function addManualGameFromSearch(found, customConsole){
       lastPlayed: null,
       manual: true,
       customConsole: true, // not on RA
+      igdbId: found.id != null ? found.id : null, // to know it again when it's searched for
       genre: genre,
       released: found.released || null,
       manualStarted: false,
