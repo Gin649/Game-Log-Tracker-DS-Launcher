@@ -68,12 +68,12 @@
       "games": [
         {
           "event_name": "Game of the Week",
-          "label": "GotW #247",
-          "title": "Assault: Retribution",
-          "console_short": "PS1",
-          "retroachievements_id": 26626,
-          "starts": "2026-12-13T01:00:00Z",
-          "ends": "2026-12-20T01:00:00Z"
+          "label": "GotW #248",
+          "title": "Monopoly",
+          "console_short": "N64",
+          "retroachievements_id": 10587,
+          "starts": "2026-12-20T01:00:00Z",
+          "ends": "2026-12-27T01:00:00Z"
         },
         {
           "event_name": "Game of the Month",
