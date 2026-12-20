@@ -74,7 +74,8 @@
     const wrap = btn.nextElementSibling;
     if(!wrap || !btn.classList.contains('open')) return;
     exit();
-    const title = (btn.textContent || '').replace('▸', '').trim();
+    // Full screen drops the "View" from the bar's name: "View Achievements" reads "Achievements"
+    const title = (btn.textContent || '').replace('▸', '').trim().replace(/^View\s+/, '');
     const head = document.createElement('div');
     head.className = 'fs-head';
     const name = card && card.querySelector('.modal-body h2');
@@ -100,6 +101,8 @@
     if(wrap.classList.contains('achievements-list') && typeof achRerenderOpen === 'function') achRerenderOpen();
     window.glFsFit();
   }
+
+  window.glFsEnter = enter;
 
   // Captured before the bar's own click, so the expand icon doesn't also close the section.
   document.addEventListener('click', (e) => {

@@ -587,7 +587,7 @@ async function openGameModal(gameId, opts){
           const played = earned || (local && !local.manual) || Number(estHoursCache[gameId] && estHoursCache[gameId].hours) > 0;
           return heroStatusHtml(played ? 'In progress' : 'Not started', 'muted', '', preRaStar(gameId));
         })(),
-        leftStat: `<div class="gp-stat"><div class="gp-k gp-krow"><span>Achievements</span><span class="gp-pct">${pct}%</span></div>
+        leftStat: `<div class="gp-stat gp-stat-ach" id="modal-ach-stat" role="button" tabindex="0" aria-label="Open achievements full screen"><div class="gp-k gp-krow"><span>Achievements</span><span class="gp-pct">${pct}%</span></div>
           <div><span class="gp-big">${earned}/${totalAch || '?'}</span></div>
           <div class="gp-bar"><b style="width:${pct}%"></b></div></div>`,
         rightStat: `<div class="gp-stat"><div class="gp-k" id="modal-playtime-label">${est && est.real ? 'Playtime' : (est && est.beaten ? 'Time to beat' : 'Est. playtime')}</div>
@@ -723,6 +723,15 @@ async function openGameModal(gameId, opts){
       }
     }
   });
+
+  // Tapping the Achievements card at the top opens the achievements list straight to full screen.
+  const achStat = card.querySelector('#modal-ach-stat');
+  if(achStat){
+    achStat.addEventListener('click', () => {
+      if(!achBtn.classList.contains('open')) achBtn.click();
+      if(typeof window.glFsEnter === 'function') window.glFsEnter(achBtn);
+    });
+  }
 
   const beatenAchBtn = card.querySelector('#modal-view-beaten-ach-btn');
   thorWirePlay(card, gameId, title, console_, boxArt, local && local.romPath);
