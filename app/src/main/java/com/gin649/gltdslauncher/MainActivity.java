@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
         try {
             if (on && dimLayer == null) {
                 dimLayer = new View(this);
-                dimLayer.setBackgroundColor(0xD9000000); // 85% black
+                dimLayer.setBackgroundColor(0x73000000); // 45% black: dimmer, but unlocks can still be read as they come in
                 dimLayer.setClickable(false);
                 root.addView(dimLayer, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -563,7 +563,7 @@ public class MainActivity extends Activity {
                 dimLayer.setVisibility(on ? View.VISIBLE : View.GONE);
             }
             WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.screenBrightness = on ? 0.02f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            lp.screenBrightness = on ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
             getWindow().setAttributes(lp);
         } catch (Exception ignored) {
         }
