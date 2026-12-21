@@ -607,10 +607,10 @@ async function openGameModal(gameId, opts){
       <button class="btn-view-achievements" id="modal-details-btn"><span class="arrow">▸</span> Game Details<span class="fs-expand" role="button" tabindex="-1" aria-label="Full screen" title="Full screen"></span></button>
       <div class="gd-wrap" id="modal-details" style="display:none;"></div>
 
-      <button class="btn-view-achievements" id="modal-view-ach-btn"><span class="arrow">▸</span> View Achievements<span class="fs-expand" role="button" tabindex="-1" aria-label="Full screen" title="Full screen"></span></button>
+      <button class="btn-view-achievements" id="modal-view-ach-btn"><span class="arrow">▸</span> View Achievements</button>
       <div class="achievements-list" id="modal-achievements" style="display:none;"></div>
 
-      <button class="btn-view-achievements" id="modal-view-beaten-ach-btn"><span class="arrow">▸</span> View Beaten Achievements<span class="fs-expand" role="button" tabindex="-1" aria-label="Full screen" title="Full screen"></span></button>
+      <button class="btn-view-achievements" id="modal-view-beaten-ach-btn"><span class="arrow">▸</span> View Beaten Achievements</button>
       <div class="achievements-list" id="modal-beaten-achievements" style="display:none;"></div>
 
       <button class="btn-view-achievements" id="modal-subsets-btn" style="display:none;"><span class="arrow">▸</span> Subsets</button>
@@ -727,10 +727,7 @@ async function openGameModal(gameId, opts){
   // Tapping the Achievements card at the top opens the achievements list straight to full screen.
   const achStat = card.querySelector('#modal-ach-stat');
   if(achStat){
-    achStat.addEventListener('click', () => {
-      if(!achBtn.classList.contains('open')) achBtn.click();
-      if(typeof window.glFsEnter === 'function') window.glFsEnter(achBtn);
-    });
+    achStat.addEventListener('click', () => achBtn.click()); // the bar itself goes full screen (fullscreen-panels.js)
   }
 
   const beatenAchBtn = card.querySelector('#modal-view-beaten-ach-btn');

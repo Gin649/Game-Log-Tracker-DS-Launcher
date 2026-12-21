@@ -54,9 +54,15 @@
   }
   window.glFsFit = () => requestAnimationFrame(fit);
 
+  // View Achievements and View Beaten Achievements open straight to full screen (no drop-down), and leaving full
+  // screen closes them again. Game Details still opens in the profile, with its expand icon.
+  const FS_ONLY = '#modal-view-ach-btn, #modal-view-beaten-ach-btn';
+  let closing = false; // closing a bar from here: its click must not open full screen again
+
   function exit(){
     if(!shown) return false;
     const { wrap, head, watch } = shown;
+    const bar = wrap.previousElementSibling === head ? head.previousElementSibling : wrap.previousElementSibling;
     shown = null;
     watch.disconnect();
     wrap.querySelectorAll('.ach-tiles').forEach(g => { g.classList.remove('fs-fit'); g.style.gridTemplateColumns = ''; });
@@ -65,6 +71,10 @@
     head.remove();
     document.documentElement.classList.remove('fs-on');
     if(wrap.classList.contains('achievements-list') && typeof achRerenderOpen === 'function') achRerenderOpen();
+    if(bar && bar.matches && bar.matches(FS_ONLY) && bar.classList.contains('open')){
+      closing = true;
+      try{ bar.click(); }finally{ closing = false; }
+    }
     return true;
   }
   window.glFsExit = exit;
@@ -103,6 +113,25 @@
   }
 
   window.glFsEnter = enter;
+
+  // A tap on one of those bars: when it is closed, its own click opens it and then (below) it goes full screen;
+  // when it was left open, it goes full screen without being closed.
+  let opening = null;
+  document.addEventListener('click', (e) => {
+    if(closing) return;
+    const bar = e.target && e.target.closest && e.target.closest(FS_ONLY);
+    if(!bar || (e.target.closest('.fs-expand'))) return;
+    if(bar.classList.contains('open')){
+      e.stopPropagation();
+      e.preventDefault();
+      enter(bar);
+    }else opening = bar;
+  }, true);
+  document.addEventListener('click', () => {
+    const bar = opening;
+    opening = null;
+    if(bar && bar.classList.contains('open')) enter(bar);
+  });
 
   // Captured before the bar's own click, so the expand icon doesn't also close the section.
   document.addEventListener('click', (e) => {
