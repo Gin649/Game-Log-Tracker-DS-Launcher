@@ -12,6 +12,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Changed
 - Tapping the Achievements card at the top of a game profile opens the achievements list full screen.
+- Switching between Game Library, Backlog and Beaten is quicker: the tabs you're not looking at are kept ready in the background while the app is idle (never while a game is running).
 - Full-screen sections of a game profile are titled "Achievements" and "Beaten Achievements" instead of "View Achievements" and "View Beaten Achievements".
 
 ## v1.4.9

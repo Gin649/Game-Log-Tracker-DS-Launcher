@@ -741,10 +741,10 @@ function warmStaleViews(){
     if(!tab) return;
     let running = false;
     try{ running = !!thorBridge && thorBridge.gameRunning(); }catch(e){}
-    if(running || document.hidden){ warmTimer = setTimeout(next, 5000); return; }
+    if(running || document.hidden){ warmTimer = setTimeout(next, 30000); return; }
     const go = () => { if(staleViews.has(tab) && tab !== activeTab) renderStaleView(tab); warmTimer = setTimeout(next, 150); };
-    if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else go();
-  }, 600);
+    if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else go();
+  }, 1500); // waits for things to settle, so a burst of updates is drawn once
 }
 
 function pickSystem(sys){
