@@ -406,6 +406,7 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
     @Override
     protected void onPause() {
         resumed = false;
+        stopIdle(); // nothing to watch while this screen is covered
         // A game is opening over this screen: go black behind the static rather than back to the fan art, which
         // used to show for a moment before the emulator appeared.
         if (startupOn) {
@@ -675,9 +676,25 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         set.playTogether(turn, bob);
         cartIdle = set;
         set.start();
+        // After a while it settles and rests, so the top screen isn't redrawn nonstop while you read a profile.
+        // cartIdle stays set, so it doesn't start again until the cart is hidden or the screen comes back.
+        cart.postDelayed(restIdle, IDLE_MS);
     }
 
+    private static final long IDLE_MS = 20000;
+    private final Runnable restIdle = new Runnable() {
+        @Override
+        public void run() {
+            if (cartIdle == null || cartAnim != null) return;
+            cartIdle.cancel();
+            cart.animate().rotation(0f).rotationY(0f).translationY(0f).setDuration(700)
+                    .setInterpolator(new AccelerateDecelerateInterpolator()).start();
+        }
+    };
+
     private void stopIdle() {
+        cart.removeCallbacks(restIdle);
+        cart.animate().cancel(); // a settle still going would fight the next animation
         if (cartIdle != null) {
             cartIdle.cancel();
             cartIdle = null;

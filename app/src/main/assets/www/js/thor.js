@@ -201,7 +201,7 @@ window.thorResumed = function(){
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
-// While a game runs, every 15 seconds (5 while a game profile is open) the app looks for new unlocks (see liveCheck in gestures.js), which brings
+// While a game runs, every 30 seconds (5 while a game profile is open) the app looks for new unlocks (see liveCheck in gestures.js), which brings
 // Last Played, Recent unlocks, the Achievement Tracker, your points, the Library and an open profile up to date when
 // there is one, and the playing game's time counts up on its card and in its profile. Only while the tracker is on screen, so a
 // single-screen device stops when you are in the game. The same check catches the game closing when the tracker
@@ -221,7 +221,7 @@ if(thorBridge){
     if(running){
       thorRefreshPlayed(false);
       window.thorPatchLiveCard();
-      thorLivePlaytime(++playTicks % 4 === 0); // RA's own playtime about once a minute
+      thorLivePlaytime(++playTicks % 2 === 0); // RA's own playtime about once a minute
       if(typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
       if(typeof window.liveCheck === 'function') window.liveCheck();
     }
@@ -232,13 +232,13 @@ if(thorBridge){
       if(typeof window.cloudSyncSoon === 'function') window.cloudSyncSoon(3000); // the game's playtime goes to the cloud
     }
     wasRunning = running;
-  }, 15000);
+  }, 30000); // every 30 seconds keeps Wi-Fi and the processor quieter while you play
 
   // While a game runs and a game profile is open, the unlock check also runs between the regular ones, so it comes
-  // every 5 seconds there. Only that one small request: playtime, Last Played and the rest keep to 15 seconds.
+  // every 5 seconds there. Only that one small request: playtime, Last Played and the rest keep to 30 seconds.
   let fastTicks = 0;
   setInterval(() => {
-    if(++fastTicks % 3 === 0) return; // this one lines up with the regular check above
+    if(++fastTicks % 6 === 0) return; // this one lines up with the regular check above
     if(document.hidden || typeof window.liveCheck !== 'function') return;
     if(!document.getElementById('modal-backdrop')?.classList.contains('open')) return;
     let running = false;

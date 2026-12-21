@@ -754,7 +754,14 @@ public class MainActivity extends Activity {
 
         boolean granted = Environment.isExternalStorageManager();
         if (granted && !hadStorage) Shared.rescan();
-        else if (granted) Shared.rescanIfOlderThan(60000); // ROMs copied over while the app was in the background
+        else if (granted) {
+            // ROMs copied over while the app was in the background. Back from a game you played, nothing was copied, so
+            // the folders are only looked at again if the last look was a while ago; back from any other app (a file
+            // manager, say), they are looked at again as before.
+            boolean fromGame = ArtWatch.endedAt > 0
+                    && android.os.SystemClock.elapsedRealtime() - ArtWatch.endedAt < 3 * 60 * 1000;
+            Shared.rescanIfOlderThan(fromGame ? 15 * 60 * 1000 : 60000);
+        }
         hadStorage = granted;
 
         UpdateChecker.resumePendingInstall(this);

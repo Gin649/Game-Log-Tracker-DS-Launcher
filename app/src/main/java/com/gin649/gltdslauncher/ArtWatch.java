@@ -122,7 +122,11 @@ final class ArtWatch {
      * switching to another app, or because a new game is starting): the emulator is then closed, if that's on and the
      * console allows it, before Save Manager looks at the save.
      */
+    // When the last game closed, so coming back from a game doesn't rescan the ROM folders every time (see MainActivity)
+    static volatile long endedAt;
+
     private static void stop(boolean backHome) {
+        if (active) endedAt = android.os.SystemClock.elapsedRealtime();
         if (active) MainActivity.lockForGame(false);
         if (active && game && app != null) SaveManager.gameEnded(app, backHome ? pkg : null);
         active = false;
