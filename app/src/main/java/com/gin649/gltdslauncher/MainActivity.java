@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
         try {
             if (on && dimLayer == null) {
                 dimLayer = new View(this);
-                dimLayer.setBackgroundColor(0x73000000); // 45% black: dimmer, but unlocks can still be read as they come in
+                dimLayer.setBackgroundColor(0x59000000); // 35% black: dimmer, but unlocks can still be read as they come in
                 dimLayer.setClickable(false);
                 root.addView(dimLayer, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
