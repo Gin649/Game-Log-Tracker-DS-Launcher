@@ -15,6 +15,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Changed
 - Tapping the Achievements card at the top of a game profile opens the achievements list full screen.
+- View Achievements and View Beaten Achievements open full screen instead of as a drop-down.
 - Switching between Game Library, Backlog and Beaten is quicker: the tabs you're not looking at are kept ready in the background while the app is idle (never while a game is running).
 - While a game runs, new unlocks are looked for every 30 seconds instead of 15 when no game profile is open, to save battery. With a game profile open it's still every 5 seconds.
 - The floating cartridge or disc on the top screen turns for 20 seconds and then rests, instead of moving the whole time, to save battery.
