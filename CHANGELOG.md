@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.5.0 (coming soon)
+## v1.5.0
 
 ### Added
 - Dim Bottom Screen While Playing, under Display (off unless you switch it on, two-screen devices only). While a game runs, the bottom screen dims after 30 seconds without a touch to save battery; tap it to wake it (that tap doesn't press anything). It stays bright while a guide, manual or walkthrough is open.
