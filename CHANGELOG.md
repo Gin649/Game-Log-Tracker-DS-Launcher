@@ -4,6 +4,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ## v1.5.0 (coming soon)
 
+### Added
+- Dim Bottom Screen While Playing, under Display (off unless you switch it on, two-screen devices only). While a game runs, the bottom screen dims after 30 seconds without a touch to save battery; tap it to wake it (that tap doesn't press anything). It stays bright while a guide, manual or walkthrough is open.
+
 ### Fixed
 - Games not on RetroAchievements could be added to the Backlog more than once. Add Game now shows a game you already have as "in Backlog" or "in Library" for the console picked, and it can't be added again (the same game can still be added on another console). The Ports tab, Game of the Month cards and "Also on" in Game Details won't add a second copy either.
 - Neo Geo AES and Neo Geo MVS games showed as separate consoles; they're now all under Neo Geo on the console bar and in Arrange Consoles.
@@ -13,6 +16,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Changed
 - Tapping the Achievements card at the top of a game profile opens the achievements list full screen.
 - Switching between Game Library, Backlog and Beaten is quicker: the tabs you're not looking at are kept ready in the background while the app is idle (never while a game is running).
+- While a game runs, new unlocks are looked for every 30 seconds instead of 15 when no game profile is open, to save battery. With a game profile open it's still every 5 seconds.
+- The floating cartridge or disc on the top screen turns for 20 seconds and then rests, instead of moving the whole time, to save battery.
+- The screens are only kept on while a game runs. In the menus your device's own screen timeout applies, so the app no longer keeps the device awake when you leave it.
 - Full-screen sections of a game profile are titled "Achievements" and "Beaten Achievements" instead of "View Achievements" and "View Beaten Achievements".
 
 ## v1.4.9
