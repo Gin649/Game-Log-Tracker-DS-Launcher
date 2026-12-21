@@ -347,19 +347,28 @@ function isNeoGeoGame(id){
   }
   return neoGeoSet.has(Number(id));
 }
+// Neo Geo games added by hand can be saved as Neo Geo AES or Neo Geo MVS (IGDB's names): they all go under one Neo
+// Geo console. Neo Geo CD and Neo Geo Pocket stay consoles of their own.
+const NEO_GEO_NAMES = new Set(['neogeo', 'neogeoaes', 'neogeomvs', 'snkneogeo', 'snkneogeoaes', 'snkneogeomvs']);
 function barConsole(name, g){
   const key = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if(key === 'arcade' && g && isNeoGeoGame(g.GameID || g.ID)) return 'Neo Geo';
+  if(NEO_GEO_NAMES.has(key)) return 'Neo Geo';
   return PC_NAMES.has(key) ? 'PC' : name;
 }
-// A place in your order made before the PC consoles were joined: PC takes the place of the first of them.
+// A place in your order made before consoles were joined (the PC ones, the Neo Geo ones): the joined console takes
+// the place of the first of them.
 function joinPcInOrder(){
-  const i = consoleOrder.findIndex(n => barConsole(n) === 'PC');
-  if(i === -1 || consoleOrder.filter(n => barConsole(n) === 'PC').join() === 'PC') return false;
-  const out = [];
-  consoleOrder.forEach((n, k) => { if(k === i) out.push('PC'); else if(barConsole(n) !== 'PC') out.push(n); });
-  consoleOrder = out;
-  return true;
+  let changed = false;
+  ['PC', 'Neo Geo'].forEach(joined => {
+    const i = consoleOrder.findIndex(n => barConsole(n) === joined);
+    if(i === -1 || consoleOrder.filter(n => barConsole(n) === joined).join() === joined) return;
+    const out = [];
+    consoleOrder.forEach((n, k) => { if(k === i) out.push(joined); else if(barConsole(n) !== joined) out.push(n); });
+    consoleOrder = out;
+    changed = true;
+  });
+  return changed;
 }
 
 async function loadConsolePrefs(){
