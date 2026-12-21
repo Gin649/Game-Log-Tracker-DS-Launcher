@@ -723,11 +723,28 @@ function renderForConsole(){
   renderStaleView(activeTab);
   // any tab that isn't one of these three can't change the console, but just in case, draw everything
   if(!CONSOLE_VIEWS[activeTab]) renderLibraryViews();
+  warmStaleViews();
 }
 function renderStaleView(tab){
   if(!staleViews.has(tab) || !CONSOLE_VIEWS[tab]) return;
   staleViews.delete(tab);
   try{ CONSOLE_VIEWS[tab](); }catch(e){}
+}
+
+// The lists that aren't on screen are drawn quietly while the app is idle, one at a time, so switching tabs usually has
+// nothing left to draw and the new tab shows at once. Not while a game runs, so the game keeps the CPU.
+let warmTimer = 0;
+function warmStaleViews(){
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(function next(){
+    const tab = Object.keys(CONSOLE_VIEWS).find(t => t !== activeTab && staleViews.has(t));
+    if(!tab) return;
+    let running = false;
+    try{ running = !!thorBridge && thorBridge.gameRunning(); }catch(e){}
+    if(running || document.hidden){ warmTimer = setTimeout(next, 5000); return; }
+    const go = () => { if(staleViews.has(tab) && tab !== activeTab) renderStaleView(tab); warmTimer = setTimeout(next, 150); };
+    if(window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else go();
+  }, 600);
 }
 
 function pickSystem(sys){

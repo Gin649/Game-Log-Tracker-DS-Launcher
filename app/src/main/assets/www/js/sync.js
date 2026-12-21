@@ -86,6 +86,7 @@ function renderLibraryViews(){
       staleViews.add(tab);
     }
   });
+  if(typeof warmStaleViews === 'function') warmStaleViews(); // the hidden lists are drawn while the app is idle
   safe(() => { if(recentGamesData.length || libraryData.some(g => g.customConsole && g.lastPlayed)) renderRecentGames(recentGamesData); }); // award labels and hidden subsets
   safe(() => { if(typeof clubs !== 'undefined') clubs.render(); }); // the progress on the Game of the Month cards
   // games from systems RA doesn't have get their pictures filled in once they are on screen
@@ -243,7 +244,11 @@ async function loadAll(opts){
       let lastDraw = 0;
       // The library list is only redrawn while you are looking at it. Otherwise it is marked and drawn when you open it.
       const redraw = () => {
-        if(activeTab !== 'library'){ libraryDirty = true; return; }
+        if(activeTab !== 'library'){
+          // drawn while the app is idle, so the Library is ready when you open it
+          if(typeof staleViews !== 'undefined'){ staleViews.add('library'); warmStaleViews(); } else libraryDirty = true;
+          return;
+        }
         libraryDirty = false;
         try{ renderLibrary(); }catch(e){ console.error('renderLibrary failed:', e); }
       };

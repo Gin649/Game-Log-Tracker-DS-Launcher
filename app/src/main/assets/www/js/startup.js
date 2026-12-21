@@ -21,6 +21,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     if(tabName === 'library' && libraryDirty){ libraryDirty = false; if(!drawn){ try{ renderLibrary(); }catch(e){} } }
 
     try{ renderSystemChips(); }catch(e){}
+    if(typeof warmStaleViews === 'function') warmStaleViews();
   });
 });
 
