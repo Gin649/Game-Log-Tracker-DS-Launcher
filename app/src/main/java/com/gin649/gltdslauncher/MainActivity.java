@@ -107,7 +107,8 @@ public class MainActivity extends Activity {
 
         current = this;
         CrashReports.sendIfAuto(getApplicationContext()); // "Always send crash reports" is on: a waiting one goes now
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // The screen is only kept on while a game runs (see gameState); in the menus Android's own screen timeout applies.
+        if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // A tracker opened again on the other screen while a game runs keeps the controller with the game, like the old one.
         if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         // art is only for the top screen: once, set it on for a two-screen device and off for a single-screen one
@@ -493,8 +494,97 @@ public class MainActivity extends Activity {
                     else a.getWindow().clearFlags(f);
                 } catch (Exception ignored) {
                 }
+                a.gameState(lock);
             }
         });
+    }
+
+    // "Dim bottom screen while playing" (Display, off unless switched on). While a game runs, the tracker dims after
+    // 30 seconds without a touch: the window asks for a low brightness and a dark layer covers the page, which on an
+    // OLED screen uses less power by itself even if the device ignores the brightness. A tap wakes it (that tap does
+    // nothing else) and the 30 seconds start again. It doesn't dim while a guide, a manual or a walkthrough is open.
+    private static final long DIM_MS = 30000;
+    private View dimLayer;
+    private boolean dimmed;
+    private boolean swallowTouch; // the rest of the tap that woke the screen
+
+    static boolean dimWhilePlaying(android.content.Context c) {
+        return "1".equals(Prefs.get(c, "dimWhilePlaying", "0"));
+    }
+
+    static void setDimWhilePlaying(android.content.Context c, boolean on) {
+        Prefs.put(c, "dimWhilePlaying", on ? "1" : "0");
+        final MainActivity a = current;
+        if (a != null) a.runOnUiThread(() -> a.gameState(ArtWatch.gameRunning()));
+    }
+
+    /** A game started (true) or closed (false). */
+    void gameState(boolean running) {
+        try {
+            if (running) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } catch (Exception ignored) {
+        }
+        if (root == null) return;
+        root.removeCallbacks(dimNow);
+        if (running && dimWhilePlaying(this)) root.postDelayed(dimNow, DIM_MS);
+        else undim();
+    }
+
+    private final Runnable dimNow = new Runnable() {
+        @Override
+        public void run() {
+            if (dimmed || !ArtWatch.gameRunning() || !dimWhilePlaying(MainActivity.this) || isFinishing()) return;
+            if (webView == null) { setDim(true); return; }
+            // reading a guide or a manual, or watching a walkthrough: stay bright and look again later
+            webView.evaluateJavascript("window.glReading?window.glReading():false", value -> {
+                if ("true".equals(value)) root.postDelayed(dimNow, DIM_MS);
+                else if (ArtWatch.gameRunning()) setDim(true);
+            });
+        }
+    };
+
+    private void undim() {
+        if (dimmed) setDim(false);
+    }
+
+    private void setDim(boolean on) {
+        dimmed = on;
+        try {
+            if (on && dimLayer == null) {
+                dimLayer = new View(this);
+                dimLayer.setBackgroundColor(0xD9000000); // 85% black
+                dimLayer.setClickable(false);
+                root.addView(dimLayer, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            }
+            if (dimLayer != null) {
+                dimLayer.bringToFront();
+                dimLayer.setVisibility(on ? View.VISIBLE : View.GONE);
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.screenBrightness = on ? 0.02f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int act = ev.getActionMasked();
+        if (act == MotionEvent.ACTION_DOWN) {
+            swallowTouch = dimmed;
+            if (dimmed) undim();
+            if (root != null && ArtWatch.gameRunning() && dimWhilePlaying(this)) {
+                root.removeCallbacks(dimNow);
+                root.postDelayed(dimNow, DIM_MS);
+            }
+        }
+        if (swallowTouch) {
+            if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) swallowTouch = false;
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     /**
@@ -843,6 +933,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         unwatchDisplay();
+        if (root != null) root.removeCallbacks(dimNow);
         if (current == this) current = null;
         if (relaunching && webView != null) {
             // reopened on the other screen: stop this copy of the page so its timers don't keep running

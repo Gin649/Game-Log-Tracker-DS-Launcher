@@ -126,7 +126,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
         RaMedia.init(this);
         alive = true;
         instance = this;
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Not kept on: in the menus Android's screen timeout applies, and while a game runs the game covers this screen
+        // and the tracker keeps the device awake (MainActivity.gameState).
 
         FrameLayout root = new FrameLayout(this);
         rootView = root;

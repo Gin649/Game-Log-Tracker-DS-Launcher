@@ -959,6 +959,32 @@ document.addEventListener('selectionchange', () => {
   });
 })();
 
+// Display: dim the bottom screen while a game runs (MainActivity). Two-screen devices only; off unless switched on.
+(function(){
+  const row = document.getElementById('dim-play-row'), sw = document.getElementById('dim-play-switch');
+  if(!row || !sw || !thorBridge || typeof thorBridge.dimWhilePlaying !== 'function') return;
+  let two = false;
+  try{ two = !!thorBridge.twoScreensForDim(); }catch(e){}
+  if(!two) return;
+  row.style.display = '';
+  const show = on => { sw.classList.toggle('on', on); sw.setAttribute('aria-checked', String(on)); };
+  let on = false;
+  try{ on = !!thorBridge.dimWhilePlaying(); }catch(e){}
+  show(on);
+  sw.addEventListener('click', (e) => {
+    e.stopPropagation();
+    on = !on;
+    show(on);
+    try{ thorBridge.setDimWhilePlaying(on); }catch(err){}
+  });
+})();
+// Asked by the app just before it dims: is a guide, a manual or a walkthrough video open?
+window.glReading = function(){
+  return !!(document.querySelector('#guide-reader-overlay.open')
+    || document.documentElement.classList.contains('manual-reader-open')
+    || document.querySelector('iframe[title="Walkthrough video"]'));
+};
+
 // When the tracker can't be moved to the other screen as it is, the app opens it again there. These carry over the
 // tab, the open game and how far down the page was.
 window.thorSaveView = function(){

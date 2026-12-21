@@ -202,6 +202,22 @@ final class ThorBridge {
         return sb.toString();
     }
 
+    /** "Dim bottom screen while playing" (off unless switched on). Only offered on two-screen devices. */
+    @JavascriptInterface
+    public boolean dimWhilePlaying() {
+        return MainActivity.dimWhilePlaying(act);
+    }
+
+    @JavascriptInterface
+    public void setDimWhilePlaying(boolean on) {
+        MainActivity.setDimWhilePlaying(act, on);
+    }
+
+    @JavascriptInterface
+    public boolean twoScreensForDim() {
+        return DisplayPicker.hasTwoScreens(act) && !DisplayPicker.singleScreen(act);
+    }
+
     /** The start-up animation on the top screen when a game starts (on unless switched off). */
     @JavascriptInterface
     public boolean startupAnim() {
