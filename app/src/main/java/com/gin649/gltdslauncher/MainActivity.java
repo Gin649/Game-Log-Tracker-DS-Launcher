@@ -262,11 +262,55 @@ public class MainActivity extends Activity {
         if (css <= 0) css = 720;
         // "Tracker on top screen": the big screen shows everything smaller (5/8 of the size), so more fits
         if (onTopScreen()) css = Math.round(css * 1.6f);
+        // Set to a width one pixel off first and then to the real one a frame later. Setting the same width again does
+        // nothing, so after the screen was off (lid closed) the WebView kept a scale worked out while the screen had
+        // another size, and the page ran off the right edge until the app was closed.
         String js = "(function(){var m=document.querySelector('meta[name=viewport]');"
                 + "if(!m){m=document.createElement('meta');m.name='viewport';"
                 + "(document.head||document.documentElement).appendChild(m);}"
-                + "m.setAttribute('content','width=" + css + ",user-scalable=no,viewport-fit=cover');})();";
+                + "var c=function(w){m.setAttribute('content','width='+w+',user-scalable=no,viewport-fit=cover');};"
+                + "c(" + (css + 1) + ");requestAnimationFrame(function(){c(" + css + ");});})();";
         view.evaluateJavascript(js, null);
+    }
+
+    /** Fits the page again once the screen has settled (its size can still change just after it turns on). */
+    private void refitSoon() {
+        if (webView == null) return;
+        final WebView v = webView;
+        v.postDelayed(() -> { if (webView == v) applyViewport(v); }, 300);
+        v.postDelayed(() -> { if (webView == v) applyViewport(v); }, 1200);
+    }
+
+    // Turning the screen off and on (closing and opening the lid) doesn't always reach the app as a change of
+    // configuration, so the screen's own on/off and size changes are watched too.
+    private android.hardware.display.DisplayManager.DisplayListener displayWatch;
+
+    private void watchDisplay() {
+        if (displayWatch != null) return;
+        try {
+            android.hardware.display.DisplayManager dm =
+                    (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE);
+            if (dm == null) return;
+            displayWatch = new android.hardware.display.DisplayManager.DisplayListener() {
+                @Override public void onDisplayAdded(int id) { }
+                @Override public void onDisplayRemoved(int id) { }
+                @Override public void onDisplayChanged(int id) {
+                    if (id == DisplayPicker.displayOf(MainActivity.this)) refitSoon();
+                }
+            };
+            dm.registerDisplayListener(displayWatch, new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (Exception ignored) {
+            displayWatch = null;
+        }
+    }
+
+    private void unwatchDisplay() {
+        if (displayWatch == null) return;
+        try {
+            ((android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(displayWatch);
+        } catch (Exception ignored) {
+        }
+        displayWatch = null;
     }
 
     /** True while the tracker is on the top screen of a two-screen device. */
@@ -280,6 +324,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (webView != null) applyViewport(webView);
+        refitSoon();
     }
 
     /**
@@ -699,6 +744,8 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
+        watchDisplay();
+        refitSoon(); // back after the lid was closed: make sure the page fits the screen again
         if (webView != null) {
             webView.onResume();
             webView.evaluateJavascript("window.thorResumed&&window.thorResumed()", null);
@@ -788,6 +835,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        unwatchDisplay();
         if (current == this) current = null;
         if (relaunching && webView != null) {
             // reopened on the other screen: stop this copy of the page so its timers don't keep running
