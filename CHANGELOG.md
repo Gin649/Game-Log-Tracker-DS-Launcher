@@ -5,7 +5,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ## v1.5.1 (coming soon)
 
 ### Fixed
-- Tapping the app's icon while a game was running on the top screen put the fan art over the game. The game now stays where it is.
+- With the app as your home app, pressing Home during a game put the fan art over it and ended the game. On two-screen devices the game now keeps running on the top screen, and you leave it from the emulator. Tapping the app's icon during a game works the same way.
 - Pictures looked up for games not on RetroAchievements while another game was running didn't show up.
 - If your username had been typed with different capitals, your playtime at the moment you beat a game could be left behind under the old name. It's now moved over when the app starts.
 
