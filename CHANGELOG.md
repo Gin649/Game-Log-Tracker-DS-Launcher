@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.5.1 (coming soon)
+## v1.5.1
 
 ### Fixed
 - Pressing Home during a game ended it: the fan art came up and, on AYN consoles, the emulator was closed. The game now stays paused behind the home screen, and Resume or Play takes you back to where you were. It's only closed when you start a different game. If Game Log Tracker is your home app and you have two screens, the game just stays on the top screen.
