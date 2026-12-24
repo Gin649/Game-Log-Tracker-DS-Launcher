@@ -72,7 +72,6 @@ final class SetupInfo extends Presentation {
     private int caret;
     private String typed = "";
     private boolean untouched;     // nothing changed since the box opened: a paste replaces what was there
-    private boolean masked;
     private int swallowUp = -1;    // the button that closed the box: its release must not reopen it
 
     SetupInfo(Activity owner, Display display, int bg, int gold, int teal, int text, int muted, int panel) {
@@ -278,7 +277,6 @@ final class SetupInfo extends Presentation {
         if (editBox == null) return;
         pending = done;
         padMode = byPad;
-        masked = password;
         editLabel.setText(what);
         typed = value == null ? "" : value;
         caret = typed.length();
@@ -288,7 +286,7 @@ final class SetupInfo extends Presentation {
         row = 1;
         col = 0;
         input.setInputType(password
-                ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setText(typed);
         input.setSelection(input.getText().length());
@@ -468,7 +466,7 @@ final class SetupInfo extends Presentation {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < typed.length(); i++) {
             if (i == caret) b.append('|');
-            b.append(masked ? '•' : typed.charAt(i));
+            b.append(typed.charAt(i));
         }
         if (caret >= typed.length()) b.append('|');
         preview.setText(b.toString());

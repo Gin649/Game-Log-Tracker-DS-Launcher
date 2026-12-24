@@ -174,7 +174,7 @@ window.HELP_GUIDE = {
         <tr><td><span class="hk sh">Start</span></td><td>Search, or Done</td></tr>
       </table>
       <figure class="hp-shot"><img src="help/img/pad-keyboard.webp" alt="The controller keyboard, holding B on e for its accents" loading="lazy" decoding="async"><figcaption>The controller keyboard: holding <b>B</b> on e shows é è ê ë</figcaption></figure>
-      <p>Press and hold a letter on the screen for its accents too. Passwords and API keys show as dots on the keyboard.
+      <p>Press and hold a letter on the screen for its accents too. API keys show as dots on the keyboard.
       Date boxes keep Android's own date picker.</p>
       <div class="hp-tip">After a search, <span class="hk">A</span> clears it. On Add your game(s) the Search button turns into
       <b>Clear search</b>, which does the same.</div>` },

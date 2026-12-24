@@ -533,7 +533,7 @@ public class SetupActivity extends Activity {
 
     private void typeInto(String what, final EditText e, boolean byPad) {
         if (info == null) return;
-        boolean password = (e.getInputType() & InputType.TYPE_MASK_VARIATION) == InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        boolean password = (e.getInputType() & InputType.TYPE_MASK_VARIATION) == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
         info.edit(what, e.getText().toString(), password, byPad, new SetupInfo.Typed() {
             @Override
             public void text(String typed) {
@@ -1688,7 +1688,9 @@ public class SetupActivity extends Activity {
         etPcShare = field("Shared folder name, like ROMs", pcShare, false);
         etPcUser = field("Username", pcUser, false);
         etPcPass = field(on ? "Password (saved, type to change it)" : "Password", "", false);
-        etPcPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        // shown as it's typed: a long password is hard to get right as dots. It is still marked as a password, so the
+        // keyboard doesn't suggest words for it or remember it
+        etPcPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
         if (!pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
         else if (on) {
