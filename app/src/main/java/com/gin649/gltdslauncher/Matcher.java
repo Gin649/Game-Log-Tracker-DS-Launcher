@@ -25,6 +25,7 @@ final class Matcher {
     private static final Pattern VERSION = Pattern.compile("v\\d+[a-z]?");
     private static final Pattern SHORT_NUMBER = Pattern.compile("\\d{1,3}");
     private static final Pattern NUMBER = Pattern.compile("\\d+");
+    private static final Pattern INNER_TYPE = Pattern.compile("\\.(?:xiso|nkit)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern FILE_NUMBER = Pattern.compile("^\\s*\\d{1,5}\\s*[-_.]\\s*");
 
     /** Title for display: RA tags like ~Hack~ removed. */
@@ -164,6 +165,14 @@ final class Matcher {
         if (n.contains("(europe")) return 3;
         if (n.contains("(japan")) return 2;
         return 0;
+    }
+
+    /**
+     * A file name (already without its extension) without a second one: Xbox discs are often named "Halo 2 (USA).xiso.iso"
+     * and GameCube and Wii ones "F-Zero GX (USA).nkit.iso", and neither word is part of the game's name.
+     */
+    static String withoutInnerType(String name) {
+        return name == null ? "" : INNER_TYPE.matcher(name).replaceFirst("");
     }
 
     /** The normalized name of a numbered file without its number, or null when the name has no number in front. */

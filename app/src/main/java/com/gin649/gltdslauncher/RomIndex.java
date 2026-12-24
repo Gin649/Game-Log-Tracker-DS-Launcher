@@ -29,8 +29,9 @@ final class RomIndex {
             this.name = name;
             this.rel = rel;
             String t = ArcadeNames.applies(sys.folder) ? ArcadeNames.title(name) : null;
-            this.norm = Matcher.norm(t != null ? t : name);
-            this.bareNorm = Matcher.bareNorm(name);
+            String plain = Matcher.withoutInnerType(name);
+            this.norm = Matcher.norm(t != null ? t : plain);
+            this.bareNorm = Matcher.bareNorm(plain);
         }
     }
 
