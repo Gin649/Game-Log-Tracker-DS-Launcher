@@ -6,6 +6,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Fixed
 - Pressing Home during a game ended it: the fan art came up and, on AYN consoles, the emulator was closed. The game now stays paused behind the home screen, and Resume or Play takes you back to where you were. It's only closed when you start a different game. If Game Log Tracker is your home app and you have two screens, the game just stays on the top screen.
+- Games whose file name ends in .xiso.iso (Xbox) or .nkit.iso (GameCube and Wii) weren't recognised, so Get from PC didn't show for them and a copy on your device said "Not located on this device".
 - Pictures looked up for games not on RetroAchievements while another game was running didn't show up.
 - If your username had been typed with different capitals, your playtime at the moment you beat a game could be left behind under the old name. It's now moved over when the app starts.
 
