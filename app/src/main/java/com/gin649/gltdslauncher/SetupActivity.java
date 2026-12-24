@@ -1652,6 +1652,7 @@ public class SetupActivity extends Activity {
     private String pcStatus = "";
     private int pcStatusColor;
     private boolean pcBusy;
+    private boolean pcRefreshing; // the status is about Refresh PC list (shown under it), not about the connection test
     private EditText etPcHost, etPcShare, etPcUser, etPcPass;
 
     private void pcKeepTyped() {
@@ -1684,6 +1685,18 @@ public class SetupActivity extends Activity {
             + "on the same Wi-Fi.";
 
     private void pcFields(final boolean on) {
+        if (on) { // first, as it's what you come back here for once the PC is set up
+            action(pcBusy && pcRefreshing ? "Reading your PC\u2026" : "Refresh PC list", new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (!pcBusy) pcRefresh();
+                }
+            });
+            String sum = PcRoms.summary(this);
+            if (pcRefreshing && !pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
+            else text(sum.isEmpty() ? "Saved. The list of games on your PC hasn't been read yet." : "Connected. " + sum, 14, TEAL);
+        }
+
         etPcHost = field("PC address, like 192.168.1.20", pcHost, false);
         etPcShare = field("Shared folder name, like ROMs", pcShare, false);
         etPcUser = field("Username", pcUser, false);
@@ -1692,13 +1705,9 @@ public class SetupActivity extends Activity {
         // keyboard doesn't suggest words for it or remember it
         etPcPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
 
-        if (!pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
-        else if (on) {
-            String sum = PcRoms.summary(this);
-            text(sum.isEmpty() ? "Saved. The list of games on your PC hasn't been read yet." : "Connected. " + sum, 14, TEAL);
-        }
+        if (!pcRefreshing && !pcStatus.isEmpty()) text(pcStatus, 14, pcStatusColor);
 
-        action(pcBusy ? "Connecting\u2026" : "Test connection and save", new View.OnClickListener() {
+        action(pcBusy && !pcRefreshing ? "Connecting\u2026" : "Test connection and save", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (!pcBusy) pcTest();
@@ -1735,12 +1744,6 @@ public class SetupActivity extends Activity {
                 }
             }
         }
-        action(pcBusy ? "Reading your PC\u2026" : "Refresh PC list", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!pcBusy) pcRefresh();
-            }
-        });
         action("Remove PC", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1757,6 +1760,7 @@ public class SetupActivity extends Activity {
 
     private void pcTest() {
         pcKeepTyped();
+        pcRefreshing = false;
         final String host = pcHost.trim();
         final String share = pcShare.trim();
         final String user = pcUser.trim();
@@ -1808,6 +1812,7 @@ public class SetupActivity extends Activity {
 
     private void pcRefresh() {
         pcKeepTyped();
+        pcRefreshing = true;
         pcBusy = true;
         pcStatus = "Reading your PC\u2026";
         pcStatusColor = MUTED;
