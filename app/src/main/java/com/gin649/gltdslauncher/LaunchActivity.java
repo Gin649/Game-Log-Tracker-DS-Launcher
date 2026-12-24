@@ -6,9 +6,10 @@ import android.content.Intent;
 import android.os.Bundle;
 
 /**
- * What the app icon opens. It does nothing visible: it brings the tracker to the front on the bottom screen and the
- * art screen to the front on the top screen, then closes. Tapping the icon after another app (an email, say) has
- * covered the top screen therefore brings both screens back, instead of only the bottom one.
+ * What the app icon opens, and the Home button when the launcher is the home app. It does nothing visible: it brings
+ * the tracker to the front on the bottom screen and the art screen to the front on the top screen, then closes. Tapping
+ * the icon after another app (an email, say) has covered the top screen therefore brings both screens back, instead of
+ * only the bottom one. A game running on the top screen is left alone.
  */
 public class LaunchActivity extends Activity {
 
@@ -16,6 +17,19 @@ public class LaunchActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (ArtWatch.keepGameInFront()) {
+            // The game stays on the top screen and goes on when this closes. The tracker is only opened when something
+            // else covers it: opening it again while it is already showing would take the controller from the game.
+            if (!MainActivity.showing()) openTracker();
+            else if (DisplayPicker.displayOf(this) == DisplayPicker.trackerDisplayId(this)) MainActivity.takeController();
+        } else {
+            openTracker();
+            MainActivity.bringArtToFront(); // when the app is already running; a first start does this itself
+        }
+        finish();
+    }
+
+    private void openTracker() {
         Intent i = new Intent(this, MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         try {
@@ -30,13 +44,5 @@ public class LaunchActivity extends Activity {
         } catch (Exception e) {
             startActivity(i);
         }
-
-        // Already running: put the top screen's art back in front as well. (A first start does this itself.) Not when the
-        // app icon is tapped while a game is running there: the art would cover the game, which counts as leaving it.
-        // The Home button is how you leave a game when the launcher is the home app, so that still brings the art back.
-        Intent from = getIntent();
-        boolean home = from != null && (from.hasCategory(Intent.CATEGORY_HOME) || from.hasCategory(Intent.CATEGORY_SECONDARY_HOME));
-        if (home || !ArtWatch.playingGame()) MainActivity.bringArtToFront();
-        finish();
     }
 }

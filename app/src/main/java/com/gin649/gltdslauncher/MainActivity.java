@@ -907,6 +907,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        started = false;
         boolean on = true;
         try {
             android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
@@ -914,6 +915,37 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
         stoppedWithScreenOn = on;
+    }
+
+    // On screen, even when something see-through is over it or the game's screen is the one in use
+    private boolean started;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+    }
+
+    /** True while the tracker can be seen, so no other app covers it. */
+    static boolean showing() {
+        final MainActivity a = current;
+        return a != null && a.started && !a.isFinishing();
+    }
+
+    /**
+     * Home was pressed on the tracker's own screen while a game runs. Android then hands the keys to the tracker, which
+     * needs a window that can take them (see onResume). The game gets them back when its screen is touched.
+     */
+    static void takeController() {
+        final MainActivity a = current;
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            if (a.isFinishing() || a.isDestroyed()) return;
+            try {
+                a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     @Override

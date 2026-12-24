@@ -113,6 +113,56 @@ final class ArtWatch {
         return active && game;
     }
 
+    // Home pressed during a game
+    private static final long HOME_CHECK_MS = 800;
+    private static boolean homeCheckWaiting;
+    private static int homeGone;        // checks in a row that found the game gone
+    private static long homeFirstAt;
+    private static int homeCount;
+
+    /**
+     * Asked when Home is pressed or the app's icon is tapped. True when a game (or a port) is running on the top screen
+     * of a two-screen device: it should stay in front and keep going. Leaving a game is done from the emulator.
+     *
+     * Android also opens the home app by itself when an emulator closes, before this class has noticed that the game is
+     * gone. So shortly after a yes it looks whether the game is still there, and brings the art back if it isn't.
+     */
+    static synchronized boolean keepGameInFront() {
+        if (!active || !game || DisplayPicker.artDisplayId(app) < 0) return false;
+        long now = SystemClock.elapsedRealtime();
+        if (now - homeFirstAt > 3000) {
+            homeFirstAt = now;
+            homeCount = 0;
+        }
+        // Android asks for the home app again and again when the top screen has nothing left to show
+        if (++homeCount > 4) return false;
+        if (!homeCheckWaiting) {
+            homeCheckWaiting = true;
+            homeGone = 0;
+            MAIN.postDelayed(HOME_CHECK, HOME_CHECK_MS);
+        }
+        return true;
+    }
+
+    private static final Runnable HOME_CHECK = new Runnable() {
+        @Override
+        public void run() {
+            checkAfterHome();
+        }
+    };
+
+    private static synchronized void checkAfterHome() {
+        homeCheckWaiting = false;
+        // the art showing again is dealt with by the regular check
+        if (!active || ArtActivity.resumed || !screenOn() || gameOnScreen()) return;
+        if (++homeGone < 2) {
+            homeCheckWaiting = true;
+            MAIN.postDelayed(HOME_CHECK, HOME_CHECK_MS);
+            return;
+        }
+        closed();
+    }
+
     static synchronized void stop() {
         stop(false);
     }
@@ -187,19 +237,24 @@ final class ArtWatch {
             goneStreak++;
         }
         if (goneStreak >= 2) { // gone on two checks in a row
-            // Another app in front (Chrome, Files...) means you moved on yourself: leave the screen alone. The art comes
-            // back only when the game closed to the home screen or to a frontend.
-            boolean other = otherAppInFront();
-            stop(!other);
-            if (!other) {
-                ScreenSwap.toMenuLayout(app);
-                TopPanel.bringArtFront();
-            } else {
-                ScreenSwap.forget();
-            }
+            closed();
             return;
         }
         MAIN.postDelayed(TICK, POLL_MS);
+    }
+
+    /** The game is gone from the top screen. */
+    private static void closed() {
+        // Another app in front (Chrome, Files...) means you moved on yourself: leave the screen alone. The art comes
+        // back only when the game closed to the home screen or to a frontend.
+        boolean other = otherAppInFront();
+        stop(!other);
+        if (!other) {
+            ScreenSwap.toMenuLayout(app);
+            TopPanel.bringArtFront();
+        } else {
+            ScreenSwap.forget();
+        }
     }
 
     /** True when the app that came to the front after the game is an ordinary app, not home, a frontend or us. */
