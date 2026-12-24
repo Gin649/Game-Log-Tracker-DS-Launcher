@@ -801,6 +801,31 @@ final class ThorBridge {
     public boolean resumeGame() {
         final String p = ArtWatch.runningPackage();
         if (p == null) return false;
+        if (ArtWatch.gameLeft()) return resumeLeftGame(act);
+        return openRunning(act, p);
+    }
+
+    /** Brings back a game that was left with the Home button, just as it was. */
+    static boolean resumeLeftGame(final android.app.Activity act) {
+        final String p = ArtWatch.runningPackage();
+        if (p == null) return false;
+        EmuCloser.bringToFront(act, p, new Runnable() {
+            @Override
+            public void run() {
+                openRunning(act, p);
+            }
+        });
+        ArtWatch.checkSoon();
+        return true;
+    }
+
+    /** True while a game that was started from here is paused, left with the Home button. */
+    @JavascriptInterface
+    public boolean gameLeft() {
+        return ArtWatch.gameLeft();
+    }
+
+    private static boolean openRunning(final android.app.Activity act, String p) {
         final Intent i = act.getPackageManager().getLaunchIntentForPackage(p);
         if (i == null) return false;
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
@@ -975,7 +1000,8 @@ final class ThorBridge {
             Intent i = act.getPackageManager().getLaunchIntentForPackage(pkg);
             if (i == null) return "{\"ok\":false,\"message\":\"That app can't be opened.\"}";
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            int beside = ArtWatch.playingGame() ? DisplayPicker.trackerDisplayId(act) : -1;
+            boolean left = ArtWatch.gameLeft(); // a game left with Home isn't in the way, and stays as it is
+            int beside = ArtWatch.playingGame() && !left ? DisplayPicker.trackerDisplayId(act) : -1;
             int display = beside >= 0 ? beside : DisplayPicker.appDisplayId(act, !"bottom".equals(screen));
             if (display >= 0) {
                 android.app.ActivityOptions options = android.app.ActivityOptions.makeBasic();
@@ -984,7 +1010,7 @@ final class ThorBridge {
             } else {
                 act.startActivity(i);
             }
-            if (beside < 0) ArtWatch.startApp(act, pkg);
+            if (beside < 0 && !left) ArtWatch.startApp(act, pkg);
             return "{\"ok\":true}";
         } catch (Exception e) {
             return "{\"ok\":false,\"message\":\"Could not open that app.\"}";

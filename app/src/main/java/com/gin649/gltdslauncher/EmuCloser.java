@@ -48,6 +48,25 @@ final class EmuCloser {
             + "done\n"
             + "echo alive\n";
 
+    /**
+     * Says whether an app still has a screen open, in front or behind another app. Android doesn't tell other apps this:
+     * a game left with the Home button looks the same to them as one that was closed. $1 is the app; with $2 = front its
+     * screen is also brought back to the front, just as it was. Prints open, front, none, or ? when it can't be told.
+     */
+    private static final String FIND_SCRIPT = "# Game Log Tracker: looks whether an emulator is still open. $1 is the app, $2 = front brings it back.\n"
+            + "PATH=/system/bin:/system/xbin:$PATH\n"
+            + "p=\"$1\"\n"
+            + "case \"$p\" in ''|*[!A-Za-z0-9_.]*) echo '?'; exit 1;; esac\n"
+            + "all=\"$(dumpsys activity activities 2>/dev/null | grep 'Hist ')\"\n"
+            + "[ -z \"$all\" ] && { echo '?'; exit 1; }\n"
+            + "mine=\"$(printf '%s\\n' \"$all\" | grep -F \" $p/\" | grep -v ' f}' | head -n 1)\"\n"
+            + "[ -z \"$mine\" ] && { echo none; exit 0; }\n"
+            + "if [ \"$2\" = front ]; then\n"
+            + "  t=\"$(printf '%s\\n' \"$mine\" | sed -E 's/^.* t([0-9]+)[ }].*$/\\1/')\"\n"
+            + "  case \"$t\" in ''|*[!0-9]*) ;; *) am task focus \"$t\" >/dev/null 2>&1 && { echo front; exit 0; };; esac\n"
+            + "fi\n"
+            + "echo open\n";
+
     static final int UNKNOWN = 0, READY = 1, MISSING = 2;
     private static volatile int state = UNKNOWN;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
@@ -110,23 +129,64 @@ final class EmuCloser {
         } catch (Exception e) {
             return false;
         }
-        File script = new File(c.getNoBackupFilesDir(), "close-app.sh");
+        String answer = run(c, "close-app.sh", SCRIPT, pkg + " " + uid);
+        Log.i(TAG, "Closing " + pkg + ": " + answer);
+        if (answer == null) state = MISSING; // the service went away
+        return "stopped".equals(answer);
+    }
+
+    interface Answer {
+        /** open is null when it couldn't be told (a console without the service). Called off the main thread. */
+        void got(Boolean open);
+    }
+
+    /** Looks whether this app still has a screen open, even behind another app. */
+    static void stillOpen(Context ctx, final String pkg, final Answer done) {
+        final Context c = ctx.getApplicationContext();
+        IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String a = find(c, pkg, false);
+                done.got(a == null ? null : (Boolean) !"none".equals(a));
+            }
+        });
+    }
+
+    /** Brings this app's open screen back to the front as it was, then runs failed (off the main thread) if it couldn't. */
+    static void bringToFront(Context ctx, final String pkg, final Runnable failed) {
+        final Context c = ctx.getApplicationContext();
+        IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (!"front".equals(find(c, pkg, true))) failed.run();
+            }
+        });
+    }
+
+    /** "open", "front", "none", or null when it can't be told. */
+    private static String find(Context c, String pkg, boolean front) {
+        if (pkg == null || !PACKAGE.matcher(pkg).matches() || !wanted(c)) return null;
+        String a = run(c, "find-app.sh", FIND_SCRIPT, front ? pkg + " front" : pkg);
+        Log.i(TAG, "Looking for " + pkg + ": " + a);
+        return "open".equals(a) || "front".equals(a) || "none".equals(a) ? a : null;
+    }
+
+    /** Runs one of the scripts above. Returns what it printed, or null when the service isn't there. */
+    private static String run(Context c, String name, String text, String args) {
+        File script = new File(c.getNoBackupFilesDir(), name);
         try {
             // written fresh each time, so it's always exactly this script
             FileOutputStream out = new FileOutputStream(script);
             try {
-                out.write(SCRIPT.getBytes(StandardCharsets.UTF_8));
+                out.write(text.getBytes(StandardCharsets.UTF_8));
             } finally {
                 out.close();
             }
         } catch (Exception e) {
-            Log.w(TAG, "Could not write the close script", e);
-            return false;
+            Log.w(TAG, "Could not write " + name, e);
+            return "";
         }
-        String answer = shell("/system/bin/sh " + script.getAbsolutePath() + " " + pkg + " " + uid);
-        Log.i(TAG, "Closing " + pkg + ": " + answer);
-        if (answer == null) state = MISSING; // the service went away
-        return "stopped".equals(answer);
+        return shell("/system/bin/sh " + script.getAbsolutePath() + " " + args);
     }
 
     /** Runs a command through the service and returns what it printed, trimmed, or null when it couldn't. */

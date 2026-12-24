@@ -456,6 +456,17 @@ final class Launcher {
             started = "RetroArch (" + plan.core + ")";
         }
 
+        // This game was left with the Home button and is still open: go back to it instead of starting it over.
+        if (ArtWatch.leftThis(standalone ? plan.pkg : plan.raPkg, Playtime.key(act, rom))) {
+            ThorBridge.resumeLeftGame(act);
+            JSONObject o = result(true, "Going back to " + rom.name + "...");
+            try {
+                o.put("resumed", true); // not a new start, so the page doesn't count it as one
+            } catch (Exception ignored) {
+            }
+            return o;
+        }
+
         // An emulator that is handed the game through your ROM folder's permission can't open it without one, and
         // stops at its own menu. That happens after a backup is put back on a new install, so say what to do.
         String hint = "";
@@ -478,7 +489,8 @@ final class Launcher {
         int display = DisplayPicker.gameDisplayId(act, standalone && plan.recipe.dual);
 
         // "Tracker on top screen": the tracker goes back underneath and the art on top first, then all goes on as usual.
-        final long swapMs = ScreenSwap.toGameLayout(act);
+        // The same wait is used when another game, left with Home, has to be closed first.
+        final long swapMs = Math.max(ArtWatch.endLeftGame(), ScreenSwap.toGameLayout(act));
         if (swapMs > 0) {
             final Activity sact = act;
             final List<Intent> sintents = intents;

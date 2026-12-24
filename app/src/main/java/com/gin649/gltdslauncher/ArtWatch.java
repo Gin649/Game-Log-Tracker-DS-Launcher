@@ -17,6 +17,9 @@ import java.util.Map;
  * screen there instead, and nothing tells the app when another app closes, so after a game starts this
  * checks every few seconds (with Usage access) whether the emulator is still up. Without Usage access it
  * does nothing, so a running game is never interrupted by a guess.
+ *
+ * The Home button leaves a game without closing it: it stays paused behind the home screen, and Resume or Play in the
+ * tracker brings it back (see "Left with Home"). It only ends when the emulator closes or another game is started.
  */
 final class ArtWatch {
 
@@ -76,18 +79,22 @@ final class ArtWatch {
     }
 
     private static void begin(Context context, String emulatorPackage, String timeKey, boolean isGame) {
-        stop();
+        // a game left with Home in another emulator is done now that something else is started: close that one
+        stop(left && !String.valueOf(emulatorPackage).equals(pkg));
         if (emulatorPackage == null || emulatorPackage.isEmpty()) return;
         Context c = context.getApplicationContext();
         if (!hasUsageAccess(c)) return;
         app = c;
         pkg = emulatorPackage;
+        homeApp = findHomeApp(c);
         startedAtElapsed = SystemClock.elapsedRealtime();
         lastTickElapsed = startedAtElapsed;
         playKey = timeKey;
         sessionMs = 0;
         game = isGame;
         startedAtWall = System.currentTimeMillis();
+        homeAt = 0;
+        emulatorAt = 0;
         sawCovered = false;
         goneStreak = 0;
         shown.clear();
@@ -128,7 +135,7 @@ final class ArtWatch {
      * gone. So shortly after a yes it looks whether the game is still there, and brings the art back if it isn't.
      */
     static synchronized boolean keepGameInFront() {
-        if (!active || !game || DisplayPicker.artDisplayId(app) < 0) return false;
+        if (!active || !game || left || DisplayPicker.artDisplayId(app) < 0) return false;
         long now = SystemClock.elapsedRealtime();
         if (now - homeFirstAt > 3000) {
             homeFirstAt = now;
@@ -160,7 +167,141 @@ final class ArtWatch {
             MAIN.postDelayed(HOME_CHECK, HOME_CHECK_MS);
             return;
         }
-        closed();
+        gone();
+    }
+
+    // Left with Home: the game is still open behind the home screen, paused. The session goes on, but nothing is counted,
+    // the controller and the screen timeout are let go, and the top screen is left as it is.
+    private static final long LEFT_POLL_MS = 5000;
+    private static final long LEFT_CHECK_MS = 60000; // how often it's checked that the emulator wasn't closed meanwhile
+    private static boolean left;
+    private static long leftCheckAt;
+    private static long askedAt;       // when the console was last asked whether the emulator is open; 0 when it has answered
+    private static int session;        // so a late answer about an earlier game is ignored
+    private static long homeAt;        // when a home screen last came to the front, and when the emulator last did
+    private static long emulatorAt;
+
+    /** A game was left with the Home button and is paused behind something else. */
+    static synchronized boolean gameLeft() {
+        return active && left;
+    }
+
+    /** As gameRunning, but false for a game that was left with Home. */
+    static synchronized boolean gameInFront() {
+        return active && !left;
+    }
+
+    /** True when this very game, in this emulator, is the one that was left with Home. */
+    static synchronized boolean leftThis(String emulatorPackage, String timeKey) {
+        return active && left && pkg.equals(emulatorPackage) && playKey != null && playKey.equals(timeKey);
+    }
+
+    /** Home was pressed and this app is the home app. */
+    static synchronized void homePressed() {
+        if (active && game) homeAt = System.currentTimeMillis();
+    }
+
+    /** The game that was left is being brought back: look sooner whether it is there. */
+    static synchronized void checkSoon() {
+        if (!active) return;
+        MAIN.removeCallbacks(TICK);
+        MAIN.postDelayed(TICK, 1200);
+    }
+
+    /**
+     * Another game is about to start while one is still open from before (left with Home). That one is ended and its
+     * emulator closed first, as an emulator that is still open often stays in the old game. Returns how long to wait
+     * before starting, 0 when there was nothing to close.
+     */
+    static synchronized long endLeftGame() {
+        if (!active || !left) return 0;
+        stop(true);
+        return EmuCloser.state() == EmuCloser.READY ? 1800 : 0;
+    }
+
+    /**
+     * The game isn't on the screen any more. When a home screen came up, the emulator may just have been left with the
+     * Home button, so it is looked up whether it is still open. If it isn't, the game has closed. If that can't be told,
+     * the art comes back as after a closed game, but the emulator is not closed, in case the game is still in it.
+     */
+    private static void gone() {
+        if (!game || homeAt <= emulatorAt) {
+            closed(true);
+            return;
+        }
+        final long now = SystemClock.elapsedRealtime();
+        if (askedAt != 0 && now - askedAt < 8000) return; // still waiting for the answer
+        if (askedAt != 0) { // it never came
+            askedAt = 0;
+            closed(false);
+            return;
+        }
+        askedAt = now;
+        final int which = session;
+        EmuCloser.stillOpen(app, pkg, new EmuCloser.Answer() {
+            @Override
+            public void got(final Boolean open) {
+                MAIN.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        answered(which, open);
+                    }
+                });
+            }
+        });
+    }
+
+    private static synchronized void answered(int which, Boolean open) {
+        if (!active || left || which != session || askedAt == 0) return;
+        askedAt = 0;
+        if (open == null || !open) {
+            closed(open != null);
+            return;
+        }
+        left = true;
+        goneStreak = 0;
+        leftCheckAt = SystemClock.elapsedRealtime();
+        Playtime.flush(app);
+        MainActivity.lockForGame(false);
+    }
+
+    /** The regular check while a game is left: is it back in front, or was its emulator closed meanwhile? */
+    private static void tickLeft() {
+        lastTickElapsed = SystemClock.elapsedRealtime();
+        if (!ArtActivity.resumed && gameOnScreen()) { // back in the game
+            left = false;
+            goneStreak = 0;
+            sawCovered = true;
+            MainActivity.lockForGame(true);
+            MAIN.postDelayed(TICK, POLL_MS);
+            return;
+        }
+        if (lastTickElapsed - leftCheckAt >= LEFT_CHECK_MS) {
+            leftCheckAt = lastTickElapsed;
+            final int which = session;
+            EmuCloser.stillOpen(app, pkg, new EmuCloser.Answer() {
+                @Override
+                public void got(final Boolean open) {
+                    if (open == null || open) return;
+                    MAIN.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            leftGameClosed(which);
+                        }
+                    });
+                }
+            });
+        }
+        MAIN.postDelayed(TICK, LEFT_POLL_MS);
+    }
+
+    /** The emulator was closed while its game was left (swiped away in Recents, say). The top screen stays as it is. */
+    private static synchronized void leftGameClosed(int which) {
+        if (!active || !left || which != session) return;
+        boolean art = ArtActivity.resumed;
+        stop(false);
+        if (art) ScreenSwap.toMenuLayout(app);
+        else ScreenSwap.forget();
     }
 
     static synchronized void stop() {
@@ -182,6 +323,9 @@ final class ArtWatch {
         if (active) MainActivity.lockForGame(false);
         if (active && game && app != null) SaveManager.gameEnded(app, backHome ? pkg : null);
         active = false;
+        left = false;
+        askedAt = 0;
+        session++;
         MAIN.removeCallbacks(TICK);
     }
 
@@ -208,8 +352,20 @@ final class ArtWatch {
             MAIN.postDelayed(TICK, POLL_MS);
             return;
         }
+        if (left) {
+            tickLeft();
+            return;
+        }
         if (ArtActivity.resumed) {
             // Showing again: either it came back by itself, or the game never took the screen.
+            if (sawCovered && game) {
+                gameOnScreen(); // was it a home screen that came before the art?
+                if (homeAt > emulatorAt) {
+                    MAIN.postDelayed(TICK, POLL_MS);
+                    gone();
+                    return;
+                }
+            }
             if (sawCovered || age > NO_TAKEOVER_MS) {
                 stop(sawCovered);
                 ScreenSwap.toMenuLayout(app); // "Tracker on top screen": back to the menu layout
@@ -236,19 +392,16 @@ final class ArtWatch {
         } else {
             goneStreak++;
         }
-        if (goneStreak >= 2) { // gone on two checks in a row
-            closed();
-            return;
-        }
         MAIN.postDelayed(TICK, POLL_MS);
+        if (goneStreak >= 2) gone(); // gone on two checks in a row
     }
 
-    /** The game is gone from the top screen. */
-    private static void closed() {
+    /** The game is gone from the top screen. closeEmulator: false when its emulator should be left as it is. */
+    private static void closed(boolean closeEmulator) {
         // Another app in front (Chrome, Files...) means you moved on yourself: leave the screen alone. The art comes
         // back only when the game closed to the home screen or to a frontend.
         boolean other = otherAppInFront();
-        stop(!other);
+        stop(!other && closeEmulator);
         if (!other) {
             ScreenSwap.toMenuLayout(app);
             TopPanel.bringArtFront();
@@ -263,17 +416,31 @@ final class ArtWatch {
         if (f == null || f.isEmpty() || app == null) return false;
         if (f.equals(pkg) || f.equals(app.getPackageName())) return false;
         String l = f.toLowerCase();
-        if (l.equals("android") || l.startsWith("com.android.systemui") || l.contains("launcher") || l.contains("home")
+        if (l.equals("android") || l.startsWith("com.android.systemui")) return false;
+        return !isHomeScreen(f);
+    }
+
+    private static String homeApp = ""; // the device's home app, looked up when a game starts
+
+    /** A home app or a frontend other than this app: what comes up when you press Home. */
+    private static boolean isHomeScreen(String f) {
+        if (f == null || f.isEmpty() || f.equals(pkg) || f.equals(app.getPackageName())) return false;
+        if (f.equals(homeApp)) return true;
+        String l = f.toLowerCase();
+        return l.contains("launcher") || l.contains("home")
                 || l.contains("es_de") || l.contains("esde") || l.contains("emulationstation") || l.contains("daijisho")
-                || l.contains("beacon") || l.contains("frontend")) return false;
+                || l.contains("beacon") || l.contains("frontend");
+    }
+
+    private static String findHomeApp(Context c) {
         try {
             android.content.Intent h = new android.content.Intent(android.content.Intent.ACTION_MAIN)
                     .addCategory(android.content.Intent.CATEGORY_HOME);
-            android.content.pm.ResolveInfo r = app.getPackageManager().resolveActivity(h, 0);
-            if (r != null && r.activityInfo != null && f.equals(r.activityInfo.packageName)) return false;
+            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(h, 0);
+            if (r != null && r.activityInfo != null && r.activityInfo.packageName != null) return r.activityInfo.packageName;
         } catch (Exception ignored) {
         }
-        return true;
+        return "";
     }
 
     private static boolean screenOn() {
@@ -310,7 +477,11 @@ final class ArtWatch {
             String lastForeground = lastForegroundPkg == null ? "" : lastForegroundPkg;
             while (events.hasNextEvent()) {
                 events.getNextEvent(e);
-                if (e.getEventType() == 1 && e.getPackageName() != null) lastForeground = e.getPackageName();
+                if (e.getEventType() == 1 && e.getPackageName() != null) {
+                    lastForeground = e.getPackageName();
+                    if (pkg.equals(lastForeground)) emulatorAt = Math.max(emulatorAt, e.getTimeStamp());
+                    else if (isHomeScreen(lastForeground)) homeAt = Math.max(homeAt, e.getTimeStamp());
+                }
                 if (!pkg.equals(e.getPackageName())) continue;
                 int t = e.getEventType();
                 String cls = String.valueOf(e.getClassName());

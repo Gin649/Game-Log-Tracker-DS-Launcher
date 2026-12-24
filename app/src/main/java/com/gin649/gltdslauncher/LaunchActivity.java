@@ -17,6 +17,10 @@ public class LaunchActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        Intent from = getIntent();
+        if (from != null && (from.hasCategory(Intent.CATEGORY_HOME) || from.hasCategory(Intent.CATEGORY_SECONDARY_HOME))) {
+            ArtWatch.homePressed();
+        }
         if (ArtWatch.keepGameInFront()) {
             // The game stays on the top screen and goes on when this closes. The tracker is only opened when something
             // else covers it: opening it again while it is already showing would take the controller from the game.

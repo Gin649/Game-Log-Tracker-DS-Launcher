@@ -108,9 +108,9 @@ public class MainActivity extends Activity {
         current = this;
         CrashReports.sendIfAuto(getApplicationContext()); // "Always send crash reports" is on: a waiting one goes now
         // The screen is only kept on while a game runs (see gameState); in the menus Android's own screen timeout applies.
-        if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (ArtWatch.gameInFront()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // A tracker opened again on the other screen while a game runs keeps the controller with the game, like the old one.
-        if (ArtWatch.gameRunning()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        if (ArtWatch.gameInFront()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         // art is only for the top screen: once, set it on for a two-screen device and off for a single-screen one
         if (Prefs.getInt(this, "artDefaultsV1", 0) == 0) {
             int on = DisplayPicker.hasTwoScreens(this) ? 1 : 0;
@@ -529,7 +529,7 @@ public class MainActivity extends Activity {
     static void setDimWhilePlaying(android.content.Context c, boolean on) {
         Prefs.put(c, "dimWhilePlaying", on ? "1" : "0");
         final MainActivity a = current;
-        if (a != null) a.runOnUiThread(() -> a.gameState(ArtWatch.gameRunning()));
+        if (a != null) a.runOnUiThread(() -> a.gameState(ArtWatch.gameInFront()));
     }
 
     /** A game started (true) or closed (false). */
@@ -548,12 +548,12 @@ public class MainActivity extends Activity {
     private final Runnable dimNow = new Runnable() {
         @Override
         public void run() {
-            if (dimmed || !ArtWatch.gameRunning() || !dimWhilePlaying(MainActivity.this) || isFinishing()) return;
+            if (dimmed || !ArtWatch.gameInFront() || !dimWhilePlaying(MainActivity.this) || isFinishing()) return;
             if (webView == null) { setDim(true); return; }
             // reading a guide or a manual, or watching a walkthrough: stay bright and look again later
             webView.evaluateJavascript("window.glReading?window.glReading():false", value -> {
                 if ("true".equals(value)) root.postDelayed(dimNow, DIM_MS);
-                else if (ArtWatch.gameRunning()) setDim(true);
+                else if (ArtWatch.gameInFront()) setDim(true);
             });
         }
     };
@@ -589,7 +589,7 @@ public class MainActivity extends Activity {
         if (act == MotionEvent.ACTION_DOWN) {
             swallowTouch = dimmed;
             if (dimmed) undim();
-            if (root != null && ArtWatch.gameRunning() && dimWhilePlaying(this)) {
+            if (root != null && ArtWatch.gameInFront() && dimWhilePlaying(this)) {
                 root.removeCallbacks(dimNow);
                 root.postDelayed(dimNow, DIM_MS);
             }
@@ -607,7 +607,7 @@ public class MainActivity extends Activity {
      * screen"; this lets it go and gives the page the keys again.
      */
     void releaseControllerIfIdle() {
-        if (ArtWatch.gameRunning() || isFinishing() || isDestroyed()) return;
+        if (ArtWatch.gameInFront() || isFinishing() || isDestroyed()) return;
         try {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         } catch (Exception ignored) {
@@ -841,7 +841,7 @@ public class MainActivity extends Activity {
         // here, and then the controller has to stay with the game.
         boolean backFromHidden = cameBackFromHidden;
         cameBackFromHidden = false;
-        if (ArtWatch.gameRunning() && backFromHidden) {
+        if (ArtWatch.gameInFront() && backFromHidden) {
             try {
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
             } catch (Exception ignored) {
@@ -890,7 +890,7 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         // The game was touched and took the controller back: lock it to the game again.
-        if (!hasFocus && ArtWatch.gameRunning() && !isFinishing() && !isDestroyed()) {
+        if (!hasFocus && ArtWatch.gameInFront() && !isFinishing() && !isDestroyed()) {
             try {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
             } catch (Exception ignored) {

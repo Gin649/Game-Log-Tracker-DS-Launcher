@@ -9,7 +9,7 @@
 window.HELP_GUIDE = {
   // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
   // website with a lower number than its own (help.js).
-  rev: 1,
+  rev: 2,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -597,10 +597,11 @@ window.HELP_GUIDE = {
       <p>With <b>Usage Access</b> on, the top screen goes back to the tracker's art when you quit the
       emulator, and your playtime and progress are brought up to date. It's only used to see
       whether the emulator is still open. Turn it on in Launcher Settings, under <b>Your Data</b>.</p>
-      <p>On AYN consoles (Thor, Odin), it also closes the emulator
-      when you leave its game for the launcher or the home screen, instead of leaving it paused in the background. The
-      next game then starts fresh, and the save is finished before Save Manager backs it up. Progress that isn't saved
-      in the game or in a save state is lost when it closes. Switching to another app doesn't close it.</p>` },
+      <p>On AYN consoles (Thor, Odin), it also makes sure the emulator is closed, instead of leaving it in the background.
+      The next game then starts fresh, and the save is finished before Save Manager backs it up.</p>
+      <p><b>Home</b> doesn't end a game there. It stays paused behind the home screen, and <b>Resume</b> on Last Played or
+      <b>Play</b> in its profile takes you back to where you were. Starting a different game closes the one you left, and
+      progress that isn't saved in the game or in a save state is then lost.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------

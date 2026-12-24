@@ -5,7 +5,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ## v1.5.1 (coming soon)
 
 ### Fixed
-- With the app as your home app, pressing Home during a game put the fan art over it and ended the game. On two-screen devices the game now keeps running on the top screen, and you leave it from the emulator. Tapping the app's icon during a game works the same way.
+- Pressing Home during a game ended it: the fan art came up and, on AYN consoles, the emulator was closed. The game now stays paused behind the home screen, and Resume or Play takes you back to where you were. It's only closed when you start a different game. If Game Log Tracker is your home app and you have two screens, the game just stays on the top screen.
 - Pictures looked up for games not on RetroAchievements while another game was running didn't show up.
 - If your username had been typed with different capitals, your playtime at the moment you beat a game could be left behind under the old name. It's now moved over when the app starts.
 

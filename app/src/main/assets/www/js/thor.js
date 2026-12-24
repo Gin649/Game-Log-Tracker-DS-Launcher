@@ -133,7 +133,7 @@ function thorSavePending(){
 
 // Called with the answer to every Play. Counts the game as started now, or once it has really opened.
 function thorLaunchAnswered(res, gameId, card, msg, mark){
-  if(!res || !res.ok) return;
+  if(!res || !res.ok || res.resumed) return; // resumed: back into a game that was left with Home
   if(!res.pending){
     if(mark) thorMarkLaunched(gameId); else thorStarted(card, gameId);
     return;
@@ -217,6 +217,10 @@ function thorRefreshPlayed(library){
   try{ if(recentGamesData.length || libraryData.some(g => g.customConsole && g.lastPlayed)) renderRecentGames(recentGamesData); }catch(e){}
   try{ if(library !== false && libraryData.length) libraryChanged(); }catch(e){}
 }
+// A game left with the Home button is still open but paused, so there is nothing new to look for until it is back.
+function thorGameLeft(){
+  try{ return typeof thorBridge.gameLeft === 'function' && !!thorBridge.gameLeft(); }catch(e){ return false; }
+}
 if(thorBridge){
   let wasRunning = false;
   let playTicks = 0;
@@ -224,7 +228,7 @@ if(thorBridge){
     if(document.hidden) return;
     let running = false;
     try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running){
+    if(running && !thorGameLeft()){
       thorRefreshPlayed(false);
       window.thorPatchLiveCard();
       thorLivePlaytime(++playTicks % 10 === 0); // RA's own playtime every 5 minutes
@@ -249,7 +253,7 @@ if(thorBridge){
     if(!document.getElementById('modal-backdrop')?.classList.contains('open')) return;
     let running = false;
     try{ running = thorBridge.gameRunning(); }catch(e){}
-    if(running) window.liveCheck();
+    if(running && !thorGameLeft()) window.liveCheck();
   }, 5000);
 }
 
