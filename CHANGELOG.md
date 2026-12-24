@@ -2,6 +2,23 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.5.1 (coming soon)
+
+### Fixed
+- Tapping the app's icon while a game was running on the top screen put the fan art over the game. The game now stays where it is.
+- Pictures looked up for games not on RetroAchievements while another game was running didn't show up.
+- If your username had been typed with different capitals, your playtime at the moment you beat a game could be left behind under the old name. It's now moved over when the app starts.
+
+### Changed
+- The app starts with much less to read: it no longer goes through all your saved data before your games show, and finding your most recent data is quicker.
+- Easier on the battery and storage while you play: playtime is saved once a minute and when the game closes instead of every few seconds, and RetroAchievements' own playtime is asked for every 5 minutes instead of every minute, then once more when the game closes.
+- Game profiles no longer pause while your frontend's description or the list of supported ROMs is read, and looking for a game's pictures in your media folders is quicker.
+- Moving through a long Library with the controller responds quicker.
+- Coming back to the app only redraws the Library when it's the tab you're on.
+- Leaving or coming back to the app no longer makes Google Drive Sync go through all your data when nothing has changed.
+- Saved lookups the app no longer uses are cleared away, so it takes up less space on your device.
+- The app download is about 4 MB smaller.
+
 ## v1.5.0
 
 ### Added

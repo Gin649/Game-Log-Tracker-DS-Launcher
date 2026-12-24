@@ -15,9 +15,9 @@ import java.util.Map;
 
 /**
  * Blank cartridges and discs, one per console, used to make a cartridge for a game that has no picture of its own
- * (see {@link CartArt}). A shell is a shell.png with a see-through window where the label goes. The app comes with
- * a set in assets/shells/[system]/, and a Shells/[system]/ folder in the app's data folder adds to them or
- * replaces them, where [system] is the system's folder name (snes) or any name the app knows that system by.
+ * (see {@link CartArt}). A shell is a picture with a see-through window where the label goes. The app comes with a set
+ * in assets/shells/[system]/shell.webp, and a Shells/[system]/ folder holding a shell.png in the app's data folder adds
+ * to them or replaces them, where [system] is the system's folder name (snes) or any name the app knows it by.
  *
  * Nothing has to say where the window is. It is found from the picture: the biggest see-through area that has
  * the shell's plastic on both sides of it. That way a window that is open at the top (a label that folds over the
@@ -163,7 +163,7 @@ final class Shells {
         if (s != null) return s;
         InputStream in = null;
         try {
-            in = ctx.getAssets().open("shells/" + name + "/shell.png");
+            in = ctx.getAssets().open("shells/" + name + "/shell.webp");
             return keep(id, BitmapFactory.decodeStream(in));
         } catch (Exception e) {
             return null; // no shell for this system

@@ -99,7 +99,7 @@ function thorRecordLaunch(gameId){
   }catch(e){}
   try{ if(typeof recentGamesData !== 'undefined') renderRecentGames(recentGamesData); }catch(e){}
   // the Library's recently played games too
-  try{ updateLastPlayedDates(); if(libraryData.length) renderLibrary(); }catch(e){}
+  try{ updateLastPlayedDates(); if(libraryData.length) libraryChanged(); }catch(e){}
 }
 
 function thorStarted(card, gameId){
@@ -184,7 +184,13 @@ function thorPlayMessage(msg, res){
 // Coming back to the app (after quitting a game) clears the "Starting…" line under the Play button. An error that was
 // only just shown stays (the screens swapping back also counts as coming back), and so does the advice for a game
 // that doesn't open, when you are back within half a minute.
+// The app says so itself, and the page also notices that it is showing again. One of the two is enough.
+let thorResumedAt = 0;
 window.thorResumed = function(){
+  if(Date.now() - thorResumedAt < 700) return;
+  try{ thorCameBack(); }finally{ thorResumedAt = Date.now(); }
+};
+function thorCameBack(){
   window.thorSettleLaunches();
   document.querySelectorAll('.thor-play-msg').forEach(m => {
     const said = m.thorSaid;
@@ -198,7 +204,7 @@ window.thorResumed = function(){
   let running = false;
   try{ running = !!thorBridge && thorBridge.gameRunning(); }catch(e){}
   if(!running) thorAfterGame();
-};
+}
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
 // While a game runs, every 30 seconds (5 while a game profile is open) the app looks for new unlocks (see liveCheck in gestures.js), which brings
@@ -209,7 +215,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) windo
 // Last Played and the Library only redraw when something on them has actually changed.
 function thorRefreshPlayed(library){
   try{ if(recentGamesData.length || libraryData.some(g => g.customConsole && g.lastPlayed)) renderRecentGames(recentGamesData); }catch(e){}
-  try{ if(library !== false && libraryData.length) renderLibrary(); }catch(e){}
+  try{ if(library !== false && libraryData.length) libraryChanged(); }catch(e){}
 }
 if(thorBridge){
   let wasRunning = false;
@@ -221,7 +227,7 @@ if(thorBridge){
     if(running){
       thorRefreshPlayed(false);
       window.thorPatchLiveCard();
-      thorLivePlaytime(++playTicks % 2 === 0); // RA's own playtime about once a minute
+      thorLivePlaytime(++playTicks % 10 === 0); // RA's own playtime every 5 minutes
       if(typeof nowPlaying !== 'undefined') nowPlaying.tick(false); // asks RA at most once a minute
       if(typeof window.liveCheck === 'function') window.liveCheck();
     }
@@ -249,11 +255,17 @@ if(thorBridge){
 
 // Once a game started from here has closed: a last look for unlocks and for a Beaten or Mastered award that
 // RetroAchievements gave out after the game's last check (two screens: the check above sees it close; one screen:
-// coming back to the app).
+// coming back to the app). RA's playtime is asked for once more as well, so the time you see is the final one, and what
+// changed goes to the cloud copy.
 function thorAfterGame(){
   if(!thorAfterGamePending) return;
   thorAfterGamePending = false;
   if(typeof window.liveCheckAfterGame === 'function') window.liveCheckAfterGame();
+  if(typeof window.cloudSyncSoon === 'function') window.cloudSyncSoon(3000);
+  const id = thorSession ? Number(thorSession.id) : 0;
+  if(id > 0 && typeof getEstimatedHours === 'function'){
+    getEstimatedHours(id, true, true).then(() => { thorRefreshPlayed(); thorLivePlaytime(false); }).catch(() => {});
+  }
 }
 
 // The playtime of the game playing now: it counts up from RA's real playtime when the game started, or from nothing
@@ -289,10 +301,11 @@ window.thorPatchLiveCard = function(){
   else cardEl.innerHTML = `<span class="val" style="color:var(--gold)">${text}</span>`;
 };
 
-// While a game runs, the open profile's Playtime keeps up, checked every 10 seconds. Time counted on this device
+// While a game runs, the open profile's Playtime keeps up, checked every 30 seconds. Time counted on this device
 // (games RetroAchievements doesn't track) is read as it is. For RetroAchievements games, RA only adds to its
 // playtime every few minutes, so the profile shows RA's total from when the game started plus the time played
-// since, as counted here (ArtWatch), and RA's own number once it is ahead. RA is asked again once a minute (withRa).
+// since, as counted here (ArtWatch), and RA's own number once it is ahead. RA is asked again every 5 minutes (withRa):
+// its answer comes with the game's whole achievement list, and the time counted here fills in between.
 let thorPlaytimeBusy = false;
 function thorLivePlaytime(withRa){
   const card = document.getElementById('modal-card');
@@ -431,14 +444,22 @@ async function thorRaHashes(gameId){
 }
 
 // The hashes of the ROMs RetroAchievements supports for a game from the device's own copy of the list (RaCatalog.java),
-// or null when the game isn't in it. Answers at once, with no call to RetroAchievements.
-function thorLocalHashes(gameId){
-  try{
-    if(typeof thorBridge.raCatalogHashes !== 'function') return null;
-    const t = thorBridge.raCatalogHashes(String(gameId));
-    const list = t ? JSON.parse(t) : null;
-    return Array.isArray(list) && list.length ? list.map(h => String(h).toLowerCase()) : null;
-  }catch(e){ return null; }
+// or null when the game isn't in it. No call to RetroAchievements; the app reads the console's list in the background.
+function thorLocalHashes(gameId, consoleName){
+  return new Promise(resolve => {
+    if(typeof thorBridge.raCatalogHashesAsync !== 'function'){ resolve(null); return; }
+    const rid = 'lh' + (++descSeq);
+    const timer = setTimeout(() => { descWaiting.delete(rid); resolve(null); }, 20000);
+    descWaiting.set(rid, t => {
+      clearTimeout(timer);
+      try{
+        const list = t ? JSON.parse(t) : null;
+        resolve(Array.isArray(list) && list.length ? list.map(h => String(h).toLowerCase()) : null);
+      }catch(e){ resolve(null); }
+    });
+    try{ thorBridge.raCatalogHashesAsync(rid, String(gameId), consoleName || ''); }
+    catch(e){ clearTimeout(timer); descWaiting.delete(rid); resolve(null); }
+  });
 }
 
 // The path of a file in the console's ROM folders whose hash is one RetroAchievements lists for this game, or ''.
@@ -447,7 +468,7 @@ function thorLocalHashes(gameId){
 async function thorFindByHash(gameId, consoleName){
   const id = Number(gameId);
   if(!(id > 0) || typeof thorBridge.findRomByHashAsync !== 'function') return '';
-  let md5s = thorLocalHashes(id);
+  let md5s = await thorLocalHashes(id, consoleName);
   if(!md5s){
     const known = await thorRaHashes(id);
     if(!known || !known.length) return '';
@@ -470,7 +491,8 @@ async function thorRomCheck(card, gameId, info, msg){
   if(!(id > 0) || typeof thorBridge.romCheckAsync !== 'function') return;
   // The device's copy of the list answers the usual case (a supported ROM) without asking RetroAchievements. It can
   // be a day old, so a ROM it doesn't list is checked against RetroAchievements before anything is said.
-  const local = thorLocalHashes(id);
+  const local = await thorLocalHashes(id, info.console);
+  if(!card.isConnected || card.dataset.gameId !== String(gameId)) return;
   let known = null;
   if(!local){
     known = await thorRaHashes(id);

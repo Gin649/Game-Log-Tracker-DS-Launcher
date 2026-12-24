@@ -26,6 +26,7 @@ final class DisplayPicker {
         } else {
             prefs(c).edit().putInt("topDisplay", id).apply();
         }
+        Prefs.changed("topDisplay");
     }
 
     /** The display an activity is on. */
@@ -124,6 +125,7 @@ final class DisplayPicker {
 
     static void saveSingle(Context c, boolean on, String which) {
         prefs(c).edit().putBoolean("singleScreen", on).putString("singleWhich", which).apply();
+        Prefs.changed("singleScreen");
     }
 
     /** False on a single-screen device or when the app is set to one screen: there is no top screen to show fan art on. */

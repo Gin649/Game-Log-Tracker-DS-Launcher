@@ -174,6 +174,10 @@ final class DataStore {
                 if (!n.endsWith(".txt")) continue;
                 try {
                     String key = decode(n.substring(0, n.length() - 4));
+                    if (CacheDb.isOld(key)) { // a lookup from an earlier version that nothing reads any more
+                        f.delete();
+                        continue;
+                    }
                     if (!CacheDb.isCache(key)) continue;
                     rows.add(new String[]{key, new String(readAll(f), "UTF-8")});
                     done.add(f);
@@ -204,10 +208,12 @@ final class DataStore {
         File[] files = dataDir(ctx).listFiles();
         if (files != null) {
             for (File f : files) {
+                if (total >= maxTotal) break; // the page asks for whatever isn't here when it needs it
                 String n = f.getName();
                 if (!n.endsWith(".txt") || f.length() > maxEach * 3L) continue;
                 try {
                     String key = decode(n.substring(0, n.length() - 4));
+                    if (key.startsWith("priv:guide:")) continue; // an imported guide is only read when its game is opened
                     String text = new String(readAll(f), "UTF-8");
                     if (text.length() > maxEach || CacheDb.hasSeparator(key) || CacheDb.hasSeparator(text)) continue;
                     total += text.length();

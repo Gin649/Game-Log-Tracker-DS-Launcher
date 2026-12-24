@@ -37,14 +37,9 @@ async function getPlaytimeStats(gameId){
 
 // The write-up your own frontend saved (ES-DE gamelist.xml). Only inside the launcher app; "" or null when none.
 function getEsdeDescription(title, consoleName){
-  if(typeof thorBridge === 'undefined' || !thorBridge || !thorBridge.esdeDescription || !consoleName) return Promise.resolve(null);
+  if(typeof thorBridge === 'undefined' || !thorBridge || !thorBridge.describeAsync || !consoleName) return Promise.resolve(null);
   const clean = String(title).replace(/^(?:~[^~]*~\s*)+/, '').trim();
-  return new Promise(resolve => setTimeout(() => {
-    try{
-      const t = tidyDescription(thorBridge.esdeDescription(clean, consoleName));
-      resolve(t.length >= 40 ? t : null);
-    }catch(e){ resolve(null); }
-  }, 0));
+  return nativeDescribe('esde', clean, consoleName).then(d => { const t = tidyDescription(d || ''); return t.length >= 40 ? t : null; });
 }
 
 // Descriptions from the app's own lookups run in the background, so the page never waits on the network.

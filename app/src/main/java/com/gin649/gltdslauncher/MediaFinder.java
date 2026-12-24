@@ -18,7 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
  * miximage, a miximage built from the screenshot, box art and marquee (LibrarySync.buildMiximage), art fetched
  * online (LibraryScraper), the marquee, then box art.
  * It looks in ES-DE's downloaded_media/[system]/[type]/, gamelist.xml files, media folders (a flat
- * folder of pictures counts as box art) and next to the ROMs. Folder listings are cached briefly.
+ * folder of pictures counts as box art) and next to the ROMs. Folder listings are kept until the folder changes.
  */
 final class MediaFinder {
 
@@ -28,10 +28,8 @@ final class MediaFinder {
         String direct;
         /** The marquee or box art, shown only when nothing better is found here or online. */
         String fallback;
-        /** Parts for building a miximage; any may be null. Only filled in when direct is null. */
+        /** Parts for building a miximage; any may be null, and all are when there is a direct picture. */
         String screen, box, logo;
-        /** The cartridge or disc picture (ES-DE physicalmedia). Only looked for when the parts are asked for. */
-        String physical;
 
         /** A miximage can be built: there is no ready picture but there is a screenshot to use as the background. */
         boolean canBuild() {
@@ -54,12 +52,32 @@ final class MediaFinder {
             {"screenshots", "snaps", "titlescreens", "media/screenshots"},
             {"physicalmedia", "cartridges", "cartridge", "media/physicalmedia", "media/cartridges", "media/cartridge"}
     };
-    private static final String[] EXTS = {"png", "jpg", "jpeg", "webp"};
-    private static final long TTL_MS = 60 * 1000;
+    private static final List<String> EXTS = java.util.Arrays.asList("png", "jpg", "jpeg", "webp"); // best first
+    // A folder's date changes when a picture is added or removed, so that is what is looked at, and not more often than
+    // every few seconds. Some SD cards don't keep that date up, so a listing is made again after ten minutes anyway.
+    private static final long CHECK_MS = 5 * 1000;
+    private static final long TTL_MS = 10 * 60 * 1000;
 
     private static final class Listing {
         final long at = System.currentTimeMillis();
+        long checkedAt = at;
+        final long folderDate;
         final Map<String, String> byName = new HashMap<String, String>(); // lower-case base name -> full path
+
+        Listing(long folderDate) {
+            this.folderDate = folderDate;
+        }
+
+        boolean stillGood(File dir) {
+            long now = System.currentTimeMillis();
+            if (now - at > TTL_MS) return false;
+            if (now - checkedAt < CHECK_MS) return true;
+            checkedAt = now;
+            // Listed within moments of a change (art being saved right now): dates only go by whole seconds, two on some
+            // cards, so another picture could have come in without the date moving. Look once more.
+            if (at - folderDate < 3000) return false;
+            return dir.lastModified() == folderDate;
+        }
     }
 
     private static final Map<String, Listing> LISTINGS = new HashMap<String, Listing>();
@@ -96,7 +114,7 @@ final class MediaFinder {
 
     /** Just the screenshot your frontend has for a ROM, even when it also has fan art. Null when none. */
     static String screenshot(RomIndex.Rom rom) {
-        return look(rom.sys.folder, rom.rel, rom.name, rom.file.getName(), true).screen;
+        return of(where(rom.sys.folder, rom.rel, rom.name, rom.file.getName()), SCREEN);
     }
 
     /** Just the box art (ES-DE covers, 3D boxes and the like) for a ROM, even when it also has fan art. Null when none. */
@@ -108,12 +126,12 @@ final class MediaFinder {
         int dot = rel.lastIndexOf('.');
         if (dot > rel.lastIndexOf('/')) rel = rel.substring(0, dot);
         String name = rel.substring(rel.lastIndexOf('/') + 1);
-        return look(systemFolder, rel, name, fileName, true).box;
+        return of(where(systemFolder, rel, name, fileName), BOX);
     }
 
     /** Just the cartridge or disc picture your frontend has for a ROM (ES-DE's physicalmedia). Null when none. */
     static String physical(RomIndex.Rom rom) {
-        return look(rom.sys.folder, rom.rel, rom.name, rom.file.getName(), true).physical;
+        return of(where(rom.sys.folder, rom.rel, rom.name, rom.file.getName()), PHYSICAL);
     }
 
     /** ES-DE's manuals folder and the folders other tools keep manuals in beside the ROMs. */
@@ -193,11 +211,7 @@ final class MediaFinder {
         String relParent, name, fileName;
     }
 
-    private static Found look(String systemFolder, String rel, String name, String fileName) {
-        return look(systemFolder, rel, name, fileName, false);
-    }
-
-    private static Found look(String systemFolder, String rel, String name, String fileName, boolean parts) {
+    private static Where where(String systemFolder, String rel, String name, String fileName) {
         Where w = new Where();
         w.relParent = rel.contains("/") ? rel.substring(0, rel.lastIndexOf('/')) : "";
         w.name = name;
@@ -220,18 +234,21 @@ final class MediaFinder {
             Map<String, Map<Integer, String>> m = gamelist(d);
             if (m != null) w.gamelists.add(m);
         }
+        return w;
+    }
 
+    private static Found look(String systemFolder, String rel, String name, String fileName) {
+        Where w = where(systemFolder, rel, name, fileName);
         Found f = new Found();
         String top = of(w, FANART);
         if (top == null) top = of(w, MIX);
-        if (top != null && !parts) {
+        if (top != null) {
             f.direct = top;
             return f;
         }
         f.screen = of(w, SCREEN);
         f.box = of(w, BOX);
         f.logo = of(w, MARQUEE);
-        if (parts) f.physical = of(w, PHYSICAL);
         if (f.screen == null) { // nothing to build a miximage on: the marquee, then box art as the last resort
             f.fallback = f.logo != null ? f.logo : f.box;
         }
@@ -280,24 +297,35 @@ final class MediaFinder {
     private static synchronized String inDir(File dir, String base) {
         String key = dir.getPath();
         Listing l = LISTINGS.get(key);
-        if (l == null || System.currentTimeMillis() - l.at > TTL_MS) {
-            l = new Listing();
-            File[] files = dir.listFiles();
-            if (files != null) {
-                for (String ext : EXTS) {
-                    for (File f : files) {
-                        String n = f.getName();
-                        int dot = n.lastIndexOf('.');
-                        if (dot <= 0 || !f.isFile()) continue;
-                        if (!n.substring(dot + 1).toLowerCase(Locale.ROOT).equals(ext)) continue;
-                        String k = n.substring(0, dot).toLowerCase(Locale.ROOT);
-                        if (!l.byName.containsKey(k)) l.byName.put(k, f.getPath()); // earlier extension wins
-                    }
-                }
-            }
+        if (l == null || !l.stillGood(dir)) {
+            l = new Listing(dir.lastModified());
+            fill(l.byName, dir);
             LISTINGS.put(key, l);
         }
-        return l.byName.get(base.toLowerCase(Locale.ROOT));
+        String hit = l.byName.get(base.toLowerCase(Locale.ROOT));
+        return hit != null && new File(hit).isFile() ? hit : null;
+    }
+
+    /**
+     * Puts a folder's pictures in the map, by lower-case name without the ending. Goes by the names alone: asking about
+     * each file in a folder of a thousand covers took far longer than reading the names. When a game has the same
+     * picture under two endings, the one listed first in EXTS is taken.
+     */
+    private static void fill(Map<String, String> byName, File dir) {
+        String[] names = dir.list();
+        if (names == null) return;
+        Map<String, Integer> rank = new HashMap<String, Integer>();
+        for (String n : names) {
+            int dot = n.lastIndexOf('.');
+            if (dot <= 0) continue;
+            int r = EXTS.indexOf(n.substring(dot + 1).toLowerCase(Locale.ROOT));
+            if (r < 0) continue;
+            String k = n.substring(0, dot).toLowerCase(Locale.ROOT);
+            Integer had = rank.get(k);
+            if (had != null && had <= r) continue;
+            rank.put(k, r);
+            byName.put(k, dir.getPath() + "/" + n);
+        }
     }
 
     // gamelist.xml

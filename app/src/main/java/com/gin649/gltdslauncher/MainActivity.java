@@ -183,6 +183,7 @@ public class MainActivity extends Activity {
             RemoteConfig.refreshInBackground(this); // newer emulator and system setups, once a day
             RaCatalog.refreshInBackground(this); // RetroAchievements' supported-ROM lists, once a day
             NeoGeoGames.warm(this);
+            CacheDb.tidySoon(this);
         } else {
             splashHint.setText("Setting up...");
             openSetup();
@@ -259,6 +260,11 @@ public class MainActivity extends Activity {
      * density is reported as.
      */
     private void applyViewport(WebView view) {
+        applyViewport(view, false);
+    }
+
+    /** With onlyIfOff, nothing is done when the page already fits the screen, as laying it out again takes a moment. */
+    private void applyViewport(WebView view, boolean onlyIfOff) {
         int css = Prefs.getInt(this, "cssWidth", 720);
         if (css <= 0) css = 720;
         // "Tracker on top screen": the big screen shows everything smaller (5/8 of the size), so more fits
@@ -266,7 +272,10 @@ public class MainActivity extends Activity {
         // Set to a width one pixel off first and then to the real one a frame later. Setting the same width again does
         // nothing, so after the screen was off (lid closed) the WebView kept a scale worked out while the screen had
         // another size, and the page ran off the right edge until the app was closed.
-        String js = "(function(){var m=document.querySelector('meta[name=viewport]');"
+        // The page fits when it is as wide as asked for and drawn exactly as wide as the view is on the screen.
+        String fits = "var v=window.visualViewport;if(v&&Math.abs(v.width-" + css + ")<1.5"
+                + "&&Math.abs(v.width*v.scale*window.devicePixelRatio-" + view.getWidth() + ")<4)return;";
+        String js = "(function(){" + (onlyIfOff ? fits : "") + "var m=document.querySelector('meta[name=viewport]');"
                 + "if(!m){m=document.createElement('meta');m.name='viewport';"
                 + "(document.head||document.documentElement).appendChild(m);}"
                 + "var c=function(w){m.setAttribute('content','width='+w+',user-scalable=no,viewport-fit=cover');};"
@@ -276,11 +285,16 @@ public class MainActivity extends Activity {
 
     /** Fits the page again once the screen has settled (its size can still change just after it turns on). */
     private void refitSoon() {
-        if (webView == null) return;
-        final WebView v = webView;
-        v.postDelayed(() -> { if (webView == v) applyViewport(v); }, 300);
-        v.postDelayed(() -> { if (webView == v) applyViewport(v); }, 1200);
+        if (root == null) return;
+        // several of these can come at once (the lid opening is a resume and a few screen changes): one is enough
+        root.removeCallbacks(refit);
+        root.removeCallbacks(refitCheck);
+        root.postDelayed(refit, 300);
+        root.postDelayed(refitCheck, 1200);
     }
+
+    private final Runnable refit = () -> { if (webView != null) applyViewport(webView); };
+    private final Runnable refitCheck = () -> { if (webView != null) applyViewport(webView, true); };
 
     // Turning the screen off and on (closing and opening the lid) doesn't always reach the app as a change of
     // configuration, so the screen's own on/off and size changes are watched too.
@@ -624,7 +638,6 @@ public class MainActivity extends Activity {
     static void deliverCustomArt(final String id, final String url) {
         final MainActivity a = current;
         if (a == null) return;
-        if (ArtWatch.gameRunning()) return; // never cover a running game; the art comes back when the game closes
         a.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -933,7 +946,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         unwatchDisplay();
-        if (root != null) root.removeCallbacks(dimNow);
+        if (root != null) {
+            root.removeCallbacks(dimNow);
+            root.removeCallbacks(refit);
+            root.removeCallbacks(refitCheck);
+        }
         if (current == this) current = null;
         if (relaunching && webView != null) {
             // reopened on the other screen: stop this copy of the page so its timers don't keep running

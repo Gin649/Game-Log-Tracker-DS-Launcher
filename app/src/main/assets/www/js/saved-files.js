@@ -17,7 +17,7 @@
     if(typeof creds === 'undefined' || !creds || !creds.username) return [];
     const prefix = 'priv:guide:' + creds.username.trim().toLowerCase() + ':';
     const out = [];
-    for(const e of await window.storage._getAllRaw()){
+    for(const e of await window.storage._getAllRaw(name => !String(name).startsWith(prefix))){
       const key = String(e.key);
       if(!key.startsWith(prefix)) continue;
       const gameId = key.slice(prefix.length);

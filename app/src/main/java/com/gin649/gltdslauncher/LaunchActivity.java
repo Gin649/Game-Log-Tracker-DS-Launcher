@@ -31,8 +31,12 @@ public class LaunchActivity extends Activity {
             startActivity(i);
         }
 
-        // Already running: put the top screen's art back in front as well, unless a game is running there. (A first start does this itself.)
-        MainActivity.bringArtToFront();
+        // Already running: put the top screen's art back in front as well. (A first start does this itself.) Not when the
+        // app icon is tapped while a game is running there: the art would cover the game, which counts as leaving it.
+        // The Home button is how you leave a game when the launcher is the home app, so that still brings the art back.
+        Intent from = getIntent();
+        boolean home = from != null && (from.hasCategory(Intent.CATEGORY_HOME) || from.hasCategory(Intent.CATEGORY_SECONDARY_HOME));
+        if (home || !ArtWatch.playingGame()) MainActivity.bringArtToFront();
         finish();
     }
 }

@@ -6,10 +6,18 @@ import android.content.SharedPreferences;
 /**
  * Time spent in games that aren't on RetroAchievements (which keeps its own playtime for the rest).
  * Counted while the game is on screen, stored on the device only, keyed by the game's system folder and ROM path.
+ *
+ * The running game's time is added up in memory and saved once a minute and when the game closes. Saving writes the
+ * whole list of games again, which used to happen at every check (every 2.5 seconds) for as long as you played.
  */
 final class Playtime {
 
     private Playtime() {}
+
+    private static final long SAVE_EVERY_MS = 60 * 1000;
+    // time counted for the running game that isn't in the file yet
+    private static String waitingKey;
+    private static long waitingMs;
 
     private static SharedPreferences p(Context c) {
         return c.getSharedPreferences("gltplaytime", Context.MODE_PRIVATE);
@@ -32,6 +40,7 @@ final class Playtime {
 
     /** Every game's time in milliseconds, as a JSON object, for the backup file. */
     static synchronized String exportJson(Context c) {
+        flush(c);
         org.json.JSONObject o = new org.json.JSONObject();
         try {
             for (java.util.Map.Entry<String, ?> e : p(c).getAll().entrySet()) {
@@ -44,6 +53,7 @@ final class Playtime {
 
     /** Puts times from a backup back. A game keeps whichever is longer, the time here or the one in the backup. */
     static synchronized boolean importJson(Context c, String json) {
+        flush(c);
         try {
             org.json.JSONObject o = new org.json.JSONObject(json);
             SharedPreferences sp = p(c);
@@ -64,12 +74,27 @@ final class Playtime {
 
     static synchronized void add(Context c, String key, long ms) {
         if (key == null || key.isEmpty() || ms <= 0) return;
+        if (!key.equals(waitingKey)) flush(c);
+        waitingKey = key;
+        waitingMs += ms;
+        if (waitingMs >= SAVE_EVERY_MS) flush(c);
+    }
+
+    /** Saves the time counted since the last save. Does nothing when there is none. */
+    static synchronized void flush(Context c) {
+        String key = waitingKey;
+        long ms = waitingMs;
+        waitingKey = null;
+        waitingMs = 0;
+        if (key == null || ms <= 0) return;
         SharedPreferences sp = p(c);
         sp.edit().putLong(key, sp.getLong(key, 0L) + ms).apply();
     }
 
-    /** Seconds played so far. */
-    static long seconds(Context c, String key) {
-        return p(c).getLong(key, 0L) / 1000;
+    /** Seconds played so far, the running game's unsaved time included. */
+    static synchronized long seconds(Context c, String key) {
+        long ms = p(c).getLong(key, 0L);
+        if (key != null && key.equals(waitingKey)) ms += waitingMs;
+        return ms / 1000;
     }
 }

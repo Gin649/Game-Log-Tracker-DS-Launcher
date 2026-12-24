@@ -127,6 +127,8 @@ final class ArtWatch {
 
     private static void stop(boolean backHome) {
         if (active) endedAt = android.os.SystemClock.elapsedRealtime();
+        if (active && app != null) Playtime.flush(app);
+        if (active) Prefs.touched(); // the time played goes in the cloud copy
         if (active) MainActivity.lockForGame(false);
         if (active && game && app != null) SaveManager.gameEnded(app, backHome ? pkg : null);
         active = false;
@@ -151,6 +153,7 @@ final class ArtWatch {
 
         // The screen is off: the game is neither being played nor closed. Wait, and count none of this as playtime.
         if (!screenOn()) {
+            Playtime.flush(app); // the device may stay asleep for hours, so the time so far is saved now
             lastTickElapsed = SystemClock.elapsedRealtime();
             MAIN.postDelayed(TICK, POLL_MS);
             return;

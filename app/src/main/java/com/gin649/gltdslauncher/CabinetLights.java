@@ -18,7 +18,7 @@ import java.io.InputStream;
 
 /**
  * The arcade cabinet on the top screen, with its lights. The cabinet's picture is the lit one (cover on the screen);
- * over it lie the parts of the app's off.png that show it switched off: the marquee, the coin slots, and the screen,
+ * over it lie the parts of the app's off.webp that show it switched off: the marquee, the coin slots, and the screen,
  * which is split in two halves so it can open out from a line in the middle, as an old CRT does.
  * shell.json in the app's arcade shell says where each part is.
  */
@@ -54,7 +54,7 @@ final class CabinetLights {
             in = ctx.getAssets().open("shells/arcade/shell.json");
             JSONObject spots = new JSONObject(readAll(in)).getJSONObject("lights");
             in.close();
-            in = ctx.getAssets().open("shells/arcade/off.png");
+            in = ctx.getAssets().open("shells/arcade/off.webp");
             Bitmap off = BitmapFactory.decodeStream(in);
             if (off == null) return null;
             int w = off.getWidth(), h = off.getHeight();

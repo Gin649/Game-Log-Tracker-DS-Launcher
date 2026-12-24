@@ -64,6 +64,11 @@ final class Backup {
 
     private Backup() {}
 
+    /** Whether this setting is one a backup (and the cloud copy) holds. */
+    static boolean keeps(String key) {
+        return !NOT_SAVED.contains(key);
+    }
+
     // what goes into a backup
 
     static JSONObject appSettings(Context ctx) throws Exception {

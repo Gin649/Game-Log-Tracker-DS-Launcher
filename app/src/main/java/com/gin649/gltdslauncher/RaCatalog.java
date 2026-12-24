@@ -38,8 +38,8 @@ final class RaCatalog {
     private static final String PREFS = "ra_catalog";
 
     private static final Object LOCK = new Object();
-    /** Game ID to the hashes of its supported ROMs, from every list on the device. Rebuilt when a list changes. */
-    private static Map<Integer, String[]> byGame;
+    /** The lists read so far, by console. A console is only read when one of its games is asked about. */
+    private static final Map<Integer, Map<Integer, String[]>> byConsole = new HashMap<Integer, Map<Integer, String[]>>();
     /** RetroAchievements console names (squashed, see Matcher.compact) to console IDs, from the last index. */
     private static Map<String, Integer> idByName;
     private static final Set<Integer> fetching = new HashSet<Integer>();
@@ -206,10 +206,24 @@ final class RaCatalog {
      * The hashes (lowercase MD5) of every ROM RetroAchievements supports for a game, or null when the game isn't in
      * any list on the device (then ask RetroAchievements instead). A list is at most a day or so old, so a ROM missing
      * from it should be checked with RetroAchievements before telling anyone it isn't supported.
+     *
+     * console is the game's RetroAchievements console name; only that console's list is read. When the name isn't
+     * known, every list on the device is gone through. Reads files: not on the main thread or the page's own.
      */
-    static String[] hashes(Context ctx, int gameId) {
+    static String[] hashes(Context ctx, int gameId, String console) {
         if (gameId <= 0 || ctx == null) return null;
-        return games(ctx.getApplicationContext()).get(gameId);
+        Context app = ctx.getApplicationContext();
+        int id = consoleId(app, console);
+        if (id > 0) return games(app, id).get(gameId);
+        File[] files = dir(app).listFiles();
+        if (files == null) return null;
+        for (File f : files) {
+            String name = f.getName();
+            if (!name.matches("\\d+\\.json")) continue;
+            String[] hit = games(app, Integer.parseInt(name.substring(0, name.length() - 5))).get(gameId);
+            if (hit != null) return hit;
+        }
+        return null;
     }
 
     /** The console ID for a RetroAchievements console name ("PlayStation 2"), or 0 when it isn't known yet. */
@@ -265,37 +279,34 @@ final class RaCatalog {
 
     private static void forget() {
         synchronized (LOCK) {
-            byGame = null;
+            byConsole.clear();
         }
     }
 
-    private static Map<Integer, String[]> games(Context ctx) {
+    /** One console's list: game ID to the hashes of its supported ROMs. Empty when the list isn't on the device. */
+    private static Map<Integer, String[]> games(Context ctx, int consoleId) {
         synchronized (LOCK) {
-            if (byGame != null) return byGame;
+            Map<Integer, String[]> kept = byConsole.get(consoleId);
+            if (kept != null) return kept;
         }
         Map<Integer, String[]> m = new HashMap<Integer, String[]>();
-        File[] files = dir(ctx).listFiles();
-        if (files != null) {
-            for (File f : files) {
-                String name = f.getName();
-                if (!name.endsWith(".json") || name.equals("index.json")) continue;
-                try {
-                    JSONArray arr = new JSONArray(read(new FileInputStream(f)));
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject g = arr.getJSONObject(i);
-                        JSONArray h = g.optJSONArray("Hashes");
-                        if (h == null) continue;
-                        String[] list = new String[h.length()];
-                        for (int j = 0; j < h.length(); j++) list[j] = h.optString(j).toLowerCase(Locale.ROOT);
-                        m.put(g.optInt("ID"), list);
-                    }
-                } catch (Exception ignored) {
-                    // a list that doesn't read is skipped; it is fetched again when it changes
-                }
+        File f = listFile(ctx, consoleId);
+        if (!f.isFile()) return m; // not kept, as it may be on its way
+        try {
+            JSONArray arr = new JSONArray(read(new FileInputStream(f)));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject g = arr.getJSONObject(i);
+                JSONArray h = g.optJSONArray("Hashes");
+                if (h == null) continue;
+                String[] list = new String[h.length()];
+                for (int j = 0; j < h.length(); j++) list[j] = h.optString(j).toLowerCase(Locale.ROOT);
+                m.put(g.optInt("ID"), list);
             }
+        } catch (Exception ignored) {
+            // a list that doesn't read is skipped; it is fetched again when it changes
         }
         synchronized (LOCK) {
-            byGame = m;
+            byConsole.put(consoleId, m);
         }
         return m;
     }

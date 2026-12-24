@@ -12,12 +12,28 @@ final class Prefs {
         return c.getSharedPreferences("gltthor", Context.MODE_PRIVATE);
     }
 
+    private static final java.util.concurrent.atomic.AtomicInteger CHANGES = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Changes every time a setting that goes in backups and the cloud copy is saved (since the app was started). */
+    static int stamp() {
+        return CHANGES.get();
+    }
+
+    static void changed(String key) {
+        if (Backup.keeps(key)) touched();
+    }
+
+    static void touched() {
+        CHANGES.incrementAndGet();
+    }
+
     static boolean setupDone(Context c) {
         return p(c).getBoolean("setupDone", false);
     }
 
     static void setSetupDone(Context c, boolean v) {
         p(c).edit().putBoolean("setupDone", v).apply();
+        changed("setupDone");
     }
 
     static String get(Context c, String key, String def) {
@@ -26,6 +42,7 @@ final class Prefs {
 
     static void put(Context c, String key, String value) {
         p(c).edit().putString(key, value).apply();
+        changed(key);
     }
 
     static int getInt(Context c, String key, int def) {
@@ -34,6 +51,7 @@ final class Prefs {
 
     static void putInt(Context c, String key, int value) {
         p(c).edit().putInt(key, value).apply();
+        changed(key);
     }
 
     /** Every saved setting, for backups and for clearing a group of keys. */
@@ -58,9 +76,11 @@ final class Prefs {
             else if (o != null) e.putString(v.getKey(), String.valueOf(o));
         }
         e.commit();
+        touched();
     }
 
     static void remove(Context c, String key) {
         p(c).edit().remove(key).apply();
+        changed(key);
     }
 }

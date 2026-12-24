@@ -29,6 +29,8 @@ final class NeoGeoGames {
     private static Set<String> setHashes;
     private static String answer = "[]";
     private static String answerFor = "";
+    /** The ROM list the answer was worked out from. A scan that finds different files puts a new list in its place. */
+    private static java.util.List<RomIndex.Rom> answerRoms;
     private static String idsText = "";
     private static Set<Integer> idSet = new HashSet<Integer>();
 
@@ -37,16 +39,16 @@ final class NeoGeoGames {
         Context app = c.getApplicationContext();
         int arcade = RaCatalog.consoleId(app, "Arcade");
         if (arcade <= 0) arcade = 27;
-        Set<String> folderHashes = new HashSet<String>();
-        try {
-            for (RomIndex.Rom r : Shared.index().inFolder("neogeo")) folderHashes.add(md5(r.name.toLowerCase(Locale.ROOT)));
-        } catch (Exception ignored) { // the ROM folders aren't scanned yet
-        }
+        RomIndex index = Shared.index();
+        java.util.List<RomIndex.Rom> roms = index.all();
         File list = RaCatalog.listFile(app, arcade);
-        String key = list.length() + ":" + list.lastModified() + ":" + folderHashes.size();
+        String key = list.length() + ":" + list.lastModified();
+        // asked for every arcade tile in Cart view, so the ROM names are only hashed again when something changed
         synchronized (LOCK) {
-            if (key.equals(answerFor)) return answer;
+            if (roms == answerRoms && key.equals(answerFor)) return answer;
         }
+        Set<String> folderHashes = new HashSet<String>();
+        for (RomIndex.Rom r : index.inFolder("neogeo")) folderHashes.add(md5(r.name.toLowerCase(Locale.ROOT)));
         String text = RaCatalog.list(app, arcade); // asks for the list to be kept when it isn't here yet
         if (text == null) return "[]";
         Set<String> want = new HashSet<String>(sets(app));
@@ -70,6 +72,7 @@ final class NeoGeoGames {
         synchronized (LOCK) {
             answer = out.toString();
             answerFor = key;
+            answerRoms = roms;
             return answer;
         }
     }

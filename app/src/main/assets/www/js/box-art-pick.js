@@ -77,10 +77,6 @@ function nativeBoxCandidates(title, consoleName, romPath){
 
 // Every cover we can find for a game: [{ label, url }]. The first entry is the picture the profile shows now.
 async function loadBoxCandidates(ctx){
-  // lists saved by older versions are no longer used; they are cleared away
-  for(const old of ['boxcand2:', 'boxcand3:']){
-    try{ window.storage.delete(old + String(ctx.gameId), false); }catch(e){}
-  }
   const clean = String(ctx.title || '').replace(/^(?:~[^~]*~\s*)+/, '').trim();
   const hack = /^\s*~hack~/i.test(String(ctx.title || ''));
   const list = [];

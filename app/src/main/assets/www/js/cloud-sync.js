@@ -125,10 +125,16 @@ async function cloudApply(meta){
 }
 
 // Building the copy reads all your data, so it is only built again when something that syncs may have changed (a
-// save, a game closing, the app coming back on screen). The regular 5-minute check otherwise reuses the last
-// fingerprint and only asks the cloud whether the other device changed anything.
+// save, a launcher setting, a game closing). The checks when the app is left or opened again and every 5 minutes
+// otherwise reuse the last fingerprint and only ask the cloud whether the other device changed anything.
 let cloudDirty = true;
 let cloudLastHash = '';
+// The launcher's own settings go in the copy too and aren't saved through this page, so the app keeps a number that
+// changes when one of them does.
+let cloudStamp = -1;
+function cloudSettingsStamp(){
+  try{ return typeof cloudBridge().settingsStamp === 'function' ? cloudBridge().settingsStamp() : -1; }catch(e){ return -1; }
+}
 
 // The main step. "ask" says a "both changed" question may be put even if one was put already this session.
 async function cloudSync(ask){
@@ -139,6 +145,9 @@ async function cloudSync(ask){
   cloudBusy = true;
   try{
     let state = cloudState();
+    const stamp = cloudSettingsStamp();
+    if(stamp !== cloudStamp) cloudDirty = true;
+    cloudStamp = stamp;
     // cleared before reading, so a save made while the copy is built marks it again for the next run
     const reuse = !ask && !cloudDirty && !!cloudLastHash; // Sync now always builds it afresh
     cloudDirty = false;
@@ -234,8 +243,9 @@ function cloudToast(text){
 // When it runs: a second after the app opens, when it comes back on screen or goes off it, every 5 minutes while on
 // screen, 3 seconds after anything is saved, and when a game closes (thor.js calls cloudSyncSoon).
 let cloudSoonTimer = 0;
-function cloudSyncSoon(delay){
-  cloudDirty = true;
+// onlyCheck: nothing was saved, so the copy is only built again when something else says so
+function cloudSyncSoon(delay, onlyCheck){
+  if(!onlyCheck) cloudDirty = true;
   clearTimeout(cloudSoonTimer);
   cloudSoonTimer = setTimeout(() => cloudSync(false), delay == null ? 3000 : delay);
 }
@@ -247,7 +257,7 @@ if(cloudBridge()){
     if(from){ sessionStorage.removeItem('cloud-updated-from'); setTimeout(() => cloudToast('Updated from ' + from + '.'), 300); }
   }catch(e){}
   setTimeout(() => cloudSync(false), 1000);
-  document.addEventListener('visibilitychange', () => cloudSyncSoon(document.hidden ? 0 : 1500));
+  document.addEventListener('visibilitychange', () => cloudSyncSoon(document.hidden ? 0 : 1500, true));
   setInterval(() => { if(!document.hidden) cloudSync(false); }, 5 * 60 * 1000);
   // anything saved schedules a sync, except saved lookups, which aren't synced
   const origSet = window.storage.set, origDelete = window.storage.delete;

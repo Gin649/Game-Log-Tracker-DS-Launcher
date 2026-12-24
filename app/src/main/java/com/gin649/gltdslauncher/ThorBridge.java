@@ -304,6 +304,15 @@ final class ThorBridge {
         CloudSync.putEnd(act, id, fileId, rev);
     }
 
+    /**
+     * A number that changes whenever a launcher setting that goes in the cloud copy is changed, so the page can tell
+     * whether a new copy is needed without putting one together.
+     */
+    @JavascriptInterface
+    public int settingsStamp() {
+        return Prefs.stamp();
+    }
+
     /** What this device last synced: {rev, hash, rebase}, kept here so backups and restores leave it alone. */
     @JavascriptInterface
     public String cloudState() {
@@ -340,9 +349,11 @@ final class ThorBridge {
         return Launcher.launchOutcome(ticket).toString();
     }
 
-    /** The description your frontend (ES-DE gamelist.xml) has for the game's ROM, or "" when it was never scraped. */
-    @JavascriptInterface
-    public String esdeDescription(String title, String console) {
+    /**
+     * The description your frontend (ES-DE gamelist.xml) has for the game's ROM, or "" when it was never scraped. The
+     * first game of a system reads that system's whole gamelist.xml, so the page asks through describeAsync ("esde").
+     */
+    private String esdeDescription(String title, String console) {
         try {
             RomIndex.Rom rom = Shared.findRom(title, console);
             if (rom == null) return "";
@@ -353,10 +364,12 @@ final class ThorBridge {
     }
 
     private static final java.util.concurrent.ExecutorService DESC_IO = java.util.concurrent.Executors.newFixedThreadPool(2);
+    /** For answers that only need files on the device, so they never wait behind a slow website in DESC_IO. */
+    private static final java.util.concurrent.ExecutorService LOCAL_IO = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     /**
-     * Asks for a description without holding the page up: kind is "ss" (ScreenScraper) or "lb" (LaunchBox). The answer
-     * comes back to window.thorDescription(reqId, text) when it is ready (empty when there is none).
+     * Asks for a description without holding the page up: kind is "esde" (your frontend's), "ss" (ScreenScraper) or
+     * "lb" (LaunchBox). The answer comes back to window.thorDescription(reqId, text) when it is ready (empty when there is none).
      */
     // Crash reports (see CrashReports): the tracker's "closed unexpectedly" bar, the Always send switch, and the
     // screen and script errors that go with a report.
@@ -397,12 +410,13 @@ final class ThorBridge {
 
     @JavascriptInterface
     public void describeAsync(final String reqId, final String kind, final String title, final String console) {
-        DESC_IO.execute(new Runnable() {
+        ("esde".equals(kind) ? LOCAL_IO : DESC_IO).execute(new Runnable() {
             @Override
             public void run() {
                 String text = "";
                 try {
-                    if ("lb".equals(kind)) text = launchboxDescription(title, console);
+                    if ("esde".equals(kind)) text = esdeDescription(title, console);
+                    else if ("lb".equals(kind)) text = launchboxDescription(title, console);
                     else if ("hack-desc".equals(kind)) text = hackDescription(title, console);
                     else if ("hack-shot".equals(kind)) text = hackScreenshot(title, console);
                     else if ("shot".equals(kind)) text = screenscraperScreenshot(title, console);
@@ -1007,6 +1021,7 @@ final class ThorBridge {
     /** Closes the whole app: the tracker, the top screen and the setup window. */
     @JavascriptInterface
     public void exitApp() {
+        Playtime.flush(act); // time counted for a game still running, before the app is stopped
         act.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -1602,19 +1617,27 @@ final class ThorBridge {
 
     /**
      * The hashes of every ROM RetroAchievements supports for a game, as a JSON list, from the copy on the device;
-     * "" when the game isn't in it (ask RetroAchievements then).
+     * "" when the game isn't in it (ask RetroAchievements then). The first game of a console reads that console's list,
+     * so the answer comes back to window.thorDescription(reqId, json) instead of holding the page up.
      */
     @JavascriptInterface
-    public String raCatalogHashes(String gameId) {
-        try {
-            String[] h = RaCatalog.hashes(act, Integer.parseInt(gameId.trim()));
-            if (h == null) return "";
-            JSONArray a = new JSONArray();
-            for (String x : h) a.put(x);
-            return a.toString();
-        } catch (Exception e) {
-            return "";
-        }
+    public void raCatalogHashesAsync(final String reqId, final String gameId, final String console) {
+        LOCAL_IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String out = "";
+                try {
+                    String[] h = RaCatalog.hashes(act, Integer.parseInt(gameId.trim()), console);
+                    if (h != null) {
+                        JSONArray a = new JSONArray();
+                        for (String x : h) a.put(x);
+                        out = a.toString();
+                    }
+                } catch (Exception ignored) {
+                }
+                MainActivity.deliverDescription(reqId, out);
+            }
+        });
     }
 
     /**

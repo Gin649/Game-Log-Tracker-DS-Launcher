@@ -731,6 +731,14 @@ function renderStaleView(tab){
   try{ CONSOLE_VIEWS[tab](); }catch(e){}
 }
 
+// Something in the Library changed (a playtime, a last played date): drawn now when it is on screen, otherwise it is
+// marked and drawn with the other hidden lists.
+function libraryChanged(){
+  if(activeTab === 'library'){ staleViews.delete('library'); renderLibrary(); return; }
+  staleViews.add('library');
+  warmStaleViews();
+}
+
 // The lists that aren't on screen are drawn quietly while the app is idle, one at a time, so switching tabs usually has
 // nothing left to draw and the new tab shows at once. Not while a game runs, so the game keeps the CPU.
 let staleWarmTimer = 0;

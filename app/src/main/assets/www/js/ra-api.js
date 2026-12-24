@@ -366,17 +366,24 @@ async function migrateUserKeyCase(){
   const me = raUserKey();
   if(userKeyCaseDone === me) return;
   userKeyCaseDone = me;
+  const keyParts = name => {
+    const m = /^priv:(ra-snap|ra-ach-tracker|ra-ach|ra-hours|ra-dash):([^:]+)(:.*)?$/.exec(String(name));
+    return m && m[2] !== me && m[2].toLowerCase() === me ? m : null;
+  };
+  // This runs before your games show, so only the names are gone through. The values are read for the ones that need
+  // moving, which is none of them on nearly every start.
   let all = [];
-  try{ all = await window.storage._getAllRaw(); }catch(e){ return; }
+  try{ all = await window.storage._getAllRaw(name => !keyParts(name)); }catch(e){ return; }
   for(const e of all){
-    const m = /^priv:(ra-snap|ra-ach-tracker|ra-ach|ra-hours|ra-dash):([^:]+)(:.*)?$/.exec(String(e.key));
-    if(!m || m[2] === me || m[2].toLowerCase() !== me) continue;
+    const m = keyParts(e.key);
+    if(!m) continue;
     const rest = m[3] || '';
     const oldKey = m[1] + ':' + m[2] + rest, newKey = m[1] + ':' + me + rest;
     try{
       if(m[1] === 'ra-snap' || m[1] === 'ra-ach-tracker'){
         let value = e.value;
-        const have = await window.storage.get(newKey, false);
+        // asking for something that isn't saved is an error here, and usually nothing is saved under the new name yet
+        const have = await window.storage.get(newKey, false).catch(() => null);
         if(have && have.value){
           try{
             const a = JSON.parse(have.value), b = JSON.parse(e.value);
@@ -553,7 +560,7 @@ function loadAllPlaytimes(){
   if(allPlaytimesAsked) return;
   allPlaytimesAsked = true;
   let lastDraw = 0;
-  const draw = () => { try{ renderLibrary(); }catch(e){ console.error('renderLibrary failed:', e); } };
+  const draw = () => { try{ libraryChanged(); }catch(e){ console.error('renderLibrary failed:', e); } };
   loadEstimatedHoursFor(libraryData, () => {
     if(Date.now() - lastDraw < 4000) return;
     lastDraw = Date.now();

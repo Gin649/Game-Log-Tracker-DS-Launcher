@@ -655,7 +655,7 @@ async function openGameModal(gameId, opts){
       const shown = ptWithPorts(gameId, fresh);
       if(valEl) valEl.textContent = formatDuration(shown);
       if(labelEl) labelEl.textContent = shown.real ? 'Playtime' : (shown.beaten ? 'Time to beat' : 'Est. playtime');
-      try{ renderLibrary(); }catch(e){ /* non-fatal */ }
+      try{ libraryChanged(); }catch(e){ /* non-fatal */ }
     }).catch(() => {});
   }
   const ptRefreshBtn = card.querySelector('#modal-playtime-refresh');
@@ -672,7 +672,7 @@ async function openGameModal(gameId, opts){
         if(valEl) valEl.textContent = formatDuration(shown);
         if(labelEl) labelEl.textContent = shown.real ? 'Playtime' : (shown.beaten ? 'Time to beat' : 'Est. playtime');
         renderRecentGames(recentGamesData);
-        try{ renderLibrary(); }catch(e){}
+        try{ libraryChanged(); }catch(e){}
       }catch(e){
       }finally{
         if(card.dataset.gameId === String(gameId)){

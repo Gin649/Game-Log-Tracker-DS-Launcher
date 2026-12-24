@@ -10,6 +10,7 @@
 // With no copy at all it falls back to the one bundled in the app.
 const PORTS_URL = 'https://raw.githubusercontent.com/Gin649/Game-Log-Tracker-DS-Launcher/main/data/ports.json';
 const PORTS_CACHE_KEY = 'ports-catalog:v2'; // v2: entries can carry "ra" (the port has RetroAchievements)
+const PORTS_CHECKED_KEY = 'ports-catalog:checked'; // when GitHub last said the copy is still current
 const PORTS_MAX_AGE = 6 * 60 * 60 * 1000;
 const PORTS_DAILY_DONE_UTC = 10; // the daily check is done by 10:00 UTC
 const PORTS_ASK_EVERY = 2 * 60 * 1000; // asking GitHub at most every two minutes
@@ -64,9 +65,9 @@ async function refreshPortsIfChanged(force){
   const got = await fetchRemotePorts();
   if(!got) return false;
   if(got.hash === portsHash){
-    // same list: only note that it was checked, so the next start doesn't look again
-    try{ const r = await window.storage.get(PORTS_CACHE_KEY, false);
-      if(r && r.value){ const o = JSON.parse(r.value); o.ts = Date.now(); await window.storage.set(PORTS_CACHE_KEY, JSON.stringify(o), false); } }catch(e){}
+    // same list: only note that it was checked, so the next start doesn't look again. The time is kept on its own, as
+    // the list is half a megabyte and there is nothing new in it to save.
+    try{ await window.storage.set(PORTS_CHECKED_KEY, JSON.stringify({ ts: Date.now() }), false); }catch(e){}
     return false;
   }
   portsCatalog = got.list;
@@ -88,6 +89,8 @@ async function loadPortsCatalog(){
     try{
       const r = await window.storage.get(PORTS_CACHE_KEY, false);
       if(r && r.value) saved = JSON.parse(r.value);
+      const c = saved ? await window.storage.get(PORTS_CHECKED_KEY, false) : null;
+      if(c && c.value) saved.ts = Math.max(saved.ts || 0, JSON.parse(c.value).ts || 0);
     }catch(e){}
 
     let list = saved && Array.isArray(saved.ports) && saved.ports.length ? saved.ports : null;
