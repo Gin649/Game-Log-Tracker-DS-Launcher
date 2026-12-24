@@ -11,6 +11,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - If your username had been typed with different capitals, your playtime at the moment you beat a game could be left behind under the old name. It's now moved over when the app starts.
 
 ### Changed
+- PC Shared Folder in Launcher Settings: Refresh PC list is now the first option, with when the list was last updated right under it, and your PC password is shown as you type it instead of as dots.
 - The app starts with much less to read: it no longer goes through all your saved data before your games show, and finding your most recent data is quicker.
 - Easier on the battery and storage while you play: playtime is saved once a minute and when the game closes instead of every few seconds, and RetroAchievements' own playtime is asked for every 5 minutes instead of every minute, then once more when the game closes.
 - Game profiles no longer pause while your frontend's description or the list of supported ROMs is read, and looking for a game's pictures in your media folders is quicker.
