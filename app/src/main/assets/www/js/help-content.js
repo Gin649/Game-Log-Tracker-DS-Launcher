@@ -315,7 +315,8 @@ window.HELP_GUIDE = {
       <figure class="hp-shot"><img src="help/img/profile-play.webp" alt="Play in RetroArch, the arrow to change emulator, and the Controls button" loading="lazy" decoding="async"><figcaption>Play names the emulator. The arrow changes it; the controller opens Controls.</figcaption></figure>
       <p><b>Play</b> starts the game in its emulator, on the top screen, and names the emulator it uses. If the game isn't found in
       your ROM folders, the button says <b>Not located on this device</b>. The app also tries the game's other
-      regional names before it gives up.</p>
+      regional names before it gives up. If you've set up your PC, <b>Get from PC</b> copies the game over (see
+      <a href="#hp-pc">Games from Your PC</a>).</p>
       <ul>
         <li><b>More than one ROM</b> of the same game (another region or version, or a patched copy)?
         <b>Hold Play</b> to see them all. Pick one to play it just this once, or use <b>Change the default ROM</b> to
@@ -578,6 +579,123 @@ window.HELP_GUIDE = {
   ]},
 
   // ------------------------------------------------------------------------------------------------------------
+  { id: 'pc', title: 'Games from Your PC', sections: [
+    { h: 'How it works', html: `
+      <p>Your whole collection doesn't have to fit on your device. Keep it on your PC, Mac or NAS, and copy a game over
+      your home Wi-Fi when you want to play it. When a game isn't on your device but your PC has it, its profile shows
+      <b>Get from PC</b> beside Play.</p>
+      <p>You set this up once:</p>
+      <ol>
+        <li>Share your ROMs folder on the PC.</li>
+        <li>Enter the PC's details in <b>Launcher Settings</b>.</li>
+      </ol>
+      <p>The PC needs one main folder with a folder for each system inside it, like <code>ROMs\\snes</code> and
+      <code>ROMs\\psx</code>. Full names like "Super Nintendo" work too. Share the main folder, not the system folders.</p>
+      <div class="hp-note">Your device and your PC have to be on the same home network, and the PC has to be on and awake
+      while a game copies. The app only reads the shared folder. It never changes or deletes anything on your PC.</div>` },
+    { h: 'Share the folder on Windows', html: `
+      <p>These steps are for Windows 11. Windows 10 has the same settings, some under slightly different names.</p>
+      <ol>
+        <li><b>Share the folder.</b> Right-click your main ROMs folder and choose <b>Properties</b>. On the
+        <b>Sharing</b> tab press <b>Advanced Sharing</b>, tick <b>Share this folder</b> and press <b>OK</b>. Write down
+        the <b>Share name</b> shown there, such as <code>ROMs</code>.</li>
+        <li><b>Make your network private.</b> Open Windows <b>Settings</b>, then <b>Network &amp; internet</b>, then
+        <b>Wi-Fi</b> (or <b>Ethernet</b>) and your network's <b>properties</b>. Choose <b>Private network</b>.</li>
+        <li><b>Write down the PC's address.</b> It's further down that same page, beside <b>IPv4 address</b>, and looks like
+        <code>192.168.1.20</code>.</li>
+        <li><b>Turn on file sharing.</b> Search Windows Settings for <b>Manage advanced sharing settings</b>. Under
+        <b>Private networks</b>, turn on <b>File and printer sharing</b>. Leave <b>Password protected sharing</b> on.</li>
+        <li><b>Keep the PC awake.</b> In Windows Settings, open <b>System</b>, then <b>Power</b>, and set a longer time
+        before it sleeps. Or just wake the PC before you copy a game.</li>
+      </ol>` },
+    { h: 'Which username and password', html: `
+      <p>Use the account you sign in to the PC with:</p>
+      <ul>
+        <li><b>Microsoft account:</b> its email address and its password. Your PIN, fingerprint or face won't work here.</li>
+        <li><b>Local account:</b> its name and password. Not sure of the name? Open <b>Command Prompt</b> on the PC, type
+        <code>whoami</code> and press Enter. Your username is the part after the <code>\\</code>.</li>
+      </ul>
+      <p>The account needs a password. Windows doesn't let an account without one open shared folders.</p>
+      <div class="hp-tip">No password on your account, or you'd rather not use your own? Make a local account just for this.
+      In Windows Settings, open <b>Accounts</b>, then <b>Other users</b>, then <b>Add account</b>. Give it a password. Then
+      right-click your ROMs folder, choose <b>Show more options</b>, <b>Give access to</b>, <b>Specific people</b>, and add
+      that account with <b>Read</b>.</div>` },
+    { h: 'Share the folder on a Mac or NAS', html: `
+      <p><b>On a Mac:</b></p>
+      <ol>
+        <li>Open <b>System Settings</b>, then <b>General</b>, then <b>Sharing</b>. Turn on <b>File Sharing</b> and press the
+        <b>ⓘ</b> beside it.</li>
+        <li>Under <b>Shared Folders</b> press <b>+</b> and add your main ROMs folder.</li>
+        <li>Press <b>Options</b> and turn on <b>Share files and folders using SMB</b>. Under <b>Windows File Sharing</b>,
+        tick your account and enter its password.</li>
+        <li>Write down the Mac's address. In <b>System Settings</b>, open <b>Wi-Fi</b> and press <b>Details</b> beside your
+        network.</li>
+      </ol>
+      <p>In the app, use your Mac account's name and password.</p>
+      <p><b>On a NAS:</b> share the ROMs folder over <b>SMB</b> (version 2 or newer; some call it Windows file sharing), and
+      use a NAS account that can read it.</p>` },
+    { h: 'Connect the app', html: `
+      <ol>
+        <li>Open the menu, then <b>Launcher Settings</b>, then <b>Your Folders</b>, then <b>PC Shared Folder (Optional)</b>.</li>
+        <li>Fill in the four boxes:
+          <table class="hp-keys">
+            <tr><td>PC address</td><td>The address you wrote down, like <code>192.168.1.20</code></td></tr>
+            <tr><td>Shared folder name</td><td>The share name, like <code>ROMs</code>. If your systems are in a folder inside
+            it, add that too: <code>Games/ROMs</code></td></tr>
+            <tr><td>Username</td><td>Your Microsoft account email, or your local account's name</td></tr>
+            <tr><td>Password</td><td>That account's password, not the PIN. It shows as you type.</td></tr>
+          </table>
+        </li>
+        <li>Press <b>Test connection and save</b>. When it works it says <b>Connected</b>, with how many system folders and
+        files it found.</li>
+        <li>Folders it doesn't recognise are listed under <b>Folders not matched to a system</b>. Press <b>Pick system</b>
+        for each one that holds games, and leave the rest.</li>
+      </ol>
+      <div class="hp-note">Your PC password is locked to this device. It's never in backups or cloud sync, so each device
+      needs it entered once.</div>` },
+    { h: 'Get a game', html: `
+      <ol>
+        <li>Open the game's profile. If it isn't in the app yet, go to <b>Backlog</b>, press <b>+ Add game</b> and search
+        for its title.</li>
+        <li>Play says <b>Not located on this device</b>, and <b>Get from PC</b> shows beside it. Press it.</li>
+        <li>Check the file, its size and your free space, then press <b>Copy to Thor</b>. If your PC has more than one
+        copy, pick one. The best match is first.</li>
+        <li>The progress shows in place of Play, with a <b>Cancel</b> button. When it's done, press <b>Play</b>.</li>
+      </ol>
+      <ul>
+        <li>The game goes in its system's folder in your ROM folder, and stays there until you delete it.</li>
+        <li>Games on more than one disc bring all their discs, and <code>.cue</code> and <code>.gdi</code> games their track
+        files. Zipped games are copied as they are.</li>
+        <li>One game copies at a time. You can close the profile while it does.</li>
+        <li>For a port that needs your ROM, <b>Set up ROM</b> has a <b>Get from PC</b> button too.</li>
+      </ul>
+      <p>The app keeps a list of the games on your PC and updates it once a day. If you've just added a game to the PC,
+      opening its profile checks again. After bigger changes, press <b>Refresh PC list</b> at the top of
+      <b>PC Shared Folder</b>.</p>
+      <div class="hp-tip">Short on space? Delete a game's file from your device when you've finished with it. Get from PC
+      comes back, so you can copy it again any time. Keep its save files if you want to carry on later.</div>` },
+    { h: 'If it doesn’t connect', html: `
+      <table class="hp-keys">
+        <tr><td>PC not found at that address</td><td>Check that the PC is on, awake and on the same network as your device
+        (not a guest network), that the network is set to Private, and that file sharing is on. Then look at the PC's address
+        again: routers sometimes give it a new one. Your router's settings can reserve one address for it.</td></tr>
+        <tr><td>Wrong username or password</td><td>Use the password, not the PIN. If you always sign in with a PIN, lock
+        the PC and sign in once with the password, then try again. Still refused? Type <code>MicrosoftAccount\\</code> in
+        front of your email.</td></tr>
+        <tr><td>That Windows account has no password</td><td>Add a password to it, or make a local account for this (see
+        Which username and password, above).</td></tr>
+        <tr><td>No shared folder by that name</td><td>Use the <b>Share name</b> from <b>Advanced Sharing</b>. It can be
+        different from the folder's own name.</td></tr>
+        <tr><td>That account isn't allowed to read the shared folder</td><td>Right-click the folder, choose <b>Show more
+        options</b>, <b>Give access to</b>, <b>Specific people</b>, and add the account.</td></tr>
+        <tr><td>On your PC, but the PC can’t be reached right now</td><td>Wake the PC, then press <b>Try again</b>.</td></tr>
+        <tr><td>Get from PC doesn't show</td><td>Press <b>Refresh PC list</b> and check that the game's system is under
+        <b>System folders found on your PC</b>. The file's name has to be close to the game's title. If a ROM of the game is
+        already on your device, there's nothing to get.</td></tr>
+      </table>` },
+  ]},
+
+  // ------------------------------------------------------------------------------------------------------------
   { id: 'emulators', title: 'Emulators', sections: [
     { h: 'Supported emulators', html: `
       <p>RetroArch and its cores cover most systems. These standalone emulators are supported as well:</p>
@@ -728,7 +846,7 @@ window.HELP_GUIDE = {
     { h: 'Play says "Not located on this device"', html: `
       <p>The game's ROM wasn't found. Check that its ROM folder is added in Launcher Settings, that the system folder
       has a recognised name (like <code>snes</code> or "Super Nintendo"), and that the file name is close to the game's
-      title.</p>` },
+      title. Is the game on your PC? See <a href="#hp-pc">Games from Your PC</a>.</p>` },
     { h: 'A game won’t start', html: `
       <p>If there's a message under Play, start there. If the emulator closes again, stays black or stops at its own
       menu, check these in order:</p>
