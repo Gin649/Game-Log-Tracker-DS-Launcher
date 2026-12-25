@@ -2,6 +2,14 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.5.3 (coming soon)
+
+### Added
+- WatermelonU for Wii U. If you also have Cemu, Cemu stays your default; pick WatermelonU in Launcher Settings or with the emulator button next to Play. Its buttons show on the Controls card once you choose its folder there.
+
+### Fixed
+- On Android 13 and up, Wii U games didn't start in Cemu when the file or folder name had an extra dot, like "New Super Mario Bros. U.wua", or the ending was in capitals, like ".WUA".
+
 ## v1.5.2
 
 ### Added
