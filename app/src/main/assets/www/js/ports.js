@@ -535,7 +535,7 @@ function wirePortRom(box, card, p, title, consoleName){
   };
   // Switch games are big and ports open them as they are, so there's nothing to unpack: the port is pointed at the
   // game's own file instead of making a second copy of it
-  const asIs = (s) => !!(s && !spec && !p.delivery && /\.(nsp|xci)$/i.test(s.path || s.name || ''));
+  const asIs = (s) => !!(s && !spec && !p.delivery && /\.(nsp|xci|nup)$/i.test(s.path || s.name || ''));
   const folder = () => { try{ return b.portRomFolder(); }catch(e){ return ''; } };
   const needsLine = () => {
     if(!spec) return '';

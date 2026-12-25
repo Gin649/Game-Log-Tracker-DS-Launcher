@@ -9,7 +9,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Help has a new chapter, Games from Your PC: how to share your ROMs folder on Windows, a Mac or a NAS, connect the app to it, copy a game over when you want to play it, and what to do when it doesn't connect.
 - PC Shared Folder has a Change a system folder button, to correct a folder that was matched to the wrong system or marked as not a system folder.
 - Nintendo Switch 2 is now one of the systems a folder can be matched to, on your PC and on your device. Switch 2 ports can get their ROM from your PC too: open the ROM button beside the port and press Get from PC.
-- For Switch and Switch 2 ports, the ROM button shows where your .nsp or .xci file is, instead of making a second copy of it.
+- For Switch and Switch 2 ports, the ROM button shows where your .nsp, .xci or .nup file is, instead of making a second copy of it.
 
 ### Fixed
 - On Android 13 and up, Wii U games didn't start in Cemu when the file or folder name had an extra dot, like "New Super Mario Bros. U.wua", or the ending was in capitals, like ".WUA".
