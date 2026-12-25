@@ -319,7 +319,23 @@
   ],
   "activity": "info.cemu.cemu.emulation.EmulationActivity",
   "action": "android.intent.action.VIEW",
-  "data": "saf"
+  "data": "saf",
+  "pathExtra": "%PKG%.LaunchPath"
+ },
+ {
+  "id": "watermelonu",
+  "label": "WatermelonU",
+  "packages": [
+   "info.cemu.cemu.watermelonu"
+  ],
+  "labels": [
+   "watermelonu"
+  ],
+  "activity": "info.cemu.cemu.emulation.EmulationActivity",
+  "action": "android.intent.action.VIEW",
+  "data": "saf",
+  "mime": "application/octet-stream",
+  "pathExtra": "%PKG%.LaunchPath"
  },
  {
   "id": "vita3k",

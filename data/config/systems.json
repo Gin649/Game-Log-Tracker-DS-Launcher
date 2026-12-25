@@ -604,6 +604,7 @@
   "core": "",
   "standalones": [
    "cemu",
+   "watermelonu",
    "cidemu"
   ],
   "media": "disc"

@@ -39,8 +39,9 @@ import java.util.zip.ZipInputStream;
  *
  * PPSSPP and Azahar keep theirs in the folder picked in them, on the device's storage, so it is looked for.
  *
- * Dolphin, Eden (and the others that come from yuzu), Cemu and Vita3K keep theirs in Android/data, which no app can look
- * into. But they offer that folder in Android's folder picker themselves, so picking it there once is enough.
+ * Dolphin, Eden (and the others that come from yuzu), Cemu, WatermelonU and Vita3K keep theirs in Android/data, which
+ * no app can look into. But they offer that folder in Android's folder picker themselves, so picking it there once is
+ * enough.
  *
  * The rest (DuckStation, ARMSX2, melonDS, hakuX, aPS3e, Mupen64Plus AE, ...) keep their buttons in private storage, so
  * the card shows the buttons they start out with.
@@ -79,7 +80,7 @@ final class ControlsReader {
                     return AZAHAR;
                 case "eden": case "eden_nightly": case "eden_duo": case "citron": case "peanuts_native":
                     return YUZU;
-                case "cemu": case "cidemu":
+                case "cemu": case "watermelonu": case "cidemu":
                     return CEMU;
                 case "vita3k": case "vita3kplus":
                     return VITA;

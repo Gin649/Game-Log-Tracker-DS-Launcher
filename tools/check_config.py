@@ -13,7 +13,7 @@ import os
 import sys
 
 FILES = ["manifest.json", "emulators.json", "systems.json", "cores.json", "folder_aliases.json"]
-STRING_FIELDS = ["id", "label", "activity", "action", "category", "data", "mime"]
+STRING_FIELDS = ["id", "label", "activity", "action", "category", "data", "mime", "pathExtra"]
 
 
 def load(folder, name):

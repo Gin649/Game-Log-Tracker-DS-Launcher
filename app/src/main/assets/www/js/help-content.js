@@ -9,7 +9,7 @@
 window.HELP_GUIDE = {
   // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
   // website with a lower number than its own (help.js).
-  rev: 3,
+  rev: 4,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -345,8 +345,8 @@ window.HELP_GUIDE = {
         <li>For the <b>Wii</b>, tabs switch between the Nunchuk, the Classic Controller, the Wii Remote and the
         Remote held sideways. It opens on the one the emulator is set to.</li>
       </ul>
-      <p>RetroArch, Joey64, PPSSPP and Azahar are found by themselves. <b>Dolphin</b>, <b>Eden</b>, <b>Cemu</b> and
-      <b>Vita3K</b> keep their settings where other apps can't look, but share that folder in Android's folder
+      <p>RetroArch, Joey64, PPSSPP and Azahar are found by themselves. <b>Dolphin</b>, <b>Eden</b>, <b>Cemu</b>,
+      <b>WatermelonU</b> and <b>Vita3K</b> keep their settings where other apps can't look, but share that folder in Android's folder
       picker: press <b>Choose folder</b> on the card and pick the emulator's own folder once. Other emulators can't
       be read, so their card shows Default Controls.</p>
       <p><b>Options</b>, beside the emulator's name, says which folder was read and what was found there. It also
@@ -582,7 +582,7 @@ window.HELP_GUIDE = {
     { h: 'Supported emulators', html: `
       <p>RetroArch and its cores cover most systems. These standalone emulators are supported as well:</p>
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · ARMSX1 · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
-      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
+      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · WatermelonU · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
       XenDroid · X360 Mobile · aPS3e · Flycast · GBA DS</p>
       <p>The <b>Emulators</b> page in Launcher Settings only lists the systems you have ROMs for, each with the
       emulators and RetroArch cores that are installed. If both the 64-bit and 32-bit RetroArch are installed, each

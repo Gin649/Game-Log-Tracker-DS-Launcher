@@ -47,6 +47,8 @@ final class Recipes {
         int safMinBuild;
         /** The data's type, for apps that only answer an intent with one ("application/octet-stream", say). */
         String mime = "";
+        /** The extra this emulator also takes the game's address from, if it has one. See standIn. */
+        String pathExtra = "";
         boolean noHistory;
         boolean clearTask;
         /** Emulator that shows both of a handheld's screens itself (DS, 3DS): it starts on the bottom screen. */
@@ -142,6 +144,7 @@ final class Recipes {
             if (o.has("actions")) fill(r.actions, o.getJSONArray("actions"));
             if (o.has("category")) r.category = o.getString("category");
             if (o.has("mime")) r.mime = o.getString("mime");
+            if (o.has("pathExtra")) r.pathExtra = o.getString("pathExtra");
             if (o.has("data")) r.data = o.getString("data");
             if (o.has("saf")) r.saf = o.getString("saf");
             if (o.has("safMinBuild")) r.safMinBuild = o.getInt("safMinBuild");
@@ -268,6 +271,30 @@ final class Recipes {
         for (String a : acts) {
             for (String action : actions) out.add(build(ctx, r, pkg, rom, a, action));
         }
+        if (!r.pathExtra.isEmpty()) {
+            for (Intent i : new ArrayList<Intent>(out)) {
+                Intent other = standIn(i, r.pathExtra.replace("%PKG%", pkg), rom);
+                if (other != null) out.add(other);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The same start with the game's address moved to an extra, and a made-up address in its old place. Tried when
+     * the normal one is refused. Since Android 13 an app is only started with file names that fit the list it gives
+     * Android, such as "ends in .wua". That check stops at the first dot and minds capitals, so "Mario Kart 8.wua"
+     * fits but "New Super Mario Bros. U.wua" and "Mario Kart 8.WUA" don't. The made-up name always fits, and the
+     * emulator looks at the extra first.
+     */
+    private static Intent standIn(Intent i, String extra, File rom) {
+        Uri game = i.getData();
+        if (game == null || !RomUri.isContent(game)) return null;
+        String name = rom.getName();
+        String ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        Intent out = new Intent(i);
+        out.putExtra(extra, game.toString());
+        out.setDataAndType(Uri.parse("content://game/game." + ext), "application/octet-stream");
         return out;
     }
 

@@ -322,7 +322,7 @@
     zaxnes: { busy: ['X', 'Y', 'L1', 'R1', 'L2', 'R2', 'RS'] },
     aps3e: { start: { L3: [], R3: [] }, usual: true },
     vita3k: { read: vitaRead }, vita3kplus: { read: vitaRead },
-    cemu: { read: cemuRead }, cidemu: { read: cemuRead, usual: true },
+    cemu: { read: cemuRead }, watermelonu: { read: cemuRead }, cidemu: { read: cemuRead, usual: true },
     eden: YUZU, eden_nightly: YUZU,
     eden_duo: { ...YUZU, usual: true }, citron: { ...YUZU, usual: true }, peanuts_native: { ...YUZU, usual: true }, kenji_nx: { usual: true },
     azahar: { read: azaharRead, usual: true }, azahar_rf: { read: azaharRead, usual: true },
