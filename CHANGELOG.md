@@ -12,6 +12,9 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - On Android 13 and up, Wii U games didn't start in Cemu when the file or folder name had an extra dot, like "New Super Mario Bros. U.wua", or the ending was in capitals, like ".WUA".
 - With cloud sync, games that aren't on RetroAchievements (Switch games, for example) could show no box art on your other devices, when the cover came from one device's own files. Each device now finds its own.
 
+### Changed
+- The Game Library and Backlog now start in Tile View with cartridges and discs, instead of a list. If you picked a view before, it stays. To change it, use Game Library View and Tile Display in the menu, under Display.
+
 ## v1.5.2
 
 ### Added
