@@ -597,6 +597,13 @@
   ]
  },
  {
+  "folder": "switch2",
+  "ra": [
+   "Nintendo Switch 2"
+  ],
+  "core": ""
+ },
+ {
   "folder": "wiiu",
   "ra": [
    "Wii U"
