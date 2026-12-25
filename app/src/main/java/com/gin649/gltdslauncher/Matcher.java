@@ -159,6 +159,23 @@ final class Matcher {
         return onlyNoise(diff.toArray(new String[0])) ? (int) (30 + 20 * j) : 0;
     }
 
+    // tags that say the game was changed: "(Level 1)", "[Mod]"; and "[Patched]", unless it's a translation
+    private static final Pattern CHANGED_TAG = Pattern.compile(
+            "[\\(\\[][^\\)\\]]*\\b(?:(?:hack|mod|modded|cheat|cheats|trainer|randomizer|randomiser)\\b|(?:level|lvl|lv)\\.?\\s*\\d)",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern PATCHED_TAG = Pattern.compile("[\\(\\[][^\\)\\]]*\\bpatch(?:ed)?\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TRANSLATED_TAG = Pattern.compile(
+            "[\\(\\[][^\\)\\]]*\\b(?:english|eng|translated|translation|t[-+]?en)\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Next to the regular game, a changed version of it comes second, whatever its region. A translation patch doesn't
+     * count as changed. Both are listed when Play is held, where either can be made the default.
+     */
+    private static int changedPenalty(String fileName) {
+        if (CHANGED_TAG.matcher(fileName).find()) return 10;
+        return PATCHED_TAG.matcher(fileName).find() && !TRANSLATED_TAG.matcher(fileName).find() ? 10 : 0;
+    }
+
     private static int regionBonus(String fileName) {
         String n = fileName.toLowerCase(Locale.ROOT);
         if (n.contains("(usa") || n.contains("(world")) return 5;
@@ -205,6 +222,7 @@ final class Matcher {
             if (s == 0) continue;
             s += (r.sys.hack == hack) ? 15 : -15;
             s += regionBonus(r.name);
+            if (!hack) s -= changedPenalty(r.name);
             if (s < 40) continue;
             scores.put(r, s);
             out.add(r);
@@ -246,6 +264,7 @@ final class Matcher {
             if (s == 0) continue;
             s += (r.sys.hack == hack) ? 15 : -15;
             s += regionBonus(r.name);
+            if (!hack) s -= changedPenalty(r.name);
             // on a tie the copy in the preferred ROM folder wins
             if (!hack && PatchedRoms.is(r.file)) {
                 if (s > bestPatchedScore || (s == bestPatchedScore && bestPatched != null && r.rank < bestPatched.rank)) {

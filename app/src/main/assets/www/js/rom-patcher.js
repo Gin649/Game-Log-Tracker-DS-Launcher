@@ -1108,6 +1108,8 @@ function setupRomPatchUI(gameId, title, card, consoleName){
     try{
       const basePath = discMode ? (discInfo && discInfo.path) : (romOnDevice && romOnDevice.path);
       if(basePath && typeof deviceBridge.patchedNote === 'function') deviceBridge.patchedNote(playPath, basePath);
+      // a hack with its own entry on RetroAchievements is a separate game, not another ROM of this one
+      if(hackId && Number(hackId) !== Number(gameId) && typeof deviceBridge.patchedIsHack === 'function') deviceBridge.patchedIsHack(playPath);
     }catch(e){}
     let backlogId = null; // the game the Backlog button added, so Play can mark that one as played
     if(!importCustom) pinHackRom(hackId, playPath); // already in the backlog from an earlier try

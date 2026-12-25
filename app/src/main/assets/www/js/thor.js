@@ -592,11 +592,16 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     thorLaunchAnswered(res, gameId, card, msg);
   };
   // A game can have more than one ROM here: another region or version, the same file in another ROM folder, or a patched
-  // copy made in ROM Hacks. Play starts the default (picked by you, else by the app). Hold Play, by touch or with the
-  // confirm button, to play another one this once or to change the default.
+  // copy. Play starts the default (picked by you, else by the app). Hold Play, by touch or with the confirm button, to
+  // play another one this once or to change the default. Hacks are games of their own and aren't offered here.
+  const isOwnGame = (path) => libraryData.some(g => String(g.GameID) !== String(gameId) && g.romPath === path
+    && (g.customConsole || isHackTitle(g.Title)));
   const romList = () => {
-    try{ return typeof thorBridge.patchedList === 'function' ? (JSON.parse(thorBridge.patchedList(JSON.stringify(info))) || []) : []; }
-    catch(e){ return []; }
+    try{
+      if(typeof thorBridge.patchedList !== 'function') return [];
+      const list = (JSON.parse(thorBridge.patchedList(JSON.stringify(info))) || []).filter(c => c.kind === 'main' || !isOwnGame(c.path));
+      return list.length > 1 ? list : [];
+    }catch(e){ return []; }
   };
   const playFile = (path) => {
     let res;

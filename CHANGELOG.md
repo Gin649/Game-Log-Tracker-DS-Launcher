@@ -5,10 +5,13 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ## v1.5.2
 
 ### Added
-- Default ROM for a game: when you have more than one ROM of the same game (another region or version, or a copy in another ROM folder), hold Play in its profile and use Change the default ROM to choose the one Play always starts. Let the app choose puts it back.
+- Default ROM for a game: when you have more than one ROM of the same game (another region or version, a patched version, or a copy in another ROM folder), hold Play in its profile and use Change the default ROM to choose the one Play always starts. Let the app choose puts it back.
+
+### Fixed
+- With a regular and a patched version of the same game (a "Level 1" version, say), Play could start the patched one. It now starts the regular one unless you choose otherwise.
 
 ### Changed
-- Holding Play now also lists the game's ROMs that have a different file name, not only copies with the same name. A patched copy of the game is listed next to the original.
+- Holding Play now also lists the game's ROMs that have a different file name, such as other regions and patched versions, not only copies with the same name. ROM hacks are separate games, so they aren't listed.
 
 ## v1.5.1
 

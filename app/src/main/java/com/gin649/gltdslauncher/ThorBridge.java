@@ -2067,6 +2067,16 @@ final class ThorBridge {
         return crc.getValue();
     }
 
+    /** ROM Hacks tells the app that a patched copy is a hack with its own entry, so it isn't offered as the original. */
+    @JavascriptInterface
+    public void patchedIsHack(String patchedPath) {
+        try {
+            File patched = new File(patchedPath);
+            if (insideRoms(patched) && patched.isFile()) PatchedRoms.noteHack(act, patched);
+        } catch (Exception ignored) {
+        }
+    }
+
     /** ROM Hacks tells the app each patched copy it saved or found again, and the ROM it came from. */
     @JavascriptInterface
     public void patchedNote(String patchedPath, String basePath) {
@@ -2081,8 +2091,8 @@ final class ThorBridge {
     /**
      * What holding Play offers when a game has more than one ROM: [{name, ext, path, kind, where, def}], empty when it
      * has just the one. The ROM Play starts comes first (kind "main"), then the others that fit the game's name
-     * (kind "copy"), then the patched ones: made from them in ROM Hacks, or in your hack folders under the game's own
-     * name (kind "patch"). def marks the one picked as
+     * (kind "copy"), then the patched copies made from them in ROM Hacks (kind "patch"). Hacks are left out: they are
+     * games of their own. def marks the one picked as
      * the game's default.
      */
     @JavascriptInterface
@@ -2105,22 +2115,20 @@ final class ThorBridge {
             RomIndex.Rom own = Shared.findRomByPath(o.optString("file"));
             if (own != null) all.add(own);
             all.addAll(Shared.romsFor(title, console));
-            // a file with the game's name in one of your hack folders is this game with a patch on it
-            boolean hack = Matcher.wantsHack(title);
             for (RomIndex.Rom r : all) {
-                (PatchedRoms.is(r.file) || (r.sys.hack && !hack) ? patched : roms).put(r.file.getPath(), r.file);
+                (PatchedRoms.is(r.file) ? patched : roms).put(r.file.getPath(), r.file);
             }
             for (File f : new java.util.ArrayList<File>(roms.values())) {
                 for (File p : PatchedRoms.of(f)) patched.put(p.getPath(), p);
             }
+            patched.keySet().removeAll(PatchedRoms.hacks(act)); // a hack is a game of its own, played from its own entry
             String first = played.file.getPath();
             roms.remove(first);
             patched.remove(first);
             if (roms.isEmpty() && patched.isEmpty()) return "[]";
 
             String defPath = def == null ? "" : def.file.getPath();
-            out.put(choiceJson(played.file, "main", defPath)
-                    .put("patched", PatchedRoms.is(played.file) || (played.sys.hack && !hack)));
+            out.put(choiceJson(played.file, "main", defPath).put("patched", PatchedRoms.is(played.file)));
             for (File f : roms.values()) out.put(choiceJson(f, "copy", defPath));
             for (File f : patched.values()) out.put(choiceJson(f, "patch", defPath));
         } catch (Exception ignored) {

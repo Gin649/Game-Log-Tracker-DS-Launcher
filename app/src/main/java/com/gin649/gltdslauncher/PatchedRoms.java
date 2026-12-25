@@ -58,6 +58,33 @@ final class PatchedRoms {
         return BASE_OF.containsKey(f.getPath());
     }
 
+    private static final String OWN_KEY = "patchedHacks";
+
+    /** Remembers that this patched copy is a hack with its own entry on RetroAchievements: a game of its own. */
+    static synchronized void noteHack(Context c, File patched) {
+        try {
+            JSONObject had = new JSONObject(Prefs.get(c, OWN_KEY, "{}"));
+            if (had.has(patched.getPath())) return;
+            JSONObject o = new JSONObject();
+            for (Iterator<String> it = had.keys(); it.hasNext(); ) {
+                String path = it.next();
+                if (new File(path).isFile()) o.put(path, 1);
+            }
+            Prefs.put(c, OWN_KEY, o.put(patched.getPath(), 1).toString());
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** The patched copies that are games of their own, by path. */
+    static java.util.Set<String> hacks(Context c) {
+        java.util.Set<String> out = new java.util.HashSet<String>();
+        try {
+            for (Iterator<String> it = new JSONObject(Prefs.get(c, OWN_KEY, "{}")).keys(); it.hasNext(); ) out.add(it.next());
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
     /** The patched copies made from this ROM that are still there, oldest name first. */
     static List<File> of(File base) {
         List<File> out = new ArrayList<File>();
