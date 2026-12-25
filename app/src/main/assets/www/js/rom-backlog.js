@@ -274,9 +274,54 @@ async function igdbCoverFor(title){
   }catch(e){ return ''; }
 }
 
+// Covers saved on another device whose file isn't on this one (see artHere in ra-api.js).
+const artChecked = new Map(); // address -> true when its file isn't here; each is checked once per start
+function saveArtHere(){ try{ localStorage.setItem(ART_HERE_KEY, JSON.stringify(artHere)); }catch(e){} }
+function checkArtFiles(urls){
+  if(!thorBridge || typeof thorBridge.artMissing !== 'function') return;
+  const fresh = [...new Set(urls)].filter(u => /^https?:\/\/[^/]+\/art\//.test(u || '') && !artChecked.has(u));
+  if(!fresh.length) return;
+  let gone;
+  try{ gone = new Set(JSON.parse(thorBridge.artMissing(JSON.stringify(fresh)))); }catch(e){ return; }
+  let back = false;
+  fresh.forEach(u => {
+    artChecked.set(u, gone.has(u));
+    if(!gone.has(u) && artHere[u]){ delete artHere[u]; back = true; } // the file is here again (an SD card put back)
+  });
+  if(back) saveArtHere();
+}
+const artNotHere = (g) => { const u = g.ImageBoxArt || g.ImageIcon; checkArtFiles([u]); return artChecked.get(u) === true; };
+
+// Finds this device's own cover for such a game. The saved address stays as it is, for the device it came from.
+async function coverForHere(g){
+  const DAY = 24 * 60 * 60 * 1000;
+  const urls = [...new Set([g.ImageIcon, g.ImageBoxArt].filter(Boolean))];
+  const known = artHere[urls[0]];
+  if(known && (known.url || Date.now() - known.tried < DAY)) return known.url || '';
+  if(navigator.onLine === false) return '';
+  const url = await nativeCustomArt(g) || await igdbCoverFor(g.Title);
+  checkArtFiles(urls);
+  urls.forEach(u => { if(artChecked.get(u)) artHere[u] = { url, tried: Date.now() }; });
+  saveArtHere();
+  return url;
+}
+async function fillArtFromElsewhere(){
+  checkArtFiles(libraryData.flatMap(g => [g.ImageIcon, g.ImageBoxArt]));
+  let found = 0;
+  for(const g of libraryData.filter(g => g.manual && artNotHere(g))){
+    const had = (artHere[g.ImageIcon] || {}).url;
+    const url = await coverForHere(g);
+    if(url && !had && ++found % 8 === 0) renderLibraryViews();
+  }
+  if(found) renderLibraryViews();
+}
+
 async function fillMissingCustomArt(){
   try{ await relinkCustomGames(); }catch(e){}
   if(customArtRunning || typeof creds === 'undefined' || !creds) return;
+  customArtRunning = true;
+  try{ await fillArtFromElsewhere(); }catch(e){}
+  customArtRunning = false;
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   // a RAWG picture is a screenshot: look once more for a real cover for those
   const shot = g => /rawg\.io/.test(g.ImageIcon || '') && g.artVer !== 2;

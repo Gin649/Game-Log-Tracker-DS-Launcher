@@ -177,8 +177,16 @@ async function raCompletionProgress(params){
   return results;
 }
 
+// A cover from one device's own files (ES-DE media on the Thor, say) is saved with the game as that file's address,
+// and cloud sync brings the address to devices that don't have the file. Those devices look for a cover of their own
+// (fillMissingCustomArt) and keep it here: saved address -> { url, tried }. Never synced.
+const ART_HERE_KEY = 'artHere1';
+let artHere = {};
+try{ artHere = JSON.parse(localStorage.getItem(ART_HERE_KEY) || '{}') || {}; }catch(e){}
+
 function imgUrl(path){
   if(!path) return '';
+  if(artHere[path] && artHere[path].url) return artHere[path].url;
   return path.startsWith('http') ? path : MEDIA + path;
 }
 

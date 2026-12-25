@@ -372,6 +372,12 @@ function renderCustomGameModal(gameId, local, card){
   setupSaveManager(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath });
   afterProfileExtras(card, gameId, () => setupControlsCard(card, { gameId, title: local.Title, console: local.ConsoleName, file: local.romPath }));
   applyBoxPick(card, gameId, local.Title, local.ConsoleName, boxArt, local.romPath);
+  // its cover is a file on another device: find one for this device
+  if(local.ImageIcon && typeof artNotHere === 'function' && artNotHere(local)){
+    coverForHere(local).then(url => {
+      if(url && card.dataset.gameId === String(gameId) && !card.dataset.boxPicked) card.querySelector('.modal-art').src = url;
+    }).catch(() => {});
+  }
   if(typeof betterBoxArt === 'function' && !local.ImageIcon){
     betterBoxArt(gameId, local.Title, local.ConsoleName, local.romPath).then(url => {
       if(url && card.dataset.gameId === String(gameId) && !card.dataset.boxPicked) card.querySelector('.modal-art').src = url;

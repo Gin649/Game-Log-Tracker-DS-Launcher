@@ -1177,6 +1177,22 @@ final class ThorBridge {
         return null;
     }
 
+    /** Which of these picture addresses (a JSON list) point to a file that isn't on this device, as a JSON list. */
+    @JavascriptInterface
+    public String artMissing(String json) {
+        JSONArray out = new JSONArray();
+        try {
+            String local = "https://" + Config.APP_HOST_BUILTIN + "/art/";
+            JSONArray in = new JSONArray(json);
+            for (int i = 0; i < in.length(); i++) {
+                String u = in.optString(i);
+                if (u.startsWith(local) && artForToken(u.substring(local.length())) == null) out.put(u);
+            }
+        } catch (Exception ignored) {
+        }
+        return out.toString();
+    }
+
     /**
      * Looks for a box-art style picture for a game the tracker has no art for: your frontend's media, then
      * ScreenScraper, then LaunchBox, then SteamGridDB (with a key). The page gets the address in window.thorCustomArt(id, url),
