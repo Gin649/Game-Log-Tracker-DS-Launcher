@@ -256,7 +256,7 @@ $('#textsize-inc').addEventListener('click', (e) => {
   applyTextSize(); saveTextSize();
 });
 
-// Game Library View: Game Library and Backlog as a list (default) or as tiles. A pinch sets the tiles per row, 2 to 6 (pinch-tiles.js).
+// Game Library View: Game Library and Backlog as tiles (default) or as a list. A pinch sets the tiles per row, 2 to 6 (pinch-tiles.js).
 const GAMEVIEW_KEY = 'app-game-view', TILECOLS_KEY = 'app-tile-cols', GAMEART_KEY = 'app-game-art';
 function applyGameViewButtons(){
   document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('on', b.dataset.view === gameView));

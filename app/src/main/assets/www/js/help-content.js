@@ -226,7 +226,8 @@ window.HELP_GUIDE = {
       <p>In <b>List View</b>, tap a column heading to sort by it, and tap again to sort the other way. The Game column
       has a third tap that goes back to the usual order (your three most recently played games, then A to Z).</p>
       <figure class="hp-shot"><img src="help/img/library-list.webp" alt="The Game Library in List View, with All chosen on the console bar" loading="lazy" decoding="async"><figcaption>The Game Library in List View, with All chosen on the console bar</figcaption></figure>
-      <p>In <b>Tile View</b> the games show as covers, or as cartridges and discs with Cart view.</p>
+      <p>In <b>Tile View</b> the games show as cartridges and discs, or as covers. This is how the app starts out. To change
+      it, use <b>Game Library View</b> and <b>Tile Display</b> in the menu's <b>Display</b> section.</p>
       <figure class="hp-shot"><img src="help/img/library-tiles.webp" alt="Tile View with Cart view: each game shows its real cartridge" loading="lazy" decoding="async"><figcaption>Tile View with Cart view: each game shows its real cartridge</figcaption></figure>` },
     { h: 'Backlog', html: `
       <figure class="hp-shot"><img src="help/img/backlog.webp" alt="The Backlog in Tile View, with Cart view" loading="lazy" decoding="async"><figcaption>The Backlog in Tile View, with Cart view</figcaption></figure>
