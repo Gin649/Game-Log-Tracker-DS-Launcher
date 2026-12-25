@@ -533,6 +533,9 @@ function wirePortRom(box, card, p, title, consoleName){
     if(picked) return picked;
     try{ const raw = b.portRomSource(title, consoleName); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
   };
+  // Switch games are big and ports open them as they are, so there's nothing to unpack: the port is pointed at the
+  // game's own file instead of making a second copy of it
+  const asIs = (s) => !!(s && !spec && !p.delivery && /\.(nsp|xci)$/i.test(s.path || s.name || ''));
   const folder = () => { try{ return b.portRomFolder(); }catch(e){ return ''; } };
   const needsLine = () => {
     if(!spec) return '';
@@ -542,7 +545,7 @@ function wirePortRom(box, card, p, title, consoleName){
   };
 
   function setButton(){
-    const done = !!info();
+    const done = !!info() || (/switch/i.test(consoleName || '') && asIs(source()));
     btn.classList.toggle('done', done);
     btn.classList.toggle('todo', !done);
     btn.querySelector('.gd-rom-label').textContent = done ? 'ROM ✓' : 'ROM';
@@ -554,7 +557,11 @@ function wirePortRom(box, card, p, title, consoleName){
     window.RomPick.open('one', {
       console: consoleName,
       title: 'Pick the ROM for ' + portName,
-      onPick: (r) => { picked = { path: r.path, name: String(r.path).split('/').pop() }; wrong = ''; error = ''; start(); },
+      onPick: (r) => {
+        picked = { path: r.path, name: String(r.path).split('/').pop() };
+        wrong = ''; error = '';
+        if(asIs(picked)) draw(); else start();
+      },
     });
   }
 
@@ -576,8 +583,13 @@ function wirePortRom(box, card, p, title, consoleName){
         <div class="gd-rom-btns"><button type="button" class="gd-rom-remove">Remove the copy (${mb(have.size)})</button></div>`;
     }else{
       const src = source();
-      const pcBtn = card.querySelector('.pc-get');
-      html = needsLine()
+      const pcBtn = card.querySelector('.pc-get-btn');
+      const copying = !!card.querySelector('.pc-progress');
+      if(asIs(src)) html = `<p class="gd-rom-line gd-rom-ok">✓ ${esc(src.name)}${src.size ? ' · ' + mb(src.size) : ''}</p>
+        <p class="gd-rom-line">Pick this file when the port asks for the game. It's in ${esc(shortPath(String(src.path).replace(/\/[^/]*$/, '')))}.</p>
+        <div class="gd-rom-btns"><button type="button" class="gd-rom-pick">Pick another ROM</button></div>`;
+      else if(!src && copying) html = `<p class="gd-rom-line">Copying from your PC. The progress is beside Play, at the top.</p>`;
+      else html = needsLine()
         + (src ? `<p class="gd-rom-line">Your ROM: ${esc(src.name)}${src.size ? ' · ' + mb(src.size) : ''}</p>`
                : `<p class="gd-rom-line">No ROM for this game on this device.</p>`)
         + (error ? `<p class="gd-rom-line gd-rom-warn">${esc(error)}</p>` : '')
@@ -590,7 +602,7 @@ function wirePortRom(box, card, p, title, consoleName){
     const on = (sel, fn) => { const el = drop.querySelector(sel); if(el) el.addEventListener('click', fn); };
     on('.gd-rom-go', start);
     on('.gd-rom-pick', pickAnother);
-    on('.gd-rom-pc', () => { const pc = card.querySelector('.pc-get'); if(pc) pc.click(); });
+    on('.gd-rom-pc', () => { const pc = card.querySelector('.pc-get-btn'); if(pc) pc.click(); });
     on('.gd-rom-cancel', () => { try{ b.discPatchCancel(job); }catch(e){} });
     on('.gd-rom-remove', () => {
       let ok = false;
@@ -648,6 +660,13 @@ function wirePortRom(box, card, p, title, consoleName){
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.classList.toggle('open', open);
     if(open) draw();
+  });
+  // Get from PC found the game, is copying it, or is done
+  card.addEventListener('pc-change', (e) => {
+    if(!btn.isConnected || job) return;
+    const path = e.detail && e.detail.path;
+    if(path && !source()) picked = { path, name: String(path).split('/').pop() };
+    draw();
   });
   setButton();
 }

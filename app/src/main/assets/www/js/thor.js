@@ -786,6 +786,8 @@ function thorPcOffer(card, info, btn, playable){
   };
   const clearLine = () => { const el = card.querySelector('.pc-line'); if(el) el.remove(); };
   const getBtn = () => card.querySelector('.pc-get-btn');
+  // tells the ports' ROM drop-downs (ports.js), which have a Get from PC button of their own
+  const tell = (path) => card.dispatchEvent(new CustomEvent('pc-change', { detail: { path: path || '' } }));
 
   const showButton = (res) => {
     let b = getBtn();
@@ -797,6 +799,7 @@ function thorPcOffer(card, info, btn, playable){
       btn.insertAdjacentElement('afterend', b);
     }
     b.onclick = () => choose(res);
+    tell();
   };
 
   const choose = (res) => {
@@ -827,6 +830,7 @@ function thorPcOffer(card, info, btn, playable){
         '<button type="button" class="pc-progress-cancel">Cancel</button>';
       row.insertBefore(p, btn);
       p.querySelector('.pc-progress-cancel').addEventListener('click', () => { try{ thorBridge.pcCopyCancel(); }catch(e){} });
+      tell();
     }
     return p;
   };
@@ -835,6 +839,7 @@ function thorPcOffer(card, info, btn, playable){
     const p = card.querySelector('.pc-progress'); if(p) p.remove();
     btn.style.display = '';
     const b = getBtn(); if(b) b.style.display = '';
+    tell();
   };
 
   const watch = () => {
@@ -853,6 +858,7 @@ function thorPcOffer(card, info, btn, playable){
         info.file = st.path; // used by Play from here on
         playable();
         line('Copied from your PC. Ready to play.', 'ok');
+        tell(st.path);
         // the copied file gets the same RetroAchievements check as any ROM on the device
         const msgEl = card.querySelector('#modal-play-msg');
         if(msgEl && typeof thorRomCheck === 'function') thorRomCheck(card, info.gameId, info, msgEl);
