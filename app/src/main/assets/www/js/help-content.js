@@ -651,6 +651,7 @@ window.HELP_GUIDE = {
         files it found.</li>
         <li>Folders it doesn't recognise are listed under <b>Folders not matched to a system</b>. Press <b>Pick system</b>
         for each one that holds games, and leave the rest.</li>
+        <li>Picked the wrong system? Press <b>Change a system folder</b>, choose the folder, then the right system.</li>
       </ol>
       <div class="hp-note">Your PC password is locked to this device. It's never in backups or cloud sync, so each device
       needs it entered once.</div>` },

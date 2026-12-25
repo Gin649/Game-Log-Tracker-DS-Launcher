@@ -138,6 +138,7 @@ final class PcRoms {
                 for (Folder f : idx.folders) {
                     if (f.name.equals(folder)) f.base = base == null ? "" : base;
                 }
+                saveIndex(c, idx); // so the change holds after a restart even if the PC can't be read now
             }
         } catch (Exception ignored) {
         }

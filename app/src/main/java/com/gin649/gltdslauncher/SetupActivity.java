@@ -1743,6 +1743,12 @@ public class SetupActivity extends Activity {
                     });
                 }
             }
+            action("Change a system folder", new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    pcChangeFolder();
+                }
+            });
         }
         action("Remove PC", new View.OnClickListener() {
             @Override
@@ -1841,6 +1847,30 @@ public class SetupActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** Lists every folder on the PC with what it's matched to, to put a wrong one right. */
+    private void pcChangeFolder() {
+        PcRoms.Index idx = PcRoms.index(this);
+        if (idx == null) return;
+        final List<String> names = new ArrayList<String>();
+        List<String> labels = new ArrayList<String>();
+        for (PcRoms.Folder f : idx.folders) {
+            names.add(f.name);
+            String now = !f.base.isEmpty() ? systemLabel(f.base)
+                    : PcRoms.folderMap(this).has(f.name) ? "Not a system folder" : "Not matched";
+            labels.add(f.name + "  \u2192  " + now);
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Which folder do you want to change?")
+                .setItems(labels.toArray(new String[0]), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        pcPickSystem(names.get(which));
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void pcPickSystem(final String folder) {
