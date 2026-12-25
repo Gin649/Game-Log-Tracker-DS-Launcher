@@ -8,7 +8,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Default ROM for a game: when you have more than one ROM of the same game (another region or version, or a copy in another ROM folder), hold Play in its profile and use Change the default ROM to choose the one Play always starts. Let the app choose puts it back.
 
 ### Changed
-- Holding Play now also lists the game's ROMs that have a different file name, not only copies with the same name. ROM hacks aren't listed under the original game, apart from copies you patched in ROM Hacks, which are marked as patched.
+- Holding Play now also lists the game's ROMs that have a different file name, not only copies with the same name. A patched copy of the game is listed next to the original.
 
 ## v1.5.1
 

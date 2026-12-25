@@ -12,8 +12,6 @@ final class MatchCache {
 
     private MatchCache() {}
 
-    private static final java.util.regex.Pattern HACK_TAG =
-            java.util.regex.Pattern.compile("[\\(\\[][^\\)\\]]*\\bhack\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static final Object NONE = new Object(); // stands for "no ROM matched", which is worth remembering too
 
     private static final class Answers {
@@ -53,14 +51,6 @@ final class MatchCache {
         List<RomIndex.Rom> list = a.lists.get(key);
         if (list == null) {
             list = Matcher.matches(index.forSystems(map.forConsole(console)), title);
-            // a hack is a different game, even when it has the original's name: leave out the ones in your hack folders
-            // and the ones with a tag that says so, like "[Hack by ...]"
-            if (!Matcher.wantsHack(title)) {
-                for (java.util.Iterator<RomIndex.Rom> it = list.iterator(); it.hasNext(); ) {
-                    RomIndex.Rom r = it.next();
-                    if (r.sys.hack || HACK_TAG.matcher(r.name).find()) it.remove();
-                }
-            }
             a.lists.put(key, list);
         }
         return list;
