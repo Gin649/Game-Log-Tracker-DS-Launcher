@@ -18,6 +18,7 @@ final class MatchCache {
         final SystemMap map;
         final List<RomIndex.Rom> roms;
         final ConcurrentHashMap<String, Object> found = new ConcurrentHashMap<String, Object>();
+        final ConcurrentHashMap<String, List<RomIndex.Rom>> lists = new ConcurrentHashMap<String, List<RomIndex.Rom>>();
 
         Answers(SystemMap map, List<RomIndex.Rom> roms) {
             this.map = map;
@@ -32,7 +33,7 @@ final class MatchCache {
         answers = null;
     }
 
-    static RomIndex.Rom find(RomIndex index, SystemMap map, String title, String console) {
+    private static Answers answers(RomIndex index, SystemMap map) {
         // the scan swaps in a new list when it finishes, so a different list means the old answers are out of date
         List<RomIndex.Rom> roms = index.all();
         Answers a = answers;
@@ -40,6 +41,23 @@ final class MatchCache {
             a = new Answers(map, roms);
             answers = a;
         }
+        return a;
+    }
+
+    /** Every ROM that fits the title, the best fit first. The list is shared: don't change it. */
+    static List<RomIndex.Rom> all(RomIndex index, SystemMap map, String title, String console) {
+        Answers a = answers(index, map);
+        String key = title + "\u0000" + console;
+        List<RomIndex.Rom> list = a.lists.get(key);
+        if (list == null) {
+            list = Matcher.matches(index.forSystems(map.forConsole(console)), title);
+            a.lists.put(key, list);
+        }
+        return list;
+    }
+
+    static RomIndex.Rom find(RomIndex index, SystemMap map, String title, String console) {
+        Answers a = answers(index, map);
         String key = title + "\u0000" + console;
         Object hit = a.found.get(key);
         if (hit != null) return hit == NONE ? null : (RomIndex.Rom) hit;

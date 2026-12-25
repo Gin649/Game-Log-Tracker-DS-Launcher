@@ -85,9 +85,7 @@ final class SaveManager {
     // Finding the game and its save
 
     static RomIndex.Rom findRom(String title, String console, String file) {
-        RomIndex.Rom pinned = Shared.findRomByPath(file);
-        if (pinned != null) return Shared.index().preferred(pinned);
-        return Shared.findRom(title, console);
+        return Shared.playRom(title, console, file);
     }
 
     static String pickedFolder(Context c, String emu) {

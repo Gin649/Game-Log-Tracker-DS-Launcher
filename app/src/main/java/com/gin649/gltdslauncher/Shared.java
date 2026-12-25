@@ -132,6 +132,32 @@ final class Shared {
         return MatchCache.find(INDEX, map, title, console);
     }
 
+    /**
+     * The ROM that Play starts for a game: the default picked for it, else the file the game keeps itself (added from a
+     * ROM you picked, say; the copy in the preferred folder), else the one that fits its name best.
+     */
+    static RomIndex.Rom playRom(String title, String console, String file) {
+        RomIndex.Rom picked = defaultRom(title, console);
+        if (picked != null) return picked;
+        RomIndex.Rom pinned = findRomByPath(file);
+        return pinned != null ? INDEX.preferred(pinned) : findRom(title, console);
+    }
+
+    /** The default picked for a game with more than one ROM, or null. */
+    static RomIndex.Rom defaultRom(String title, String console) {
+        INDEX.awaitReady(4000);
+        SystemMap map = systems();
+        return map == null ? null : DefaultRoms.of(appCtx, INDEX, map, title, console);
+    }
+
+    /** Every ROM on the device that fits this game's name, the best fit first. */
+    static java.util.List<RomIndex.Rom> romsFor(String title, String console) {
+        INDEX.awaitReady(4000);
+        SystemMap map = systems();
+        if (map == null) return new java.util.ArrayList<RomIndex.Rom>();
+        return MatchCache.all(INDEX, map, title, console);
+    }
+
     /** The ROM in the list at exactly this path, or null. */
     static RomIndex.Rom findRomByPath(String path) {
         if (path == null || path.isEmpty()) return null;

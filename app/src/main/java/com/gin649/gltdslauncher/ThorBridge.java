@@ -75,7 +75,18 @@ final class ThorBridge {
     public long playtime(String title, String console) {
         try {
             RomIndex.Rom rom = Shared.findRom(title, console);
-            return rom == null ? 0 : Playtime.seconds(act, Playtime.key(act, rom));
+            if (!DefaultRoms.touched(act, Shared.systems(), title, console)) {
+                return rom == null ? 0 : Playtime.seconds(act, Playtime.key(act, rom));
+            }
+            // time is kept per ROM: a game that was switched to another one adds up what was played on each
+            java.util.Set<String> keys = new java.util.HashSet<String>();
+            if (rom != null) keys.add(Playtime.key(act, rom));
+            RomIndex.Rom picked = Shared.defaultRom(title, console);
+            if (picked != null) keys.add(Playtime.key(act, picked));
+            for (RomIndex.Rom r : Shared.romsFor(title, console)) keys.add(Playtime.key(act, r));
+            long total = 0;
+            for (String k : keys) total += Playtime.seconds(act, k);
+            return total;
         } catch (Exception e) {
             return 0;
         }
@@ -897,8 +908,7 @@ final class ThorBridge {
     public String emuOptions(String json) {
         try {
             JSONObject o = new JSONObject(json);
-            RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
-            RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
+            RomIndex.Rom rom = Shared.playRom(matchTitle(o), o.optString("console"), o.optString("file"));
             if (rom == null) return "{\"ok\":false,\"message\":\"No ROM found for this game on the device.\"}";
             return Launcher.emulatorOptions(act, rom).toString();
         } catch (Exception e) {
@@ -911,8 +921,7 @@ final class ThorBridge {
     public boolean setEmu(String json) {
         try {
             JSONObject o = new JSONObject(json);
-            RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
-            RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
+            RomIndex.Rom rom = Shared.playRom(matchTitle(o), o.optString("console"), o.optString("file"));
             if (rom == null) return false;
             String v = o.optString("value");
             if (v.isEmpty()) Prefs.remove(act, Launcher.gameKey(rom));
@@ -1680,8 +1689,7 @@ final class ThorBridge {
                 JSONObject out = new JSONObject();
                 try {
                     JSONObject o = new JSONObject(json);
-                    RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
-                    RomIndex.Rom rom = pinned != null ? pinned : Shared.findRom(matchTitle(o), o.optString("console"));
+                    RomIndex.Rom rom = Shared.playRom(matchTitle(o), o.optString("console"), o.optString("file"));
                     if (rom != null) {
                         out.put("hash", RaHash.of(rom.file, RaHash.folderOf(rom)));
                         org.json.JSONArray copies = new org.json.JSONArray();
@@ -1981,7 +1989,10 @@ final class ThorBridge {
                 o.put("reason", "access");
                 return o.toString();
             }
-            RomIndex.Rom rom = Shared.findRom(in.optString("title"), in.optString("console"));
+            // the default picked for the game, unless that is a patched copy: patches go on the original
+            RomIndex.Rom rom = Shared.defaultRom(in.optString("title"), in.optString("console"));
+            PatchedRoms.load(act);
+            if (rom == null || PatchedRoms.is(rom.file)) rom = Shared.findRom(in.optString("title"), in.optString("console"));
             if (rom == null) {
                 o.put("found", false);
                 return o.toString();
@@ -2068,9 +2079,10 @@ final class ThorBridge {
     }
 
     /**
-     * What holding Play can offer besides the usual game: [{name, path, kind, where}], empty when there is nothing.
-     * When the game is in more than one ROM folder, the list starts with the copy Play uses (kind "main"), then the
-     * other copies (kind "copy"). Patched copies made in ROM Hacks follow (kind "patch").
+     * What holding Play offers when a game has more than one ROM: [{name, ext, path, kind, where, def}], empty when it
+     * has just the one. The ROM Play starts comes first (kind "main"), then the others that fit the game's name
+     * (kind "copy"), then the patched copies made from them in ROM Hacks (kind "patch"). def marks the one picked as
+     * the game's default.
      */
     @JavascriptInterface
     public String patchedList(String json) {
@@ -2078,41 +2090,82 @@ final class ThorBridge {
         try {
             JSONObject o = new JSONObject(json);
             PatchedRoms.load(act);
-            RomIndex.Rom rom = Shared.findRom(matchTitle(o), o.optString("console"));
-            // the same game Play would start, so the copies listed are copies of that
-            RomIndex.Rom pinned = Shared.findRomByPath(o.optString("file"));
-            RomIndex.Rom played = pinned != null ? pinned : rom;
-            if (played != null) {
-                java.util.List<RomIndex.Rom> copies = Shared.index().copiesOf(played);
-                if (copies.size() > 1) {
-                    for (int i = 0; i < copies.size(); i++) {
-                        RomIndex.Rom c = copies.get(i);
-                        out.put(choiceJson(c.file, i == 0 ? "main" : "copy"));
-                    }
-                }
+            String title = matchTitle(o);
+            String console = o.optString("console");
+            RomIndex.Rom played = Shared.playRom(title, console, o.optString("file"));
+            if (played == null) return "[]";
+            RomIndex.Rom def = Shared.defaultRom(title, console);
+
+            // by path, so nothing is listed twice
+            java.util.Map<String, File> roms = new java.util.LinkedHashMap<String, File>();
+            java.util.Map<String, File> patched = new java.util.LinkedHashMap<String, File>();
+            java.util.List<RomIndex.Rom> all = new java.util.ArrayList<RomIndex.Rom>(Shared.index().copiesOf(played));
+            // the game's own file, when a default was picked that isn't it
+            RomIndex.Rom own = Shared.findRomByPath(o.optString("file"));
+            if (own != null) all.add(own);
+            all.addAll(Shared.romsFor(title, console));
+            for (RomIndex.Rom r : all) {
+                (PatchedRoms.is(r.file) ? patched : roms).put(r.file.getPath(), r.file);
             }
-            if (rom == null) return out.toString();
-            java.util.Set<String> seen = new java.util.HashSet<String>();
-            for (RomIndex.Rom c : Shared.index().copiesOf(rom)) {
-                for (File f : PatchedRoms.of(c.file)) {
-                    if (seen.add(f.getPath())) out.put(choiceJson(f, "patch"));
-                }
+            for (File f : new java.util.ArrayList<File>(roms.values())) {
+                for (File p : PatchedRoms.of(f)) patched.put(p.getPath(), p);
             }
+            String first = played.file.getPath();
+            roms.remove(first);
+            patched.remove(first);
+            if (roms.isEmpty() && patched.isEmpty()) return "[]";
+
+            String defPath = def == null ? "" : def.file.getPath();
+            out.put(choiceJson(played.file, "main", defPath).put("patched", PatchedRoms.is(played.file)));
+            for (File f : roms.values()) out.put(choiceJson(f, "copy", defPath));
+            for (File f : patched.values()) out.put(choiceJson(f, "patch", defPath));
         } catch (Exception ignored) {
         }
         return out.toString();
     }
 
-    private static JSONObject choiceJson(File f, String kind) throws org.json.JSONException {
+    private static JSONObject choiceJson(File f, String kind, String defPath) throws org.json.JSONException {
         JSONObject e = new JSONObject();
         String n = f.getName();
         int dot = n.lastIndexOf('.');
         e.put("name", dot > 0 ? n.substring(0, dot) : n);
+        e.put("ext", dot > 0 ? n.substring(dot + 1) : "");
         e.put("path", f.getPath());
         e.put("kind", kind);
+        e.put("def", f.getPath().equals(defPath));
         int i = Config.romFolderOf(f);
         e.put("where", i < 0 ? "" : Config.folderLabel(Config.ROM_FOLDERS.get(i).path));
         return e;
+    }
+
+    /**
+     * Picks the ROM a game starts from now on. "pick" is the file's path, or empty to leave the choice to the app
+     * again. The emulator chosen for this game goes along when the new ROM has none of its own.
+     */
+    @JavascriptInterface
+    public boolean setDefaultRom(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            String title = matchTitle(o);
+            String console = o.optString("console");
+            String pick = o.optString("pick");
+            if (!pick.isEmpty()) {
+                File f = new File(pick);
+                if (!f.isFile() || !insideRoms(f)) return false;
+            }
+            RomIndex.Rom before = Shared.playRom(title, console, o.optString("file"));
+            if (!DefaultRoms.set(act, Shared.systems(), title, console, pick)) return false;
+            RomIndex.Rom now = Shared.playRom(title, console, o.optString("file"));
+            if (before != null && now != null && before.sys.folder.equals(now.sys.folder)) {
+                String emu = Prefs.get(act, Launcher.gameKey(before), "");
+                if (!emu.isEmpty() && Prefs.get(act, Launcher.gameKey(now), "").isEmpty()) {
+                    Prefs.put(act, Launcher.gameKey(now), emu);
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** True when this file is still there, inside the ROMs folder. Used to check a patched disc made earlier. */

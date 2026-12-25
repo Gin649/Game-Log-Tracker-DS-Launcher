@@ -277,15 +277,16 @@ final class Launcher {
 
     /** mode: "" = ask first when a multi-disc game has no playlist, "create" = make one and play it, "first" = disc 1 only. */
     static JSONObject launch(Activity act, String title, String console, String mode, String file) {
-        // A game added from a ROM you picked keeps that file's path: play that game, not a look-alike by name.
-        // When the same game is in more than one ROM folder, the copy in the preferred folder is played.
-        RomIndex.Rom pinned = Shared.findRomByPath(file);
+        // The ROM picked as this game's default comes first. A game added from a ROM you picked keeps that file's path:
+        // play that game, not a look-alike by name.
+        RomIndex.Rom pinned = Shared.defaultRom(title, console);
+        if (pinned == null) pinned = Shared.findRomByPath(file);
         // a file saved since the last scan of the ROM folders (a ROM hack just patched, say) is started as it is
         if (pinned == null && file != null && !file.isEmpty()) {
             File f = new File(file);
             if (f.isFile() && Config.inRomFolders(f)) return launchFile(act, f);
         }
-        RomIndex.Rom r = pinned != null ? Shared.index().preferred(pinned) : Shared.findRom(title, console);
+        RomIndex.Rom r = Shared.playRom(title, console, file);
         // Standalone emulators such as Dolphin don't read .m3u playlists: ask which disc to start instead
         if (r != null && !usesRetroArch(act, r)) {
             List<File> discs = discFiles(r);

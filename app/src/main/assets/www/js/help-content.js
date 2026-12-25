@@ -9,7 +9,7 @@
 window.HELP_GUIDE = {
   // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
   // website with a lower number than its own (help.js).
-  rev: 2,
+  rev: 3,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -50,8 +50,10 @@ window.HELP_GUIDE = {
       <p>Arcade games go in <code>arcade</code> and Neo Geo games in <code>neogeo</code>. Their short arcade file
       names, like <code>neobombe.zip</code>, are turned into the game's title, so they're found without renaming.</p>
       <p>You can add more than one ROM folder (internal storage and an SD card, for example). When a game is in more
-      than one folder, Play uses the first folder in the list. Use <b>Make preferred</b> to move a folder to the top.</p>
-      <div class="hp-tip">Hold the Play button in a game's profile to pick another copy of the game.</div>` },
+      than one folder, Play uses the first folder in the list, marked <b>used first</b>. To put
+      another one first, remove that folder and add it again, which moves it to the end. Your files stay where they are.</p>
+      <div class="hp-tip">Hold the Play button in a game's profile to play another ROM of the game, or to change which
+      one Play starts for that game.</div>` },
     { h: 'ES-DE and other frontends', html: `
       <p>If you use ES-DE, choose its data folder (the one that contains <code>downloaded_media</code>). The launcher
       then uses the box art, fan art, cartridge pictures and descriptions you already scraped there.</p>
@@ -124,7 +126,7 @@ window.HELP_GUIDE = {
     { h: 'In a game profile', html: `
       <table class="hp-keys">
         <tr><td><span class="hk">X</span></td><td>Play the game</td></tr>
-        <tr><td>Hold <span class="hk">B</span> on Play</td><td>Choose another copy or a patched copy of the game</td></tr>
+        <tr><td>Hold <span class="hk">B</span> on Play</td><td>Choose another ROM or a patched copy of the game, or change its default ROM</td></tr>
         <tr><td><span class="hk">A</span></td><td>Leave full screen first, then close the open section, then close the profile</td></tr>
         <tr><td><span class="hk">Y</span></td><td>Refresh the profile</td></tr>
       </table>
@@ -315,7 +317,10 @@ window.HELP_GUIDE = {
       your ROM folders, the button says <b>Not located on this device</b>. The app also tries the game's other
       regional names before it gives up.</p>
       <ul>
-        <li><b>Hold Play</b> to choose another copy of the game, or a patched copy made in ROM Hacks.</li>
+        <li><b>More than one ROM</b> of the same game (another region or version, or a patched copy made in ROM Hacks)?
+        <b>Hold Play</b> to see them all. Pick one to play it just this once, or use <b>Change the default ROM</b> to
+        choose the one Play always starts. <b>Let the app choose</b> puts it back. Most emulators keep saves for each ROM
+        file, so another ROM usually starts without your current save.</li>
         <li>For <b>multi-disc games</b> the app asks which disc to start, or offers a playlist (.m3u) so the emulator can
         switch discs during the game.</li>
         <li>The <b>arrow</b> on the end of Play chooses another emulator for this game only. Other games keep the

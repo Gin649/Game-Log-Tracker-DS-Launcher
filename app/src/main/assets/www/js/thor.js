@@ -493,6 +493,7 @@ async function thorFindByHash(gameId, consoleName){
 async function thorRomCheck(card, gameId, info, msg){
   const id = Number(gameId);
   if(!(id > 0) || typeof thorBridge.romCheckAsync !== 'function') return;
+  const turn = card.romCheckTurn = (card.romCheckTurn || 0) + 1; // checked again when the default ROM is changed
   // The device's copy of the list answers the usual case (a supported ROM) without asking RetroAchievements. It can
   // be a day old, so a ROM it doesn't list is checked against RetroAchievements before anything is said.
   const local = await thorLocalHashes(id, info.console);
@@ -517,7 +518,7 @@ async function thorRomCheck(card, gameId, info, msg){
     if(!known || !known.length || !card.isConnected || card.dataset.gameId !== String(gameId)) return;
   }
   const ok = new Set(known.map(k => k.md5));
-  if(ok.has(res.hash)) return;
+  if(ok.has(res.hash) || card.romCheckTurn !== turn) return;
   const good = (res.copies || []).find(c => c.hash && ok.has(c.hash));
   let text;
   if(good){
@@ -551,6 +552,17 @@ async function thorRomCheck(card, gameId, info, msg){
   }
 }
 
+// What to call each ROM in the list: its file's name, with its ending or its folder when two have the same name.
+function thorRomLabels(list){
+  return list.map(c => {
+    const twins = list.filter(x => x.name.toLowerCase() === c.name.toLowerCase());
+    let t = c.name;
+    if(c.ext && new Set(twins.map(x => x.ext)).size > 1) t += '.' + c.ext;
+    if(c.where && new Set(twins.map(x => x.where)).size > 1) t += ' (' + c.where + ')';
+    return c.kind === 'patch' || c.patched ? t + ' (patched)' : t;
+  });
+}
+
 function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   if(!thorBridge) return;
   const info = { gameId: String(gameId), title: title, console: consoleName, art: artUrl || '', file: romPath || '' };
@@ -579,9 +591,10 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     thorPlayMessage(msg, res);
     thorLaunchAnswered(res, gameId, card, msg);
   };
-  // Play opens the original game, from the preferred ROM folder when it is in more than one. The other copies and
-  // patched copies made in ROM Hacks are a choice: hold Play (by touch, or the confirm button) to pick one.
-  const patchedCopies = () => {
+  // A game can have more than one ROM here: another region or version, the same file in another ROM folder, or a patched
+  // copy made in ROM Hacks. Play starts the default (picked by you, else by the app). Hold Play, by touch or with the
+  // confirm button, to play another one this once or to change the default.
+  const romList = () => {
     try{ return typeof thorBridge.patchedList === 'function' ? (JSON.parse(thorBridge.patchedList(JSON.stringify(info))) || []) : []; }
     catch(e){ return []; }
   };
@@ -591,21 +604,38 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
     thorPlayMessage(msg, res);
     thorLaunchAnswered(res, gameId, card, msg);
   };
-  const chooseCopy = () => {
-    const list = patchedCopies();
+  const setDefault = (path, label) => {
+    let ok = false;
+    try{ ok = thorBridge.setDefaultRom(JSON.stringify(Object.assign({}, info, { pick: path }))); }catch(e){}
+    msg.style.display = 'block';
+    msg.classList.toggle('error', !ok);
+    msg.textContent = !ok ? 'Could not save the choice.' : path ? 'Play now starts ' + label + '.' : 'The app chooses the ROM for this game again.';
+    if(!ok) return;
+    // what the profile says about the ROM: its emulator, whether achievements work with it, its saves and time played
+    thorEmuChanged(btn, info);
+    const warn = card.querySelector('#modal-rom-warn');
+    if(warn) warn.remove();
+    thorRomCheck(card, gameId, info, msg);
+    if(typeof window.thorSaveFolder === 'function') window.thorSaveFolder();
+    if(card.querySelector('#manual-playtime-val')) thorFillPlaytime(card, thorMatchTitle(title, info.alts), consoleName);
+  };
+  const chooseDefault = (list, labels) => {
+    const picked = list.some(c => c.def);
+    const rows = [[(picked ? '' : '\u25cf ') + 'Let the app choose', () => { if(picked) setDefault('', ''); }]]
+      .concat(list.map((c, i) => [(c.def ? '\u25cf ' : '') + labels[i], () => setDefault(c.path, labels[i])]));
+    thorChoice('Default ROM', 'Play always starts the one you pick. Most emulators keep saves for each ROM file, so another ROM usually starts without your current save.', rows);
+  };
+  const chooseRom = () => {
+    const list = romList();
     if(!list.length || btn.disabled) return false;
-    const main = list.find(c => c.kind === 'main');
-    const others = list.filter(c => c.kind === 'copy');
-    const patched = list.filter(c => c.kind !== 'main' && c.kind !== 'copy'); // older builds sent no kind: all patched
-    const where = (c) => c.where ? ' (' + c.where + ')' : '';
-    let note;
-    if(others.length && patched.length) note = 'Play opens the copy in your preferred ROM folder. Pick another copy, or a patched copy made in ROM Hacks.';
-    else if(others.length) note = 'This game is in more than one ROM folder. Play opens the copy in your preferred folder.';
-    else note = 'Play opens the original game. These are the patched copies made from it in ROM Hacks.';
-    const choices = [[main ? 'Original game' + where(main) : 'Original game', () => play('')]]
-      .concat(others.map(c => [c.name + where(c), () => playFile(c.path)]))
-      .concat(patched.map(c => [c.name, () => playFile(c.path)]));
-    thorChoice('Which one?', note, choices);
+    const labels = thorRomLabels(list);
+    const rows = list.map((c, i) => c.kind === 'main'
+      ? ['\u25cf ' + labels[i], () => play('')]
+      : [labels[i], () => playFile(c.path)]);
+    if(typeof thorBridge.setDefaultRom === 'function'){
+      rows.push(['Change the default ROM', () => chooseDefault(list, labels), 'btn-ghost']);
+    }
+    thorChoice('Which one?', 'Play starts the one with the dot. Pick another to play it just this once.', rows);
     return true;
   };
   let holdTimer = null, held = false;
@@ -613,21 +643,20 @@ function thorWirePlay(card, gameId, title, consoleName, artUrl, romPath){
   btn.addEventListener('pointerdown', () => {
     held = false; // a new press: an earlier hold whose tap never arrived must not swallow this one
     stopHold();
-    holdTimer = setTimeout(() => { holdTimer = null; held = chooseCopy(); }, 550);
+    holdTimer = setTimeout(() => { holdTimer = null; held = chooseRom(); }, 550);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, stopHold));
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  btn.addEventListener('padhold', chooseCopy); // the controller's confirm button held down (see gamepad.js)
+  btn.addEventListener('padhold', chooseRom); // the controller's confirm button held down (see gamepad.js)
   btn.addEventListener('click', () => {
     if(held){ held = false; return; } // the tap that ends a hold
     play('');
   });
   setTimeout(() => {
-    const list = card.isConnected ? patchedCopies() : [];
+    const list = card.isConnected ? romList() : [];
     if(!list.length) return;
     btn.setAttribute('data-hold', '1');
-    const hasCopies = list.some(c => c.kind === 'main');
-    if(msg.style.display === 'none'){ msg.style.display = 'block'; msg.textContent = hasCopies ? 'Hold Play to choose another copy.' : 'Hold Play to choose a patched copy.'; }
+    if(msg.style.display === 'none'){ msg.style.display = 'block'; msg.textContent = 'Hold Play to choose another ROM.'; }
   }, 0);
 
   thorRomCheck(card, gameId, info, msg);
@@ -873,7 +902,7 @@ function thorChoice(title, sub, rows){
   pop.id = 'thor-choice';
   pop.className = 'app-pop';
   pop.innerHTML = '<div class="app-pop-card"><div class="app-pop-title">' + e(title) + '</div><div class="app-pop-sub">' + e(sub) + '</div>' +
-    rows.map((r, i) => '<button class="btn-primary" data-i="' + i + '">' + e(r[0]) + '</button>').join('') +
+    rows.map((r, i) => '<button class="' + (r[2] || 'btn-primary') + '" data-i="' + i + '">' + e(r[0]) + '</button>').join('') +
     '<button class="btn-ghost" data-i="x">Cancel</button></div>';
   document.body.appendChild(pop);
   pop.addEventListener('click', (ev) => {
