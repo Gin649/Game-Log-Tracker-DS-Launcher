@@ -22,13 +22,13 @@ final class CacheDb extends SQLiteOpenHelper {
             "ra-hours:", "ra-gameinfo:", "ra-ach:", "ra-snap:", "ra-playtime-stats:", "ra-dash:", "ra-gamelist:",
             "ra-gamelist-h:", "ra-gamelist-all:", "ra-hashes2:", "ra-claims", "backlog-points", "ss-info:", "ss-info3:",
             "igdb-info4:", "rating-mix1:", "clubs:", "ra-consoles-supported", "guide-archive-index:",
-            "rapatches-tree-cache-v4", "social-cache:", "cheatsauto:", "ports-catalog:", "cart-miss4:",
+            "rapatches-tree-cache-v4", "social-cache:", "cheatsauto:", "ports-catalog:", "cart-miss5:",
     };
 
     /** Names earlier versions used and nothing reads any more. What is left of them is thrown away. */
     private static final String[] OLD_PREFIXES = {
             "boxcand:", "boxcand2:", "boxcand3:", "igdb-info2:", "igdb-info3:", "rating-avg:", "rating-igdb:", "rating-igdb2:",
-            "rawg-desc:", "ss-info2:", "ra-hashes:", "cart-miss:", "cart-miss2:", "cart-miss3:",
+            "rawg-desc:", "ss-info2:", "ra-hashes:", "cart-miss:", "cart-miss2:", "cart-miss3:", "cart-miss4:",
     };
 
     /**

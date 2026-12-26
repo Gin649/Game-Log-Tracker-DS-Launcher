@@ -241,6 +241,16 @@ final class LaunchBoxArt {
         return Matcher.norm(s.replaceAll("(^|[\\s.:])-(?=\\d)", "$1 minus "));
     }
 
+    /**
+     * The name with its spaces taken out, so "Kick Master" and "KickMaster" are the same game. A space between two
+     * numbers stays, as "1 2" isn't "12".
+     */
+    private static String joined(String s) {
+        return LOOSE_SPACE.matcher(lbNorm(s)).replaceAll("");
+    }
+
+    private static final java.util.regex.Pattern LOOSE_SPACE = java.util.regex.Pattern.compile("(?<![0-9]) | (?![0-9])");
+
     /** LaunchBox's write-up for a game, or null when the console or game isn't listed or has none. */
     static String description(Context ctx, String folder, String title) throws IOException {
         return description(ctx, folder, title, false);
@@ -255,6 +265,8 @@ final class LaunchBoxArt {
         if (d == null || d.isEmpty()) return null;
         String hit = d.get(lbNorm(title));
         if (hit != null || exact) return hit;
+        String join = joined(title);
+        if (!join.isEmpty()) for (Map.Entry<String, String> e : d.entrySet()) if (join.equals(joined(e.getKey()))) return e.getValue();
         String best = null;
         int bestScore = 0;
         for (Map.Entry<String, String> e : d.entrySet()) {
@@ -278,6 +290,8 @@ final class LaunchBoxArt {
         if (r == null || r.isEmpty()) return null;
         double[] hit = r.get(lbNorm(title));
         if (hit != null) return hit;
+        String join = joined(title);
+        if (!join.isEmpty()) for (Map.Entry<String, double[]> e : r.entrySet()) if (join.equals(joined(e.getKey()))) return e.getValue();
         double[] best = null;
         int bestScore = 0;
         for (Map.Entry<String, double[]> e : r.entrySet()) {
@@ -353,6 +367,8 @@ final class LaunchBoxArt {
     private static String[] match(Index idx, String title) {
         String[] hit = idx.exact.get(lbNorm(title));
         if (hit != null) return hit;
+        String join = joined(title);
+        if (!join.isEmpty()) for (String[] r : idx.rows) if (join.equals(joined(r[0]))) return r;
         String[] best = null;
         int bestScore = 0;
         for (String[] r : idx.rows) {

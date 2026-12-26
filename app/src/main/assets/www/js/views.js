@@ -1054,7 +1054,8 @@ function cartArtHtml(g){
   // the box art its profile found, when it has been opened; else the picture the list has
   const found = typeof cachedBoxArt === 'function' ? cachedBoxArt(g.GameID) : '';
   const pic = found || imgUrl(g.ImageBoxArt || g.ImageIcon || '');
-  const src = `${CART_ART_BASE}?t=${encodeURIComponent(title)}&c=${encodeURIComponent(g.ConsoleName)}&g=${encodeURIComponent(g.GameID)}&i=${encodeURIComponent(pic)}${tagged}`;
+  // v: pictures are kept for a week, so raise it when a fix should make the app look at them all again
+  const src = `${CART_ART_BASE}?v=2&t=${encodeURIComponent(title)}&c=${encodeURIComponent(g.ConsoleName)}&g=${encodeURIComponent(g.GameID)}&i=${encodeURIComponent(pic)}${tagged}`;
   return `<img class="media" src="${src}" alt="" loading="lazy" decoding="async" draggable="false">`;
 }
 

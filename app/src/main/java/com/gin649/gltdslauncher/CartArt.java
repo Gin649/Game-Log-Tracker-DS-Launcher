@@ -77,7 +77,7 @@ final class CartArt {
 
             // a real picture of the cartridge or disc (not for systems that always use their own shell)
             CacheDb db = CacheDb.get(ctx);
-            String missKey = "cart-miss4:" + key;
+            String missKey = "cart-miss5:" + key;
             if (!hack && !neo && !shellOnly(console, systems) && !recentMiss(db.read(missKey))) {
                 // the game's own folder says whether Japan's cartridge is the right one (Famicom yes, NES no)
                 boolean japan = rom != null && LaunchBoxArt.isJapanFolder(rom.sys.folder);
