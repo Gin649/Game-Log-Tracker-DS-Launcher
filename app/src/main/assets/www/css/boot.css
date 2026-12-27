@@ -48,6 +48,15 @@
 .bc-top{clip-path:inset(0 0 50% 0);animation:bcFromLeft .6s cubic-bezier(.2,.9,.3,1) both;}
 .bc-bottom{clip-path:inset(50% 0 0 0);animation:bcFromRight .6s .1s cubic-bezier(.2,.9,.3,1) both;}
 
+/* Side bars lock on: Switch 2. The bars arrive at 0.8 seconds, when the click plays (boot-screens.js) */
+.bc-dock{position:relative;display:flex;align-items:center;gap:14px;animation:bcDockHit .3s .8s ease-out both;}
+.bc-docklogo{width:250px;height:250px;border-radius:26px;animation:bcFade .35s both;}
+.bc-bar{width:44px;height:250px;}
+.bc-bar-l{border-radius:30px 10px 10px 30px;animation:bcFromLeft .55s .25s cubic-bezier(.5,0,.75,0) both;}
+.bc-bar-r{border-radius:10px 30px 30px 10px;animation:bcFromRight .55s .25s cubic-bezier(.5,0,.75,0) both;}
+.bc-ring.bc-dockring{width:300px;height:300px;border-color:#fff;animation:bcRing .9s .8s ease-out both;}
+@keyframes bcDockHit{35%{transform:scale(.95,1.03)}}
+
 /* Ripples: Wii */
 .bc-ring{position:absolute;width:200px;height:200px;border-radius:50%;border:3px solid;animation:bcRing 1.4s ease-out both;}
 .bc-late{position:relative;width:420px;max-height:200px;animation:bcFade .8s .5s both;}

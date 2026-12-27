@@ -48,6 +48,7 @@
     '3ds': ['split', 'linear-gradient(180deg, #f5f7fa, #c8ced8)', '#c8102e', '3ds'],
     wiiu: ['split', 'linear-gradient(180deg, #f6fbff, #c9dbe8)', '#1aa1d6', 'wiiu'],
     switch: ['split', 'linear-gradient(90deg, #00b6e1 0 50%, #ff5a4a 50% 100%)', '#fff', 'switch'],
+    switch2: ['dock', 'radial-gradient(circle at 50% 50%, #2b2b33 0%, #0b0b0f 75%)', '#1fb6e6,#ff5a4a', 'switch2'],
     wii: ['ripple', 'radial-gradient(circle at 50% 50%, #ffffff 0%, #dfe6ee 80%)', '#3aa7e0', 'wii'],
     atari2600: ['stripes', '#000', '#e8352b,#f07a2a,#f2c230,#e0a020', 'blip'],
     atari5200: ['stripes', '#000', '#3a63c9,#5aa0ff,#9cc3ea,#e8e8e8', 'blip'],
@@ -82,6 +83,7 @@
     pcenginecd: 'pcenginecd', pcfx: 'pcfx', neogeocd: 'neogeocd', atarijaguarcd: 'jaguarcd', '3do': '3do', psx: 'ps1',
     ps2: 'ps2', ps3: 'ps3', psp: 'psp', psvita: 'vita', xbox: 'xbox', xbox360: 'xbox360', n64: 'n64', gc: 'gamecube',
     saturn: 'saturn', dreamcast: 'dreamcast', atarijaguar: 'jaguar', nds: 'nds', n3ds: '3ds', wiiu: 'wiiu', switch: 'switch',
+    switch2: 'switch2',
     wii: 'wii', atari2600: 'atari2600', atari5200: 'atari5200', atari7800: 'atari7800', colecovision: 'colecovision',
     intellivision: 'intellivision', odyssey2: 'odyssey2', channelf: 'channelf', arcadia: 'arcadia2001', vectrex: 'vectrex',
     virtualboy: 'virtualboy', msx: 'msx', amiga: 'amiga', amstradcpc: 'amstradcpc', apple2: 'appleii', pc8800: 'pc88',
@@ -125,6 +127,8 @@
       case 'sweep': return `<div class="bc-col"><div class="bc-sweepbox">${logo('bc-logo bc-fade')}<div class="bc-shine"></div></div><div class="bc-rule" style="background:${e(c[0])}"></div></div>`;
       case 'spin': return `<div class="bc-col">${logo('bc-logo bc-spin')}${img(id, 'bc-logo bc-mirror', ' aria-hidden="true"')}</div>`;
       case 'split': return `<div class="bc-col"><div class="bc-halves">${logo('bc-top')}${img(id, 'bc-bottom', ' aria-hidden="true"')}</div><div class="bc-rule bc-rule-fast" style="background:${e(c[0])}"></div></div>`;
+      // two bars slide in and lock on to the logo's tile (a bigger picture than the one on the console bar)
+      case 'dock': return `<div class="bc-ring bc-dockring"></div><div class="bc-dock"><span class="bc-bar bc-bar-l" style="background:${e(c[0])}"></span>${img(id + '-boot', 'bc-docklogo')}<span class="bc-bar bc-bar-r" style="background:${e(c[1] || c[0])}"></span></div>`;
       case 'ripple': return [0, 0.3, 0.6].map(d => `<div class="bc-ring" style="border-color:${e(c[0])};animation-delay:${d}s"></div>`).join('') + logo('bc-logo bc-late');
       case 'stripes': return `<div class="bc-col">${logo('bc-logo bc-after')}<div class="bc-bars">${[0, 1, 2, 3].map(i => `<div style="background:${c4(i)};animation-delay:${i * 0.15}s"></div>`).join('')}</div></div>`;
       case 'vector': return logo('bc-logo bc-vector" style="filter:drop-shadow(0 0 6px ' + e(c[0]) + ') drop-shadow(0 0 18px ' + e(c[0]) + ')');
@@ -142,7 +146,7 @@
     // True when the folder has a card. Only says, shows nothing.
     has(folder){ return !!cardFor(folder); },
     // Shows the card in the start-up animation's frame, and asks the app for its sound (on the LCD drop, when the
-    // logo lands). False when this system has no card.
+    // logo lands; with the side bars, when they lock on). False when this system has no card.
     show(folder, frame){
       const id = cardFor(folder);
       const s = SYSTEMS[id];
@@ -154,7 +158,7 @@
       frame.appendChild(el);
       el.style.display = 'flex';
       clearTimeout(soundTimer);
-      try{ if(window.TopBridge && TopBridge.bootSound) TopBridge.bootSound(s[3], s[0] === 'lcd' ? 500 : 0); }catch(err){}
+      try{ if(window.TopBridge && TopBridge.bootSound) TopBridge.bootSound(s[3], s[0] === 'lcd' ? 500 : s[0] === 'dock' ? 770 : 0); }catch(err){}
       return true;
     },
     hide(){

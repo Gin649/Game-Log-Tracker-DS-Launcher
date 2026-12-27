@@ -147,7 +147,7 @@ final class Ports {
      * PORT tag, and the port opens over its end. Others open straight away, as before.
      */
     private static final java.util.Set<String> BOOT_CONSOLES = new java.util.HashSet<String>(java.util.Arrays.asList(
-            "pc", "dos", "xbox360", "x360", "xbox", "og xbox", "switch", "n64", "ps1", "ps2", "ps3", "psp", "psvita", "gba",
+            "pc", "dos", "xbox360", "x360", "xbox", "og xbox", "switch", "switch2", "n64", "ps1", "ps2", "ps3", "psp", "psvita", "gba",
             "gbc", "gb", "snes", "nes", "gcn", "gamecube", "wii", "wiiu", "ds", "nds", "3ds", "genesis", "gen", "saturn",
             "dreamcast", "amiga", "ami", "neogeopocketcolor", "sms", "mastersystem", "32x", "gg", "arcade"));
 

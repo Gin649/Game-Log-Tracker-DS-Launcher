@@ -947,8 +947,8 @@ public class ArtActivity extends Activity implements ArtBus.Listener, TopPanel.L
             soundClunk = sounds.load(this, R.raw.cart_clunk, 1);
             soundCoin = sounds.load(this, R.raw.coin_insert, 1);
             soundStatic = sounds.load(this, R.raw.crt_start, 1);
-            String[] bootNames = {"gb", "gbc", "gba", "snes", "coin", "sega", "n64", "ps1", "ps2", "ps3", "psp", "gamecube", "wii", "wiiu", "switch", "nds", "3ds", "xbox", "blip"};
-            int[] bootRes = {R.raw.boot_gb, R.raw.boot_gbc, R.raw.boot_gba, R.raw.boot_snes, R.raw.boot_coin, R.raw.boot_sega, R.raw.boot_n64, R.raw.boot_ps1, R.raw.boot_ps2, R.raw.boot_ps3, R.raw.boot_psp, R.raw.boot_gamecube, R.raw.boot_wii, R.raw.boot_wiiu, R.raw.boot_switch, R.raw.boot_nds, R.raw.boot_3ds, R.raw.boot_xbox, R.raw.boot_blip};
+            String[] bootNames = {"gb", "gbc", "gba", "snes", "coin", "sega", "n64", "ps1", "ps2", "ps3", "psp", "gamecube", "wii", "wiiu", "switch", "switch2", "nds", "3ds", "xbox", "blip"};
+            int[] bootRes = {R.raw.boot_gb, R.raw.boot_gbc, R.raw.boot_gba, R.raw.boot_snes, R.raw.boot_coin, R.raw.boot_sega, R.raw.boot_n64, R.raw.boot_ps1, R.raw.boot_ps2, R.raw.boot_ps3, R.raw.boot_psp, R.raw.boot_gamecube, R.raw.boot_wii, R.raw.boot_wiiu, R.raw.boot_switch, R.raw.boot_switch2, R.raw.boot_nds, R.raw.boot_3ds, R.raw.boot_xbox, R.raw.boot_blip};
             for (int i = 0; i < bootNames.length; i++) bootSounds.put(bootNames[i], sounds.load(this, bootRes[i], 1));
         } catch (Exception e) {
             sounds = null; // no sound is fine
