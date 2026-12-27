@@ -449,7 +449,9 @@
     width:28px;height:28px;border-radius:6px;align-items:center;justify-content:center;color:var(--muted);background:var(--panel);}
   .btn-view-achievements.open .fs-expand{display:flex;}
   .btn-view-achievements .fs-expand:hover{color:var(--gold);}
-  html.fs-on,html.fs-on body{overflow:hidden;}
+  /* The profile behind a full-screen section too: its scroll bar showed over the section, even over a list that fits
+     on the screen and has nothing to scroll. */
+  html.fs-on,html.fs-on body,html.fs-on .modal-backdrop{overflow:hidden;}
   .fs-head{position:fixed;left:0;right:0;top:0;z-index:301;display:flex;align-items:center;gap:12px;
     padding:calc(12px + var(--status-h)) 14px 12px;background:var(--panel);border-bottom:1px solid var(--border);}
   .fs-title{flex:1;min-width:0;font-weight:700;font-size:1.375rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
