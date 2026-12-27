@@ -7,6 +7,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Added
 - Games that are on RetroAchievements but have no achievements yet (they show 0/? in their profile) now have Now Playing and Mark as beaten, like games that aren't on RetroAchievements. A game you mark beaten shows as Beaten in your Library, on the Beaten tab and on Game of the Month cards. If RetroAchievements adds a set for it later, its own beat takes over and yours shows as a note in the profile.
 - A Game of the Month pick that isn't on RetroAchievements now matches your copy of the game when RetroAchievements lists it with no achievements, so its card shows In progress or Beaten.
+- Alpine for Switch 2. Pick it in Launcher Settings or with the emulator button next to Play. Time played in it is counted for each game and shows in the Play log.
 
 ### Fixed
 - In Tiles, the page could move to other games when the Library updated while you were scrolled down. It now stays where you are.
@@ -15,6 +16,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - Adding an older session to the Play log no longer changes when a game was last played if you've played its port since.
 - With a game, port or app open on the top screen, tapping a text box (like Hours and Minutes in the Play log) didn't bring up a keyboard, and the app could stop responding. The app's own keys now open on the bottom screen, and the controller stays with the game.
 - With the controller, typing in Hours and Minutes could empty the box. Those boxes now show only numbers.
+- Time in a port with RetroAchievements wasn't counted for games that aren't on RetroAchievements, like the PC version of Final Fantasy VII.
 
 ## v1.5.3
 
