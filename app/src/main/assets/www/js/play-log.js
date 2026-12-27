@@ -106,7 +106,7 @@ function setupPlayLogUI(gameId, card, onChange){
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
   const label = () => {
-    const mins = current().reduce((n, s) => n + Number(s.min), 0) + playLogPortMinutes(gameId) + playLogDeviceMinutes(game());
+    const mins = totalMin();
     btn.innerHTML = `<span class="arrow">▸</span> Play log${mins ? ` · ${playLogTime(mins)}` : ''}`;
     btn.classList.toggle('open', panel.style.display !== 'none');
   };
@@ -126,11 +126,21 @@ function setupPlayLogUI(gameId, card, onChange){
       </div>
     </div>`;
 
+  const totalMin = () => current().reduce((n, s) => n + Number(s.min), 0) + playLogPortMinutes(gameId) + playLogDeviceMinutes(game());
+  const totalText = () => { const t = totalMin(); return t ? playLogTime(t) + ' total' : 'No sessions yet'; };
+
+  // Nothing is counted without Usage Access, and the log just stayed empty without saying why.
+  const notCounted = () => {
+    try{
+      const b = window.ThorBridge;
+      return !!b && typeof b.countsTime === 'function' && !b.countsTime();
+    }catch(e){ return false; }
+  };
+
   const draw = () => {
     const list = current().slice().sort((a, b) => b.date.localeCompare(a.date));
     const inPorts = playLogPortMinutes(gameId);
     const onDevice = playLogDeviceMinutes(game());
-    const total = list.reduce((n, s) => n + Number(s.min), 0) + inPorts + onDevice;
     const rows = (onDevice ? `
       <div class="pl-row"><span class="pl-date">On this device (counted for you)</span><span class="pl-time">${playLogTime(onDevice)}</span></div>` : '')
       + (inPorts ? `
@@ -140,7 +150,8 @@ function setupPlayLogUI(gameId, card, onChange){
       <button class="pl-edit" type="button" data-id="${s.id}">Edit</button></div>`).join('');
     const editSession = editing ? list.find(s => s.id === editing) : null;
     panel.innerHTML = `
-      <div class="pl-head"><span class="pl-label">PLAY LOG</span><span class="pl-total">${total ? playLogTime(total) + ' total' : 'No sessions yet'}</span></div>
+      <div class="pl-head"><span class="pl-label">PLAY LOG</span><span class="pl-total">${totalText()}</span></div>
+      ${notCounted() ? '<div class="pl-off">Usage Access is off, so the time you play on this device isn’t counted. Turn it on in Menu → Launcher Settings → Your Data.</div>' : ''}
       ${rows ? `<div class="pl-list">${rows}</div>` : ''}
       ${formHtml(editSession)}`;
     panel.querySelectorAll('.pl-edit').forEach(b => b.addEventListener('click', () => { editing = b.dataset.id; draw(); }));
@@ -176,4 +187,14 @@ function setupPlayLogUI(gameId, card, onChange){
     label();
   });
   label();
+  // The counted time went up while the profile is open (thorLivePlaytime). An open panel is only drawn again when you
+  // aren't doing anything in it.
+  card.refreshPlayLog = () => {
+    if(!btn.isConnected) return;
+    label();
+    const total = panel.querySelector('.pl-total');
+    if(panel.style.display === 'none' || !total || editing || panel.contains(document.activeElement)) return;
+    if([...panel.querySelectorAll('#pl-h, #pl-m')].some(i => i.value) || panel.querySelector('#pl-date').value !== playLogToday()) return;
+    if(total.textContent !== totalText()) draw();
+  };
 }

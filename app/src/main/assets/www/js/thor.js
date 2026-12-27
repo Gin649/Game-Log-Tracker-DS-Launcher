@@ -191,6 +191,7 @@ window.thorResumed = function(){
   try{ thorCameBack(); }finally{ thorResumedAt = Date.now(); }
 };
 function thorCameBack(){
+  thorForgetTimes();
   window.thorSettleLaunches();
   document.querySelectorAll('.thor-play-msg').forEach(m => {
     const said = m.thorSaid;
@@ -206,6 +207,19 @@ function thorCameBack(){
   if(!running) thorAfterGame();
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
+
+// The times read from the app are kept for a few seconds (devicePlaytimeSec, portSecondsFor): read them again.
+function thorForgetTimes(){
+  if(typeof portSecMemo !== 'undefined') portSecMemo.clear();
+  if(typeof devicePtMemo !== 'undefined') devicePtMemo.clear();
+}
+// The app found time that wasn't counted while you played (Android had paused or closed it): show it everywhere.
+window.thorTimeAdded = function(){
+  thorForgetTimes();
+  thorRefreshPlayed();
+  thorLivePlaytime(false);
+  if(typeof window.cloudSyncSoon === 'function') window.cloudSyncSoon(3000);
+};
 
 // While a game runs, every 30 seconds (5 while a game profile is open) the app looks for new unlocks (see liveCheck in gestures.js), which brings
 // Last Played, Recent unlocks, the Achievement Tracker, your points, the Library and an open profile up to date when
@@ -318,6 +332,7 @@ function thorLivePlaytime(withRa){
   if(!card || !backdrop || !backdrop.classList.contains('open')) return;
   const info = thorViewingInfo;
   if(info && card.querySelector('#manual-playtime-val')) thorFillPlaytime(card, info.title || '', info.console || '');
+  if(typeof card.refreshPlayLog === 'function') card.refreshPlayLog();
   const valEl = card.querySelector('#modal-playtime-val');
   const idText = card.dataset.gameId;
   if(!valEl || !idText) return;

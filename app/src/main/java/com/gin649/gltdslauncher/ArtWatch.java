@@ -81,6 +81,7 @@ final class ArtWatch {
     private static void begin(Context context, String emulatorPackage, String timeKey, boolean isGame) {
         // a game left with Home in another emulator is done now that something else is started: close that one
         stop(left && !String.valueOf(emulatorPackage).equals(pkg));
+        recover(context, false); // what the last one still misses
         if (emulatorPackage == null || emulatorPackage.isEmpty()) return;
         Context c = context.getApplicationContext();
         if (!hasUsageAccess(c)) return;
@@ -101,9 +102,95 @@ final class ArtWatch {
         sawEmulator = false;
         lastForegroundPkg = "";
         active = true;
+        if (playKey != null) Playtime.beginSession(c, playKey, pkg, startedAtWall, 0);
         MainActivity.lockForGame(true);
         MAIN.postDelayed(TICK, POLL_MS);
     }
+
+    // --- Time the checks missed ---
+    // A game that covers both screens (Alpine puts a companion on the bottom one) leaves the tracker nowhere on screen.
+    // Android then pauses it, and may close it to free memory, so the checks stop for as long as you play. When the
+    // tracker is back, what is missing is taken from Android's own record of what was on screen (see ScreenTime).
+
+    /** Adds what the checks missed of the running session. Only looks when there is a hole of some size. */
+    private static void catchUp() {
+        if (!active || !game || app == null) return;
+        long now = System.currentTimeMillis();
+        if (now - startedAtWall - sessionMs < 15000) return;
+        ScreenTime.Result r = ScreenTime.read(app, pkg, startedAtWall, now, true);
+        if (r == null || r.ms - sessionMs < 5000) return;
+        addPlay(r.ms - sessionMs);
+        Playtime.flush(app);
+        MainActivity.timeAdded();
+    }
+
+    /** The tracker is on screen again. */
+    static synchronized void cameBack(Context context) {
+        if (active) catchUp();
+        else recover(context, true);
+    }
+
+    /**
+     * Closes off the last session: adds what wasn't counted, because Android had closed the tracker or because the
+     * checks had ended too early. If the game is still on the top screen, it is watched again (watch: false = don't).
+     */
+    static synchronized void recover(Context context, boolean watch) {
+        if (active) return;
+        Context c = context.getApplicationContext();
+        Playtime.Session s = Playtime.session(c);
+        if (s == null || !hasUsageAccess(c)) return;
+        long now = System.currentTimeMillis();
+        long end = Math.min(now, s.start + MAX_WATCH_MS);
+        ScreenTime.Result r = now < s.start ? null : ScreenTime.read(c, s.pkg, s.start, end, true);
+        if (r == null) {
+            if (now < s.start) Playtime.endSession(c); // the clock was set back
+            return;
+        }
+        long missed = r.ms - s.counted;
+        long counted = s.counted;
+        if (missed >= 5000) {
+            Playtime.beginSession(c, s.key, s.pkg, s.start, s.counted);
+            Playtime.add(c, s.key, missed);
+            Playtime.flush(c);
+            counted += missed;
+            Prefs.touched();
+            MainActivity.timeAdded();
+        }
+        if (now > end || (r.ended && now - r.endedAt > ScreenTime.AGAIN_MS)) {
+            Playtime.endSession(c);
+            return;
+        }
+        // On one screen the record is enough. On two, the controller, the screen and the unlock checks need the watch.
+        if (!watch || r.showing.isEmpty() || ArtActivity.resumed || DisplayPicker.artDisplayId(c) < 0) return;
+        app = c;
+        pkg = s.pkg;
+        playKey = s.key;
+        homeApp = findHomeApp(c);
+        startedAtWall = s.start;
+        startedAtElapsed = SystemClock.elapsedRealtime() - (now - s.start);
+        lastTickElapsed = SystemClock.elapsedRealtime();
+        sessionMs = counted;
+        game = true;
+        homeAt = 0;
+        emulatorAt = 0;
+        sawCovered = true;
+        goneStreak = 0;
+        shown.clear();
+        for (String cls : r.showing) shown.put(cls, Boolean.TRUE);
+        sawEmulator = true;
+        lastForegroundPkg = "";
+        active = true;
+        Playtime.beginSession(c, playKey, pkg, startedAtWall, counted);
+        MainActivity.lockForGame(true);
+        MAIN.postDelayed(TICK, POLL_MS);
+    }
+
+    private static final Runnable LOOK_AGAIN = new Runnable() {
+        @Override
+        public void run() {
+            if (app != null) recover(app, true);
+        }
+    };
 
     /** The emulator the running game was started in, or null when no game started from here is running. */
     static synchronized String runningPackage() {
@@ -300,6 +387,7 @@ final class ArtWatch {
         if (!active || !left || which != session) return;
         boolean art = ArtActivity.resumed;
         stop(false);
+        Playtime.endSession(app);
         if (art) ScreenSwap.toMenuLayout(app);
         else ScreenSwap.forget();
     }
@@ -318,6 +406,7 @@ final class ArtWatch {
 
     private static void stop(boolean backHome) {
         if (active) endedAt = android.os.SystemClock.elapsedRealtime();
+        catchUp();
         if (active && app != null) Playtime.flush(app);
         if (active) Prefs.touched(); // the time played goes in the cloud copy
         if (active) MainActivity.lockForGame(false);
@@ -369,6 +458,9 @@ final class ArtWatch {
             if (sawCovered || age > NO_TAKEOVER_MS) {
                 stop(sawCovered);
                 ScreenSwap.toMenuLayout(app); // "Tracker on top screen": back to the menu layout
+                // The art can show for a moment between two screens of one game, so look once more whether it's gone
+                MAIN.removeCallbacks(LOOK_AGAIN);
+                MAIN.postDelayed(LOOK_AGAIN, 5000);
                 return;
             }
             MAIN.postDelayed(TICK, POLL_MS);
@@ -379,7 +471,9 @@ final class ArtWatch {
         long nowE = SystemClock.elapsedRealtime();
         long delta = nowE - lastTickElapsed;
         lastTickElapsed = nowE;
-        if (delta > POLL_MS * 4) delta = POLL_MS; // a long gap means the device was asleep, not that you played
+        // A long gap: the device was asleep, or Android had paused the tracker while you played. catchUp tells which.
+        boolean gap = delta > POLL_MS * 4;
+        if (gap) delta = POLL_MS;
         if (age < GRACE_MS) {
             addPlay(delta);
             MAIN.postDelayed(TICK, POLL_MS);
@@ -389,6 +483,7 @@ final class ArtWatch {
         if (gameOnScreen()) {
             goneStreak = 0;
             addPlay(delta);
+            if (gap) catchUp();
         } else {
             goneStreak++;
         }
@@ -402,6 +497,7 @@ final class ArtWatch {
         // back only when the game closed to the home screen or to a frontend.
         boolean other = otherAppInFront();
         stop(!other && closeEmulator);
+        Playtime.endSession(app); // this one is done: the emulator being opened again later is not this game
         if (!other) {
             ScreenSwap.toMenuLayout(app);
             TopPanel.bringArtFront();
@@ -460,6 +556,60 @@ final class ArtWatch {
     private static void addPlay(long ms) {
         if (ms > 0) sessionMs += ms;
         if (playKey != null && app != null) Playtime.add(app, playKey, ms);
+    }
+
+    /**
+     * Once after the update that brought the above: time in ports played over the last days that was never counted.
+     * The page knows when each port was started: [{i: port id, n: name, p: package, s: start ms}]. A port's time is only
+     * ever raised, to what Android's record says it was at least. Returns false when it has to be asked again later.
+     */
+    static boolean fillPorts(final Context context, String json) {
+        final Context c = context.getApplicationContext();
+        if (Prefs.getInt(c, "portTimeFilledV1", 0) == 1) return true;
+        if (!hasUsageAccess(c)) return false;
+        synchronized (ArtWatch.class) {
+            if (active || Playtime.session(c) != null) return false;
+        }
+        boolean any = false;
+        try {
+            org.json.JSONArray list = new org.json.JSONArray(json);
+            long now = System.currentTimeMillis();
+            // per app: when it was started, and as which port
+            Map<String, java.util.TreeMap<Long, String>> ports = new HashMap<String, java.util.TreeMap<Long, String>>();
+            for (int i = 0; i < list.length(); i++) {
+                org.json.JSONObject o = list.getJSONObject(i);
+                long s = o.optLong("s", 0);
+                String id = o.optString("i", "");
+                if (id.isEmpty() || s > now || now - s > 10L * 24 * 60 * 60 * 1000) continue;
+                String pk = Ports.installedPackage(c, id, o.optString("n", ""), o.optString("p", ""));
+                if (pk.isEmpty()) continue;
+                if (!ports.containsKey(pk)) ports.put(pk, new java.util.TreeMap<Long, String>());
+                ports.get(pk).put(s, id);
+            }
+            Map<String, Long> total = new HashMap<String, Long>();
+            for (Map.Entry<String, java.util.TreeMap<Long, String>> e : ports.entrySet()) {
+                for (Map.Entry<Long, String> one : e.getValue().entrySet()) {
+                    long s = one.getKey();
+                    Long next = e.getValue().higherKey(s); // started again: from there on it is that session's time
+                    long to = Math.min(next == null ? now : next, s + MAX_WATCH_MS);
+                    ScreenTime.Result r = ScreenTime.read(c, e.getKey(), s, to, true);
+                    if (r == null) return false;
+                    Long before = total.get(one.getValue());
+                    total.put(one.getValue(), (before == null ? 0 : before) + r.ms);
+                }
+            }
+            for (Map.Entry<String, Long> e : total.entrySet()) {
+                if (Playtime.atLeast(c, Ports.timeKey(e.getKey()), e.getValue())) any = true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        Prefs.putInt(c, "portTimeFilledV1", 1);
+        if (any) {
+            Prefs.touched();
+            MainActivity.timeAdded();
+        }
+        return true;
     }
 
     /** True if the emulator has an activity on screen, or if that can't be told (never guess it closed). */

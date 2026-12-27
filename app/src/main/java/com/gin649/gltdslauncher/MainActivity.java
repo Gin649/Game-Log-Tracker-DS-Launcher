@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
             return;
         }
 
+        // Android closed the tracker while a game ran: add the time it missed, and look after the game again if it still runs
+        ArtWatch.recover(this, true);
         current = this;
         CrashReports.sendIfAuto(getApplicationContext()); // "Always send crash reports" is on: a waiting one goes now
         // The screen is only kept on while a game runs (see gameState); in the menus Android's own screen timeout applies.
@@ -532,6 +534,15 @@ public class MainActivity extends Activity {
         if (a != null) a.runOnUiThread(() -> a.gameState(ArtWatch.gameInFront()));
     }
 
+    /** Time was added to a game afterwards (see ArtWatch.catchUp): the page reads it again. */
+    static void timeAdded() {
+        final MainActivity a = current;
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            if (a.webView != null) a.webView.evaluateJavascript("window.thorTimeAdded&&window.thorTimeAdded()", null);
+        });
+    }
+
     /** A game started (true) or closed (false). */
     void gameState(boolean running) {
         try {
@@ -833,6 +844,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (relaunching) return;
+        ArtWatch.cameBack(this); // time played while Android had the tracker paused, before the page shows it
         releaseControllerIfIdle();
         // Back over another app (Discord, say) while a game runs: Android makes the tracker the app that takes the keys,
         // but the game lock leaves it no window that can. A button press then waits 5 seconds and Android reports the
@@ -1145,6 +1157,7 @@ public class MainActivity extends Activity {
 
     private void ensureArtScreen() {
         if (ArtActivity.alive || SetupActivity.running) return;
+        if (ArtWatch.gameInFront()) return; // the tracker was closed and opened again mid-game: don't cover the game
         int id = DisplayPicker.artDisplayId(this);
         if (id < 0) return;
         Intent i = new Intent(this, ArtActivity.class);

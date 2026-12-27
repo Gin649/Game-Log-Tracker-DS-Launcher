@@ -706,7 +706,20 @@ function savePortSessions(list){
     if(r && r.value) portSessionsCache = JSON.parse(r.value) || [];
   }catch(e){}
   if(!portSessionsCache) portSessionsCache = [];
+  setTimeout(fillPortTime, 4000);
 })();
+// Once, after the update that brought it: the app looks up time played in ports over the last days that it never
+// counted. It knows itself when it's done, and is asked again at the next start when it couldn't yet.
+async function fillPortTime(){
+  const b = window.ThorBridge;
+  if(!b || typeof b.portTimeWanted !== 'function' || !portSessions().length) return;
+  try{ if(!b.portTimeWanted()) return; }catch(e){ return; }
+  let list = null;
+  try{ list = await loadPortsCatalog(); }catch(e){}
+  if(!list || !list.length) return; // which app a port is stands in the list
+  const known = new Map(list.map(p => [p.id, p.package || '']));
+  try{ b.fillPortTime(JSON.stringify(portSessions().map(x => ({ i: x.i || '', n: x.n || '', p: known.get(x.i) || '', s: x.s })))); }catch(e){}
+}
 function portSessionStarted(card, p, gameId){
   if(gameId == null || gameId === '') return;
   const now = Date.now();

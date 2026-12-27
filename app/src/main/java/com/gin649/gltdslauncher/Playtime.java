@@ -19,6 +19,70 @@ final class Playtime {
     private static String waitingKey;
     private static long waitingMs;
 
+    // The session being counted, kept in the same file as the times. If Android closes the tracker while a game runs,
+    // the next start reads it back and adds what wasn't counted (see ArtWatch.recover). It is saved together with the
+    // game's time, so the two always agree on how much of the session is in there.
+    private static final String SESSION = " session"; // a text among the times, so backups leave it out
+    private static String sessKey, sessPkg;
+    private static long sessStart, sessMs;
+
+    static final class Session {
+        String key, pkg;
+        long start;   // when the game was started
+        long counted; // how much of it is in the game's time already
+    }
+
+    private static String sessionText() {
+        try {
+            return new org.json.JSONObject().put("k", sessKey).put("p", sessPkg).put("s", sessStart).put("c", sessMs).toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Time added under this key belongs to this session from now on. */
+    static synchronized void beginSession(Context c, String key, String pkg, long start, long counted) {
+        flush(c);
+        sessKey = key;
+        sessPkg = pkg;
+        sessStart = start;
+        sessMs = counted;
+        p(c).edit().putString(SESSION, sessionText()).apply();
+    }
+
+    static synchronized void endSession(Context c) {
+        flush(c);
+        sessKey = null;
+        p(c).edit().remove(SESSION).apply();
+    }
+
+    /** The last session, when it hasn't been closed off yet; null otherwise. */
+    static synchronized Session session(Context c) {
+        flush(c);
+        try {
+            String t = p(c).getString(SESSION, "");
+            if (t == null || t.isEmpty()) return null;
+            org.json.JSONObject o = new org.json.JSONObject(t);
+            Session s = new Session();
+            s.key = o.getString("k");
+            s.pkg = o.getString("p");
+            s.start = o.getLong("s");
+            s.counted = o.getLong("c");
+            return s;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Raises a time to at least this much. True when that changed it. */
+    static synchronized boolean atLeast(Context c, String key, long ms) {
+        flush(c);
+        SharedPreferences sp = p(c);
+        if (ms <= sp.getLong(key, 0L) + 5000) return false;
+        sp.edit().putLong(key, ms).apply();
+        return true;
+    }
+
     private static SharedPreferences p(Context c) {
         return c.getSharedPreferences("gltplaytime", Context.MODE_PRIVATE);
     }
@@ -77,6 +141,7 @@ final class Playtime {
         if (!key.equals(waitingKey)) flush(c);
         waitingKey = key;
         waitingMs += ms;
+        if (key.equals(sessKey)) sessMs += ms;
         if (waitingMs >= SAVE_EVERY_MS) flush(c);
     }
 
@@ -88,7 +153,9 @@ final class Playtime {
         waitingMs = 0;
         if (key == null || ms <= 0) return;
         SharedPreferences sp = p(c);
-        sp.edit().putLong(key, sp.getLong(key, 0L) + ms).apply();
+        SharedPreferences.Editor ed = sp.edit().putLong(key, sp.getLong(key, 0L) + ms);
+        if (key.equals(sessKey)) ed.putString(SESSION, sessionText());
+        ed.apply();
     }
 
     /** Seconds played so far, the running game's unsaved time included. */

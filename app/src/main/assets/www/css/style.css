@@ -495,6 +495,7 @@
   .pl-btns .btn-primary{flex-grow:1.7}
   .pl-del{color:#e5736b !important}
   .pl-error{color:#e5736b;font-size:0.75rem;margin-bottom:8px}
+  .pl-off{color:var(--gold);font-size:0.78rem;line-height:1.45;margin-bottom:10px}
 
   /* Game Details section: average playtime and the RAWG write-up */
   .gd-wrap{margin-top:10px;background:var(--bg-alt);border:1px solid var(--border);border-radius:6px;padding:12px;}

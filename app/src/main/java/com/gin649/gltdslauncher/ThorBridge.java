@@ -2617,6 +2617,29 @@ final class ThorBridge {
         }
     }
 
+    /** False when Usage Access is off: nothing played here is counted then. */
+    @JavascriptInterface
+    public boolean countsTime() {
+        return ArtWatch.hasUsageAccess(act);
+    }
+
+    /** Should the page call fillPortTime? Not once that has been done, or while Usage Access is off. */
+    @JavascriptInterface
+    public boolean portTimeWanted() {
+        return Prefs.getInt(act, "portTimeFilledV1", 0) != 1 && ArtWatch.hasUsageAccess(act);
+    }
+
+    /** Once, in the background: port time of the last days that was never counted. See ArtWatch.fillPorts. */
+    @JavascriptInterface
+    public void fillPortTime(final String json) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                ArtWatch.fillPorts(act, json == null ? "[]" : json);
+            }
+        }, "port-time").start();
+    }
+
     /** Ports tab: which of these ports are installed, in one go. See Ports.installedMany. */
     @JavascriptInterface
     public String portInstalledMany(String json) {
