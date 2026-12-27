@@ -236,6 +236,7 @@ if(thorBridge){
       if(typeof window.liveCheck === 'function') window.liveCheck();
     }
     if(!running && wasRunning){
+      if(typeof portSecMemo !== 'undefined') portSecMemo.clear(); // a port's last seconds count as well
       if(typeof nowPlaying !== 'undefined') nowPlaying.tick(true); // the game closed: "Last played" and Resume
       thorRefreshPlayed();
       thorAfterGame();
@@ -417,6 +418,13 @@ function thorMatchTitle(title, alts){
 // The time played on this device (for games RetroAchievements has no playtime for), in the profile's Playtime row.
 function thorFillPlaytime(card, title, consoleName){
   try{
+    if(usesPlayLog(consoleName)){ // the play log's total, which has the time in its ports too
+      const gameId = card.dataset.gameId;
+      const mins = playLogTotal(libraryData.find(g => String(g.GameID) === gameId));
+      const val = card.querySelector('#manual-playtime-val');
+      if(val && mins){ val.textContent = playLogTime(mins); val.style.color = 'var(--gold)'; }
+      return;
+    }
     let sec = (thorBridge && thorBridge.playtime) ? Number(thorBridge.playtime(title, consoleName)) : 0;
     if(typeof portSecondsFor === 'function') sec += portSecondsFor(card.dataset.gameId); // and time in its Android ports
     const el = card.querySelector('#manual-playtime-val');

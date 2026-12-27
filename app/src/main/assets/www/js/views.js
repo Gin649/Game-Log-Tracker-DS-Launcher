@@ -119,11 +119,13 @@ function recentWithCustom(games){
   return list.sort((a, b) => t(b) - t(a));
 }
 
-// Time played on this device, from the app's own tracking (RetroAchievements has none for these games).
-// Seconds counted on this device for a game RetroAchievements doesn't track (0 when none, or outside the launcher).
+// Time played, from the app's own tracking (RetroAchievements has none for these games).
+// Seconds for a game RetroAchievements doesn't track: counted on this device, in its Android ports, or added to its play
+// log (0 when none).
 function customPlaySeconds(g){
   try{
-    return devicePlaytimeSec(g.Title, g.ConsoleName);
+    if(usesPlayLog(g.ConsoleName)) return playLogTotal(libraryData.find(x => x.GameID === g.GameID) || g) * 60;
+    return devicePlaytimeSec(g.Title, g.ConsoleName) + (typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0);
   }catch(e){ return 0; }
 }
 
@@ -154,13 +156,11 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) devic
 window.addEventListener('focus', () => devicePtMemo.clear());
 
 function customPlaytimeHtml(g){
-  const portSec = typeof portSecondsFor === 'function' ? portSecondsFor(g.GameID) : 0; // time in its Android ports
-  if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)){ // PS4, PS5, Xbox One, Xbox Series X|S, Switch 2, PC: the hand-kept play log
-    const mins = playLogMinutes(libraryData.find(x => x.GameID === g.GameID)) + Math.floor(portSec / 60);
-    return mins ? `<span class="val" style="color:var(--gold)">${playLogTime(mins)}</span>` : '';
+  const sec = customPlaySeconds(g);
+  if(usesPlayLog(g.ConsoleName)){ // PS4, PS5, Xbox One, Xbox Series X|S, Switch 2, PC: the play log, plus time in its ports
+    return sec ? `<span class="val" style="color:var(--gold)">${playLogTime(sec / 60)}</span>` : '';
   }
   try{
-    const sec = portSec + devicePlaytimeSec(g.Title, g.ConsoleName);
     if(sec >= 30) return `<span class="val" style="color:var(--gold)">${formatDuration({ hours: sec / 3600 })}</span>`;
   }catch(e){}
   return '';

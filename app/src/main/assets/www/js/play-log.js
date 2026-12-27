@@ -1,6 +1,7 @@
 // Play log: for games on consoles with no emulator to count time on (PlayStation 4 and 5, Xbox One, Xbox Series X|S, Nintendo Switch 2, PC),
 // you log each session by hand: the date played and the time in hours and minutes. Sessions are saved with the game.
-// The total is the game's Playtime, and the newest session date decides where it sits in Last Played.
+// The total is the game's Playtime, and the newest session date decides where it sits in Last Played. Time played in one
+// of the game's Android ports is counted by the app itself and is part of the total too.
 
 // Only these systems for now (a PC game is "PC (Microsoft Windows)"; PC Engine and the like are emulated, so they are not here).
 function usesPlayLog(consoleName){
@@ -13,6 +14,20 @@ function playLogSessions(g){
 
 function playLogMinutes(g){
   return playLogSessions(g).reduce((n, s) => n + Number(s.min), 0);
+}
+
+// Minutes counted by the app while one of this game's Android ports was on screen (ports.js).
+function playLogPortMinutes(gameId){
+  return typeof portSecondsFor === 'function' ? Math.floor(portSecondsFor(gameId) / 60) : 0;
+}
+// When one of its ports was last played (ms), 0 when never.
+function playLogPortLast(gameId){
+  if(typeof portSessionsByGame !== 'function') return 0;
+  return (portSessionsByGame().get(String(gameId)) || []).reduce((n, x) => Math.max(n, Number(x.e) || 0), 0);
+}
+// The game's Playtime: the sessions you added plus the time in its ports.
+function playLogTotal(g){
+  return g ? playLogMinutes(g) + playLogPortMinutes(g.GameID) : 0;
 }
 
 function playLogTime(min){
@@ -28,12 +43,21 @@ function playLogDateLabel(dateStr){
 }
 
 function playLogToday(){
-  const n = new Date();
+  return playLogDay(new Date());
+}
+function playLogDay(n){
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
 }
 
 // When the newest session was: a session logged for today counts as now (so it sorts first), an older day as noon that day.
-function playLogLastPlayed(sessions){
+// A port played since then is newer.
+function playLogLastPlayed(sessions, gameId){
+  const port = playLogPortLast(gameId);
+  const logged = playLogLastSession(sessions);
+  if(!port) return logged;
+  return logged && new Date(logged).getTime() > port ? logged : new Date(port).toISOString();
+}
+function playLogLastSession(sessions){
   if(!sessions.length) return null;
   const newest = sessions.map(s => s.date).sort().pop();
   if(newest === playLogToday()) return new Date().toISOString();
@@ -46,7 +70,7 @@ async function savePlayLog(gameId, sessions){
   return enqueueTask(async () => {
     const idx = libraryData.findIndex(g => g.GameID === gameId);
     if(idx === -1) return;
-    const patch = { playLog: sessions, lastPlayed: playLogLastPlayed(sessions) };
+    const patch = { playLog: sessions, lastPlayed: playLogLastPlayed(sessions, gameId) };
     if(sessions.length && !libraryData[idx].manualStarted && !libraryData[idx].manualBeaten) patch.manualStarted = true;
     libraryData[idx] = { ...libraryData[idx], ...patch };
     const manual = await loadManualGames();
@@ -74,7 +98,7 @@ function setupPlayLogUI(gameId, card, onChange){
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
   const label = () => {
-    const mins = current().reduce((n, s) => n + Number(s.min), 0);
+    const mins = current().reduce((n, s) => n + Number(s.min), 0) + playLogPortMinutes(gameId);
     btn.innerHTML = `<span class="arrow">▸</span> Play log${mins ? ` · ${playLogTime(mins)}` : ''}`;
     btn.classList.toggle('open', panel.style.display !== 'none');
   };
@@ -96,8 +120,11 @@ function setupPlayLogUI(gameId, card, onChange){
 
   const draw = () => {
     const list = current().slice().sort((a, b) => b.date.localeCompare(a.date));
-    const total = list.reduce((n, s) => n + Number(s.min), 0);
-    const rows = list.map(s => `
+    const inPorts = playLogPortMinutes(gameId);
+    const total = list.reduce((n, s) => n + Number(s.min), 0) + inPorts;
+    const rows = (inPorts ? `
+      <div class="pl-row"><span class="pl-date">In Android ports (counted for you)</span><span class="pl-time">${playLogTime(inPorts)}</span></div>` : '')
+      + list.map(s => `
       <div class="pl-row"><span class="pl-date">${playLogDateLabel(s.date)}</span><span class="pl-time">${playLogTime(s.min)}</span>
       <button class="pl-edit" type="button" data-id="${s.id}">Edit</button></div>`).join('');
     const editSession = editing ? list.find(s => s.id === editing) : null;

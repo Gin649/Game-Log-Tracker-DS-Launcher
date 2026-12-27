@@ -832,6 +832,7 @@ function withPortTime(gameId, est){
 
 // Coming back to the app (after a game, or the next morning): look for the day's new list if it's due.
 document.addEventListener('visibilitychange', () => {
+  if(!document.hidden) portSecMemo.clear(); // and show the time just played in a port
   if(document.hidden || !portsCatalog) return;
   if(portsCopyIsDue(portsAskedAt)) refreshPortsIfChanged();
 });

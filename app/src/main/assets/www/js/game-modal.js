@@ -345,14 +345,17 @@ function renderCustomGameModal(gameId, local, card){
   const showPlayLog = () => {
     if(!usesPlayLog(local.ConsoleName)) return;
     const fresh = libraryData.find(g => g.GameID === gameId) || local;
-    const mins = playLogMinutes(fresh);
+    const mins = playLogTotal(fresh);
     const ptEl = card.querySelector('#manual-playtime-val');
     if(ptEl){ ptEl.textContent = mins ? playLogTime(mins) : '—'; ptEl.style.color = mins ? 'var(--gold)' : 'var(--muted)'; }
     const lastRow = card.querySelector('#manual-last-row');
     const sessions = playLogSessions(fresh);
     if(lastRow){
-      lastRow.style.display = sessions.length ? '' : 'none';
-      if(sessions.length) card.querySelector('#manual-last-val').textContent = playLogDateLabel(sessions.map(s => s.date).sort().pop());
+      const days = sessions.map(s => s.date);
+      const port = playLogPortLast(gameId);
+      if(port) days.push(playLogDay(new Date(port)));
+      lastRow.style.display = days.length ? '' : 'none';
+      if(days.length) card.querySelector('#manual-last-val').textContent = playLogDateLabel(days.sort().pop());
     }
     // the first logged session ticks Now Playing
     if(fresh.manualStarted && !local.manualStarted){
