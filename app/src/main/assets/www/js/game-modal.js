@@ -352,8 +352,8 @@ function renderCustomGameModal(gameId, local, card){
     const sessions = playLogSessions(fresh);
     if(lastRow){
       const days = sessions.map(s => s.date);
-      const port = playLogPortLast(gameId);
-      if(port) days.push(playLogDay(new Date(port)));
+      const app = playLogAppLast(gameId);
+      if(app) days.push(playLogDay(new Date(app)));
       lastRow.style.display = days.length ? '' : 'none';
       if(days.length) card.querySelector('#manual-last-val').textContent = playLogDateLabel(days.sort().pop());
     }

@@ -601,7 +601,10 @@
   "ra": [
    "Nintendo Switch 2"
   ],
-  "core": ""
+  "core": "",
+  "standalones": [
+   "alpine"
+  ]
  },
  {
   "folder": "wiiu",

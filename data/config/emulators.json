@@ -291,6 +291,22 @@
   "optIn": true
  },
  {
+  "id": "alpine",
+  "label": "Alpine",
+  "packages": [
+   "dev.nxnative.android.thormesh"
+  ],
+  "labels": [],
+  "activity": "dev.nxnative.android.thormesh.Launch",
+  "action": "android.intent.action.VIEW",
+  "data": "none",
+  "clearTask": true,
+  "extras": {
+   "game": "%ROM%"
+  },
+  "optIn": true
+ },
+ {
   "id": "eden_nightly",
   "label": "Eden Nightly",
   "packages": [

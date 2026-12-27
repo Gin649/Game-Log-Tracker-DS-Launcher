@@ -67,7 +67,7 @@ function preRaFor(gameId){
 }
 // Minutes played so far on a game tracked by hand: its play log, or the time counted on this device.
 function customMinutesPlayed(g){
-  if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)) return playLogMinutes(g);
+  if(typeof usesPlayLog === 'function' && usesPlayLog(g.ConsoleName)) return playLogMinutes(g) + playLogDeviceMinutes(g);
   try{
     const sec = typeof devicePlaytimeSec === 'function' ? devicePlaytimeSec(g.Title, g.ConsoleName) : 0;
     return Math.round((sec || 0) / 60);

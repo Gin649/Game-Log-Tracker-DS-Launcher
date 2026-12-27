@@ -9,7 +9,7 @@
 window.HELP_GUIDE = {
   // One more each time the guide describes something the released app doesn't have yet. The app ignores a copy from the
   // website with a lower number than its own (help.js).
-  rev: 4,
+  rev: 5,
   title: 'Game Log Tracker',
   subtitle: 'Instruction Booklet',
   chapters: [
@@ -466,7 +466,9 @@ window.HELP_GUIDE = {
     { h: 'Play log', html: `
       <p>For games on consoles with no emulator to count time (PlayStation 4 and 5, Xbox One, Xbox Series X|S,
       Nintendo Switch 2 and PC), open <b>Play log</b> and add each session by hand: the date played and the time in hours and minutes.
-      The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>` },
+      The total becomes the game's playtime, and your newest session decides where it shows in Last Played.</p>
+      <p>Don't add time you played from this app. An Android port, or a Switch 2 game played in Alpine, is counted for you
+      and has its own line in the Play log.</p>` },
     { h: 'Save Manager', html: `
       <p>The last section of a game's profile looks after the game's <b>in-game save</b> (the one you make in the
       game's own menu). It works with <b>RetroArch</b>, <b>WatermelonDS</b>, <b>melonDS</b>, <b>Joey64</b>,
@@ -705,8 +707,10 @@ window.HELP_GUIDE = {
     { h: 'Supported emulators', html: `
       <p>RetroArch and its cores cover most systems. These standalone emulators are supported as well:</p>
       <p class="hp-cols">Dolphin · Dolphin CS · DuckStation · ARMSX1 · PPSSPP · Mupen64Plus AE · Joey64 · Xnes3D+ · ARMSX2 · ARMSX2 Nightly ·
-      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · WatermelonU · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
+      NetherSX2 / AetherSX2 · WatermelonDS · melonDS · Azahar · Azahar RF · Eden · Eden Nightly · Peanuts Native · Kenji-NX · Citron · Eden Duo · Alpine · MAME4droid · Redream · Yaba Sanshiro 2 · Cemu · WatermelonU · Cidemu · Vita3K · Vita3K+ · hakuX · X1 BOX · ARMSX3 ·
       XenDroid · X360 Mobile · aPS3e · Flycast · GBA DS</p>
+      <p><b>Alpine</b> (Switch 2) is only used once you pick it, here or with the arrow on the end of Play. It reads
+      <b>.nup</b> and <b>.nsp</b> files, not .xci, and each game has to be prepared in Alpine once before it starts from here.</p>
       <p>The <b>Emulators</b> page in Launcher Settings only lists the systems you have ROMs for, each with the
       emulators and RetroArch cores that are installed. If both the 64-bit and 32-bit RetroArch are installed, each
       system can use either one.</p>

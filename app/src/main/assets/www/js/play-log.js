@@ -1,7 +1,8 @@
 // Play log: for games on consoles with no emulator to count time on (PlayStation 4 and 5, Xbox One, Xbox Series X|S, Nintendo Switch 2, PC),
 // you log each session by hand: the date played and the time in hours and minutes. Sessions are saved with the game.
 // The total is the game's Playtime, and the newest session date decides where it sits in Last Played. Time played in one
-// of the game's Android ports is counted by the app itself and is part of the total too.
+// of the game's Android ports, or in an emulator started from here (Alpine for Switch 2), is counted by the app itself
+// and is part of the total too.
 
 // Only these systems for now (a PC game is "PC (Microsoft Windows)"; PC Engine and the like are emulated, so they are not here).
 function usesPlayLog(consoleName){
@@ -20,14 +21,20 @@ function playLogMinutes(g){
 function playLogPortMinutes(gameId){
   return typeof portSecondsFor === 'function' ? Math.floor(portSecondsFor(gameId) / 60) : 0;
 }
-// When one of its ports was last played (ms), 0 when never.
-function playLogPortLast(gameId){
-  if(typeof portSessionsByGame !== 'function') return 0;
-  return (portSessionsByGame().get(String(gameId)) || []).reduce((n, x) => Math.max(n, Number(x.e) || 0), 0);
+// Minutes counted by the app while the game's own ROM was played in an emulator on this device.
+function playLogDeviceMinutes(g){
+  return g && typeof devicePlaytimeSec === 'function' ? Math.floor(devicePlaytimeSec(g.Title, g.ConsoleName) / 60) : 0;
 }
-// The game's Playtime: the sessions you added plus the time in its ports.
+// When it was last played from this app, in a port or an emulator (ms), 0 when never.
+function playLogAppLast(gameId){
+  const port = typeof portSessionsByGame !== 'function' ? 0
+    : (portSessionsByGame().get(String(gameId)) || []).reduce((n, x) => Math.max(n, Number(x.e) || 0), 0);
+  const started = typeof thorLaunchTimes === 'function' ? Date.parse(thorLaunchTimes()[String(gameId)] || '') || 0 : 0;
+  return Math.max(port, started);
+}
+// The game's Playtime: the sessions you added plus the time the app counted.
 function playLogTotal(g){
-  return g ? playLogMinutes(g) + playLogPortMinutes(g.GameID) : 0;
+  return g ? playLogMinutes(g) + playLogPortMinutes(g.GameID) + playLogDeviceMinutes(g) : 0;
 }
 
 function playLogTime(min){
@@ -50,12 +57,12 @@ function playLogDay(n){
 }
 
 // When the newest session was: a session logged for today counts as now (so it sorts first), an older day as noon that day.
-// A port played since then is newer.
+// Played from this app since then (a port or an emulator) is newer.
 function playLogLastPlayed(sessions, gameId){
-  const port = playLogPortLast(gameId);
+  const app = playLogAppLast(gameId);
   const logged = playLogLastSession(sessions);
-  if(!port) return logged;
-  return logged && new Date(logged).getTime() > port ? logged : new Date(port).toISOString();
+  if(!app) return logged;
+  return logged && new Date(logged).getTime() > app ? logged : new Date(app).toISOString();
 }
 function playLogLastSession(sessions){
   if(!sessions.length) return null;
@@ -94,11 +101,12 @@ function setupPlayLogUI(gameId, card, onChange){
   if(!btn || !panel) return;
   let editing = null; // id of the session being edited, '' for a new one
 
-  const current = () => playLogSessions(libraryData.find(g => g.GameID === gameId) || {});
+  const game = () => libraryData.find(g => g.GameID === gameId) || {};
+  const current = () => playLogSessions(game());
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
   const label = () => {
-    const mins = current().reduce((n, s) => n + Number(s.min), 0) + playLogPortMinutes(gameId);
+    const mins = current().reduce((n, s) => n + Number(s.min), 0) + playLogPortMinutes(gameId) + playLogDeviceMinutes(game());
     btn.innerHTML = `<span class="arrow">▸</span> Play log${mins ? ` · ${playLogTime(mins)}` : ''}`;
     btn.classList.toggle('open', panel.style.display !== 'none');
   };
@@ -121,8 +129,11 @@ function setupPlayLogUI(gameId, card, onChange){
   const draw = () => {
     const list = current().slice().sort((a, b) => b.date.localeCompare(a.date));
     const inPorts = playLogPortMinutes(gameId);
-    const total = list.reduce((n, s) => n + Number(s.min), 0) + inPorts;
-    const rows = (inPorts ? `
+    const onDevice = playLogDeviceMinutes(game());
+    const total = list.reduce((n, s) => n + Number(s.min), 0) + inPorts + onDevice;
+    const rows = (onDevice ? `
+      <div class="pl-row"><span class="pl-date">On this device (counted for you)</span><span class="pl-time">${playLogTime(onDevice)}</span></div>` : '')
+      + (inPorts ? `
       <div class="pl-row"><span class="pl-date">In Android ports (counted for you)</span><span class="pl-time">${playLogTime(inPorts)}</span></div>` : '')
       + list.map(s => `
       <div class="pl-row"><span class="pl-date">${playLogDateLabel(s.date)}</span><span class="pl-time">${playLogTime(s.min)}</span>
