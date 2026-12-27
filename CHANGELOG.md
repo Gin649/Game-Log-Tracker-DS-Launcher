@@ -2,6 +2,14 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.5.6 (coming soon)
+
+### Added
+- The Play log says so when Usage Access is off and your time isn't being counted.
+
+### Fixed
+- Time wasn't counted while a game covered both screens (DS, 3DS and some ports), or on single-screen devices, if Android paused or closed the app in the background. It's now filled in when you come back, and ports you played in the last 10 days are checked once for missing time.
+
 ## v1.5.5
 
 ### Added
