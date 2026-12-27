@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.5.5 (coming soon)
+## v1.5.5
 
 ### Added
 - Switch 2 games have their own start-up screen and sound, and a red cartridge when no cartridge picture is found. Switch 2 ports get the start-up screen too.
