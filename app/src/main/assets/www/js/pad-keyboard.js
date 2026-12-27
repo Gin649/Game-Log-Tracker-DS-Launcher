@@ -24,6 +24,9 @@
     ['[', ']', '{', '}', '|', '\\', '^', '`', '-', '.'],
   ];
   const BOTTOM = ['{shift}', '{sym}', '{space}', '{del}', '{done}'];
+  // A box that only takes a number (the Play log's hours and minutes) gets just the digits. Any other character
+  // makes the browser empty such a box, so a letter or a space would wipe what was typed.
+  const DIGITS = [LETTERS[0], ['{del}', '{done}']];
   // What holding a key offers
   const ACCENTS = {
     a: 'áàâäãåæ', e: 'éèêë', i: 'íìîï', o: 'óòôöõøœ', u: 'úùûü', c: 'ç', n: 'ñ', y: 'ýÿ', s: 'ß',
@@ -41,13 +44,16 @@
   root.innerHTML = `
     <div class="pkb-preview"><span class="pkb-text"></span><span class="pkb-caret"></span></div>
     <div class="pkb-keys"></div>
-    <div class="pkb-help"><span class="hk">B</span> type (hold: é) <span class="hk">A</span> delete <span class="hk">X</span> space
-      <span class="hk">Y</span> capitals <span class="hk">R2</span> symbols <span class="hk">L1</span><span class="hk">R1</span> cursor <span class="hk">Start</span> done</div>`;
+    <div class="pkb-help"></div>`;
+  const HELP = `<span class="hk">B</span> type (hold: é) <span class="hk">A</span> delete <span class="hk">X</span> space
+      <span class="hk">Y</span> capitals <span class="hk">R2</span> symbols <span class="hk">L1</span><span class="hk">R1</span> cursor <span class="hk">Start</span> done`;
+  const HELP_DIGITS = '<span class="hk">B</span> type <span class="hk">A</span> delete <span class="hk">Start</span> done';
   document.body.appendChild(root);
   const keysEl = root.querySelector('.pkb-keys');
   const textEl = root.querySelector('.pkb-text');
+  const helpEl = root.querySelector('.pkb-help');
 
-  let input = null, row = 1, col = 0, caps = false, sym = false, savedMode = null, onClose = null;
+  let input = null, row = 1, col = 0, caps = false, sym = false, digits = false, savedMode = null, onClose = null;
   let accent = null;            // the accents shown: { list, i, el }
   let holdTimer = 0, holding = null, confirmName = 'a';
   const accentsOf = (k) => (k && k.length === 1 && ACCENTS[k]) ? [...ACCENTS[k]].map(c => caps ? c.toUpperCase() : c) : null;
@@ -126,6 +132,7 @@
   const del = () => edit((v, p) => p > 0 ? { v: v.slice(0, p - 1) + v.slice(p), p: p - 1 } : { v, p });
 
   function press(k){
+    if(digits && !/^(\d|\{del\}|\{done\})$/.test(k)) return; // the space, capitals and symbols buttons do nothing here
     if(k === '{shift}'){ caps = !caps; draw(); return; }
     if(k === '{sym}'){ sym = !sym; ROWS = [...(sym ? SYMBOLS : LETTERS), BOTTOM]; draw(); return; }
     if(k === '{space}'){ type(' '); return; }
@@ -171,7 +178,10 @@
     el.setAttribute('inputmode', 'none');
     try{ el.focus({ preventScroll: true }); }catch(e){ el.focus(); }
     setCaret(el.value.length);
-    caps = false; sym = false; ROWS = [...LETTERS, BOTTOM]; row = 1; col = 0;
+    caps = false; sym = false; digits = el.type === 'number';
+    ROWS = digits ? DIGITS : [...LETTERS, BOTTOM];
+    row = digits ? 0 : 1; col = 0;
+    helpEl.innerHTML = digits ? HELP_DIGITS : HELP;
     draw();
     preview();
     root.classList.add('open');
