@@ -199,9 +199,11 @@ const clubs = (function(){
   };
   function localFor(g, anyVersion){
     // a game that isn't on RetroAchievements (a PC game): the one you added by hand with the same title
+    // (or one RetroAchievements lists with no achievements, which you mark beaten yourself the same way)
     if(!g.raId){
       const keys = new Set([g.title, ...g.altTitles].map(titleKey).filter(Boolean));
-      return libraryData.find(x => x.customConsole && keys.has(titleKey(x.Title))) || null;
+      return libraryData.find(x => x.customConsole && keys.has(titleKey(x.Title)))
+        || libraryData.find(x => isNoSetGame(x) && keys.has(titleKey(x.Title))) || null;
     }
     const own = g.raId ? libraryData.find(x => x.GameID === g.raId) : null;
     if(!anyVersion) return own;
@@ -224,7 +226,7 @@ const clubs = (function(){
       const earned = hc ? Number(local.NumAwardedHardcore || 0) : Number(local.NumAwarded || 0);
       // a game tracked by hand is Beaten when you mark it, and In progress once Now Playing is ticked
       const award = !isGameAwarded(local) ? null : local.customConsole ? { label: 'Beaten' } : awardInfo(local.HighestAwardKind, local.GameID);
-      if(local.customConsole && !award && local.manualStarted && !earned){
+      if(!award && !earned && (local.customConsole ? local.manualStarted : noSetStarted(local.GameID))){
         right = '<span class="pill pill-teal">In progress</span>';
       }
       // where you are with it: Beaten or Mastered, In progress, or Backlog

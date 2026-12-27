@@ -71,7 +71,7 @@ function awardCountsInMode(kind, gameId){
 
 // Label and color class for a game's award in the current mode, or null when it has none.
 function awardInfo(kind, gameId){
-  if(!awardCountsInMode(kind, gameId)) return null;
+  if(!awardCountsInMode(kind, gameId)) return gameId != null && noSetBeaten(gameId) ? { label: 'Beaten', cls: 'pill-teal' } : null;
   if(portCasualAward(kind, gameId)){
     return kind === 'completed' ? { label: 'Mastered (casual)', cls: 'pill-teal' } : { label: 'Beaten (casual)', cls: 'pill-teal' };
   }
@@ -913,14 +913,14 @@ function pressBacklogSort(k){
 // Whether a game shows as done in the current mode (the same rule awardPill() uses).
 function isGameAwarded(g){
   if(g.customConsole) return !!g.manualBeaten;
-  return awardCountsInMode(g.HighestAwardKind, g.GameID);
+  return awardCountsInMode(g.HighestAwardKind, g.GameID) || noSetBeaten(g.GameID);
 }
 
 // A manually added RA game stays in the Backlog until RA reports progress; a non-RA game until
 // "Now Playing" is ticked. Beaten without started counts as started (older saves).
 function isBacklogGame(g){
   if(g.manual !== true) return false;
-  if(!g.customConsole) return true;
+  if(!g.customConsole) return !noSetStarted(g.GameID); // a game with no set leaves when you tick Now Playing or beat it
   const started = g.manualStarted === true || g.manualBeaten === true;
   return !started;
 }
@@ -1303,7 +1303,7 @@ function renderByYear(){
     return awardCountsInMode(g.HighestAwardKind, g.GameID);
   });
   const manualBeaten = libraryData.filter(g =>
-    g.customConsole && g.manualBeaten && g.manualBeatenDate &&
+    (g.customConsole ? g.manualBeaten && g.manualBeatenDate : noSetBeaten(g.GameID) && noSetMark(g.GameID).beatenDate) &&
     (systemFilter === 'All' || barConsole(g.ConsoleName, g) === systemFilter)
   );
   const done = [...raBeaten, ...manualBeaten];
@@ -1317,8 +1317,8 @@ function renderByYear(){
   const byYear = {};
   done.forEach(g => {
     let year;
-    if(g.customConsole){
-      const d = parseLocalDay(g.manualBeatenDate);
+    if(g.customConsole || noSetBeaten(g.GameID)){
+      const d = parseLocalDay(g.customConsole ? g.manualBeatenDate : noSetMark(g.GameID).beatenDate);
       if(!d) return;
       year = d.getFullYear();
     }else{

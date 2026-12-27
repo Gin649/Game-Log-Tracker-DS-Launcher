@@ -153,6 +153,36 @@ function updateManualBeatenStatus(gameId, beaten, dateStr){
 }
 // "Now Playing" is ticked while you're playing a non-RA game, which puts it in the library. A beaten game is in the
 // library either way, so beating it unticks Now Playing (tick it again when you replay it).
+// Now Playing and Mark as beaten on a game RetroAchievements lists with no achievements. They work like the ones on
+// a game tracked by hand: beating it unticks Now Playing, and unticking the beat puts it back to playing.
+function wireNoSetMarks(card, gameId, statusHtml){
+  const started = card.querySelector('#noset-started-checkbox');
+  const beaten = card.querySelector('#noset-beaten-checkbox');
+  const dateWrap = card.querySelector('#noset-beaten-date-wrap');
+  const dateInput = card.querySelector('#noset-beaten-date');
+  if(!started || !beaten) return;
+  const refresh = () => {
+    const el = card.querySelector('#noset-status-val');
+    if(el) el.innerHTML = statusHtml();
+  };
+  started.addEventListener('change', async () => {
+    await saveNoSetMark(gameId, { started: started.checked });
+    refresh();
+  });
+  beaten.addEventListener('change', async () => {
+    dateWrap.style.display = beaten.checked ? 'block' : 'none';
+    if(beaten.checked && !dateInput.value) dateInput.value = playLogToday(); // today here, not in UTC
+    started.checked = !beaten.checked;
+    await saveNoSetMark(gameId, { started: !beaten.checked, beaten: beaten.checked, beatenDate: beaten.checked ? (dateInput.value || null) : null });
+    refresh();
+  });
+  dateInput.addEventListener('change', async () => {
+    if(!beaten.checked) return;
+    await saveNoSetMark(gameId, { beatenDate: dateInput.value || null });
+    refresh();
+  });
+}
+
 function updateManualStartedStatus(gameId, started){
   return updateManualGame(gameId, { manualStarted: started });
 }
@@ -577,6 +607,15 @@ async function openGameModal(gameId, opts){
     ? formatBeatenDate(parseRADate(local.HighestAwardDate)) : '';
 
   const preRa = preRaFor(gameId); // what it had while it was tracked by hand, if it ever was
+  // RA lists the game but has no achievements for it, so it can never report a beat: you mark it yourself
+  const noSet = !totalAch && !!local && !local.customConsole;
+  const mark = (noSet && noSetMark(gameId)) || {};
+  const noSetStatus = () => {
+    const m = noSetMark(gameId) || {};
+    if(m.beaten) return heroStatusHtml('Beaten', '', formatManualBeatenDate(m.beatenDate));
+    const played = m.started || !local.manual || Number(estHoursCache[gameId] && estHoursCache[gameId].hours) > 0;
+    return heroStatusHtml(played ? 'In progress' : 'Not started', 'muted');
+  };
   const raUrl = `https://retroachievements.org/game/${gameId}`;
   const hltbUrl = `https://howlongtobeat.com/?q=${encodeURIComponent(title)}`;
 
@@ -584,8 +623,8 @@ async function openGameModal(gameId, opts){
   card.dataset.gameId = gameId;
   card.querySelector('.modal-body').innerHTML = `
       ${profileHeroHtml({
-        title, console: console_,
-        statusHtml: (() => {
+        title, console: console_, statusId: noSet ? 'noset-status-val' : '',
+        statusHtml: noSet ? noSetStatus() : (() => {
           const award = awardInfo(awardKind, gameId);
           if(award) return heroStatusHtml(award.label, award.cls === 'pill-gold' ? 'gold' : '', raBeatenDateLabel, preRaStar(gameId));
           // played counts too: a game in the Library (not the Backlog) is one RetroAchievements has seen you play,
@@ -607,6 +646,25 @@ async function openGameModal(gameId, opts){
         ${preRa.minutes ? `<div class="row"><span>Playtime before RetroAchievements</span><span style="color:var(--gold)">${playLogTime(preRa.minutes)}</span></div>` : ''}
         ${preRa.beaten ? `<div class="row pre-ra-note"><span>* Beaten${formatManualBeatenDate(preRa.beatenDate) ? ' on ' + formatManualBeatenDate(preRa.beatenDate) : ''}, before it was tracked on RetroAchievements.</span></div>` : ''}
       </div>` : ''}
+
+      ${noSet ? `
+      <div class="field" style="text-align:left;margin-bottom:14px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-family:inherit; font-size:0.8125rem; color:var(--text);">
+          <input type="checkbox" id="noset-started-checkbox" ${mark.started ? 'checked' : ''} style="width:16px;height:16px;">
+          <span>Now Playing</span>
+        </label>
+      </div>
+      <div class="field" style="text-align:left;margin-bottom:14px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-family:inherit; font-size:0.8125rem; color:var(--text);">
+          <input type="checkbox" id="noset-beaten-checkbox" ${mark.beaten ? 'checked' : ''} style="width:16px;height:16px;">
+          <span>Mark as beaten</span>
+        </label>
+        <div id="noset-beaten-date-wrap" style="margin-top:10px; ${mark.beaten ? '' : 'display:none;'}">
+          <label>Date beaten</label>
+          <input type="date" id="noset-beaten-date" value="${esc(mark.beatenDate || '')}">
+        </div>
+      </div>
+      ` : ''}
 
       ${thorPlayButtonHtml()}
 
@@ -650,6 +708,7 @@ async function openGameModal(gameId, opts){
     `;
 
   placeHeroCover(card);
+  if(noSet) wireNoSetMarks(card, gameId, noSetStatus);
   // no achievements yet: a set may be being made for it (claims.js)
   if(!totalAch && typeof showSetInDevelopment === 'function') showSetInDevelopment(card, { raId: gameId, title, console: console_ });
   // An older game's playtime isn't looked up when the app opens, so it's done here, quietly, when you open the game.

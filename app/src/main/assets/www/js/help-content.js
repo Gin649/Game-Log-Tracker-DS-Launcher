@@ -502,7 +502,10 @@ window.HELP_GUIDE = {
       <b>Mark as beaten</b> when you finish it. Beating it unticks Now Playing, and the game stays in your Library marked
       Beaten. Tick Now Playing again if you replay it. Unticking Now Playing on a game you haven't beaten moves it back
       to your Backlog. If the game is added to RetroAchievements later, use
-      <b>Link to RetroAchievements</b> to connect it. Playtime before then is kept.</p>` },
+      <b>Link to RetroAchievements</b> to connect it. Playtime before then is kept.</p>
+      <p>Some games are listed on RetroAchievements but have no achievements yet (they show 0/? in their profile).
+      Those get the same <b>Now Playing</b> and <b>Mark as beaten</b> switches. If RetroAchievements adds a set later,
+      its own beat takes over, and the one you marked shows as a note in the profile.</p>` },
   ]},
 
   // ------------------------------------------------------------------------------------------------------------

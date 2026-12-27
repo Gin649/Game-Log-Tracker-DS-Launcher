@@ -2,6 +2,12 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
+## v1.5.4 (coming soon)
+
+### Added
+- Games that are on RetroAchievements but have no achievements yet (they show 0/? in their profile) now have Now Playing and Mark as beaten, like games that aren't on RetroAchievements. A game you mark beaten shows as Beaten in your Library, on the Beaten tab and on Game of the Month cards. If RetroAchievements adds a set for it later, its own beat takes over and yours shows as a note in the profile.
+- A Game of the Month pick that isn't on RetroAchievements now matches your copy of the game when RetroAchievements lists it with no achievements, so its card shows In progress or Beaten.
+
 ## v1.5.3
 
 ### Added

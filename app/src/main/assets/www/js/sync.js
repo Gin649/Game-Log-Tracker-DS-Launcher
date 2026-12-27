@@ -102,6 +102,7 @@ async function loadAll(opts){
     await migrateUserKeyCase();
     // Show the last saved copy while fresh data loads (not on an explicit refresh).
     await loadPreRaInfo();
+    await loadNoSetMarks();
     const cached = forcePlaytimeRefresh ? null : await loadDashCache();
     const dash = cached ? { ...cached } : {};
     const fromCache = {};
