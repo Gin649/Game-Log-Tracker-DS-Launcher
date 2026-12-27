@@ -154,10 +154,17 @@ function portConsoleMatches(p, consoleName){
   if(!known.length || !consoleName) return true;
   return known.some(c => PORT_CONSOLE_RE[c].test(String(consoleName).trim()));
 }
-// Your game a port goes with: same title and same system, from a list of entries.
+// Your game a port goes with: same title and same system, from a list of entries. The port's first title is tried
+// first: the ones after it can be the title it was listed under before it was corrected, which a game added back then
+// still has.
 function portOwnedGame(p, games){
   const keys = (p.games || []).map(portTitleKey).filter(k => k.length >= 3);
-  return (games || []).find(g => keys.includes(portTitleKey(g.Title)) && portConsoleMatches(p, g.ConsoleName)) || null;
+  const fits = (games || []).filter(g => keys.includes(portTitleKey(g.Title)) && portConsoleMatches(p, g.ConsoleName));
+  for(const k of keys){
+    const hit = fits.find(g => portTitleKey(g.Title) === k);
+    if(hit) return hit;
+  }
+  return null;
 }
 
 // A port that needs more than this device has (CPU type, Android version, Vulkan) is not offered at all.
