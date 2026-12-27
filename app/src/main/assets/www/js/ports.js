@@ -759,16 +759,17 @@ setInterval(() => {
 // Playtime with ports: a port with RetroAchievements reports to RA like an emulator, so RA's playtime already has it.
 // A port without RA is counted here instead (Ports.play counts the time it is on screen), and that time is added to
 // the game's playtime, so the total is everything played: RA's time plus the time in ports RA doesn't see.
+// A game that isn't on RA itself (a PC game you added, say) gets no time from RA, so all its ports are counted here,
+// also one marked as having RetroAchievements.
 // Kept quick, as it runs for every game each time a list is drawn (switching consoles redraws the Library): the ports
-// without RetroAchievements are indexed by title once per ports list, and each game's answer is kept for a short
+// are indexed by title once per ports list, and each game's answer is kept for a short
 // while. Only games that have a port, or a port session, ask the device for any time.
-let portNoRaIndex = null, portNoRaIndexOf = null;
-function portNoRaByTitle(){
+let portTitleIndex = null, portTitleIndexOf = null;
+function portsByTitle(){
   if(!Array.isArray(portsCatalog)) return null;
-  if(portNoRaIndex && portNoRaIndexOf === portsCatalog) return portNoRaIndex;
+  if(portTitleIndex && portTitleIndexOf === portsCatalog) return portTitleIndex;
   const idx = new Map();
   portsCatalog.forEach(p => {
-    if(p.ra) return;
     (p.games || []).forEach(t => {
       const k = portTitleKey(t);
       if(!k) return;
@@ -776,8 +777,8 @@ function portNoRaByTitle(){
       idx.get(k).push(p);
     });
   });
-  portNoRaIndex = idx;
-  portNoRaIndexOf = portsCatalog;
+  portTitleIndex = idx;
+  portTitleIndexOf = portsCatalog;
   return idx;
 }
 const portSecMemo = new Map(); // game id -> { sec, at }
@@ -808,14 +809,15 @@ function portSecondsFor(gameId){
     seen.add(portId);
     try{ sec += Number(b.portPlaytime(portId)) || 0; }catch(e){}
   };
-  (portSessionsByGame().get(id) || []).forEach(x => { if(x.i && !x.r) add(x.i); });
+  const g = libraryGameById(id);
+  const raCounts = !(g && g.customConsole); // RA has a playtime for this game, with its RetroAchievements ports in it
+  (portSessionsByGame().get(id) || []).forEach(x => { if(x.i && !(x.r && raCounts)) add(x.i); });
   // and any port of this game's own version with time counted, found through the ports list (so the time still adds
   // up if the play history was lost)
-  const idx = portNoRaByTitle();
+  const idx = portsByTitle();
   if(idx){
-    const g = libraryGameById(id);
     const list = g ? idx.get(portTitleKey(g.Title)) : null;
-    if(list) list.forEach(p => { if(!seen.has(p.id) && portConsoleMatches(p, g.ConsoleName)) add(p.id); });
+    if(list) list.forEach(p => { if(!(p.ra && raCounts) && !seen.has(p.id) && portConsoleMatches(p, g.ConsoleName)) add(p.id); });
   }
   portSecMemo.set(id, { sec, at: now });
   return sec;

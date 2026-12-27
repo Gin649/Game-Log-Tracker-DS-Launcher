@@ -13,6 +13,8 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - In hardcore view, a game you beat or mastered through a port said "In progress" in the Library's List view. It now says Beaten (casual) or Mastered (casual), like the tiles do.
 - Time played in an Android port didn't show in the game's profile for Switch 2, PC, PlayStation 4 and 5, Xbox One and Xbox Series games, which only counted the sessions you add to the Play log. Playtime is now both together, the Play log shows the ports' time on its own line, and sorting the Library by playtime counts it too.
 - Adding an older session to the Play log no longer changes when a game was last played if you've played its port since.
+- With a game, port or app open on the top screen, tapping a text box (like Hours and Minutes in the Play log) didn't bring up a keyboard, and the app could stop responding. The app's own keys now open on the bottom screen, and the controller stays with the game.
+- With the controller, typing in Hours and Minutes could empty the box. Those boxes now show only numbers.
 
 ## v1.5.3
 
