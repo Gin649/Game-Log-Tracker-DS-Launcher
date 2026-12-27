@@ -68,12 +68,11 @@
       "games": [
         {
           "event_name": "Game of the Week",
-          "label": "GotW #248",
-          "title": "Monopoly",
-          "console_short": "N64",
-          "retroachievements_id": 10587,
-          "starts": "2026-12-20T01:00:00Z",
-          "ends": "2026-12-27T01:00:00Z"
+          "label": "GotW #249",
+          "title": "Escape From The Planet Of The Robot Monsters",
+          "console_short": "Arcade",
+          "starts": "2026-12-27T01:00:00Z",
+          "ends": "2027-01-03T01:00:00Z"
         },
         {
           "event_name": "Game of the Month",
