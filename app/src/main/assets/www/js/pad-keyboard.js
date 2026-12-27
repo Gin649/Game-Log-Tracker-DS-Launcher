@@ -119,6 +119,13 @@
   }
   function setCaret(p){ try{ input.setSelectionRange(p, p); }catch(e){} }
 
+  // While a game or an app is open on the top screen, the controller is locked to it, and Android's keyboard can't come
+  // up for the tracker (see lockForGame in MainActivity). Tapping a text box then opens this keyboard instead. It is
+  // part of the page, so it works by touch and the controller stays with the game.
+  const native = window.PadNative || null;
+  const keysLocked = () => { try{ return !!native && typeof native.keysLocked === 'function' && !!native.keysLocked(); }catch(e){ return false; } };
+  let byTouch = false;
+
   // Changes the box's text the way typing would, so live searches update as you go.
   function edit(fn){
     const v = input.value, p = caretPos();
@@ -184,6 +191,8 @@
     helpEl.innerHTML = digits ? HELP_DIGITS : HELP;
     draw();
     preview();
+    byTouch = keysLocked();
+    root.classList.toggle('by-touch', byTouch); // the controller buttons do nothing here then, so they aren't shown
     root.classList.add('open');
     document.documentElement.classList.add('pad-kb-on');
     // the box stays in sight above the keyboard
@@ -282,11 +291,27 @@
     if(input){ draw(); try{ input.focus({ preventScroll: true }); }catch(err){} }
   });
   // Tapping the text box itself switches to Android's keyboard, as a tap always does.
-  document.addEventListener('pointerdown', (e) => { if(input && e.target === input) close(); }, true);
+  // (not while the controller is locked to a game: that keyboard can't come up)
+  document.addEventListener('pointerdown', (e) => { if(input && e.target === input && !keysLocked()) close(); }, true);
+  document.addEventListener('click', (e) => {
+    const el = e.target;
+    if(!el || root.contains(el)) return;
+    if(canType(el)){
+      if(el !== input && !el.disabled && !el.readOnly && keysLocked()) open(el);
+    }else if(input && byTouch) close(); // a tap anywhere else, like Save
+  }, true);
+  // Dates and lists open Android's own window, which needs the tracker to take the keys back when it closes.
+  document.addEventListener('mousedown', (e) => {
+    const el = e.target;
+    if(el && (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && PICKER.test(el.type))) && keysLocked()){
+      try{ native.takeKeys(); }catch(err){}
+    }
+  }, true);
   // a tap on the keyboard's own background mustn't take the focus from the box
   root.addEventListener('mousedown', (e) => e.preventDefault());
 
   // Boxes it types into: text of any kind. Dates and times keep Android's own pickers.
+  const PICKER = /^(date|time|month|week|datetime-local|color)$/;
   const canType = (el) => !!el && (el.tagName === 'TEXTAREA'
     || (el.tagName === 'INPUT' && !/^(date|time|month|week|datetime-local|checkbox|radio|button|submit|reset|file|range|color|hidden)$/.test(el.type)));
 

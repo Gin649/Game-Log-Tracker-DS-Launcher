@@ -889,12 +889,28 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        // The game was touched and took the controller back: lock it to the game again.
-        if (!hasFocus && ArtWatch.gameInFront() && !isFinishing() && !isDestroyed()) {
-            try {
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-            } catch (Exception ignored) {
-            }
+        // Losing it to one of the tracker's own windows (the date picker, a list of choices) isn't the game taking the
+        // controller. Locked then, the tracker had no window left for the keys once that closed: no keyboard came up,
+        // and the next button press made Android report the app as not responding.
+        if (!hasFocus && !topResumed) giveControllerToGame();
+    }
+
+    // True while Android counts the tracker as the app in use. Its own pop-ups don't change that; touching the game does.
+    private boolean topResumed;
+
+    @Override
+    public void onTopResumedActivityChanged(boolean isTopResumedActivity) {
+        super.onTopResumedActivityChanged(isTopResumedActivity);
+        topResumed = isTopResumedActivity;
+        if (!isTopResumedActivity) giveControllerToGame();
+    }
+
+    /** The game was touched and took the controller back: lock it to the game again. */
+    private void giveControllerToGame() {
+        if (!ArtWatch.gameInFront() || isFinishing() || isDestroyed()) return;
+        try {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        } catch (Exception ignored) {
         }
     }
 
@@ -1358,6 +1374,25 @@ public class MainActivity extends Activity {
                     }, 120);
                 }
             });
+        }
+
+        /**
+         * True while the controller is locked to a game (see lockForGame). Android's keyboard can't come up for the
+         * tracker then, so the page opens its own keys when a text box is tapped.
+         */
+        @JavascriptInterface
+        public boolean keysLocked() {
+            return (getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0;
+        }
+
+        /**
+         * A date picker or a list of choices is about to open over the tracker. Those are Android's own windows, and when
+         * one closes the keys come back to the tracker, which has to be able to take them. The game gets the controller
+         * back when its screen is touched.
+         */
+        @JavascriptInterface
+        public void takeKeys() {
+            takeController();
         }
 
         @JavascriptInterface
