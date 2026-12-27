@@ -17,6 +17,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 - With a game, port or app open on the top screen, tapping a text box (like Hours and Minutes in the Play log) didn't bring up a keyboard, and the app could stop responding. The app's own keys now open on the bottom screen, and the controller stays with the game.
 - With the controller, typing in Hours and Minutes could empty the box. Those boxes now show only numbers.
 - Time in a port with RetroAchievements wasn't counted for games that aren't on RetroAchievements, like the PC version of Final Fantasy VII.
+- With achievements, beaten achievements or Game Details open full screen, the scroll bar of the game's profile behind it could show at the right edge, even when there was nothing to scroll.
 
 ## v1.5.3
 
