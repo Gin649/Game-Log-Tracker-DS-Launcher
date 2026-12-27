@@ -55,7 +55,9 @@ final class Backup {
             // the PC password is locked to this device and means nothing anywhere else
             PcRoms.K_PASS,
             // cloud sync belongs to this device's own Google sign-in
-            CloudSync.PREF_ON, CloudSync.PREF_EMAIL, CloudSync.PREF_STATE));
+            CloudSync.PREF_ON, CloudSync.PREF_EMAIL, CloudSync.PREF_STATE,
+            // each install looks through this device's own record once (ArtWatch.fillPorts)
+            "portTimeFilledV1"));
     /**
      * Settings a restore leaves as they are. The data folder is where the restored data is being written, so moving it
      * would lose that; and setup should still run on a new device, where folder permissions have to be given again.

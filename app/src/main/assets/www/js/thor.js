@@ -205,6 +205,7 @@ function thorCameBack(){
   let running = false;
   try{ running = !!thorBridge && thorBridge.gameRunning(); }catch(e){}
   if(!running) thorAfterGame();
+  if(!running && typeof fillPortTime === 'function') fillPortTime(); // Usage Access was just switched on, say
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) window.thorResumed(); });
 
