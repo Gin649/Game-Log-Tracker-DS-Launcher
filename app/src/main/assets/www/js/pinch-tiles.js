@@ -46,6 +46,7 @@
       g.classList.add('cols-' + n);
       g.style.setProperty('--tile-cols', n);
     });
+    guessOpenTileHeight();
     return true;
   }
   function stepApps(bigger){

@@ -63,7 +63,7 @@ function loadSubsetProgress(subsets){
 
 function subsetRowHtml(s){
   const local = findGameLocal(s.id);
-  const award = local && isGameAwarded(local) ? awardPill(local.HighestAwardKind) : '';
+  const award = local && isGameAwarded(local) ? awardPill(local.HighestAwardKind, local.GameID) : '';
   return `<div class="subset-item" data-subset-id="${s.id}">
       <button class="subset-head" type="button">
         <span class="arrow">▸</span>

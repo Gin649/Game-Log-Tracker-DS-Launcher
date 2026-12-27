@@ -22,6 +22,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     try{ renderSystemChips(); }catch(e){}
     if(typeof warmStaleViews === 'function') warmStaleViews();
+    guessOpenTileHeight();
   });
 });
 

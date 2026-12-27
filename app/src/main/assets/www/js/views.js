@@ -85,8 +85,8 @@ function awardInfo(kind, gameId){
     : { label: 'Beaten', cls: 'pill-teal' };
 }
 
-function awardPill(kind){
-  const info = awardInfo(kind);
+function awardPill(kind, gameId){
+  const info = awardInfo(kind, gameId);
   if(!info) return '<span class="pill pill-muted">In progress</span>';
   return `<span class="pill ${info.cls}">${info.label}</span>`;
 }
@@ -615,6 +615,7 @@ function renderSystemChips(){
   const source = activeTab === 'year'
     ? libraryData.filter(g => {
         if(g.customConsole) return g.manualBeaten && g.manualBeatenDate;
+        if(noSetBeaten(g.GameID)) return !!noSetMark(g.GameID).beatenDate;
         if(!g.HighestAwardKind || !g.HighestAwardDate) return false;
         return awardCountsInMode(g.HighestAwardKind, g.GameID);
       })
@@ -1007,7 +1008,7 @@ function renderLibrary(){
           const hoursLabel = isCustom ? (customPlaytimeHtml(g) || '—') : (est ? formatDuration(est, true) : ptPendingHtml(g));
           const awardCell = isCustom
             ? (g.manualBeaten ? '<span class="pill pill-teal">Beaten</span>' : '<span class="pill pill-muted">In progress</span>')
-            : awardPill(g.HighestAwardKind);
+            : awardPill(g.HighestAwardKind, g.GameID);
           const isHardcoreMode = statsMode === 'hardcore';
           const awardedForMode = isHardcoreMode ? Number(g.NumAwardedHardcore || 0) : Number(g.NumAwarded || 0);
           const pctForMode = Number(g.MaxPossible) ? Math.round((awardedForMode / Number(g.MaxPossible)) * 100) : 0;
@@ -1123,13 +1124,68 @@ function renderTiles(wrap, rows, recentSet, backlog){
   setGamesHtml(wrap, html);
 }
 
+// Tiles off screen aren't laid out until they scroll near it (content-visibility in the stylesheet), so the browser
+// needs a guess at their height. The first few rows are measured for it.
+function guessTileHeight(wrap){
+  const grids = wrap ? wrap.querySelectorAll('.tile-grid') : [];
+  const grid = grids[grids.length - 1];
+  if(!grid || !grid.offsetWidth) return; // a list, or on a tab that isn't open: measured when it is
+  const cols = Math.min(6, Math.max(1, tileCols));
+  const tiles = Array.from(grid.children).slice(0, cols * 3);
+  if(!tiles.length) return;
+  tiles.forEach(t => { t.style.contentVisibility = 'visible'; });
+  const cs = getComputedStyle(tiles[0]);
+  const edge = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+  const rows = tiles.filter((t, i) => i % cols === 0).map(t => t.offsetHeight - edge);
+  tiles.forEach(t => { t.style.contentVisibility = ''; });
+  const h = rows.reduce((n, x) => n + x, 0) / rows.length;
+  if(h > 0) wrap.style.setProperty('--tile-h', Math.round(h) + 'px');
+}
+function guessOpenTileHeight(){
+  const wrap = document.querySelector('#tab-library.active #lib-table-wrap, #tab-backlog.active #backlog-table-wrap');
+  if(wrap) guessTileHeight(wrap);
+}
+let tileGuessTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(tileGuessTimer); tileGuessTimer = setTimeout(guessOpenTileHeight, 200); });
+
 // Puts a game list (tiles or table) on the page. A sync or a tab switch often asks for the list that is already
 // showing, and building hundreds of tiles again for nothing is the slow part, so that case is skipped.
 function setGamesHtml(wrap, html){
   wireGames(wrap);
   if(wrap.gamesHtml === html && wrap.querySelector('.tile-grid, .lib-table')) return;
+  const asked = [gameView, gameArt, tileCols, systemFilter, libraryHideDone, librarySort.key, librarySort.dir, backlogSort.key, backlogSort.dir,
+    $('#lib-search').value, $('#backlog-search').value].join('|');
+  const back = wrap.gamesAsked === asked ? holdTilePlace(wrap) : null;
+  wrap.gamesAsked = asked;
   wrap.gamesHtml = html;
   wrap.innerHTML = html;
+  guessTileHeight(wrap);
+  if(back) back();
+}
+// New tiles don't have their real heights until they are near the screen, so when the same list is drawn again with
+// something changed (a playtime that came in), the page would move under you. This remembers where the first games on
+// screen are and gives back a function that puts them there again. A few games are remembered, since one of them may
+// have just moved to Recently played or been removed: the page follows the one that moved least.
+function holdTilePlace(wrap){
+  const box = wrap.getBoundingClientRect();
+  if(!box.height || box.top >= 0 || !wrap.querySelector('.tile-grid')) return null; // not on screen, or at its top
+  const seen = [];
+  for(const t of wrap.querySelectorAll('.tile-grid .cart')){
+    const r = t.getBoundingClientRect();
+    if(r.bottom <= 0) continue;
+    seen.push({ id: t.getAttribute('data-game-id'), top: r.top });
+    if(seen.length === 4) break;
+  }
+  return () => {
+    let shift = null;
+    seen.forEach(s => {
+      const now = wrap.querySelector(`.tile-grid .cart[data-game-id="${s.id}"]`);
+      if(!now) return;
+      const d = now.getBoundingClientRect().top - s.top;
+      if(shift === null || Math.abs(d) < Math.abs(shift)) shift = d;
+    });
+    if(shift) window.scrollBy({ top: shift, behavior: 'instant' });
+  };
 }
 
 // One click handler for the whole list, set up once: a tile or table row opens the game, ✕ removes a manually
