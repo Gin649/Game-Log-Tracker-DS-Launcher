@@ -11,6 +11,8 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 ### Fixed
 - In Tiles, the page could move to other games when the Library updated while you were scrolled down. It now stays where you are.
 - In hardcore view, a game you beat or mastered through a port said "In progress" in the Library's List view. It now says Beaten (casual) or Mastered (casual), like the tiles do.
+- Time played in an Android port didn't show in the game's profile for Switch 2, PC, PlayStation 4 and 5, Xbox One and Xbox Series games, which only counted the sessions you add to the Play log. Playtime is now both together, the Play log shows the ports' time on its own line, and sorting the Library by playtime counts it too.
+- Adding an older session to the Play log no longer changes when a game was last played if you've played its port since.
 
 ## v1.5.3
 
