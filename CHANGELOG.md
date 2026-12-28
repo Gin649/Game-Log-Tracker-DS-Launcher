@@ -9,6 +9,7 @@ Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Laun
 
 ### Fixed
 - Time wasn't counted while a game covered both screens (DS, 3DS and some ports), or on single-screen devices, if Android paused or closed the app in the background. It's now filled in when you come back, and ports you played in the last 10 days are checked once for missing time.
+- Switch and Switch 2 games with no cartridge picture had their box art cut off on the cartridge. The whole cover now shows.
 
 ## v1.5.5
 

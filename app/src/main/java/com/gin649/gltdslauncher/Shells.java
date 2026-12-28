@@ -179,17 +179,22 @@ final class Shells {
         return s;
     }
 
+    /** The app's own shells with a label much wider than their covers, which are tall. */
+    private static boolean wideLabel(String name) {
+        return "switch".equals(name) || "switch2".equals(name);
+    }
+
     private static Shell fromAsset(Context ctx, String name) {
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) return null;
         // a number after the name when the app's picture of it changes, so carts made from the old one are made again
-        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) || "switch2".equals(name) ? ":2" : "");
+        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) || wideLabel(name) ? ":2" : "");
         Shell s = ready(id);
         if (s != null) return s;
         InputStream in = null;
         try {
             in = ctx.getAssets().open("shells/" + name + "/shell.webp");
             s = keep(id, BitmapFactory.decodeStream(in));
-            if (s != null) s.whole = "switch2".equals(name);
+            if (s != null) s.whole = wideLabel(name);
             return s;
         } catch (Exception e) {
             return null; // no shell for this system
