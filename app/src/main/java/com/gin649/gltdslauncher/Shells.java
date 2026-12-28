@@ -34,6 +34,7 @@ final class Shells {
         private Bitmap picture;
         private boolean[] window; // true where the label shows through
         private int left, top, right, bottom; // the window's box
+        private boolean whole; // the label is far wider than a cover is: show all of the cover (see withLabel)
 
         /** The picture fitted whole into the window, with black round it, as on a screen. */
         Bitmap onScreen(Bitmap art) {
@@ -57,7 +58,11 @@ final class Shells {
             return out;
         }
 
-        /** The shell with this cover in its label, filling the window and cut to it around the middle. */
+        /**
+         * The shell with this cover in its label, filling the window and cut to it around the middle. On a shell with
+         * a wide label that would cut half of the cover away, so there all of it shows, and a blurred, darker copy
+         * fills the sides.
+         */
         Bitmap withLabel(Bitmap art) {
             int w = picture.getWidth(), h = picture.getHeight();
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -69,7 +74,16 @@ final class Shells {
             Paint smooth = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             c.save();
             c.clipRect(left, top, right, bottom);
-            c.drawBitmap(art, null, new RectF(x, y, x + aw, y + ah), smooth);
+            c.drawBitmap(whole ? blurred(art) : art, null, new RectF(x, y, x + aw, y + ah), smooth);
+            if (whole) {
+                c.drawColor(0x59000000); // so the cover stands out from it
+                k = Math.min(bw / (float) art.getWidth(), bh / (float) art.getHeight());
+                aw = art.getWidth() * k;
+                ah = art.getHeight() * k;
+                x = left + (bw - aw) / 2f;
+                y = top + (bh - ah) / 2f;
+                c.drawBitmap(art, null, new RectF(x, y, x + aw, y + ah), smooth);
+            }
             c.restore();
             // keep the cover only where the window is, then lay the shell over it
             int[] px = new int[w * h];
@@ -81,6 +95,16 @@ final class Shells {
             c.drawBitmap(picture, 0, 0, smooth);
             return out;
         }
+    }
+
+    /** Halved until it is tiny, then doubled again: a soft blur that costs next to nothing. */
+    private static Bitmap blurred(Bitmap art) {
+        Bitmap b = art;
+        while (Math.max(b.getWidth(), b.getHeight()) > 24) {
+            b = Bitmap.createScaledBitmap(b, Math.max(1, b.getWidth() / 2), Math.max(1, b.getHeight() / 2), true);
+        }
+        for (int i = 0; i < 4; i++) b = Bitmap.createScaledBitmap(b, b.getWidth() * 2, b.getHeight() * 2, true);
+        return b;
     }
 
     /** The last few shells used, ready to go. Each is about a megabyte, so only a handful are kept. */
@@ -158,13 +182,15 @@ final class Shells {
     private static Shell fromAsset(Context ctx, String name) {
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) return null;
         // a number after the name when the app's picture of it changes, so carts made from the old one are made again
-        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) ? ":2" : "");
+        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) || "switch2".equals(name) ? ":2" : "");
         Shell s = ready(id);
         if (s != null) return s;
         InputStream in = null;
         try {
             in = ctx.getAssets().open("shells/" + name + "/shell.webp");
-            return keep(id, BitmapFactory.decodeStream(in));
+            s = keep(id, BitmapFactory.decodeStream(in));
+            if (s != null) s.whole = "switch2".equals(name);
+            return s;
         } catch (Exception e) {
             return null; // no shell for this system
         } finally {
