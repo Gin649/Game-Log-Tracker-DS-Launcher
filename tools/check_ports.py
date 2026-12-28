@@ -16,7 +16,8 @@ own library, or code named for it), so the app can show it. A repo is only looke
 With --update-ports, ports.json is kept current for the two things that need no judgement: a repo that moved gets its
 new name (the port's id stays, so installed ports are still recognised), and a repo that is gone gets "gone": true (and
 loses it if the repo comes back). Entries are never deleted, so a port you installed stays in its game's profile and
-keeps working. New ports are only reported: a new port needs the game's name(s) and its system added by hand. Uses the GitHub CLI (`gh api`), which is authenticated on GitHub Actions through GH_TOKEN.
+keeps working. The one exception is a port listed twice: the two become one entry, which keeps the other's id in "was" so
+the app still finds what it saved under it. New ports are only reported: a new port needs the game's name(s) and its system added by hand. Uses the GitHub CLI (`gh api`), which is authenticated on GitHub Actions through GH_TOKEN.
 
     python tools/check_ports.py --out report.md
 """
@@ -27,6 +28,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from datetime import datetime, timezone
 
 SEARCHES = [
@@ -137,6 +139,84 @@ def fetch_json(url):
 
 def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
+
+
+def title_key(t):
+    """The same game written two ways compares equal, like portTitleKey in the app's ports.js."""
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", t).replace("&", " and ")
+    t = re.sub(r",\s*the\b", " ", t)
+    return re.sub(r"[^a-z0-9]+", "", re.sub(r"^\s*the\s+", "", t))
+
+
+def port_ids(ports):
+    """Every id in use, with the ids of second copies that were merged away."""
+    return {i for p in ports for i in [p["id"]] + p.get("was", [])}
+
+
+def merge_into(keep, other):
+    """Folds a second copy of a port into the entry that stays."""
+    was = keep.get("was", []) + [other["id"]] + other.get("was", [])
+    was = [i for n, i in enumerate(was) if i != keep["id"] and i not in was[:n]]
+    if was:
+        keep["was"] = was
+    # the other copy's titles go after the first one: a game added under one of them still finds its port
+    keys = {title_key(t) for t in keep["games"]}
+    for t in other["games"]:
+        if title_key(t) not in keys:
+            keep["games"].append(t)
+            keys.add(title_key(t))
+    if keep["consoles"] == ["other"]:
+        keep["consoles"] = list(other["consoles"])
+    elif other["consoles"] == ["other"] and "pc" not in keep["consoles"]:
+        keep["consoles"].append("pc")  # the app files games of an "other" port under PC, and those still have to match
+    for k, v in other.items():
+        if k not in keep:
+            keep[k] = v
+
+
+def merge_twice(ports):
+    """Two entries for the same download of the same game become one (the older stays). Entries of one repo for
+    different games are left alone: some ports are one app with several games. Returns [(kept, dropped)]."""
+    done, first = [], {}
+    for p in list(ports):
+        for k in first.setdefault((p["repo"].lower(), p.get("pattern"), p.get("zip")), []):
+            if k["id"] == p["id"] or {title_key(t) for t in k["games"]} & {title_key(t) for t in p["games"]}:
+                merge_into(k, p)
+                ports[:] = [q for q in ports if q is not p]
+                done.append((k, p))
+                break
+        else:
+            first[(p["repo"].lower(), p.get("pattern"), p.get("zip"))].append(p)
+    return done
+
+
+def settle_names(lists, known, ids):
+    """The catalogs can go on using a repo's old name after it was renamed, which made a port we already have look new.
+    So every new port's repo is looked up first, and it only stays in the lists when it really isn't listed yet.
+    A repo that can't be read now is left for another day. Returns the ones that were already listed: [(old, new)]."""
+    already = []
+    for items in lists:
+        for x in list(items):
+            repo = x["entry"]["repo"]
+            if x["entry"]["id"] in ids:
+                items.remove(x)
+                continue
+            meta = gh("repos/" + repo)
+            full = meta.get("full_name") if isinstance(meta, dict) else None
+            if not full:
+                items.remove(x)
+                continue
+            if full.lower() in known:
+                items.remove(x)
+                if full.lower() != repo.lower():
+                    already.append((repo, full))
+                continue
+            known.add(full.lower())
+            if full.lower() != repo.lower():
+                x["entry"]["repo"] = full
+                x["repos"] = [full]
+    return already
 
 
 def recompa_entry(p, f):
@@ -467,8 +547,10 @@ def main():
     except OSError:
         pass
     rec_new, joey_new, apg_new, src_ok, fill = source_candidates(known | ignored)
+    known |= ignored
+    already = settle_names((rec_new, joey_new, apg_new), known, port_ids(ports))
 
-    added, ra_new = [], []
+    added, ra_new, merged = [], [], []
     if args.update_ports:
         # a run where GitHub mostly failed to answer must not mark everything gone
         if len(gone) > max(10, len(repos) // 10):
@@ -486,8 +568,11 @@ def main():
                 elif p.get("gone") and p["repo"] in alive:
                     del p["gone"]
                     changed += 1
-            # new ports from Recompa's catalog and Joey's list; ids stay unique, nothing is ever removed
-            ids = {p["id"] for p in ports}
+            # a rename can turn two listed repos into the same one
+            merged = merge_twice(ports)
+            changed += len(merged)
+            # new ports from Recompa's catalog and Joey's list; ids stay unique
+            ids = port_ids(ports)
             for x in rec_new + joey_new + apg_new:
                 e = dict(x["entry"])
                 if e["id"] in ids or not e.get("games") or not e["games"][0]:
@@ -585,6 +670,10 @@ def main():
         len(gone), len(nobuild), len(archived), len(moved)), ""]
     if moved:
         out += [("## Moved (repo name fixed in ports.json)" if args.update_ports else "## Moved (update `repo` in data/ports.json)"), ""] + ["- %s → **%s**" % m for m in moved] + [""]
+    if merged:
+        out += ["## Listed twice, now one entry", ""] + ["- %s: %s (was also %s)" % (k["repo"], k["name"], p["name"]) for k, p in merged] + [""]
+    if already:
+        out += ["_Skipped, already listed under the repo's new name: %s_" % ", ".join("%s (now %s)" % a for a in already), ""]
     if gone:
         out += [("## Gone (404, flagged in ports.json; kept for anyone who installed it)" if args.update_ports else "## Gone (404)"), ""] + ["- %s (%s)" % (r, ", ".join(p["name"] for p in by_repo[r])) for r in gone] + [""]
     if archived:

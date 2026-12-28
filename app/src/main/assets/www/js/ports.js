@@ -53,6 +53,29 @@ async function fetchRemotePorts(){
   finally{ clearTimeout(t); }
 }
 
+// Some ports were listed twice (their repo had been renamed) and are one entry now, with the other copy's id in "was".
+// When this device saved something under one of those ids (time played, a ROM set up for it, the app it installed) and
+// nothing under the entry's own id, the port keeps its old id here, so all of that is still found.
+function portsWithOldIds(list){
+  const b = window.ThorBridge;
+  if(!b) return list;
+  const used = (id, p) => {
+    try{ if(typeof b.portPlaytime === 'function' && Number(b.portPlaytime(id)) > 0) return true; }catch(e){}
+    try{ if(typeof b.portRomInfo === 'function' && b.portRomInfo(id)) return true; }catch(e){}
+    // with a package in the list, the app is recognised whichever id it was installed under
+    try{ return !p.package && !!JSON.parse(b.portState(id, '', '')).installed; }catch(e){ return false; }
+  };
+  return list.map(p => {
+    if(!Array.isArray(p.was) || !p.was.length || used(p.id, p)) return p;
+    const old = p.was.find(id => used(id, p));
+    return old ? Object.assign({}, p, { id: old, was: [p.id].concat(p.was.filter(id => id !== old)) }) : p;
+  });
+}
+// A port's id and the ones it had as a second copy.
+function portIds(p){
+  return [p.id].concat(p.was || []);
+}
+
 async function savePortsCopy(list, hash){
   try{ await window.storage.set(PORTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), hash, ports: list }), false); }catch(e){}
 }
@@ -70,7 +93,7 @@ async function refreshPortsIfChanged(force){
     try{ await window.storage.set(PORTS_CHECKED_KEY, JSON.stringify({ ts: Date.now() }), false); }catch(e){}
     return false;
   }
-  portsCatalog = got.list;
+  portsCatalog = portsWithOldIds(got.list);
   portsHash = got.hash;
   savePortsCopy(got.list, got.hash);
   try{ window.dispatchEvent(new CustomEvent('ports-updated')); }catch(e){}
@@ -107,7 +130,7 @@ async function loadPortsCatalog(){
     if(!list){
       try{ list = ((await (await fetch('./ports.json')).json()).ports) || []; }catch(e){ list = []; }
     }
-    if(!portsCatalog) portsCatalog = list; // a newer list may already have come in while this ran
+    if(!portsCatalog) portsCatalog = portsWithOldIds(list); // a newer list may already have come in while this ran
     return portsCatalog;
   })();
   return portsLoading;
@@ -717,7 +740,7 @@ async function fillPortTime(){
   let list = null;
   try{ list = await loadPortsCatalog(); }catch(e){}
   if(!list || !list.length) return; // which app a port is stands in the list
-  const known = new Map(list.map(p => [p.id, p.package || '']));
+  const known = new Map(list.flatMap(p => portIds(p).map(id => [id, p.package || ''])));
   try{ b.fillPortTime(JSON.stringify(portSessions().map(x => ({ i: x.i || '', n: x.n || '', p: known.get(x.i) || '', s: x.s })))); }catch(e){}
 }
 function portSessionStarted(card, p, gameId){
@@ -837,7 +860,7 @@ function portSecondsFor(gameId){
   const idx = portsByTitle();
   if(idx){
     const list = g ? idx.get(portTitleKey(g.Title)) : null;
-    if(list) list.forEach(p => { if(!(p.ra && raCounts) && !seen.has(p.id) && portConsoleMatches(p, g.ConsoleName)) add(p.id); });
+    if(list) list.forEach(p => { if(!(p.ra && raCounts) && portConsoleMatches(p, g.ConsoleName)) portIds(p).forEach(add); });
   }
   portSecMemo.set(id, { sec, at: now });
   return sec;

@@ -31,7 +31,10 @@
       "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
      }
     ]
-   }
+   },
+   "was": [
+    "linkzenic-2ship2harkinian-android"
+   ]
   },
   {
    "id": "aerogauge-aerogaugerecompiled",
@@ -1364,7 +1367,8 @@
    "name": "Monster Hunter Tri",
    "repo": "Kiridor123/Project-Moga",
    "games": [
-    "Monster Hunter Tri"
+    "Monster Hunter Tri",
+    "OceanTriRecomp"
    ],
    "consoles": [
     "wii",
@@ -1379,7 +1383,10 @@
    },
    "added": "2026-11-01",
    "downloads": 16000,
-   "updated": "2026-12-09"
+   "updated": "2026-12-09",
+   "was": [
+    "kiridor123-oceantrirecomp-android"
+   ]
   },
   {
    "id": "mother-3-mother-3-native-port-recompilation",
@@ -1453,7 +1460,8 @@
    "name": "New Super Mario Bros. Wii",
    "repo": "WitherBlitz/NSMB-Wii-Recompilation",
    "games": [
-    "New Super Mario Bros. Wii"
+    "New Super Mario Bros. Wii",
+    "NSMBW Recompiled"
    ],
    "consoles": [
     "wii"
@@ -1467,7 +1475,10 @@
    },
    "added": "2026-11-01",
    "downloads": 55000,
-   "updated": "2026-11-08"
+   "updated": "2026-11-08",
+   "was": [
+    "witherblitz-nsmb-wii-multiplayer-recompilation"
+   ]
   },
   {
    "id": "perfect-dark-perfect-dark-android",
@@ -1500,7 +1511,8 @@
     "Pikmin 2"
    ],
    "consoles": [
-    "gcn"
+    "gcn",
+    "pc"
    ],
    "package": "org.opennectar",
    "requirements": {
@@ -1511,7 +1523,10 @@
    },
    "added": "2026-11-01",
    "downloads": 18000,
-   "updated": "2026-11-30"
+   "updated": "2026-11-30",
+   "was": [
+    "ssunnking-open-nectar-pikmin-decompilation-linux-port"
+   ]
   },
   {
    "id": "pilotwings-64-birdman64",
@@ -1895,7 +1910,10 @@
    "ra": true,
    "added": "2026-11-01",
    "downloads": 16000,
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "was": [
+    "slickamogus-silent-hill-decomp"
+   ]
   },
   {
    "id": "simcity-urbanrecomp-enhanced",
@@ -2491,11 +2509,15 @@
    ],
    "added": "2026-11-01",
    "downloads": 20000,
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "was": [
+    "otpr26-dekui-fork"
+   ],
+   "package": "io.github.otpr26.dekuifork"
   },
   {
    "id": "the-legend-of-zelda-ocarina-of-time-ship-of-harkinian-android",
-   "name": "The Legend of Zelda: Ocarina of Time",
+   "name": "Ship of Harkinian (linkzenic)",
    "repo": "linkzenic/Shipwright-Ports",
    "games": [
     "The Legend of Zelda: Ocarina of Time"
@@ -2577,7 +2599,10 @@
       "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
      }
     ]
-   }
+   },
+   "was": [
+    "linkzenic-shipwright-android"
+   ]
   },
   {
    "id": "the-legend-of-zelda-ocarina-of-time-3d-ocarina-retuned",
@@ -4578,7 +4603,10 @@
    "zip": "(?i)\\.apk$",
    "added": "2026-11-01",
    "downloads": 7100,
-   "updated": "2026-12-27"
+   "updated": "2026-12-27",
+   "was": [
+    "cybersecurity-halo-ce-universal"
+   ]
   },
   {
    "id": "fulgernet-halo-ce-android",
@@ -4817,27 +4845,6 @@
    "added": "2026-11-01",
    "downloads": 30000,
    "updated": "2026-10-17"
-  },
-  {
-   "id": "dorpxp-driftdroid",
-   "name": "KartPad (dorPXP)",
-   "repo": "dorPXP/driftdroid",
-   "games": [
-    "Mario Kart Wii"
-   ],
-   "consoles": [
-    "wii"
-   ],
-   "package": "com.driftdroid.android",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-01",
-   "downloads": 18000,
-   "updated": "2026-11-29"
   },
   {
    "id": "sonofskywalker3-khdays-358-android",
@@ -6761,91 +6768,6 @@
    "updated": "2026-08-03"
   },
   {
-   "id": "linkzenic-shipwright-android",
-   "name": "Ship of Harkinian (linkzenic)",
-   "repo": "linkzenic/Shipwright-Ports",
-   "games": [
-    "The Legend of Zelda: Ocarina of Time"
-   ],
-   "consoles": [
-    "n64"
-   ],
-   "package": "com.linkzenic.soh",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-01",
-   "downloads": 44000,
-   "updated": "2026-12-27",
-   "rom": {
-    "versions": [
-     {
-      "v": "USA 1.0",
-      "sha1": "ad69c91157f6705e8ab06c79fe08aad47bb57ba7"
-     },
-     {
-      "v": "USA 1.1",
-      "sha1": "d3ecb253776cd847a5aa63d859d8c89a2f37b364"
-     },
-     {
-      "v": "USA 1.2",
-      "sha1": "41b3bdc48d98c48529219919015a1af22f5057c2"
-     },
-     {
-      "v": "Japan 1.0",
-      "sha1": "c892bbda3993e66bd0d56a10ecd30b1ee612210f"
-     },
-     {
-      "v": "Japan 1.1",
-      "sha1": "dbfc81f655187dc6fefd93fa6798face770d579d"
-     },
-     {
-      "v": "Japan 1.2",
-      "sha1": "fa5f5942b27480d60243c2d52c0e93e26b9e6b86"
-     },
-     {
-      "v": "Europe 1.0",
-      "sha1": "328a1f1beba30ce5e178f031662019eb32c5f3b5"
-     },
-     {
-      "v": "Europe 1.1",
-      "sha1": "cfbb98d392e4a9d39da8285d10cbef3974c2f012"
-     },
-     {
-      "v": "USA GameCube",
-      "sha1": "b82710ba2bd3b4c6ee8aa1a7e9acf787dfc72e9b"
-     },
-     {
-      "v": "USA Master Quest",
-      "sha1": "8b5d13aac69bfbf989861cfdc50b1d840945fc1d"
-     },
-     {
-      "v": "Japan GameCube",
-      "sha1": "0769c84615422d60f16925cd859593cdfa597f84"
-     },
-     {
-      "v": "Japan GameCube",
-      "sha1": "2ce2d1a9f0534c9cd9fa04ea5317b80da21e5e73"
-     },
-     {
-      "v": "Japan Master Quest",
-      "sha1": "dd14e143c4275861fe93ea79d0c02e36ae8c6c2f"
-     },
-     {
-      "v": "Europe GameCube",
-      "sha1": "0227d7c0074f2d0ac935631990da8ec5914597b4"
-     },
-     {
-      "v": "Europe Master Quest",
-      "sha1": "f46239439f59a2a594ef83cf68ef65043b1bffe2"
-     }
-    ]
-   }
-  },
-  {
    "id": "waterdish-shipwright-android",
    "name": "Ship of Harkinian (Waterdish)",
    "repo": "Waterdish/Shipwright-Android",
@@ -7893,6 +7815,7 @@
    "name": "Pokewilds Remake",
    "repo": "TryTheSauceBoss/Pokewilds-Godot",
    "games": [
+    "PokéWilds",
     "Pokewilds Remake"
    ],
    "consoles": [
@@ -7907,7 +7830,10 @@
    },
    "added": "2026-11-09",
    "downloads": 3500,
-   "updated": "2026-12-05"
+   "updated": "2026-12-05",
+   "was": [
+    "trythesauceboss-pokewilds-android"
+   ]
   },
   {
    "id": "motaviaworks-psivrecomp",
@@ -8749,6 +8675,7 @@
    "name": "Cs 1.6",
    "repo": "FWGS/cs16-client",
    "games": [
+    "Counter-Strike",
     "Cs 1.6"
    ],
    "consoles": [
@@ -8763,7 +8690,10 @@
    },
    "added": "2026-11-09",
    "downloads": 7700,
-   "updated": "2026-12-16"
+   "updated": "2026-12-16",
+   "was": [
+    "velaron-cs16-client"
+   ]
   },
   {
    "id": "xhyn-ph-fh4droid",
@@ -9296,7 +9226,8 @@
    "name": "Galar Native",
    "repo": "simipoB/Galar-Native-Android",
    "games": [
-    "Galar Native"
+    "Galar Native",
+    "PKShield Android"
    ],
    "consoles": [
     "switch"
@@ -9311,7 +9242,10 @@
    },
    "added": "2026-11-09",
    "downloads": 41000,
-   "updated": "2026-12-27"
+   "updated": "2026-12-27",
+   "was": [
+    "simipob-pkshield-android"
+   ]
   },
   {
    "id": "sebsies-galaxymobile",
@@ -9864,27 +9798,6 @@
    "updated": "2026-12-21"
   },
   {
-   "id": "simipob-pkshield-android",
-   "name": "PKShield Android",
-   "repo": "simipoB/Galar-Native-Android",
-   "games": [
-    "PKShield Android"
-   ],
-   "consoles": [
-    "switch"
-   ],
-   "package": "com.nxnative.pokemonshield",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-09",
-   "downloads": 41000,
-   "updated": "2026-12-27"
-  },
-  {
    "id": "mamesj-pokemon-fulldex",
    "name": "Pokémon Fulldex",
    "repo": "mamesj/pokemon-fulldex",
@@ -10144,6 +10057,7 @@
    "name": "TOTKDROID (mamcjr)",
    "repo": "mamcjr/TOTKDroid",
    "games": [
+    "The Legend of Zelda: Tears of the Kingdom",
     "TOTKDROID"
    ],
    "consoles": [
@@ -10159,7 +10073,10 @@
    },
    "added": "2026-11-09",
    "downloads": 41000,
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "was": [
+    "mamcjr-totkrecompandroid"
+   ]
   },
   {
    "id": "zorkats-g-diffuser",
@@ -10394,27 +10311,6 @@
    "added": "2026-11-09",
    "downloads": 340,
    "updated": "2026-11-18"
-  },
-  {
-   "id": "witherblitz-nsmb-wii-multiplayer-recompilation",
-   "name": "NSMBW Recompiled",
-   "repo": "WitherBlitz/NSMB-Wii-Recompilation",
-   "games": [
-    "NSMBW Recompiled"
-   ],
-   "consoles": [
-    "wii"
-   ],
-   "package": "com.wither.nsmbw",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-09",
-   "downloads": 55000,
-   "updated": "2026-11-08"
   },
   {
    "id": "bigredreport-bigredreport",
@@ -14463,7 +14359,10 @@
    },
    "added": "2026-11-23",
    "downloads": 490,
-   "updated": "2026-11-24"
+   "updated": "2026-11-24",
+   "was": [
+    "dedecidao-wrecked-metal-64-dx"
+   ]
   },
   {
    "id": "m1lt0n3r2431-007-project-russia",
@@ -15016,10 +14915,11 @@
    "name": "Startropics",
    "repo": "jsp244/startropics-recomp",
    "games": [
-    "Startropics"
+    "StarTropics"
    ],
    "consoles": [
-    "nes"
+    "nes",
+    "pc"
    ],
    "package": "org.startropics.nativeport",
    "requirements": {
@@ -15031,7 +14931,10 @@
    "ra": true,
    "added": "2026-11-23",
    "downloads": 310,
-   "updated": "2026-12-27"
+   "updated": "2026-12-27",
+   "was": [
+    "jp244btc-startropics-recomp"
+   ]
   },
   {
    "id": "ronyzix-superbomberman4snesrecomp",
@@ -17737,7 +17640,10 @@
    ],
    "added": "2026-11-23",
    "downloads": 240,
-   "updated": "2026-12-08"
+   "updated": "2026-12-08",
+   "was": [
+    "velaron-tf15-client"
+   ]
   },
   {
    "id": "26f-studio-techmino",
@@ -18885,7 +18791,10 @@
     "min_sdk": 24
    },
    "gone": true,
-   "added": "2026-11-30"
+   "added": "2026-11-30",
+   "was": [
+    "retrogameworld-forgottensandsrecomp-android"
+   ]
   },
   {
    "id": "gupron98-greenfarm-android",
@@ -20748,26 +20657,6 @@
    "updated": "2026-09-03"
   },
   {
-   "id": "retrogameworld-forgottensandsrecomp-android",
-   "name": "Prince of Persia: The Forgotten Sands",
-   "repo": "retrogameworld/ForgottenSandsRecomp-Android",
-   "games": [
-    "Prince of Persia: The Forgotten Sands"
-   ],
-   "consoles": [
-    "mobile"
-   ],
-   "package": "com.fsrecomp.forgottensands",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "gone": true,
-   "added": "2026-11-30"
-  },
-  {
    "id": "sergiomanzur-ashfords-halberd",
    "name": "Resident Evil Code: Veronica X",
    "repo": "sergiomanzur/Ashfords-Halberd",
@@ -20844,60 +20733,6 @@
    "added": "2026-11-30",
    "downloads": 1400,
    "updated": "2026-12-24"
-  },
-  {
-   "id": "kiridor123-oceantrirecomp-android",
-   "name": "OceanTriRecomp",
-   "repo": "Kiridor123/Project-Moga",
-   "games": [
-    "OceanTriRecomp"
-   ],
-   "consoles": [
-    "wii"
-   ],
-   "package": "com.oceantri.mh3",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-30",
-   "downloads": 16000,
-   "updated": "2026-12-09"
-  },
-  {
-   "id": "linkzenic-2ship2harkinian-android",
-   "name": "2 Ship 2 Harkinian (linkzenic)",
-   "repo": "linkzenic/2ship2harkinian-Ports",
-   "games": [
-    "The Legend of Zelda: Majora's Mask"
-   ],
-   "consoles": [
-    "n64"
-   ],
-   "package": "com.twoshipfork.mm",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-11-30",
-   "downloads": 36000,
-   "updated": "2026-12-26",
-   "rom": {
-    "versions": [
-     {
-      "v": "USA 1.0",
-      "sha1": "d6133ace5afaa0882cf214cf88daba39e266c078"
-     },
-     {
-      "v": "USA GameCube",
-      "sha1": "9743aa026e9269b339eb0e3044cd5830a440c1fd"
-     }
-    ]
-   }
   },
   {
    "id": "douglasjv-banjorecomp",
@@ -25470,20 +25305,6 @@
    "updated": "2026-10-19"
   },
   {
-   "id": "otpr26-dekui-fork",
-   "name": "DekUI-Fork",
-   "repo": "OTPR26/ReMasked",
-   "games": [
-    "The Legend of Zelda: Majora's Mask 3D"
-   ],
-   "consoles": [
-    "3ds"
-   ],
-   "added": "2026-12-09",
-   "downloads": 20000,
-   "updated": "2026-12-19"
-  },
-  {
    "id": "shietgrupe-cpu13-ra2androidport",
    "name": "RA2AndroidPort",
    "repo": "shietgrupe-cpu13/RA2AndroidPort",
@@ -25528,41 +25349,6 @@
    "updated": "2026-11-20"
   },
   {
-   "id": "velaron-tf15-client",
-   "name": "tf15-client",
-   "repo": "FWGS/tf15-client",
-   "games": [
-    "Team Fortress Classic"
-   ],
-   "consoles": [
-    "pc"
-   ],
-   "added": "2026-12-09",
-   "downloads": 240,
-   "updated": "2026-12-08"
-  },
-  {
-   "id": "velaron-cs16-client",
-   "name": "cs16-client",
-   "repo": "FWGS/cs16-client",
-   "games": [
-    "Counter-Strike"
-   ],
-   "consoles": [
-    "pc"
-   ],
-   "package": "su.xash.cs16client.test",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-12-09",
-   "downloads": 7700,
-   "updated": "2026-12-16"
-  },
-  {
    "id": "wakkatobakka-omni-player",
    "name": "Omni-Player",
    "repo": "Wakkatobakka/Omni-Player",
@@ -25591,31 +25377,6 @@
    "updated": "2026-10-24"
   },
   {
-   "id": "cybersecurity-halo-ce-universal",
-   "name": "halo-ce-universal",
-   "repo": "OpenCommunityEdition/OpenCE",
-   "games": [
-    "Halo Combat Evolved"
-   ],
-   "consoles": [
-    "xbox",
-    "pc",
-    "xbox360"
-   ],
-   "package": "com.halo.decomp",
-   "pattern": "(?i)android-release\\.zip$",
-   "zip": "(?i)\\.apk$",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-12-09",
-   "downloads": 7100,
-   "updated": "2026-12-27"
-  },
-  {
    "id": "socialhummingbird-sts2-launcher-overhaul",
    "name": "StS2-Launcher-Overhaul",
    "repo": "SocialHummingbird/StS2-Launcher-Overhaul",
@@ -25642,51 +25403,6 @@
    "added": "2026-12-09",
    "downloads": 260000,
    "updated": "2026-07-31"
-  },
-  {
-   "id": "trythesauceboss-pokewilds-android",
-   "name": "Pokewilds-Android",
-   "repo": "TryTheSauceBoss/Pokewilds-Godot",
-   "games": [
-    "PokéWilds"
-   ],
-   "consoles": [
-    "pc"
-   ],
-   "package": "com.pokewilds.godot",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-12-09",
-   "downloads": 3500,
-   "updated": "2026-12-05"
-  },
-  {
-   "id": "slickamogus-silent-hill-decomp",
-   "name": "silent-hill-decomp",
-   "repo": "SlickAmogus/sh1pc",
-   "games": [
-    "Silent Hill"
-   ],
-   "consoles": [
-    "ps3",
-    "ps1",
-    "psp"
-   ],
-   "ra": true,
-   "package": "com.silenthill.port",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-12-09",
-   "downloads": 16000,
-   "updated": "2026-12-19"
   },
   {
    "id": "skyline969-ufo50androidunofficial",
@@ -26395,11 +26111,15 @@
     "Devil May Cry 4 Special Edition"
    ],
    "consoles": [
-    "mobile"
+    "mobile",
+    "pc"
    ],
    "added": "2026-12-11",
    "downloads": 660,
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "was": [
+    "lxnis-dmc4se-android"
+   ]
   },
   {
    "id": "castleline-moonengine",
@@ -26409,11 +26129,16 @@
     "Gran Turismo 4"
    ],
    "consoles": [
-    "ps2"
+    "ps2",
+    "pc"
    ],
    "added": "2026-12-11",
    "downloads": 230,
-   "updated": "2026-12-08"
+   "updated": "2026-12-08",
+   "was": [
+    "jonhline-moonengine"
+   ],
+   "package": "org.moonengine.android"
   },
   {
    "id": "p1r4n351-hwaoi-android",
@@ -26872,7 +26597,10 @@
      "arm64-v8a"
     ],
     "min_sdk": 30
-   }
+   },
+   "was": [
+    "retrogameworld-forgotten-sands-recompiled"
+   ]
   },
   {
    "id": "p1r4n351-hwaoc-android",
@@ -27188,7 +26916,10 @@
      "arm64-v8a"
     ],
     "min_sdk": 24
-   }
+   },
+   "was": [
+    "alekaydevs-alttp-recomp"
+   ]
   },
   {
    "id": "liquidazir-animal-crossing-vr",
@@ -27295,27 +27026,6 @@
    "downloads": 20
   },
   {
-   "id": "dedecidao-wrecked-metal-64-dx",
-   "name": "Destruction Derby 64",
-   "repo": "dedecidao/Wrecked-Metal",
-   "games": [
-    "Destruction Derby 64"
-   ],
-   "consoles": [
-    "n64"
-   ],
-   "added": "2026-12-13",
-   "downloads": 490,
-   "updated": "2026-11-24",
-   "package": "com.costelinhagames.wreckedmetal.debug",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   }
-  },
-  {
    "id": "trygentic-damnationx",
    "name": "Diablo (DamnationX)",
    "repo": "trygentic/damnationx",
@@ -27419,20 +27129,6 @@
    "added": "2026-12-13",
    "nobuild": true,
    "downloads": 210
-  },
-  {
-   "id": "lxnis-dmc4se-android",
-   "name": "DMC4SE-Android",
-   "repo": "quinaaa/DMC4SE-Android",
-   "games": [
-    "Devil May Cry 4 Special Edition"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-13",
-   "downloads": 660,
-   "updated": "2026-12-13"
   },
   {
    "id": "kyss007-dk-jungle-beat-recomp",
@@ -28385,27 +28081,6 @@
    "downloads": 360
   },
   {
-   "id": "ssunnking-open-nectar-pikmin-decompilation-linux-port",
-   "name": "Pikmin",
-   "repo": "SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port",
-   "games": [
-    "Pikmin"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-13",
-   "downloads": 18000,
-   "updated": "2026-11-30",
-   "package": "org.opennectar",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   }
-  },
-  {
    "id": "mathibraps-platinum-3hds",
    "name": "platinum-3hds",
    "repo": "mathibraps/platinum-3hds",
@@ -28868,28 +28543,6 @@
    "updated": "2026-12-10"
   },
   {
-   "id": "jp244btc-startropics-recomp",
-   "name": "startropics-recomp",
-   "repo": "jsp244/startropics-recomp",
-   "games": [
-    "StarTropics"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-13",
-   "downloads": 310,
-   "updated": "2026-12-27",
-   "ra": true,
-   "package": "org.startropics.nativeport",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   }
-  },
-  {
    "id": "bwasilewski-superb-hunch-out",
    "name": "superb-hunch-out",
    "repo": "bwasilewski/superb-hunch-out",
@@ -28965,49 +28618,6 @@
    "added": "2026-12-13",
    "downloads": 6600,
    "updated": "2026-06-13"
-  },
-  {
-   "id": "alekaydevs-alttp-recomp",
-   "name": "The Legend of Zelda: A Link to the Past",
-   "repo": "ArgoxDevs/alttp-recomp",
-   "games": [
-    "The Legend of Zelda: A Link to the Past"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-13",
-   "downloads": 350,
-   "updated": "2026-11-27",
-   "package": "io.github.argoxdevs.alttprecomp",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   }
-  },
-  {
-   "id": "mamcjr-totkrecompandroid",
-   "name": "The Legend of Zelda: Tears of the Kingdom",
-   "repo": "mamcjr/TOTKDroid",
-   "games": [
-    "The Legend of Zelda: Tears of the Kingdom"
-   ],
-   "consoles": [
-    "switch"
-   ],
-   "added": "2026-12-13",
-   "downloads": 41000,
-   "updated": "2026-12-26",
-   "package": "com.totkrecompandroid",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24,
-    "vulkan": true
-   }
   },
   {
    "id": "nlwstein-tidewater",
@@ -29512,7 +29122,10 @@
    },
    "added": "2026-12-14",
    "downloads": 620,
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "was": [
+    "darkmatter-productions-openq4"
+   ]
   },
   {
    "id": "realm667-reticulating-splines",
@@ -30682,25 +30295,15 @@
     "DoveZ: The Second Wave"
    ],
    "consoles": [
-    "other"
-   ],
-   "added": "2026-12-15",
-   "downloads": 47,
-   "updated": "2026-12-15"
-  },
-  {
-   "id": "maledict741-source-dovez-the-second-wave-remastered-4k-port-recompiled-android-switch-pc",
-   "name": "DoveZ-The-Second-Wave-REMASTERED-4K-Port-Recompiled-Android-Switch-PC",
-   "repo": "maledict741-source/DoveZ-The-Second-Wave-2004-Recompiled-and-Remastered-",
-   "games": [
-    "DoveZ: The Second Wave"
-   ],
-   "consoles": [
     "pc"
    ],
    "added": "2026-12-15",
    "downloads": 47,
-   "updated": "2026-12-15"
+   "updated": "2026-12-15",
+   "was": [
+    "maledict741-source-dovez-the-second-wave-remastered-4k-port-recompiled-android-switch-pc"
+   ],
+   "package": "org.personal.dovezport"
   },
   {
    "id": "kiridor123-fatal-project",
@@ -32054,28 +31657,6 @@
    }
   },
   {
-   "id": "retrogameworld-forgotten-sands-recompiled",
-   "name": "Forgotten-Sands-Recompiled",
-   "repo": "retrogameworld/ForgottenSands",
-   "games": [
-    "Prince of Persia: The Forgotten Sands"
-   ],
-   "consoles": [
-    "x360"
-   ],
-   "added": "2026-12-17",
-   "downloads": 370,
-   "updated": "2026-12-18",
-   "package": "com.fsrecomp.forgottensands",
-   "pattern": "(?i)^ForgottenSandsRecompiled-Android-arm64\\.apk$",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 30
-   }
-  },
-  {
    "id": "081944-hardcorpsurport",
    "name": "HardCorpsURPort",
    "repo": "081944/HardCorpsURPort",
@@ -32119,20 +31700,6 @@
     ],
     "min_sdk": 24
    }
-  },
-  {
-   "id": "jonhline-moonengine",
-   "name": "MoonEngine",
-   "repo": "CastleLine/MoonEngine",
-   "games": [
-    "Gran Turismo 4"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-17",
-   "downloads": 230,
-   "updated": "2026-12-08"
   },
   {
    "id": "kirby-letsgo-nightmare-creatures-decomp",
@@ -33166,29 +32733,10 @@
     ],
     "min_sdk": 29,
     "vulkan": true
-   }
-  },
-  {
-   "id": "netherfiles-revelations2arm64",
-   "name": "revelations2arm64",
-   "repo": "netherfiles/revelations2android",
-   "games": [
-    "Resident Evil Revelations 2 (Episode 1)"
-   ],
-   "consoles": [
-    "x360"
-   ],
-   "added": "2026-12-19",
-   "downloads": 1800,
-   "updated": "2026-12-19",
-   "package": "com.nacho.revelations2",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 29,
-    "vulkan": true
-   }
+   },
+   "was": [
+    "netherfiles-revelations2arm64"
+   ]
   },
   {
    "id": "olivergrosche-simearth-port",
@@ -35043,21 +34591,10 @@
    ],
    "added": "2026-12-24",
    "downloads": 80,
-   "updated": "2026-12-24"
-  },
-  {
-   "id": "thebabyhippo303-darkened-sky-recomp-bring-up",
-   "name": "Darkened-Sky-Recomp-Bring-Up",
-   "repo": "thebabyhippo303/Darkened-Sky-Recomp",
-   "games": [
-    "Darkened Skye"
-   ],
-   "consoles": [
-    "other"
-   ],
-   "added": "2026-12-24",
-   "downloads": 80,
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "was": [
+    "thebabyhippo303-darkened-sky-recomp-bring-up"
+   ]
   },
   {
    "id": "tangerineturtle1-faceship",
@@ -35477,28 +35014,6 @@
    "added": "2026-12-25",
    "downloads": 620,
    "updated": "2026-12-22"
-  },
-  {
-   "id": "darkmatter-productions-openq4",
-   "name": "Quake 4",
-   "repo": "openQ4/openQ4",
-   "games": [
-    "Quake 4"
-   ],
-   "consoles": [
-    "pc"
-   ],
-   "package": "com.darkmatter.openq4",
-   "pattern": "(?i)-android-arm64.*\\.apk$",
-   "requirements": {
-    "abi": [
-     "arm64-v8a"
-    ],
-    "min_sdk": 24
-   },
-   "added": "2026-12-25",
-   "downloads": 620,
-   "updated": "2026-12-25"
   },
   {
    "id": "codepdbh-mh-androidevolved",
