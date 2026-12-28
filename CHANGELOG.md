@@ -2,7 +2,7 @@
 
 Notable changes to Game Log Tracker for Android (called Game Log Tracker DS Launcher before v1.3.6), newest first.
 
-## v1.5.6 (coming soon)
+## v1.5.6
 
 ### Added
 - The Play log says so when Usage Access is off and your time isn't being counted.
