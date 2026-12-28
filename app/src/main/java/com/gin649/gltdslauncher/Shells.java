@@ -35,6 +35,7 @@ final class Shells {
         private boolean[] window; // true where the label shows through
         private int left, top, right, bottom; // the window's box
         private boolean whole; // the label is far wider than a cover is: show all of the cover (see withLabel)
+        private int sides; // what goes beside a whole cover: this colour, or 0 for a blurred copy of it
 
         /** The picture fitted whole into the window, with black round it, as on a screen. */
         Bitmap onScreen(Bitmap art) {
@@ -61,9 +62,10 @@ final class Shells {
         /**
          * The shell with this cover in its label, filling the window and cut to it around the middle. On a shell with
          * a wide label that would cut half of the cover away, so there all of it shows, and a blurred, darker copy
-         * fills the sides.
+         * fills the sides. The Switch 2 cartridge has its label's own red there instead.
          */
         Bitmap withLabel(Bitmap art) {
+            if (sides != 0) art = withoutBand(art);
             int w = picture.getWidth(), h = picture.getHeight();
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(out);
@@ -73,10 +75,13 @@ final class Shells {
             float x = left + (bw - aw) / 2f, y = top + (bh - ah) / 2f;
             Paint smooth = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             c.save();
-            c.clipRect(left, top, right, bottom);
-            c.drawBitmap(whole ? blurred(art) : art, null, new RectF(x, y, x + aw, y + ah), smooth);
+            // a plain colour goes under the window's soft edge too, or a faint line would show between it and the shell
+            if (sides != 0) c.clipRect(left - 1, top - 1, right + 1, bottom + 1);
+            else c.clipRect(left, top, right, bottom);
+            if (sides != 0) c.drawColor(sides);
+            else c.drawBitmap(whole ? blurred(art) : art, null, new RectF(x, y, x + aw, y + ah), smooth);
             if (whole) {
-                c.drawColor(0x59000000); // so the cover stands out from it
+                if (sides == 0) c.drawColor(0x59000000); // so the cover stands out from it
                 k = Math.min(bw / (float) art.getWidth(), bh / (float) art.getHeight());
                 aw = art.getWidth() * k;
                 ah = art.getHeight() * k;
@@ -95,6 +100,32 @@ final class Shells {
             c.drawBitmap(picture, 0, 0, smooth);
             return out;
         }
+    }
+
+    /**
+     * A Switch 2 cover without the red band across its top. The cartridge has the same band with the same logo, so the
+     * cover's own would show it twice. A cover with no band, or one that is red much further down, is left as it is.
+     */
+    private static Bitmap withoutBand(Bitmap art) {
+        int w = art.getWidth(), h = art.getHeight();
+        int most = h / 4;
+        if (w < 16 || most < 4) return art;
+        int[] row = new int[w];
+        int end = 0; // the first line below the band
+        for (int y = 0; y <= most; y++) {
+            art.getPixels(row, 0, w, 0, y, w, 1);
+            int red = 0;
+            for (int p : row) {
+                int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+                if (r > 165 && r - g > 105 && r - b > 95) red++;
+            }
+            // the white logo takes up some of the band, and a scan can have a thin edge above it
+            if (red * 100 >= w * 60) end = y + 1;
+            else if (y - end >= Math.max(2, h / 100)) break;
+        }
+        if (end * 100 < h * 5 || end >= most) return art;
+        end += Math.max(1, h / 300); // the line where the band and the picture blend
+        return Bitmap.createBitmap(art, 0, end, w, h - end);
     }
 
     /** Halved until it is tiny, then doubled again: a soft blur that costs next to nothing. */
@@ -184,17 +215,23 @@ final class Shells {
         return "switch".equals(name) || "switch2".equals(name);
     }
 
+    /** The red of the Switch 2 cartridge's label, as it is in its picture. */
+    private static final int SWITCH2_RED = 0xFFE71D26;
+
     private static Shell fromAsset(Context ctx, String name) {
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) return null;
         // a number after the name when the app's picture of it changes, so carts made from the old one are made again
-        String id = "app:" + name + ("arcade".equals(name) ? ":3" : "neogeo".equals(name) || wideLabel(name) ? ":2" : "");
+        String id = "app:" + name + ("arcade".equals(name) || "switch2".equals(name) ? ":3" : "neogeo".equals(name) || wideLabel(name) ? ":2" : "");
         Shell s = ready(id);
         if (s != null) return s;
         InputStream in = null;
         try {
             in = ctx.getAssets().open("shells/" + name + "/shell.webp");
             s = keep(id, BitmapFactory.decodeStream(in));
-            if (s != null) s.whole = wideLabel(name);
+            if (s != null) {
+                s.whole = wideLabel(name);
+                s.sides = "switch2".equals(name) ? SWITCH2_RED : 0;
+            }
             return s;
         } catch (Exception e) {
             return null; // no shell for this system
