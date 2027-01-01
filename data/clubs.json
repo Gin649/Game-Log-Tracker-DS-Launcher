@@ -5,7 +5,7 @@
     {
       "id": "gin649",
       "name": "Gin649's GotM",
-      "discord": "https://discord.gg/Ebe4EVKQFR",
+      "discord": "https://discord.gg",
       "footer": "New Period Starts January 1st",
       "games": [
         {
@@ -58,13 +58,13 @@
     {
       "id": "prgc",
       "name": "PRGC",
-      "discord": "https://joeysrh.link/discord",
-      "source": "https://www.playretrogamesclub.com/api/v1/current.json"
+      "discord": "https://joeysrh.link",
+      "source": "https://playretrogamesclub.com"
     },
     {
       "id": "rh",
       "name": "RH GotX",
-      "discord": "https://discord.gg/retrohandhelds",
+      "discord": "https://discord.gg",
       "games": [
         {
           "event_name": "Game of the Week",
@@ -122,96 +122,100 @@
     {
       "id": "clubretro",
       "name": "Club Retro",
-      "discord": "https://discord.gg/club-retro-1257049707600150719",
+      "discord": "https://discord.gg",
       "games": [
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "The Frog For Whom the Bell Tolls",
+          "label": "January 2027",
+          "title": "Super Mario Land 2: 6 Golden Coins",
           "console_short": "GB",
-          "retroachievements_id": 5045,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 540,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Summon Night: Swordcraft Story",
+          "label": "January 2027",
+          "title": "Sonic Advance",
           "console_short": "GBA",
-          "retroachievements_id": 2588,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 793,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "LittleBigPlanet",
+          "label": "January 2027",
+          "title": "Steins;Gate",
           "console_short": "PSP",
-          "retroachievements_id": 3161,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 3551,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Contra",
+          "label": "January 2027",
+          "title": "Cobra Triangle",
           "console_short": "NES",
-          "retroachievements_id": 1447,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 1625,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Final Fantasy: Mystic Quest",
+          "label": "January 2027",
+          "title": "Chrono Trigger",
           "console_short": "SNES",
-          "retroachievements_id": 909,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 319,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Discworld Noir",
+          "label": "January 2027",
+          "title": "The Misadventures of Tron Bonne",
           "console_short": "PS1",
-          "retroachievements_id": 6584,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 11304,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Resident Evil 4",
-          "console_short": "GC",
-          "retroachievements_id": 2356,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "December 2026",
-          "title": "Mega Man: The Power Battle",
-          "console_short": "Arcade",
-          "retroachievements_id": 11794,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "Runner-up raffle",
-          "title": "Scribblenauts",
-          "console_short": "DS",
-          "retroachievements_id": 6616,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "label": "January 2027",
+          "title": "We Love Katamari",
+          "console_short": "PS2",
+          "retroachievements_id": 2672,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         },
         {
           "event_name": "Game of the Month",
           "label": "Wildcard pick",
-          "title": "Batman: Arkham Asylum",
-          "console_short": "PC",
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "title": "BIOHAZARD CODE: Veronica Kanzenban",
+          "console_short": "DC",
+          "retroachievements_id": 3866,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "January 2027",
+          "title": "Cyberbots: Fullmetal Madness",
+          "console_short": "SAT",
+          "retroachievements_id": 9742,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Month",
+          "label": "Runner-up raffle",
+          "title": "Gex: Enter the Gecko",
+          "console_short": "PS1",
+          "retroachievements_id": 11389,
+          "alt_ids": [
+            10101
+          ],
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-02-01T05:00:00Z"
         }
       ]
     },
