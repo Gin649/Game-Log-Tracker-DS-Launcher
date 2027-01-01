@@ -89,6 +89,20 @@
           "retroachievements_id": 11248,
           "starts": "2026-10-01T04:00:00Z",
           "ends": "2027-01-01T05:00:00Z"
+        },
+        {
+          "event_name": "Game of the Quarter",
+          "label": "GotQ #17",
+          "title": "Toukiden: The Age of Demons",
+          "console_short": "PSP",
+          "alt_titles": [
+            "Toukiden: Kiwami"
+          ],
+          "alt_ids": [
+            6000
+          ],
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-04-01T04:00:00Z"
         }
       ],
       "any_version": true
