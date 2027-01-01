@@ -178,9 +178,16 @@
         {
           "event_name": "Game of the Month",
           "label": "Wildcard pick",
-          "title": "BIOHAZARD CODE: Veronica Kanzenban",
+          "title": "Resident Evil CODE: Veronica",
           "console_short": "DC",
           "retroachievements_id": 3866,
+          "alt_titles": [
+            "Resident Evil CODE: Veronica X"
+          ],
+          "alt_ids": [
+            1303,
+            6871
+          ],
           "starts": "2027-01-01T05:00:00Z",
           "ends": "2027-02-01T05:00:00Z"
         },
