@@ -6,52 +6,25 @@
       "id": "gin649",
       "name": "Gin649's GotM",
       "discord": "https://discord.gg",
-      "footer": "New Period Starts January 1st",
+      "footer": "This period runs January 1st to June 30th. Good Luck!",
       "games": [
         {
           "event_name": "Game of the Month",
-          "label": "October pick",
-          "title": "Castlevania: Symphony of the Night",
-          "console_short": "PS1",
-          "retroachievements_id": 11240,
-          "starts": "2026-10-01T04:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "label": "January 2027",
+          "title": "Perfect Dark",
+          "console_short": "N64",
+          "retroachievements_id": 10110,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-07-01T04:00:00Z"
         },
         {
           "event_name": "Game of the Month",
-          "label": "November pick",
-          "title": "Zombies Ate My Neighbors",
-          "console_short": "SNES",
-          "retroachievements_id": 405,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "November pick",
-          "title": "Rocket Knight Adventures",
-          "console_short": "MD",
-          "retroachievements_id": 34,
-          "starts": "2026-11-01T04:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "December pick",
-          "title": "Resident Evil",
+          "label": "January 2027",
+          "title": "Super Monkey Ball",
           "console_short": "GC",
-          "retroachievements_id": 3358,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
-        },
-        {
-          "event_name": "Game of the Month",
-          "label": "December pick",
-          "title": "Daze Before Christmas",
-          "console_short": "SNES",
-          "retroachievements_id": 2219,
-          "starts": "2026-12-01T05:00:00Z",
-          "ends": "2027-01-01T05:00:00Z"
+          "retroachievements_id": 9510,
+          "starts": "2027-01-01T05:00:00Z",
+          "ends": "2027-07-01T04:00:00Z"
         }
       ]
     },
@@ -65,6 +38,7 @@
       "id": "rh",
       "name": "RH GotX",
       "discord": "https://discord.gg",
+      "footer": "GotX Note: In January you can choose 3 games that have won GotM in the past.",
       "games": [
         {
           "event_name": "Game of the Week",
